@@ -48,7 +48,7 @@ func (s *Service) registerOperations(r *registry.Registry) error {
 			return s.registerCompositeInsert(r)
 		},
 		func() error {
-			return addRequest(r, s, "delete", "destructive", nil, func(v *api.DeleteContentRangeRequest) *api.Request { return &api.Request{DeleteContentRange: v} })
+			return registry.Add(r, s.plannedDescriptor("docs.delete", "", "destructive", "Resolve native document placement and apply guarded requests."), s.DeleteContent)
 		},
 		func() error {
 			return registry.Add(r, s.formattingDescriptor("format"), s.Format)
@@ -57,29 +57,29 @@ func (s *Service) registerOperations(r *registry.Registry) error {
 			return registry.Add(r, s.formattingDescriptor("page-layout"), s.PageLayout)
 		},
 		func() error {
-			return addRequest(r, s, "section-columns", "write", nil, func(v *api.UpdateSectionStyleRequest) *api.Request { return &api.Request{UpdateSectionStyle: v} })
+			return registry.Add(r, s.plannedDescriptor("docs.section-columns", "", "write", "Set section columns at a selected document location."), s.SectionColumns)
 		},
 		func() error {
-			return addRequest(r, s, "insert-date-chip", "write", nil, func(v *api.InsertDateRequest) *api.Request { return &api.Request{InsertDate: v} })
+			return registry.Add(r, s.plannedDescriptor("docs.insert-date-chip", "", "write", "Insert a native date chip at a selected tab location."), s.InsertDateChip)
 		},
 		func() error {
-			return addRequest(r, s, "insert-file-chip", "write", nil, func(v *api.InsertRichLinkRequest) *api.Request { return &api.Request{InsertRichLink: v} })
+			return registry.Add(r, s.plannedDescriptor("docs.insert-file-chip", "", "write", "Insert a native Drive file chip at a selected tab location."), s.InsertFileChip)
 		},
 		func() error {
-			return addRequest(r, s, "insert-person", "write", nil, func(v *api.InsertPersonRequest) *api.Request { return &api.Request{InsertPerson: v} })
+			return registry.Add(r, s.plannedDescriptor("docs.insert-person", "", "write", "Resolve native document placement and apply guarded requests."), s.InsertPerson)
 		},
 		func() error {
-			return s.registerCompositeSegment(r,"docs.insert-footnote","footnote")
+			return s.registerCompositeSegment(r, "docs.insert-footnote", "footnote")
 		},
 
 		func() error {
-			return addRequest(r, s, "insert-page-break", "write", nil, func(v *api.InsertPageBreakRequest) *api.Request { return &api.Request{InsertPageBreak: v} })
+			return registry.Add(r, s.plannedDescriptor("docs.insert-page-break", "", "write", "Resolve native document placement and apply guarded requests."), s.InsertPageBreak)
 		},
 		func() error {
-			return addRequest(r, s, "insert-section-break", "write", nil, func(v *api.InsertSectionBreakRequest) *api.Request { return &api.Request{InsertSectionBreak: v} })
+			return registry.Add(r, s.plannedDescriptor("docs.insert-section-break", "", "write", "Resolve native document placement and apply guarded requests."), s.InsertSectionBreak)
 		},
 		func() error {
-			return registry.Add(r,s.descriptor("docs.insert-table","","write","Insert a native table and populate initial cell values in reverse index order with revision guards."),s.InsertTable)
+			return registry.Add(r, s.descriptor("docs.insert-table", "", "write", "Insert a native table and populate initial cell values in reverse index order with revision guards."), s.InsertTable)
 		},
 		func() error {
 			return addRequest(r, s, "table-column.insert", "write", nil, func(v *api.InsertTableColumnRequest) *api.Request { return &api.Request{InsertTableColumn: v} })
@@ -106,35 +106,33 @@ func (s *Service) registerOperations(r *registry.Registry) error {
 			return addRequest(r, s, "table-unmerge", "write", nil, func(v *api.UnmergeTableCellsRequest) *api.Request { return &api.Request{UnmergeTableCells: v} })
 		},
 		func() error {
-			return addRequest(r, s, "table-column-width", "write", nil, func(v *api.UpdateTableColumnPropertiesRequest) *api.Request {
-				return &api.Request{UpdateTableColumnProperties: v}
-			})
+			return registry.Add(r, s.plannedDescriptor("docs.table-column-width", "", "write", "Set fixed or evenly distributed widths on selected table columns."), s.ColumnWidth)
 		},
 		func() error {
-			return addRequest(r, s, "cell-style", "write", nil, func(v *api.UpdateTableCellStyleRequest) *api.Request { return &api.Request{UpdateTableCellStyle: v} })
+			return registry.Add(r, s.plannedDescriptor("docs.cell-style", "", "write", "Style a selected table cell and its text with revision protection."), s.CellStyle)
 		},
 		func() error {
-			return s.registerCompositeSegment(r,"docs.header.create","header")
+			return s.registerCompositeSegment(r, "docs.header.create", "header")
 		},
 		func() error {
 			return addRequest(r, s, "header.delete", "destructive", nil, func(v *api.DeleteHeaderRequest) *api.Request { return &api.Request{DeleteHeader: v} })
 		},
 		func() error {
-			return s.registerCompositeSegment(r,"docs.footer.create","footer")
+			return s.registerCompositeSegment(r, "docs.footer.create", "footer")
 		},
 		func() error {
 			return addRequest(r, s, "footer.delete", "destructive", nil, func(v *api.DeleteFooterRequest) *api.Request { return &api.Request{DeleteFooter: v} })
 		},
 		func() error {
-			return addRequest(r, s, "named-range.create", "write", nil, func(v *api.CreateNamedRangeRequest) *api.Request { return &api.Request{CreateNamedRange: v} })
+			return registry.Add(r, s.plannedDescriptor("docs.named-range.create", "", "write", "Resolve native document placement and apply guarded requests."), s.CreateNamedRange)
 		},
 		func() error {
 			return addRequest(r, s, "named-range.delete", "destructive", nil, func(v *api.DeleteNamedRangeRequest) *api.Request { return &api.Request{DeleteNamedRange: v} })
 		},
 		func() error {
-			return addRequest(r, s, "named-range.replace", "write", nil, func(v *api.ReplaceNamedRangeContentRequest) *api.Request {
-				return &api.Request{ReplaceNamedRangeContent: v}
-			})
+			d := s.descriptor("docs.named-range.replace", "", "write", "Replace an exact named range with inline or owned staged text.")
+			d.AcceptsUpload = true
+			return registry.Add(r, d, s.ReplaceNamedRange)
 		},
 	}
 	for _, add := range adds {

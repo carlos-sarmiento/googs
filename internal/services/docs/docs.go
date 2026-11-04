@@ -241,13 +241,29 @@ type ReplaceInput struct {
 	registry.MutationInput
 	DocumentID         string `json:"document_id"`
 	Find               string `json:"find"`
-	Replace            string `json:"replace"`
+	Replace            string `json:"replace,omitempty"`
+	UploadID           string `json:"upload_id,omitempty"`
+	First              bool   `json:"first,omitempty"`
+	Format             string `json:"format,omitempty"`
 	MatchCase          bool   `json:"match_case,omitempty"`
 	Tab                string `json:"tab,omitempty"`
 	RequiredRevisionID string `json:"required_revision_id,omitempty"`
 }
 
-func (in ReplaceInput) Validate() error { return required(in.DocumentID, in.Find) }
+func (in ReplaceInput) Validate() error {
+	if in.UploadID != "" && in.Replace != "" {
+		return invalid("replace and upload_id are mutually exclusive")
+	}
+	if in.Format != "" && in.Format != "plain" && in.Format != "markdown" {
+		return invalid("format must be plain or markdown")
+	}
+	if in.Format == "markdown" {
+		if _, err := prepareRich(in.Replace); err != nil {
+			return err
+		}
+	}
+	return required(in.DocumentID, in.Find)
+}
 
 type FindInput struct {
 	GetInput
@@ -669,7 +685,7 @@ func (s *Service) Copy(ctx context.Context, a core.Access, in CopyInput) (*drive
 	}
 	return c.Files.Copy(in.DocumentID, f).SupportsAllDrives(true).Fields("id,name,mimeType,webViewLink").Context(ctx).Do()
 }
-func (s *Service) Replace(ctx context.Context, a core.Access, in ReplaceInput) (*api.BatchUpdateDocumentResponse, error) {
+func (s *Service) replaceAll(ctx context.Context, a core.Access, in ReplaceInput) (*api.BatchUpdateDocumentResponse, error) {
 	request := &api.ReplaceAllTextRequest{ContainsText: &api.SubstringMatchCriteria{Text: in.Find, MatchCase: in.MatchCase}, ReplaceText: in.Replace}
 	if in.Tab != "" {
 		c, e := s.client(ctx, a.Account, true)
@@ -834,6 +850,7 @@ func (s *Service) Register(r *registry.Registry) error {
 		func() error {
 			d := s.descriptor("docs.find-replace", "", "write", "Replace matching text with optional tab and case controls.")
 			d.Sources = append(d.Sources, "docs.edit")
+			d.AcceptsUpload = true
 			return registry.Add(r, d, s.Replace)
 		},
 		func() error {

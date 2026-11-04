@@ -2,7 +2,9 @@ package docs
 
 import (
 	"context"
+	"github.com/carlos-sarmiento/googs/internal/docsedit"
 	"net/url"
+	"strings"
 
 	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/carlos-sarmiento/googs/internal/registry"
@@ -16,6 +18,8 @@ type ImageInput struct {
 	UploadID   string  `json:"upload_id,omitempty"`
 	URL        string  `json:"url,omitempty"`
 	Index      *int64  `json:"index,omitempty"`
+	Before     string  `json:"before,omitempty"`
+	After      string  `json:"after,omitempty"`
 	At         string  `json:"at,omitempty"`
 	Occurrence *int    `json:"occurrence,omitempty"`
 	MatchCase  bool    `json:"match_case,omitempty"`
@@ -38,8 +42,20 @@ func (in ImageInput) Validate() error {
 			return invalid("image url must use HTTPS without embedded credentials")
 		}
 	}
-	if in.Width < 0 || in.Height < 0 || (in.Width == 0) != (in.Height == 0) {
-		return invalid("provide both positive width and height, or neither")
+	if in.Width < 0 || in.Height < 0 {
+		return invalid("image dimensions cannot be negative")
+	}
+	choices := 0
+	for _, v := range []string{in.Before, in.After, in.At} {
+		if v != "" {
+			choices++
+		}
+	}
+	if in.Index != nil {
+		choices++
+	}
+	if choices > 1 {
+		return invalid("index, at, before and after are mutually exclusive")
 	}
 	if in.ObjectID != "" && in.MatchAlt != "" {
 		return invalid("object_id and match_alt are mutually exclusive")
@@ -66,9 +82,42 @@ func (s *Service) InsertImage(ctx context.Context, a core.Access, in ImageInput)
 	if e != nil {
 		return nil, e
 	}
-	place, e := resolveUpdate(UpdateInput{DocumentID: in.DocumentID, Index: in.Index, At: in.At, Occurrence: in.Occurrence, MatchCase: in.MatchCase}, l)
+	anchor := in.At
+	if anchor == "end" {
+		anchor = ""
+	}
+	if in.Before != "" {
+		anchor = in.Before
+	}
+	if in.After != "" {
+		anchor = in.After
+	}
+	occurrence := in.Occurrence
+	if occurrence == nil && anchor != "" {
+		first := 1
+		occurrence = &first
+	}
+	place, e := resolveUpdate(UpdateInput{DocumentID: in.DocumentID, Index: in.Index, At: anchor, Occurrence: occurrence, MatchCase: in.MatchCase}, l)
 	if e != nil {
 		return nil, core.BeforeEffect(e)
+	}
+	requests := []*api.Request{}
+	if anchor != "" {
+		matches := docsedit.FindTextRanges(&api.Document{Body: l.tab.Body}, anchor, docsedit.SearchOptions{MatchCase: in.MatchCase, TabID: l.id})
+		n := 1
+		if occurrence != nil {
+			n = *occurrence
+		}
+		match := matches[n-1]
+		if in.After != "" {
+			place.Index = match.EndIndex
+			if place.Index >= l.segment.BodyEndIndex {
+				return nil, core.BeforeEffect(invalid("after anchor resolves outside document body"))
+			}
+		}
+		if in.At != "" && in.At != "end" {
+			requests = append(requests, docsedit.BuildDeleteRequest(docsedit.Range{Start: match.StartIndex, End: match.EndIndex}, l.id))
+		}
 	}
 	uri, revoke, e := s.imageURL(a, in, "docs.insert-image")
 	if e != nil {
@@ -76,10 +125,16 @@ func (s *Service) InsertImage(ctx context.Context, a core.Access, in ImageInput)
 	}
 	defer revoke()
 	insert := &api.InsertInlineImageRequest{Uri: uri, Location: &api.Location{Index: place.Index, TabId: l.id}}
-	if in.Width > 0 {
-		insert.ObjectSize = &api.Size{Width: &api.Dimension{Magnitude: in.Width, Unit: "PT"}, Height: &api.Dimension{Magnitude: in.Height, Unit: "PT"}}
+	width := in.Width
+	if width == 0 {
+		width = 468
 	}
-	result, e := s.Batch(ctx, a, BatchInput{MutationInput: in.MutationInput, DocumentID: in.DocumentID, RequiredRevisionID: l.document.RevisionId, Requests: []*api.Request{{InsertInlineImage: insert}}})
+	insert.ObjectSize = &api.Size{Width: &api.Dimension{Magnitude: width, Unit: "PT"}}
+	if in.Height > 0 {
+		insert.ObjectSize.Height = &api.Dimension{Magnitude: in.Height, Unit: "PT"}
+	}
+	requests = append(requests, &api.Request{InsertInlineImage: insert})
+	result, e := s.Batch(ctx, a, BatchInput{MutationInput: in.MutationInput, DocumentID: in.DocumentID, RequiredRevisionID: l.document.RevisionId, Requests: requests})
 	if e != nil {
 		return nil, e
 	}
@@ -97,7 +152,7 @@ func (s *Service) ReplaceImage(ctx context.Context, a core.Access, in ImageInput
 	if in.ObjectID == "" && in.MatchAlt == "" {
 		return nil, core.BeforeEffect(invalid("object_id or match_alt is required"))
 	}
-	if in.Index != nil || in.At != "" || in.Occurrence != nil || in.MatchCase || in.Width != 0 || in.Height != 0 {
+	if in.Before != "" || in.After != "" || in.Index != nil || in.At != "" || in.Occurrence != nil || in.MatchCase || in.Width != 0 || in.Height != 0 {
 		return nil, core.BeforeEffect(invalid("image replacement does not accept insertion placement or dimensions"))
 	}
 	l, e := s.loadEdit(ctx, a, in.DocumentID, in.Tab)
@@ -111,7 +166,7 @@ func (s *Service) ReplaceImage(ctx context.Context, a core.Access, in ImageInput
 				continue
 			}
 			embed := obj.InlineObjectProperties.EmbeddedObject
-			if embed.Title == in.MatchAlt || embed.Description == in.MatchAlt {
+			if strings.Contains(strings.ToLower(embed.Title), strings.ToLower(in.MatchAlt)) || strings.Contains(strings.ToLower(embed.Description), strings.ToLower(in.MatchAlt)) {
 				if id != "" {
 					return nil, core.BeforeEffect(invalid("alt text is ambiguous; use object_id"))
 				}

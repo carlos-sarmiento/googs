@@ -387,7 +387,7 @@ func (s *Service) registerEditing(r *registry.Registry) error {
 			return registry.Add(r, d, s.Cell)
 		},
 		func() error {
-			return registry.Add(r, s.descriptor("docs.insert-horizontal-rule", "", "write", "Insert a paragraph border rule at an explicit index, anchor or body end."), s.HorizontalRule)
+			return registry.Add(r, s.plannedDescriptor("docs.insert-horizontal-rule", "", "write", "Insert a paragraph border rule at an explicit index, anchor or body end."), s.InsertRule)
 		},
 		func() error {
 			return registry.Add(r, s.descriptor("docs.sed", "", "destructive", "Apply regex substitutions and addressed delete/insert/append commands with native indices and revision guards. Table, image and brace programs require explicit editing tools."), s.Sed)

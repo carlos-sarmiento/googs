@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Fix clean-checkout builds by retaining the native parity command source under
+  a filename outside the inherited coverage-artifact ignore pattern.
+- Expand native Docs with staged rich replacements, resumable comment cursors,
+  revision-guarded placement, table styling and chip workflows. Source parity
+  now qualifies 401 of 409 native paths; remaining gaps keep publishing blocked.
 - Googs: add the native Go MCP with account-bound Nebartva authorization,
   durable mutation replay protection, and HTTP file transfers outside MCP.
   Product workflows are undergoing field-level parity qualification; this is

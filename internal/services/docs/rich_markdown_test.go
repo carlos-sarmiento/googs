@@ -260,3 +260,108 @@ func TestTableCellLiteralSeparatorAndNestedListFormatting(t *testing.T) {
 		t.Fatal("nested list became plain text")
 	}
 }
+
+func TestFindReplaceMarkdownTableAndImageMultiPassRevisions(t *testing.T) {
+	for _, failStage := range []int{-1, 2, 3} {
+		t.Run(fmt.Sprint(failStage), func(t *testing.T) {
+			phase := 0
+			var inserted string
+			var tableIndex int64
+			cells := []string{"", ""}
+			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				w.Header().Set("Content-Type", "application/json")
+				if r.Method == "GET" {
+					var body []*api.StructuralElement
+					if phase == 0 {
+						body = []*api.StructuralElement{paragraph(1, "old\n")}
+					} else if phase == 1 {
+						body = []*api.StructuralElement{paragraph(1, inserted+"\n")}
+					} else {
+						c1 := tableIndex + 4
+						c2 := c1 + 3 + int64(len(utf16.Encode([]rune(cells[0]))))
+						body = []*api.StructuralElement{{StartIndex: tableIndex + 1, EndIndex: c2 + int64(len(utf16.Encode([]rune(cells[1])))) + 5, Table: &api.Table{Rows: 1, Columns: 2, TableRows: []*api.TableRow{{TableCells: []*api.TableCell{{Content: []*api.StructuralElement{paragraph(c1, cells[0]+"\n")}}, {Content: []*api.StructuralElement{paragraph(c2, cells[1]+"\n")}}}}}}}}
+					}
+					json.NewEncoder(w).Encode(&api.Document{DocumentId: "doc", RevisionId: fmt.Sprintf("r%d", phase), Tabs: []*api.Tab{{TabProperties: &api.TabProperties{TabId: "tab", Title: "Tab"}, DocumentTab: &api.DocumentTab{Body: &api.Body{Content: body}}}}})
+					return
+				}
+				var batch api.BatchUpdateDocumentRequest
+				if e := json.NewDecoder(r.Body).Decode(&batch); e != nil {
+					t.Fatal(e)
+				}
+				if batch.WriteControl == nil || batch.WriteControl.RequiredRevisionId != fmt.Sprintf("r%d", phase) {
+					t.Errorf("phase %d revision=%+v", phase, batch.WriteControl)
+				}
+				if phase == failStage {
+					w.WriteHeader(503)
+					w.Write([]byte(`{"error":{"message":"uncertain"}}`))
+					return
+				}
+				switch phase {
+				case 0:
+					if batch.Requests[0].DeleteContentRange == nil {
+						t.Error("replace did not delete")
+					}
+					for _, q := range batch.Requests {
+						if q.InsertText != nil {
+							inserted = q.InsertText.Text
+						}
+					}
+					if !strings.Contains(inserted, "TABLE0") {
+						t.Error("missing table placeholder")
+					}
+				case 1:
+					if len(batch.Requests) != 2 || batch.Requests[1].InsertTable == nil {
+						t.Fatalf("table phase %+v", batch)
+					}
+					tableIndex = batch.Requests[1].InsertTable.Location.Index
+				case 2:
+					var positions []int64
+					for _, q := range batch.Requests {
+						if q.InsertText != nil {
+							positions = append(positions, q.InsertText.Location.Index)
+							if strings.Contains(q.InsertText.Text, "IMAGE0") {
+								cells[1] = q.InsertText.Text
+							} else {
+								cells[0] = q.InsertText.Text
+							}
+						}
+					}
+					if len(positions) != 2 || positions[0] <= positions[1] {
+						t.Error("cells not populated descending", positions)
+					}
+				case 3:
+					if len(batch.Requests) != 2 || batch.Requests[1].InsertInlineImage == nil {
+						t.Fatalf("image phase %+v", batch)
+					}
+					image := batch.Requests[1].InsertInlineImage
+					if image.Uri != "https://example.com/photo.png" || image.ObjectSize.Width.Magnitude != 120 || image.Location.TabId != "tab" {
+						t.Fatalf("image=%+v", image)
+					}
+				default:
+					t.Fatalf("unexpected phase %d", phase)
+				}
+				phase++
+				json.NewEncoder(w).Encode(&api.BatchUpdateDocumentResponse{DocumentId: "doc", WriteControl: &api.WriteControl{RequiredRevisionId: fmt.Sprintf("r%d", phase)}})
+			}))
+			defer srv.Close()
+			s := Service{Accounts: provider{srv.Client()}, Endpoint: srv.URL + "/"}
+			_, err := s.Replace(context.Background(), core.Access{}, ReplaceInput{DocumentID: "doc", Tab: "tab", Find: "old", Replace: "| H😀 | ![photo](https://example.com/photo.png){width=120} |\n|---|---|", Format: "markdown"})
+			if failStage < 0 {
+				if err != nil || phase != 4 {
+					t.Fatalf("phase=%d error=%v", phase, err)
+				}
+			} else {
+				if err == nil {
+					t.Fatal("partial failure hidden")
+				}
+				var before *core.BeforeEffectError
+				if errors.As(err, &before) {
+					t.Fatal("partial mutation marked pre-effect", err)
+				}
+				if !strings.Contains(err.Error(), "do not repeat") {
+					t.Fatal("missing recovery guidance", err)
+				}
+			}
+		})
+	}
+}

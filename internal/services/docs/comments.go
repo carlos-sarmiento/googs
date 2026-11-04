@@ -93,6 +93,7 @@ type CommentLocateInput struct {
 	NormalizeWhitespace bool   `json:"normalize_whitespace,omitempty"`
 }
 type CommentPollInput struct {
+	Cursor *CommentPollState `json:"cursor,omitempty"`
 	CommentListInput
 	IntervalMS    int64 `json:"interval_ms,omitempty"`
 	MaxIterations int   `json:"max_iterations,omitempty"`
@@ -213,30 +214,7 @@ func (s *Service) CommentLocate(ctx context.Context, a core.Access, in CommentLo
 	}
 	return s.Find(ctx, a, FindInput{GetInput: GetInput{AccountInput: in.AccountInput, DocumentID: in.DocumentID, Tab: in.Tab, AllTabs: in.Tab == ""}, Text: comment.QuotedFileContent.Value, MatchCase: in.MatchCase, NormalizeWhitespace: in.NormalizeWhitespace, All: true})
 }
-func (s *Service) CommentPoll(ctx context.Context, a core.Access, in CommentPollInput) (CommentPage, error) {
-	n := in.MaxIterations
-	if n == 0 {
-		n = 1
-	}
-	interval := in.IntervalMS
-	if interval == 0 {
-		interval = 1000
-	}
-	for i := 0; i < n; i++ {
-		out, e := s.Comments(ctx, a, in.CommentListInput)
-		if e != nil || len(out.Items) > 0 || i == n-1 {
-			return out, e
-		}
-		timer := time.NewTimer(time.Duration(interval) * time.Millisecond)
-		select {
-		case <-ctx.Done():
-			timer.Stop()
-			return out, ctx.Err()
-		case <-timer.C:
-		}
-	}
-	return CommentPage{}, nil
-}
+
 func (s *Service) registerComments(r *registry.Registry) error {
 	d := func(id, effect, description string) registry.Descriptor {
 		v := s.descriptor("docs.comments."+id, "", effect, description)
@@ -267,7 +245,7 @@ func (s *Service) registerComments(r *registry.Registry) error {
 			return registry.Add(r, d("locate", "read", "Locate a comment's quoted text in document tabs using UTF-16 ranges."), s.CommentLocate)
 		},
 		func() error {
-			return registry.Add(r, d("poll", "read", "Boundedly wait for comments modified since a caller-provided timestamp; no server daemon or shell callback."), s.CommentPoll)
+			return registry.Add(r, d("poll", "read", "Poll complete comment pages with a caller-persisted timestamp/ID cursor; return events for caller callbacks. Repeat bounded calls for continuous polling."), s.CommentPoll)
 		},
 	}
 	for _, add := range adds {
