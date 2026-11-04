@@ -1,8 +1,9 @@
 # Googs native MCP
 
-The native replacement is implemented locally and undergoing field and workflow
-qualification. It is not ready for production cutover. See the
-[rebuild plan](plans/googs-rebuild.md), [implementation status](implementation-status.md), and run `googs coverage` for the current
+All 409 native source paths are implemented and qualified with field and
+workflow evidence. Production cutover still requires live acceptance. See the
+[rebuild plan](plans/googs-rebuild.md),
+[implementation status](implementation-status.md), and run `googs coverage` for the current
 source-operation report. Registered operations are not necessarily qualified.
 
 ## Run and configure
@@ -103,4 +104,47 @@ workflow/policy test references for the captured source inventory. Operator-only
 daemons and credential setup have explicit reviewed dispositions. Missing
 business behavior cannot be waived as operator maintenance. CI requires tests,
 container validation, and parity qualification before publishing a CI-built
-image. The current parity gate remains incomplete.
+image. The source-parity gate now passes; live acceptance remains a separate
+production cutover requirement.
+
+## Optional tracking and Zoom bindings
+
+The strict operator configuration accepts `gmail_tracking` and `calendar_zoom`
+maps keyed by a configured Google account alias. An unknown alias rejects
+startup. Both maps default to empty; ordinary Google operations remain available.
+Credentials stay in the protected server configuration, outside MCP inputs and
+responses. See the commented placeholders in the example configuration.
+
+For an existing tracking worker, set `worker_url` to an HTTPS URL without
+credentials, query or fragment; set `key` to its base64 32-byte encryption key.
+`key_version` defaults to zero for legacy pixels and accepts 1 through 255 for
+versioned keys. `gmail.send` accepts `track` and `track_split`. Tracking requires
+an HTML body and a single recipient unless splitting is enabled. Splitting
+combines To/Cc/Bcc, deduplicates bare addresses case-insensitively, preserves
+mailbox display names, and sends a separate message to each recipient. Each
+message receives its own encrypted tracking ID. Batches stop at 1000 recipients
+or 64 MiB of prepared MIME; every message is validated before sending starts.
+On a partial or ambiguous send, the mutation remains unsafe to replay and staged
+uploads remain claimed. This configuration does not provision a tracking worker.
+
+Zoom bindings contain `account_id`, `client_id`, and `client_secret` for an
+existing server-to-server OAuth application. Tokens are cached only in process
+memory and refreshed by the retained native Go client. Calendar create accepts
+`with_zoom`; update also accepts `regenerate_zoom` and `remove_zoom`. Conference
+changes are mutually exclusive with Meet changes. Zoom details use the retained
+description markers, preserving interoperability with existing events. Responses
+redact passcodes and password-bearing URLs unless `include_passwords` is true.
+
+Regeneration creates the replacement meeting before changing Calendar, then
+removes the previous meeting only after a successful update of the whole event
+or series. Instance and future-scope edits retain the old meeting because other
+occurrences still reference it. A definitely rejected Calendar write rolls back
+the new meeting; an ambiguous write preserves it and returns a reconciliation
+error. Cleanup failures are reported explicitly.
+
+Partial failures include a `partial_result` receipt when effects are confirmed.
+The server stores that receipt durably and returns it for an identical authorized
+request without repeating provider writes. A large receipt contains a
+`result_transfer` handle for authenticated HTTP retrieval. Reconciliation errors
+remain MCP errors with `retryable: false`; repeating an identical request only
+retrieves the outcome. A new request UUID is a new mutation, not a recovery action.

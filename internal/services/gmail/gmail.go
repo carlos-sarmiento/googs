@@ -31,6 +31,7 @@ type Service struct {
 	PeopleEndpoint string
 	HookHTTPClient *http.Client
 	StateDirectory string
+	Tracking       map[string]TrackingConfig
 	draftMu        sync.Mutex
 	watchMu        sync.Mutex
 	receiptMu      sync.Mutex

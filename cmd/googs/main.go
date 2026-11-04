@@ -106,7 +106,7 @@ func serveConfig(cfg serverconfig.Config) error {
 	}
 	defer mutations.Close()
 	reg := registry.New()
-	if e = services.Register(reg, manager, files, services.Options{ProviderKeys: cfg.ProviderKeys, StateDirectory: cfg.State.Directory}); e != nil {
+	if e = services.Register(reg, manager, files, services.Options{ProviderKeys: cfg.ProviderKeys, StateDirectory: cfg.State.Directory, GmailTracking: cfg.GmailTracking, CalendarZoom: cfg.CalendarZoom}); e != nil {
 		return e
 	}
 	if e = mcpserver.RegisterTransfers(reg, files); e != nil {

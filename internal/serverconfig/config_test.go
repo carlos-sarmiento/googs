@@ -36,6 +36,12 @@ func TestStrictConfiguration(t *testing.T) {
 		{"relative state", validConfig + "state:\n  directory: relative\n", false},
 		{"overlarge", validConfig + strings.Repeat("# padding\n", 120000), false},
 		{"unsafe limits", validConfig + "operations:\n  max_concurrency: -1\n", false},
+		{"optional integrations", validConfig + "gmail_tracking:\n  personal:\n    worker_url: https://track.example.test\n    key: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=\n    key_version: 7\ncalendar_zoom:\n  personal:\n    account_id: synthetic\n    client_id: synthetic\n    client_secret: synthetic\n", true},
+		{"unknown tracking account", validConfig + "gmail_tracking:\n  missing:\n    worker_url: https://track.example.test\n    key: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=\n", false},
+		{"invalid tracking key", validConfig + "gmail_tracking:\n  personal:\n    worker_url: https://track.example.test\n    key: short\n", false},
+		{"non HTTPS tracking", validConfig + "gmail_tracking:\n  personal:\n    worker_url: http://track.example.test\n    key: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=\n", false},
+		{"unknown Zoom account", validConfig + "calendar_zoom:\n  missing:\n    account_id: synthetic\n    client_id: synthetic\n    client_secret: synthetic\n", false},
+		{"incomplete Zoom credentials", validConfig + "calendar_zoom:\n  personal:\n    account_id: synthetic\n    client_id: synthetic\n", false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			path := filepath.Join(t.TempDir(), "config.yaml")

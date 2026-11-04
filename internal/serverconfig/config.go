@@ -11,6 +11,8 @@ import (
 	"time"
 
 	"github.com/carlos-sarmiento/googs/internal/core"
+	"github.com/carlos-sarmiento/googs/internal/services/calendar"
+	"github.com/carlos-sarmiento/googs/internal/services/gmail"
 	"github.com/carlos-sarmiento/googs/internal/transfers"
 	"go.yaml.in/yaml/v3"
 )
@@ -57,7 +59,9 @@ type Config struct {
 		RetentionSeconds int `yaml:"retention_seconds"`
 		MaxEntries       int `yaml:"max_entries"`
 	} `yaml:"ledger"`
-	ProviderKeys map[string]string `yaml:"provider_keys"`
+	ProviderKeys  map[string]string               `yaml:"provider_keys"`
+	GmailTracking map[string]gmail.TrackingConfig `yaml:"gmail_tracking"`
+	CalendarZoom  map[string]calendar.ZoomConfig  `yaml:"calendar_zoom"`
 }
 
 func Defaults() Config {
@@ -107,6 +111,22 @@ func Load(path string) (Config, error) {
 	return c, c.Validate()
 }
 func (c Config) Validate() error {
+	for alias, zoom := range c.CalendarZoom {
+		if _, ok := c.Accounts[alias]; !ok {
+			return errors.New("calendar_zoom requires a configured account alias")
+		}
+		if err := zoom.Validate(); err != nil {
+			return err
+		}
+	}
+	for alias, tracking := range c.GmailTracking {
+		if _, ok := c.Accounts[alias]; !ok {
+			return errors.New("gmail_tracking requires a configured account alias")
+		}
+		if err := tracking.Validate(); err != nil {
+			return err
+		}
+	}
 	u, e := url.Parse(c.PublicURL)
 	if e != nil || u.Scheme != "https" || u.Host == "" || u.User != nil || u.RawQuery != "" || u.Fragment != "" || (u.Path != "" && u.Path != "/") {
 		return errors.New("public_url must be an HTTPS origin")

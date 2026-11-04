@@ -5,8 +5,8 @@ the gog subprocess bridge with typed Google service calls, account-bound
 Nebartva authorization, durable mutation replay protection, and authenticated
 HTTP file transfers outside MCP.
 
-The native implementation is undergoing field and workflow qualification. It is
-not yet ready for production cutover. See the [rebuild plan](docs/plans/googs-rebuild.md),
+All 409 native source paths have field and workflow qualification. Production
+cutover still requires live acceptance. See the [rebuild plan](docs/plans/googs-rebuild.md),
 [operation inventory](docs/plans/googs-operation-inventory.md), and
 [native setup and file-transfer guide](docs/googs-native.md). Run
 `go run ./cmd/googs coverage --check` to inspect the remaining release blockers.

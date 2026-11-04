@@ -8,6 +8,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"strings"
 	"time"
@@ -76,6 +77,8 @@ type Draft struct {
 type ComposeInput struct {
 	registry.MutationInput
 	ComposeOptions
+	Track             bool     `json:"track,omitempty"`
+	TrackSplit        bool     `json:"track_split,omitempty"`
 	To                string   `json:"to,omitempty"`
 	CC                string   `json:"cc,omitempty"`
 	BCC               string   `json:"bcc,omitempty"`
@@ -100,6 +103,12 @@ type ComposeInput struct {
 }
 
 func (in ComposeInput) Validate() error {
+	if in.TrackSplit && !in.Track {
+		return invalid("track_split requires track")
+	}
+	if in.RawUploadID != "" && (in.Track || in.TrackSplit) {
+		return invalid("raw_upload_id cannot be combined with tracking")
+	}
 	if (in.Quote || in.ReplyAll) && in.ReplyToMessageID == "" && in.ThreadID == "" {
 		return invalid("quote and reply_all require reply_to_message_id or thread_id")
 	}
@@ -386,6 +395,12 @@ func compose(a core.Access, in ComposeInput, attachments []mailmime.Attachment, 
 	return raw, nil
 }
 func (s *Service) writeMessage(ctx context.Context, a core.Access, in ComposeInput, operation, draftID, expected string, send bool) (value any, retErr error) {
+	if (!send || operation != "gmail.send") && (in.Track || in.TrackSplit) {
+		return nil, core.BeforeEffect(invalid("tracking is available only for gmail.send"))
+	}
+	if e := in.Validate(); e != nil {
+		return nil, core.BeforeEffect(e)
+	}
 	providerDispatched := false
 	defer func() {
 		if retErr != nil && !providerDispatched {
@@ -571,6 +586,22 @@ func (s *Service) writeMessage(ctx context.Context, a core.Access, in ComposeInp
 			retErr = errors.Join(retErr, err)
 		}
 	}()
+	if in.Track {
+		messages, results, err := s.prepareTracked(a, in, append(attached, in.prepared...), inReplyTo, references)
+		if err != nil {
+			return nil, err
+		}
+		for i, message := range messages {
+			dispatched, providerDispatched = true, true
+			sent, err := c.Users.Messages.Send("me", message).Context(ctx).Do()
+			if err != nil {
+				return results[:i], core.E("partial_effect", 502, fmt.Sprintf("tracked send stopped after %d confirmed sends; next send may have succeeded; do not repeat the full request", i))
+			}
+			results[i].Message = view(sent, false, true, nil)
+		}
+		success = true
+		return results, nil
+	}
 	raw := stagedRaw
 	if raw == nil {
 		raw, e = compose(a, in, append(attached, in.prepared...), inReplyTo, references)

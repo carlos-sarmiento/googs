@@ -2,13 +2,11 @@ package docs
 
 import (
 	"context"
-	"sort"
 	"strings"
 	"unicode/utf16"
 
 	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/carlos-sarmiento/googs/internal/docsedit"
-	"github.com/carlos-sarmiento/googs/internal/docsformat"
 	"github.com/carlos-sarmiento/googs/internal/docsmarkdown"
 	"github.com/carlos-sarmiento/googs/internal/docssed"
 	"github.com/carlos-sarmiento/googs/internal/registry"
@@ -16,7 +14,11 @@ import (
 )
 
 type UpdateInput struct {
-	registry.MutationInput
+	PlanMutationInput
+	PlanOnly           bool   `json:"plan_only,omitempty"`
+	Pageless           bool   `json:"pageless,omitempty"`
+	Segment            string `json:"segment,omitempty"`
+	TabID              string `json:"tab_id,omitempty"`
 	DocumentID         string `json:"document_id"`
 	Text               string `json:"text,omitempty"`
 	UploadID           string `json:"upload_id,omitempty"`
@@ -35,7 +37,7 @@ func (in UpdateInput) placement() (docsedit.Placement, error) {
 	if in.Index != nil {
 		n = *in.Index
 	}
-	return docsedit.PlanUpdatePlacement(docsedit.UpdatePlacementOptions{Index: n, IndexProvided: in.Index != nil, ReplaceRange: in.ReplaceRange, Anchor: docsedit.AnchorOptions{Text: in.At, Provided: in.At != "", Occurrence: in.Occurrence, MatchCase: in.MatchCase}})
+	return docsedit.PlanUpdatePlacement(docsedit.UpdatePlacementOptions{Index: n, IndexProvided: in.Index != nil, AllowZero: in.Segment != "", ReplaceRange: in.ReplaceRange, Anchor: docsedit.AnchorOptions{Text: in.At, Provided: in.At != "", Occurrence: in.Occurrence, MatchCase: in.MatchCase}})
 }
 func (in UpdateInput) Validate() error {
 	if in.Text != "" && in.UploadID != "" {
@@ -47,7 +49,20 @@ func (in UpdateInput) Validate() error {
 	if _, e := in.placement(); e != nil {
 		return invalid(e.Error())
 	}
-	return validateSimpleMarkdown(in.Text, in.Markdown)
+	if _, e := (InsertPlacement{Tab: in.Tab, TabID: in.TabID}).selector(); e != nil {
+		return e
+	}
+	if in.Segment != "" && in.Markdown {
+		return invalid("segment updates require plain text")
+	}
+	if in.PlanOnly && (in.Markdown || in.Pageless) {
+		return invalid("plan_only supports plain text without pageless")
+	}
+	if in.Markdown {
+		_, e := prepareRich(in.Text)
+		return e
+	}
+	return nil
 }
 
 type loaded struct {
@@ -84,7 +99,7 @@ func resolveUpdate(in UpdateInput, l loaded) (docsedit.ResolvedPlacement, error)
 	if e != nil {
 		return docsedit.ResolvedPlacement{}, e
 	}
-	facts := docsedit.PlacementFacts{EndIndex: l.segment.BodyEndIndex, TabID: l.id, RequiredRevisionID: l.document.RevisionId}
+	facts := docsedit.PlacementFacts{EndIndex: l.segment.BodyEndIndex, TabID: l.id, SegmentID: in.Segment, RequiredRevisionID: l.document.RevisionId}
 	if in.At != "" {
 		matches := docsedit.FindTextRanges(&api.Document{Body: l.tab.Body}, in.At, docsedit.SearchOptions{MatchCase: in.MatchCase, TabID: l.id})
 		n := 1
@@ -100,35 +115,14 @@ func resolveUpdate(in UpdateInput, l loaded) (docsedit.ResolvedPlacement, error)
 		facts.Anchor = &matches[n-1]
 	}
 	resolved, e := docsedit.ResolvePlacement(placement, facts)
-	if e == nil && (resolved.Index < 1 || resolved.Index >= l.segment.BodyEndIndex || resolved.Range != nil && resolved.Range.End >= l.segment.BodyEndIndex) {
+	minimum := int64(1)
+	if in.Segment != "" {
+		minimum = 0
+	}
+	if e == nil && (resolved.Index < minimum || resolved.Index >= l.segment.BodyEndIndex || resolved.Range != nil && resolved.Range.End >= l.segment.BodyEndIndex) {
 		return resolved, invalid("edit range is outside the document body")
 	}
 	return resolved, e
-}
-func (s *Service) updateInline(ctx context.Context, a core.Access, in UpdateInput) (*api.BatchUpdateDocumentResponse, error) {
-	if e := in.Validate(); e != nil {
-		return nil, core.BeforeEffect(e)
-	}
-	l, e := s.loadEdit(ctx, a, in.DocumentID, in.Tab)
-	if e != nil {
-		return nil, e
-	}
-	place, e := resolveUpdate(in, l)
-	if e != nil {
-		return nil, core.BeforeEffect(e)
-	}
-	text := in.Text
-	var styles []*api.Request
-	if in.Markdown {
-		styles, text, _ = docsmarkdown.MarkdownToDocsRequests(docsmarkdown.ParseMarkdown(text), place.Index, l.id)
-	}
-	reqs := docsedit.BuildUpdateRequests(text, place.Index, l.id, place.Range)
-	reqs = append(reqs, styles...)
-	revision := in.RequiredRevisionID
-	if revision == "" {
-		revision = l.document.RevisionId
-	}
-	return s.Batch(ctx, a, BatchInput{MutationInput: in.MutationInput, DocumentID: in.DocumentID, Requests: reqs, RequiredRevisionID: revision})
 }
 
 type CellInput struct {
@@ -243,141 +237,13 @@ func (s *Service) HorizontalRule(ctx context.Context, a core.Access, in UpdateIn
 	if revision == "" {
 		revision = l.document.RevisionId
 	}
-	return s.Batch(ctx, a, BatchInput{MutationInput: in.MutationInput, DocumentID: in.DocumentID, Requests: reqs, RequiredRevisionID: revision})
+	return s.Batch(ctx, a, BatchInput{MutationInput: in.mutation(), DocumentID: in.DocumentID, Requests: reqs, RequiredRevisionID: revision})
 }
 
-type SedInput struct {
-	registry.MutationInput
-	DocumentID  string   `json:"document_id"`
-	Tab         string   `json:"tab,omitempty"`
-	Expression  string   `json:"expression,omitempty"`
-	Expressions []string `json:"expressions,omitempty"`
-}
-
-func (in SedInput) parsed() ([]docssed.Expression, error) {
-	raw := append([]string{}, in.Expressions...)
-	if in.Expression != "" {
-		raw = append([]string{in.Expression}, raw...)
-	}
-	if len(raw) < 1 || len(raw) > 100 {
-		return nil, invalid("provide 1 through 100 expressions")
-	}
-	var out []docssed.Expression
-	for _, text := range raw {
-		p, e := docssed.Parse(text)
-		if e != nil {
-			return nil, invalid(e.Error())
-		}
-		p, e = docssed.Enrich(p)
-		if e != nil {
-			return nil, invalid(e.Error())
-		}
-		for _, exp := range p.Expressions {
-			if exp.Cell != nil || exp.Table != nil || exp.Image != nil || exp.TableCreate != nil || exp.Brace != nil || len(exp.BraceSpans) > 0 || !supportedSedCommand(exp) {
-				return nil, invalid("this native sed surface supports text substitutions; use typed table, image, range or formatting operations for structural programs")
-			}
-			out = append(out, exp)
-		}
-	}
-	return out, nil
-}
-func (in SedInput) Validate() error {
-	if e := required(in.DocumentID); e != nil {
-		return e
-	}
-	_, e := in.parsed()
-	return e
-}
-
-type SedResult struct {
-	DocumentID   string `json:"document_id"`
-	Expressions  int    `json:"expressions"`
-	Replacements int    `json:"replacements"`
-}
-
-func (s *Service) Sed(ctx context.Context, a core.Access, in SedInput) (SedResult, error) {
-	result := SedResult{DocumentID: in.DocumentID}
-	expressions, e := in.parsed()
-	if e != nil {
-		return result, core.BeforeEffect(e)
-	}
-	for _, exp := range expressions {
-		l, e := s.loadEdit(ctx, a, in.DocumentID, in.Tab)
-		if e != nil {
-			if result.Expressions > 0 {
-				return result, core.E("provider_error", 502, "later sed expression failed after prior edits")
-			}
-			return result, e
-		}
-
-		if exp.Address != nil {
-			requests, count, err := addressedRequests(l, exp)
-			if err != nil {
-				return result, err
-			}
-			if len(requests) > 0 {
-				if _, err = s.Batch(ctx, a, BatchInput{MutationInput: in.MutationInput, DocumentID: in.DocumentID, Requests: requests, RequiredRevisionID: l.document.RevisionId}); err != nil {
-					return result, err
-				}
-			}
-			result.Expressions++
-			result.Replacements += count
-			continue
-		}
-		actions, e := docssed.PlanMatches(l.segment, exp)
-		if e != nil {
-			return result, e
-		}
-		sort.Slice(actions, func(i, j int) bool { return actions[i].StartIndex > actions[j].StartIndex })
-		var requests []*api.Request
-		for _, action := range actions {
-			if action.Replacement.Image != nil || action.Replacement.Brace != nil || len(action.Replacement.BraceSpans) > 0 {
-				return result, invalid("structural replacement requires explicit native operations")
-			}
-			text := action.Replacement.Text
-			requests = append(requests, docsedit.BuildDeleteRequest(docsedit.Range{Start: action.StartIndex, End: action.EndIndex}, l.id))
-			if text != "" {
-				requests = append(requests, docsedit.BuildInsertRequest(text, action.StartIndex, l.id))
-			}
-			options := docsformat.Options{}
-			for _, format := range action.Replacement.Formats {
-				switch format {
-				case "bold":
-					options.Bold = true
-				case "italic":
-					options.Italic = true
-				case "underline":
-					options.Underline = true
-				case "strike", "strikethrough":
-					options.Strikethrough = true
-				case "code":
-					options.Code = true
-				default:
-					return result, invalid("unsupported replacement format; use explicit native formatting")
-				}
-			}
-			if options.Any() {
-				styles, e := docsformat.BuildRequests(options, action.StartIndex, action.StartIndex+int64(len(utf16.Encode([]rune(text)))), l.id)
-				if e != nil {
-					return result, e
-				}
-				requests = append(requests, styles...)
-			}
-		}
-		if len(requests) > 0 {
-			if _, e = s.Batch(ctx, a, BatchInput{MutationInput: in.MutationInput, DocumentID: in.DocumentID, Requests: requests, RequiredRevisionID: l.document.RevisionId}); e != nil {
-				return result, e
-			}
-		}
-		result.Expressions++
-		result.Replacements += len(actions)
-	}
-	return result, nil
-}
 func (s *Service) registerEditing(r *registry.Registry) error {
 	adds := []func() error{
 		func() error {
-			d := s.descriptor("docs.update", "", "write", "Insert or replace inline or staged text at an index, exact anchor or UTF-16 range, with revision protection.")
+			d := s.plannedDescriptor("docs.update", "", "write", "Insert or replace inline or staged text at an index, exact anchor or UTF-16 range, with revision protection.")
 			d.AcceptsUpload = true
 			return registry.Add(r, d, s.Update)
 		},
@@ -390,7 +256,9 @@ func (s *Service) registerEditing(r *registry.Registry) error {
 			return registry.Add(r, s.plannedDescriptor("docs.insert-horizontal-rule", "", "write", "Insert a paragraph border rule at an explicit index, anchor or body end."), s.InsertRule)
 		},
 		func() error {
-			return registry.Add(r, s.descriptor("docs.sed", "", "destructive", "Apply regex substitutions and addressed delete/insert/append commands with native indices and revision guards. Table, image and brace programs require explicit editing tools."), s.Sed)
+			d := s.descriptor("docs.sed", "", "destructive", "Apply native sed programs from inline expressions or an owned staged UTF-8 script with revision protection.")
+			d.AcceptsUpload = true
+			return registry.Add(r, d, s.Sed)
 		},
 	}
 	for _, add := range adds {

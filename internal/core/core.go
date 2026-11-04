@@ -3,6 +3,7 @@ package core
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"time"
 )
@@ -40,10 +41,11 @@ func AccessFrom(ctx context.Context) (Access, bool) {
 }
 
 type Error struct {
-	Code      string `json:"code"`
-	Message   string `json:"message"`
-	Retryable bool   `json:"retryable"`
-	Status    int    `json:"-"`
+	PartialResult json.RawMessage `json:"partial_result,omitempty"`
+	Code          string          `json:"code"`
+	Message       string          `json:"message"`
+	Retryable     bool            `json:"retryable"`
+	Status        int             `json:"-"`
 }
 
 func (e *Error) Error() string { return e.Message }

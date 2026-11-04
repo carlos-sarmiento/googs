@@ -20,6 +20,7 @@ import (
 
 type Service struct {
 	Accounts       accounts.Provider
+	Zoom           map[string]ZoomClient
 	Endpoint       string
 	PeopleEndpoint string
 	GroupsEndpoint string

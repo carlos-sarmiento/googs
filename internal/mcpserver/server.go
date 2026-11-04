@@ -156,7 +156,7 @@ func (s *Server) Init() error {
 						result, e = desc.Invoke(ctx, a, body)
 					}
 					if e != nil {
-						return toolError(e), nil
+						return s.operationError(a, desc, e), nil
 					}
 					encoded, e := json.Marshal(result)
 					if e != nil {
@@ -183,9 +183,39 @@ func providerResult(value any) *mcp.CallToolResult {
 	return result
 }
 func toolError(err error) *mcp.CallToolResult {
-	r := mcp.NewToolResultStructuredOnly(core.PublicError(err))
+	public := core.PublicError(err)
+	r := mcp.NewToolResultStructuredOnly(public)
+	if len(public.PartialResult) > 0 {
+		r = providerResult(public)
+	}
 	r.IsError = true
 	return r
+}
+
+// Partial receipts stay errors, carry the same untrusted-data annotations as
+// successful provider content, and use owned HTTP downloads when oversized.
+func (s *Server) operationError(a core.Access, desc registry.Descriptor, err error) *mcp.CallToolResult {
+	public := *core.PublicError(err)
+	if len(public.PartialResult) == 0 {
+		return toolError(&public)
+	}
+	encoded, encodeErr := json.Marshal(&public)
+	if encodeErr != nil {
+		public.PartialResult = nil
+		public.Message += "; partial receipt serialization failed"
+		return toolError(&public)
+	}
+	if int64(len(encoded)) > s.MaxResult {
+		meta, transferErr := s.Transfers.PrepareDownloadSized(a, desc.ID, desc.Product, "partial-result.json", "application/json", int64(len(encoded)), func(context.Context) (io.ReadCloser, error) { return io.NopCloser(bytes.NewReader(encoded)), nil })
+		if transferErr != nil {
+			public.PartialResult = nil
+			public.Message += "; partial receipt download is unavailable; repeat the identical request to retrieve its stored outcome without re-executing it"
+			return toolError(&public)
+		}
+		reference, _ := json.Marshal(map[string]any{"result_transfer": meta})
+		public.PartialResult = reference
+	}
+	return toolError(&public)
 }
 func writeJSON(w http.ResponseWriter, status int, value any) {
 	w.Header().Set("Content-Type", "application/json")

@@ -21,3 +21,16 @@ state:
 # provider_keys:
 #   maps: replace-with-maps-key
 #   youtube: replace-with-youtube-key
+# Optional existing tracking worker; indexed by a Google account alias above.
+# This config does not provision a worker or create an agent identity.
+# gmail_tracking:
+#   personal:
+#     worker_url: https://tracking.example.invalid
+#     key: replace-with-existing-base64-32-byte-key
+#     key_version: 0  # Existing legacy key: 0; versioned key: 1 through 255.
+# Optional Zoom server-to-server OAuth binding for Calendar conference controls.
+# calendar_zoom:
+#   personal:
+#     account_id: replace-with-zoom-account-id
+#     client_id: replace-with-zoom-client-id
+#     client_secret: replace-with-zoom-client-secret

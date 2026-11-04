@@ -58,19 +58,6 @@ func (s *Service) withStagedText(ctx context.Context, a core.Access, uploadID, o
 	return out, nil
 }
 
-func (s *Service) Update(ctx context.Context, a core.Access, in UpdateInput) (*api.BatchUpdateDocumentResponse, error) {
-	if e := in.Validate(); e != nil {
-		return nil, core.BeforeEffect(e)
-	}
-	if in.UploadID == "" {
-		return s.updateInline(ctx, a, in)
-	}
-	return s.withStagedText(ctx, a, in.UploadID, "docs.update", func(text string) (*api.BatchUpdateDocumentResponse, error) {
-		in.UploadID = ""
-		in.Text = text
-		return s.updateInline(ctx, a, in)
-	})
-}
 func (s *Service) Cell(ctx context.Context, a core.Access, in CellInput) (*api.BatchUpdateDocumentResponse, error) {
 	if e := in.Validate(); e != nil {
 		return nil, core.BeforeEffect(e)

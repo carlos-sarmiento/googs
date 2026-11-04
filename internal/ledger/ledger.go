@@ -82,7 +82,7 @@ func (s *Store) reserve(ctx context.Context, key, digest string) (json.RawMessag
 		if status == "succeeded" {
 			return json.RawMessage(result), tx.Commit()
 		}
-		if status == "failed_before_effect" {
+		if status == "failed_before_effect" || status == "outcome_unknown" && len(result) > 0 {
 			var failure struct {
 				Error  core.Error `json:"error"`
 				Status int        `json:"status"`
@@ -141,31 +141,48 @@ func (s *Store) Execute(ctx context.Context, a core.Access, op, id string, input
 	value, callErr := fn(ctx)
 	status := "outcome_unknown"
 	var result []byte
+	var failure *core.Error
 	var before *core.BeforeEffectError
-	if errors.As(callErr, &before) {
-		status = "failed_before_effect"
-		public := core.PublicError(before.Err)
-		result, _ = json.Marshal(struct {
-			Error  *core.Error `json:"error"`
-			Status int         `json:"status"`
-		}{public, public.Status})
-	}
 	if callErr == nil {
 		result, callErr = json.Marshal(value)
 		if callErr == nil {
 			status = "succeeded"
 		}
 	}
+	if callErr != nil {
+		public := *core.PublicError(callErr)
+		// Uncertain mutations never authorize an automatic retry, even if a
+		// provider classified the underlying HTTP error as retryable.
+		public.Retryable = false
+		if errors.As(callErr, &before) {
+			status = "failed_before_effect"
+		} else {
+			if public.Code != "partial_effect" && public.Code != "outcome_unknown" {
+				public.Code, public.Status = "outcome_unknown", 409
+				public.Message += "; mutation outcome requires reconciliation; do not repeat automatically"
+			}
+			if value != nil {
+				if partial, e := json.Marshal(value); e == nil && string(partial) != "null" {
+					public.PartialResult = partial
+				}
+			}
+		}
+		failure = &public
+		result, _ = json.Marshal(struct {
+			Error  *core.Error `json:"error"`
+			Status int         `json:"status"`
+		}{failure, failure.Status})
+	}
 	// Persist an outcome even when the caller disconnected. The database deadline
 	// is bounded independently; a failed persistence leaves pending fail-closed.
 	persist, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
 	defer cancel()
 	_, err = s.db.ExecContext(persist, "UPDATE mutations SET status=?,result=? WHERE key=?", status, result, key)
-	if err == nil && status == "failed_before_effect" {
-		return nil, core.PublicError(before.Err)
+	if err != nil {
+		return nil, core.E("outcome_unknown", 409, "mutation outcome could not be persisted; reconcile before retrying")
 	}
-	if err != nil || callErr != nil {
-		return nil, core.E("outcome_unknown", 409, "mutation outcome requires reconciliation; do not repeat automatically")
+	if failure != nil {
+		return nil, failure
 	}
 	return json.RawMessage(result), nil
 }

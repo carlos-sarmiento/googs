@@ -14,6 +14,10 @@ import (
 
 type EventFields struct {
 	ExtendedFields
+	WithZoom           bool                  `json:"with_zoom,omitempty"`
+	RegenerateZoom     bool                  `json:"regenerate_zoom,omitempty"`
+	RemoveZoom         bool                  `json:"remove_zoom,omitempty"`
+	IncludePasswords   bool                  `json:"include_passwords,omitempty"`
 	Event              *gcal.Event           `json:"event,omitempty"`
 	Summary            *string               `json:"summary,omitempty"`
 	Description        *string               `json:"description,omitempty"`
@@ -46,6 +50,15 @@ type EventFields struct {
 }
 
 func (in EventFields) Validate() error {
+	zoomChoices := 0
+	for _, selected := range []bool{in.WithZoom, in.RegenerateZoom, in.RemoveZoom} {
+		if selected {
+			zoomChoices++
+		}
+	}
+	if zoomChoices > 1 || zoomChoices > 0 && (in.WithMeet || in.RegenerateMeet) {
+		return invalid("Zoom and Meet conference changes are mutually exclusive")
+	}
 	if in.WithMeet && in.RegenerateMeet {
 		return invalid("with_meet conflicts with regenerate_meet")
 	}
@@ -94,6 +107,9 @@ type CreateInput struct {
 }
 
 func (in CreateInput) Validate() error {
+	if in.RegenerateZoom || in.RemoveZoom {
+		return invalid("create supports with_zoom only")
+	}
 	if in.AddAttendee != "" {
 		return invalid("create uses attendees, not add_attendee")
 	}
@@ -359,7 +375,7 @@ func fields(in EventFields, requestID string) (*gcal.Event, error) {
 	}
 	return event, nil
 }
-func (s *Service) Create(ctx context.Context, a core.Access, in CreateInput) (*gcal.Event, error) {
+func (s *Service) create(ctx context.Context, a core.Access, in CreateInput) (*gcal.Event, error) {
 	if e := in.Validate(); e != nil {
 		return nil, core.BeforeEffect(e)
 	}
@@ -383,7 +399,7 @@ func (s *Service) Create(ctx context.Context, a core.Access, in CreateInput) (*g
 	}
 	return c.Events.Insert(id, event).SendUpdates(in.SendUpdates).SupportsAttachments(true).ConferenceDataVersion(1).Context(ctx).Do()
 }
-func (s *Service) Update(ctx context.Context, a core.Access, in UpdateInput) (*gcal.Event, error) {
+func (s *Service) update(ctx context.Context, a core.Access, in UpdateInput) (*gcal.Event, error) {
 	if e := in.Validate(); e != nil {
 		return nil, core.BeforeEffect(e)
 	}

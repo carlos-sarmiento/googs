@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Complete qualification of all 409 native source paths, including Docs structural
+  sed/editing and Drive-backed images, Calendar Zoom controls and Gmail tracking.
+- Persist partial mutation receipts across restart without replaying provider
+  writes; expose oversized receipts through owned authenticated HTTP transfers.
+- Verify a 1 GiB provider-to-local transfer against size, SHA-256 and a 128 MiB
+  production memory-growth budget. Mutation-check the Photos download gate.
 - Fix clean-checkout builds by retaining the native parity command source under
   a filename outside the inherited coverage-artifact ignore pattern.
 - Expand native Docs with staged rich replacements, resumable comment cursors,

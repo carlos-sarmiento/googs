@@ -170,7 +170,7 @@ func TestCommentPaginationAndResolution(t *testing.T) {
 	}
 }
 func TestStructuralSedRejectedBeforeProvider(t *testing.T) {
-	op := SedInput{DocumentID: "doc", Expression: "y/a/b/"}
+	op := SedInput{DocumentID: "doc", Expression: "x/a/b/"}
 	if e := op.Validate(); e == nil {
 		t.Fatal("unsupported structural expression accepted")
 	}

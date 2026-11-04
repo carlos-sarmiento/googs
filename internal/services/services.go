@@ -23,6 +23,8 @@ import (
 type Options struct {
 	ProviderKeys   map[string]string
 	StateDirectory string
+	GmailTracking  map[string]gmail.TrackingConfig
+	CalendarZoom   map[string]calendar.ZoomConfig
 }
 
 func Register(r *registry.Registry, a accounts.Provider, t *transfers.Store, options ...Options) error {
@@ -30,11 +32,15 @@ func Register(r *registry.Registry, a accounts.Provider, t *transfers.Store, opt
 	if len(options) > 0 {
 		config = options[0]
 	}
-	gmailService := gmail.Service{Accounts: a, Transfers: t, StateDirectory: filepath.Join(config.StateDirectory, "gmail")}
+	gmailService := gmail.Service{Accounts: a, Transfers: t, StateDirectory: filepath.Join(config.StateDirectory, "gmail"), Tracking: config.GmailTracking}
 	if err := gmailService.Register(r); err != nil {
 		return err
 	}
-	calendarService := calendar.Service{Accounts: a, StateDirectory: filepath.Join(config.StateDirectory, "calendar"), PlacesAPIKey: config.ProviderKeys["maps"]}
+	zoomClients, err := calendar.NewZoomClients(config.CalendarZoom)
+	if err != nil {
+		return err
+	}
+	calendarService := calendar.Service{Accounts: a, StateDirectory: filepath.Join(config.StateDirectory, "calendar"), PlacesAPIKey: config.ProviderKeys["maps"], Zoom: zoomClients}
 	if err := calendarService.Register(r); err != nil {
 		return err
 	}
