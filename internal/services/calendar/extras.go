@@ -21,6 +21,7 @@ type SpecialInput struct {
 	CalendarID     string   `json:"calendar_id,omitempty"`
 	From           string   `json:"from"`
 	To             string   `json:"to"`
+	Timezone       string   `json:"timezone,omitempty"`
 	Summary        string   `json:"summary,omitempty"`
 	AllDay         bool     `json:"all_day,omitempty"`
 	AutoDecline    string   `json:"auto_decline,omitempty"`
@@ -39,7 +40,7 @@ func (in SpecialInput) Validate() error {
 	if in.ChatStatus != "" && in.ChatStatus != "available" && in.ChatStatus != "doNotDisturb" {
 		return invalid("chat_status must be available or doNotDisturb")
 	}
-	_, e := fields(EventFields{From: in.From, To: in.To, AllDay: in.AllDay}, in.RequestID)
+	_, e := fields(EventFields{From: in.From, To: in.To, AllDay: in.AllDay, Timezone: in.Timezone}, in.RequestID)
 	return e
 }
 func declineMode(mode string) (string, error) {
@@ -74,7 +75,7 @@ func (s *Service) FocusTime(ctx context.Context, a core.Access, in SpecialInput)
 		message = *in.DeclineMessage
 	}
 	event := &gcal.Event{EventType: "focusTime", Transparency: "opaque", FocusTimeProperties: &gcal.EventFocusTimeProperties{AutoDeclineMode: mode, DeclineMessage: message, ChatStatus: chat}}
-	return s.Create(ctx, a, CreateInput{MutationInput: in.MutationInput, CalendarID: in.CalendarID, EventFields: EventFields{Event: event, Summary: &summary, From: in.From, To: in.To, Recurrence: in.Recurrence}})
+	return s.Create(ctx, a, CreateInput{MutationInput: in.MutationInput, CalendarID: in.CalendarID, EventFields: EventFields{Event: event, Summary: &summary, From: in.From, To: in.To, Timezone: in.Timezone, Recurrence: in.Recurrence}})
 }
 func (s *Service) OutOfOffice(ctx context.Context, a core.Access, in SpecialInput) (*gcal.Event, error) {
 	if e := in.Validate(); e != nil {
@@ -93,7 +94,7 @@ func (s *Service) OutOfOffice(ctx context.Context, a core.Access, in SpecialInpu
 		message = *in.DeclineMessage
 	}
 	event := &gcal.Event{EventType: "outOfOffice", Transparency: "opaque", OutOfOfficeProperties: &gcal.EventOutOfOfficeProperties{AutoDeclineMode: mode, DeclineMessage: message}}
-	return s.Create(ctx, a, CreateInput{MutationInput: in.MutationInput, CalendarID: in.CalendarID, EventFields: EventFields{Event: event, Summary: &summary, From: in.From, To: in.To, AllDay: in.AllDay}})
+	return s.Create(ctx, a, CreateInput{MutationInput: in.MutationInput, CalendarID: in.CalendarID, EventFields: EventFields{Event: event, Summary: &summary, From: in.From, To: in.To, AllDay: in.AllDay, Timezone: in.Timezone}})
 }
 
 type WorkingLocationInput struct {

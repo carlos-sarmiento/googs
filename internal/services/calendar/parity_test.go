@@ -133,7 +133,7 @@ func TestCalendarContainerAndSubscriptionFields(t *testing.T) {
 
 func TestCalendarSpecialFieldsAndProviderRestrictions(t *testing.T) {
 	for _, tc := range []struct{ name, args, eventType, summary, props string }{
-		{"calendar_focus_time", `"summary":"Focus","auto_decline":"new","decline_message":"Busy","chat_status":"available","recurrence":["RRULE:FREQ=DAILY"]`, "focusTime", "Focus", `{"autoDeclineMode":"declineOnlyNewConflictingInvitations","declineMessage":"Busy","chatStatus":"available"}`},
+		{"calendar_focus_time", `"summary":"Focus","timezone":"America/Chicago","auto_decline":"new","decline_message":"Busy","chat_status":"available","recurrence":["RRULE:FREQ=DAILY"]`, "focusTime", "Focus", `{"autoDeclineMode":"declineOnlyNewConflictingInvitations","declineMessage":"Busy","chatStatus":"available"}`},
 		{"calendar_out_of_office", `"summary":"Away","auto_decline":"none","decline_message":"Away message"`, "outOfOffice", "Away", `{"autoDeclineMode":"declineNone","declineMessage":"Away message"}`},
 		{"calendar_out_of_office", `"auto_decline":"all"`, "outOfOffice", "Out of office", `{"autoDeclineMode":"declineAllConflictingInvitations","declineMessage":"I am out of office and will respond when I return."}`},
 	} {

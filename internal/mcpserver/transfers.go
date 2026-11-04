@@ -2,6 +2,7 @@ package mcpserver
 
 import (
 	"context"
+	"crypto/sha256"
 	"encoding/json"
 	"io"
 	"mime"
@@ -71,6 +72,14 @@ func RegisterTransfers(r *registry.Registry, store *transfers.Store) error {
 	})
 }
 func (s *Server) transfer(w http.ResponseWriter, r *http.Request) {
+	// Reject unsigned requests before inspecting transfer existence or lifecycle,
+	// and before reading a potentially large upload body. The authority still
+	// verifies the exact observed digest below; header presence is not trust.
+	tokens := r.Header.Values("Nebartva-Request")
+	if len(tokens) != 1 || tokens[0] == "" || len(tokens[0]) > 32768 || strings.TrimSpace(tokens[0]) != tokens[0] {
+		writeError(w, core.E("unauthenticated", 401, "Nebartva request attestation required"))
+		return
+	}
 	tail := strings.TrimPrefix(r.URL.Path, "/mcp/transfers/")
 	parts := strings.Split(tail, "/")
 	if len(parts) < 2 {
@@ -78,31 +87,36 @@ func (s *Server) transfer(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	id := parts[0]
-	subject, product, effect, e := s.Transfers.Requirement(id)
-	if e != nil {
-		writeError(w, e)
-		return
-	}
-	var account core.Account
-	for _, a := range s.Accounts {
-		if a.Subject == subject {
-			account = a
-			break
-		}
-	}
-	if account.Subject == "" {
-		writeError(w, core.E("not_found", 404, "transfer not found"))
-		return
-	}
-	cap := nebartva.ProductCapability(s.Profile, account, product, effect)
 	authorize := func(digest [32]byte) (core.Access, error) {
 		observed, e := nebartva.Observe(r, digest)
 		if e != nil {
 			return core.Access{}, e
 		}
-		decision, e := s.Authority.Check(r.Context(), r, observed, &cap)
+		// Routing metadata is internal. If it cannot be resolved, authenticate
+		// before exposing even a not-found result. Existing transfers require
+		// their account-bound product capability, including released records.
+		subject, product, effect, lookupErr := s.Transfers.Requirement(id)
+		var account core.Account
+		for _, candidate := range s.Accounts {
+			if candidate.Subject == subject {
+				account = candidate
+				break
+			}
+		}
+		var cap *nebartva.Capability
+		if lookupErr == nil && account.Subject != "" {
+			value := nebartva.ProductCapability(s.Profile, account, product, effect)
+			cap = &value
+		}
+		decision, e := s.Authority.Check(r.Context(), r, observed, cap)
 		if e != nil {
 			return core.Access{}, e
+		}
+		if lookupErr != nil {
+			return core.Access{}, lookupErr
+		}
+		if cap == nil {
+			return core.Access{}, core.E("not_found", 404, "transfer not found")
 		}
 		return core.Access{Principal: decision.Principal, Account: account, Profile: s.Profile, Capability: cap.Type, ExpiresAt: decision.ExpiresAt}, nil
 	}
@@ -145,17 +159,11 @@ func (s *Server) transfer(w http.ResponseWriter, r *http.Request) {
 		writeError(w, core.E("invalid_argument", 400, "this transfer request must have an empty body"))
 		return
 	}
-	observed, e := nebartva.ObserveBytes(r, nil)
+	a, e := authorize(sha256.Sum256(nil))
 	if e != nil {
 		writeError(w, e)
 		return
 	}
-	decision, e := s.Authority.Check(r.Context(), r, observed, &cap)
-	if e != nil {
-		writeError(w, e)
-		return
-	}
-	a := core.Access{Principal: decision.Principal, Account: account, Profile: s.Profile, Capability: cap.Type, ExpiresAt: decision.ExpiresAt}
 	if parts[1] == "complete" {
 		if r.URL.RawQuery != "" {
 			writeError(w, core.E("invalid_argument", 400, "completion query parameters are not supported"))

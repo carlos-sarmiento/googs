@@ -4,7 +4,9 @@ package sheets
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"io"
+	"net/http"
 	"strings"
 
 	"github.com/carlos-sarmiento/googs/internal/accounts"
@@ -402,6 +404,14 @@ func (s *Service) Update(ctx context.Context, a core.Access, in UpdateInput) (ou
 	started = true
 	out, err = c.Spreadsheets.Values.Update(in.SpreadsheetID, in.Range, &api.ValueRange{Values: v, MajorDimension: in.Dimension}).ValueInputOption(input).IncludeValuesInResponse(in.IncludeValuesInResponse).Context(ctx).Do()
 	if err != nil {
+		// Values.Update is the first provider write in this workflow. Its 400
+		// response rejects the range/values before updating any cells. Do not
+		// apply this classification to failures from postWrite below.
+		var rejected *gapi.Error
+		if errors.As(err, &rejected) && rejected.Code == http.StatusBadRequest {
+			started = false
+			return nil, core.BeforeEffect(invalid("values update rejected; check that the range, sheet and values are valid"))
+		}
 		return out, err
 	}
 	err = postWrite(ctx, c, in.SpreadsheetID, out.UpdatedRange, book, source, in.FailOnFormulaError)

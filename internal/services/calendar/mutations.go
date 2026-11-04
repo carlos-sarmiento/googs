@@ -132,6 +132,11 @@ func (in CreateInput) Validate() error {
 	if event.Start == nil || event.End == nil {
 		return invalid("event start and end are required")
 	}
+	// Google expands timed recurrence in a named time zone; an RFC3339 offset
+	// alone is insufficient. Validate before Create can provision a Zoom meeting.
+	if len(event.Recurrence) > 0 && (event.Start.DateTime != "" && event.Start.TimeZone == "" || event.End.DateTime != "" && event.End.TimeZone == "") {
+		return invalid("recurring timed events require timezone or both start_timezone and end_timezone")
+	}
 	return nil
 }
 

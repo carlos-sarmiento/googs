@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+## [2026.11.04.4] — 2026-11-04
+
+- Authenticate ordinary transfer requests before disclosing lifecycle state;
+  retain bounded upload spooling and exact-body attestation verification.
+- Validate recurring Calendar event time zones before provider writes and expose
+  a time-zone field for recurring focus time.
+- Reject stale Docs insert revisions before writing and classify definitive
+  first-write Docs/Sheets validation failures without losing replay safety.
+- Verify the narrow staged-image provider GET/HEAD capability contract; public
+  ingress now permits Google fetches while retaining mTLS on other routes.
+
 ## [2026.11.04.3] — 2026-11-04
 
 - Fix Gmail attachment downloads when provider attachment IDs change between

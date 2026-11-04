@@ -296,9 +296,44 @@ func (s *Store) Receive(ctx context.Context, id string, index *int64, body io.Re
 	case <-ctx.Done():
 		return Metadata{}, ctx.Err()
 	}
+	// Spool independently of the target record: an invalid attestation must not
+	// reveal its state or transiently mark another owner's upload receiving.
+	f, err := os.CreateTemp(s.dir, "ingest-*.part")
+	if err != nil {
+		return Metadata{}, err
+	}
+	part := f.Name()
+	defer os.Remove(part)
+	h := sha256.New()
+	limit := min(ChunkBytes, s.limits.MaxFile)
+	n, copyErr := io.Copy(io.MultiWriter(f, h), io.LimitReader(&contextReader{ctx, body}, limit+1))
+	syncErr := f.Sync()
+	closeErr := f.Close()
+	if copyErr != nil {
+		return Metadata{}, copyErr
+	}
+	if syncErr != nil {
+		return Metadata{}, syncErr
+	}
+	if closeErr != nil {
+		return Metadata{}, closeErr
+	}
+	if n > limit {
+		return Metadata{}, core.E("invalid_argument", 400, "upload body exceeds ingress byte limit")
+	}
+	var sum [32]byte
+	copy(sum[:], h.Sum(nil))
+	a, err := verify(sum)
+	if err != nil {
+		return Metadata{}, err
+	}
 	s.mu.Lock()
-	r, err := s.get(id)
-	if err != nil || r.Direction != "upload" || r.ExpiresAt <= s.now().Unix() {
+	r, err := s.owned(id, a)
+	if err != nil {
+		s.mu.Unlock()
+		return Metadata{}, err
+	}
+	if r.Direction != "upload" {
 		s.mu.Unlock()
 		return Metadata{}, notFound()
 	}
@@ -319,9 +354,23 @@ func (s *Store) Receive(ctx context.Context, id string, index *int64, body io.Re
 		s.mu.Unlock()
 		return Metadata{}, core.E("invalid_argument", 400, "use chunked upload for files over 64 MiB")
 	}
+	if n != max {
+		s.mu.Unlock()
+		return Metadata{}, core.E("invalid_argument", 400, "upload size mismatch")
+	}
 	if r.Status == "ready" {
 		s.mu.Unlock()
-		return s.replay(ctx, r, index, max, body, verify)
+		staged, err := os.Open(part)
+		if err != nil {
+			return Metadata{}, err
+		}
+		defer staged.Close()
+		return s.replay(ctx, r, index, max, staged, func(observed [32]byte) (core.Access, error) {
+			if observed != sum {
+				return core.Access{}, core.E("invalid_argument", 400, "upload digest changed")
+			}
+			return a, nil
+		})
 	}
 	r.Status = "receiving"
 	err = s.put(r)
@@ -329,8 +378,6 @@ func (s *Store) Receive(ctx context.Context, id string, index *int64, body io.Re
 	if err != nil {
 		return Metadata{}, err
 	}
-	part := s.path(id, ".part")
-	defer os.Remove(part)
 	rollback := func() {
 		s.mu.Lock()
 		defer s.mu.Unlock()
@@ -341,32 +388,6 @@ func (s *Store) Receive(ctx context.Context, id string, index *int64, body io.Re
 		}
 	}
 	defer rollback()
-	f, err := os.OpenFile(part, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
-	if err != nil {
-		return Metadata{}, err
-	}
-	h := sha256.New()
-	n, copyErr := io.Copy(io.MultiWriter(f, h), io.LimitReader(&contextReader{ctx, body}, max+1))
-	syncErr := f.Sync()
-	closeErr := f.Close()
-	if copyErr != nil {
-		return Metadata{}, copyErr
-	}
-	if syncErr != nil {
-		return Metadata{}, syncErr
-	}
-	if closeErr != nil {
-		return Metadata{}, closeErr
-	}
-	if n != max {
-		return Metadata{}, core.E("invalid_argument", 400, "upload size mismatch")
-	}
-	var sum [32]byte
-	copy(sum[:], h.Sum(nil))
-	a, err := verify(sum)
-	if err != nil {
-		return Metadata{}, err
-	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	current, err := s.owned(id, a)
@@ -788,6 +809,16 @@ func (s *Store) Sweep() error {
 	return nil
 }
 func (s *Store) recover() error {
+	spools, err := filepath.Glob(filepath.Join(s.dir, "ingest-*.part"))
+	if err != nil {
+		return err
+	}
+	for _, spool := range spools {
+		if err := os.Remove(spool); err != nil {
+			return err
+		}
+	}
+
 	if _, err := s.db.Exec("DELETE FROM provider_tokens"); err != nil {
 		return err
 	}

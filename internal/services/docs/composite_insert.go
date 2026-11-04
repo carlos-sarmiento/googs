@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"io"
+	"net/http"
 	"unicode/utf8"
 
 	"github.com/carlos-sarmiento/googs/internal/core"
@@ -11,6 +12,7 @@ import (
 	"github.com/carlos-sarmiento/googs/internal/docsmarkdown"
 	"github.com/carlos-sarmiento/googs/internal/registry"
 	api "google.golang.org/api/docs/v1"
+	"google.golang.org/api/googleapi"
 )
 
 type InsertPlacement struct {
@@ -416,6 +418,9 @@ func (s *Service) Insert(ctx context.Context, a core.Access, in InsertInput) (*P
 	if e != nil {
 		return nil, e
 	}
+	if in.RequiredRevisionID != "" && in.RequiredRevisionID != doc.RevisionId {
+		return nil, core.BeforeEffect(core.E("conflict", 409, "document has changed; read its current revision before editing"))
+	}
 	content, e := insertContent(tab, in.Segment)
 	if e != nil {
 		return nil, core.BeforeEffect(e)
@@ -454,7 +459,14 @@ func (s *Service) Insert(ctx context.Context, a core.Access, in InsertInput) (*P
 	if revision == "" {
 		revision = doc.RevisionId
 	}
-	return s.finishRequests(ctx, a, in.DocumentID, in.mutation(), requests, revision, in.PlanOnly)
+	out, e := s.finishRequests(ctx, a, in.DocumentID, in.mutation(), requests, revision, in.PlanOnly)
+	// This operation has only one atomic Docs batch and no earlier provider
+	// writes. Google validates the entire batch before applying any request.
+	var rejected *googleapi.Error
+	if errors.As(e, &rejected) && rejected.Code == http.StatusBadRequest {
+		return nil, core.BeforeEffect(invalid("document insert rejected; check the request and current revision"))
+	}
+	return out, e
 }
 
 func (s *Service) registerCompositeSegment(r *registry.Registry, id, kind string) error {

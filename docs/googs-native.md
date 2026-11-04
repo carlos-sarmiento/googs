@@ -41,7 +41,11 @@ The MCP endpoints are `/mcp`, `/mcp/read`, and
 existing gateway for those exact routes. `/healthz` and `/readyz` are public
 health reads. MCP and normal transfer requests require Nebartva request
 attestation. Temporary image-fetch capability URLs are the narrowly scoped
-exception needed for Google Docs/Slides to retrieve staged images.
+exception needed for Google Docs/Slides to retrieve staged images. The public
+edge must allow GET/HEAD on the exact `/mcp/transfers/provider/<64-hex-token>`
+path without client certificates or login redirects. The server verifies the
+short-lived token for one claimed image; all ordinary transfers still require
+Nebartva. Internal health checks alone do not verify Google can fetch the image.
 
 Every endpoint serves both MCP protocol eras: stateless 2026-07-28 requests,
 starting with `server/discover`, and the 2025-11-25 `initialize` handshake. Both
