@@ -26,6 +26,9 @@ func TestGrantCallbackExactSessionAccountPolicy(t *testing.T) {
 		{"agent grant", strings.Replace(valid, `"scope":"session"`, `"scope":"agent"`, 1), "Bearer " + token, 200, false},
 		{"unbounded TTL", strings.Replace(valid, `"ttl_seconds":300`, `"ttl_seconds":259201`, 1), "Bearer " + token, 200, false},
 		{"different product", strings.Replace(valid, "gog.photos.read", "gog.gmail.read", 1), "Bearer " + token, 200, false},
+		{"longest issuer agent ID", strings.Replace(valid, "relay.laptop", strings.Repeat("a", 63)+"."+strings.Repeat("b", 64), 1), "Bearer " + token, 200, true},
+		{"ordinary agent ID", strings.Replace(valid, "relay.laptop", "agent-1", 1), "Bearer " + token, 200, true},
+		{"overlong issuer agent ID", strings.Replace(valid, "relay.laptop", strings.Repeat("a", 64)+"."+strings.Repeat("b", 64), 1), "Bearer " + token, 200, false},
 		{"duplicate field", strings.Replace(valid, `"standing":false`, `"standing":true,"standing":false`, 1), "Bearer " + token, 200, false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {

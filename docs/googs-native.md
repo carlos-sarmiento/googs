@@ -43,6 +43,16 @@ health reads. MCP and normal transfer requests require Nebartva request
 attestation. Temporary image-fetch capability URLs are the narrowly scoped
 exception needed for Google Docs/Slides to retrieve staged images.
 
+Every endpoint serves both MCP protocol eras: stateless 2026-07-28 requests,
+starting with `server/discover`, and the 2025-11-25 `initialize` handshake. Both
+advertise the tools, resources and skills capabilities. Discovery and listing
+(`initialize`, `server/discover`, `ping`, `tools/list`, `prompts/list`,
+`resources/list`, `resources/templates/list` and `skills/list`) need only a
+verified Nebartva caller, such as the Ilekun gateway identity `relay.gateway`.
+Tool calls still need their account-bound product grant. The caller's identity
+is the `principal` in Nebartva's answer; the `Nebartva-Request` header, up to
+32 KiB, is forwarded to Nebartva unchanged.
+
 ## Download files
 
 1. Call the product download/export tool. It returns transfer metadata.

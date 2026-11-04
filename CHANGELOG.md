@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+## [2026.11.04.1] — 2026-11-04
+
+- Fix empty tool listings for Ilekun and other 2026-07-28 clients: the SDK now
+  answers `server/discover` with supported versions and capabilities, so clients
+  no longer conclude the server offers no tools. Both protocol eras advertise
+  the tools, resources and skills capabilities.
+- Answer `prompts/list` and `resources/templates/list` with empty lists, and add
+  `skills/get`, for any verified caller without a grant. Accept the 2026-07-28
+  request `_meta` on `resources/read` and cancellation.
+- Test the relay contract: relayed attestations pass through unchanged, issuer
+  agent IDs up to 128 characters are accepted, and a 32 KiB attestation fits the
+  64 KiB request head.
+
 ## [2026.11.04] — 2026-11-04
 
 - Migrate native server and transfer companion releases to calendar versioning:

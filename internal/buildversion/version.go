@@ -2,4 +2,4 @@
 // upstream operator commands. Native application releases use calendar versions.
 package buildversion
 
-const Version = "2026.11.04"
+const Version = "2026.11.04.1"

@@ -103,7 +103,9 @@ func (s *Server) Init() error {
 			if readOnly {
 				path += "/read"
 			}
-			server := sdk.NewMCPServer("googs", buildversion.Version, sdk.WithToolCapabilities(false), sdk.WithInputSchemaValidation(), sdk.WithPaginationLimit(100))
+			// The SDK answers initialize and server/discover, so both protocol eras
+			// learn the same capabilities. Resources and skills are served below.
+			server := sdk.NewMCPServer("googs", buildversion.Version, sdk.WithToolCapabilities(false), sdk.WithResourceCapabilities(false, false), sdk.WithExtensions(map[string]any{skillsExtension: map[string]any{}}), sdk.WithInputSchemaValidation(), sdk.WithPaginationLimit(100))
 			for _, d := range s.Registry.List() {
 				if readOnly && d.Effect != "read" || product != "" && d.Product != product && d.Product != "files" {
 					continue
@@ -308,11 +310,13 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	var account core.Account
 	var verifiedArguments json.RawMessage
 	switch request.Method {
-	case "initialize", "notifications/initialized", "ping", "tools/list", "resources/list", "skills/list", "server/discover":
+	// Discovery and listing need only a verified caller; calls keep their grants.
+	case "initialize", "notifications/initialized", "ping", "server/discover", "tools/list", "prompts/list", "resources/list", "resources/templates/list", "skills/list":
 	case "notifications/cancelled":
 		var p struct {
 			RequestID json.RawMessage `json:"requestId"`
 			Reason    string          `json:"reason,omitempty"`
+			Meta      json.RawMessage `json:"_meta,omitempty"`
 		}
 		if strictjson.Decode(request.Params, &p) != nil {
 			writeError(w, core.E("invalid_argument", 400, "invalid cancellation"))
@@ -323,9 +327,10 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			writeError(w, core.E("invalid_argument", 400, "invalid cancellation ID"))
 			return
 		}
-	case "resources/read":
+	case "resources/read", "skills/get":
 		var p struct {
-			URI string `json:"uri"`
+			URI  string          `json:"uri"`
+			Meta json.RawMessage `json:"_meta,omitempty"`
 		}
 		if strictjson.Decode(request.Params, &p) != nil || (p.URI != "skill://googs/SKILL.md" && p.URI != "skill://gog/SKILL.md") {
 			writeError(w, core.E("invalid_argument", 400, "unknown resource"))
@@ -470,17 +475,25 @@ Mutations require a UUID request_id. Reuse it only for identical requests.
 An outcome_unknown error means inspect the Google resource before trying again.
 `
 
+const skillsExtension = "io.modelcontextprotocol/skills"
+
+var skillEntry = map[string]any{"uri": "skill://googs/SKILL.md", "frontmatter": map[string]string{"name": "googs", "description": "Native Google operations and out-of-band file transfers"}}
+
 func (s *Server) extension(w http.ResponseWriter, r rpc) bool {
 	var result any
 	switch r.Method {
+	case "prompts/list":
+		result = map[string]any{"prompts": []any{}}
+	case "resources/templates/list":
+		result = map[string]any{"resourceTemplates": []any{}}
 	case "resources/list":
 		result = map[string]any{"resources": []any{map[string]any{"uri": "skill://googs/SKILL.md", "name": "googs", "mimeType": "text/markdown"}}}
 	case "resources/read":
 		result = map[string]any{"contents": []any{map[string]any{"uri": "skill://googs/SKILL.md", "mimeType": "text/markdown", "text": skill}}}
 	case "skills/list":
-		result = map[string]any{"resultType": "complete", "skills": []any{map[string]any{"uri": "skill://googs/SKILL.md", "frontmatter": map[string]string{"name": "googs", "description": "Native Google operations and out-of-band file transfers"}}}}
-	case "server/discover":
-		result = map[string]any{"name": "googs", "version": buildversion.Version, "mcp_endpoint": "/mcp", "read_endpoint": "/mcp/read"}
+		result = map[string]any{"resultType": "complete", "skills": []any{skillEntry}}
+	case "skills/get":
+		result = map[string]any{"resultType": "complete", "skill": skillEntry}
 	default:
 		return false
 	}

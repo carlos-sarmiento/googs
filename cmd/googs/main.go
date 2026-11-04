@@ -135,7 +135,7 @@ func serveConfig(cfg serverconfig.Config) error {
 		}
 		app.ServeHTTP(w, r)
 	})
-	server := &http.Server{Addr: cfg.Listen, Handler: handler, ReadHeaderTimeout: 10 * time.Second, IdleTimeout: 60 * time.Second, MaxHeaderBytes: 65536}
+	server := newHTTPServer(cfg.Listen, handler)
 	done := make(chan error, 1)
 	go func() { done <- server.ListenAndServe() }()
 	select {
@@ -152,4 +152,10 @@ func serveConfig(cfg serverconfig.Config) error {
 		}
 		return e
 	}
+}
+
+// newHTTPServer admits a 64 KiB request head, enough for a relayed
+// Nebartva-Request attestation of up to 32 KiB alongside ordinary headers.
+func newHTTPServer(addr string, handler http.Handler) *http.Server {
+	return &http.Server{Addr: addr, Handler: handler, ReadHeaderTimeout: 10 * time.Second, IdleTimeout: 60 * time.Second, MaxHeaderBytes: 64 << 10}
 }
