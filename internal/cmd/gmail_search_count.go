@@ -6,7 +6,7 @@ import (
 
 	"google.golang.org/api/gmail/v1"
 
-	"github.com/openclaw/gogcli/internal/ui"
+	"github.com/carlos-sarmiento/googs/internal/ui"
 )
 
 // One maximal page is enough to count all but the broadest result sets, and

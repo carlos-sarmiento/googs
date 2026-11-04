@@ -10,7 +10,7 @@ import (
 
 	"google.golang.org/api/docs/v1"
 
-	"github.com/openclaw/gogcli/internal/outfmt"
+	"github.com/carlos-sarmiento/googs/internal/outfmt"
 )
 
 func TestDocsTablesListNestedTabJSON(t *testing.T) {

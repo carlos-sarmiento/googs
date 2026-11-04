@@ -1,0 +1,23 @@
+# Illustrative placeholders only; keep real credentials outside the repository.
+listen: :8080
+public_url: https://googs.example.invalid
+profile: personal
+nebartva:
+  authority_url: https://nebartva.example.invalid
+  service_token: replace-with-service-token
+  callback_token: replace-with-a-secret-of-at-least-32-characters
+accounts:
+  personal:
+    client: default
+    selector: user@example.invalid
+    subject: 'replace-with-verified-google-subject'
+credentials:
+  directory: /config/google
+  backend: file
+  keyring_password: replace-with-existing-keyring-password
+state:
+  directory: /var/lib/googs
+# Optional provider API keys for Maps and public YouTube reads:
+# provider_keys:
+#   maps: replace-with-maps-key
+#   youtube: replace-with-youtube-key

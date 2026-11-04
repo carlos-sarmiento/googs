@@ -5,7 +5,7 @@ import (
 	"io"
 	"testing"
 
-	"github.com/openclaw/gogcli/internal/outfmt"
+	"github.com/carlos-sarmiento/googs/internal/outfmt"
 )
 
 func TestBestEffortWebURLExplicitTypeRejectsUnsupportedURLs(t *testing.T) {

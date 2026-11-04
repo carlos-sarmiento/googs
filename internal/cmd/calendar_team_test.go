@@ -13,8 +13,8 @@ import (
 	"google.golang.org/api/calendar/v3"
 	"google.golang.org/api/option"
 
-	"github.com/openclaw/gogcli/internal/outfmt"
-	"github.com/openclaw/gogcli/internal/ui"
+	"github.com/carlos-sarmiento/googs/internal/outfmt"
+	"github.com/carlos-sarmiento/googs/internal/ui"
 )
 
 func TestCalendarTeamRunFreeBusy(t *testing.T) {

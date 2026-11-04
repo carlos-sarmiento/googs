@@ -11,8 +11,8 @@ import (
 	"golang.org/x/oauth2"
 	"google.golang.org/api/sheets/v4"
 
-	"github.com/openclaw/gogcli/internal/authclient"
-	"github.com/openclaw/gogcli/internal/googleauth"
+	"github.com/carlos-sarmiento/googs/internal/authclient"
+	"github.com/carlos-sarmiento/googs/internal/googleauth"
 )
 
 func TestNewServicesWithStoredToken(t *testing.T) {

@@ -14,7 +14,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/openclaw/gogcli/internal/googleapi"
+	"github.com/carlos-sarmiento/googs/internal/googleapi"
 )
 
 func TestPhotosPickerCommandWorkflow(t *testing.T) {

@@ -15,7 +15,7 @@ import (
 
 	"google.golang.org/api/gmail/v1"
 
-	"github.com/openclaw/gogcli/internal/app"
+	"github.com/carlos-sarmiento/googs/internal/app"
 )
 
 func TestGmailFiltersCreate_Validation(t *testing.T) {

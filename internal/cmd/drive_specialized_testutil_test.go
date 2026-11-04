@@ -8,7 +8,7 @@ import (
 	"google.golang.org/api/driveactivity/v2"
 	"google.golang.org/api/drivelabels/v2"
 
-	"github.com/openclaw/gogcli/internal/app"
+	"github.com/carlos-sarmiento/googs/internal/app"
 )
 
 func fixedDriveActivityTestService(svc *driveactivity.Service) app.DriveActivityServiceFactory {

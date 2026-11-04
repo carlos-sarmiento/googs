@@ -10,7 +10,7 @@ import (
 
 	"golang.org/x/oauth2"
 
-	"github.com/openclaw/gogcli/internal/authclient"
+	"github.com/carlos-sarmiento/googs/internal/authclient"
 )
 
 var errCapturedADC = errors.New("captured ADC")

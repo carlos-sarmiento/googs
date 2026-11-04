@@ -14,7 +14,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/openclaw/gogcli/internal/app"
+	"github.com/carlos-sarmiento/googs/internal/app"
 )
 
 func TestPublicImageClientCannotUseProxyResolution(t *testing.T) {

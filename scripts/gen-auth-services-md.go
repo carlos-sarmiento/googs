@@ -5,7 +5,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/openclaw/gogcli/internal/googleauth"
+	"github.com/carlos-sarmiento/googs/internal/googleauth"
 )
 
 const (

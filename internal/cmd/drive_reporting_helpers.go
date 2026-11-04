@@ -4,7 +4,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/openclaw/gogcli/internal/drivereport"
+	"github.com/carlos-sarmiento/googs/internal/drivereport"
 )
 
 type driveDuSummary = drivereport.Summary

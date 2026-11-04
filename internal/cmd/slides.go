@@ -10,9 +10,9 @@ import (
 
 	"google.golang.org/api/drive/v3"
 
-	"github.com/openclaw/gogcli/internal/outfmt"
-	"github.com/openclaw/gogcli/internal/slidesmarkdown"
-	"github.com/openclaw/gogcli/internal/ui"
+	"github.com/carlos-sarmiento/googs/internal/outfmt"
+	"github.com/carlos-sarmiento/googs/internal/slidesmarkdown"
+	"github.com/carlos-sarmiento/googs/internal/ui"
 )
 
 type SlidesCmd struct {

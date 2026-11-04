@@ -4,10 +4,10 @@ import (
 	"context"
 	"os"
 
-	"github.com/openclaw/gogcli/internal/app"
-	"github.com/openclaw/gogcli/internal/config"
-	"github.com/openclaw/gogcli/internal/secrets"
-	"github.com/openclaw/gogcli/internal/zoom"
+	"github.com/carlos-sarmiento/googs/internal/app"
+	"github.com/carlos-sarmiento/googs/internal/config"
+	"github.com/carlos-sarmiento/googs/internal/secrets"
+	"github.com/carlos-sarmiento/googs/internal/zoom"
 )
 
 func commandZoomStore(ctx context.Context) (*zoom.Store, error) {

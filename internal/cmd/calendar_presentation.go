@@ -7,7 +7,7 @@ import (
 	"google.golang.org/api/calendar/v3"
 	"google.golang.org/api/people/v1"
 
-	"github.com/openclaw/gogcli/internal/outfmt"
+	"github.com/carlos-sarmiento/googs/internal/outfmt"
 )
 
 type calendarAliasRow struct {

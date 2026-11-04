@@ -6,8 +6,8 @@ import (
 
 	"google.golang.org/api/docs/v1"
 
-	"github.com/openclaw/gogcli/internal/docssed"
-	"github.com/openclaw/gogcli/internal/ui"
+	"github.com/carlos-sarmiento/googs/internal/docssed"
+	"github.com/carlos-sarmiento/googs/internal/ui"
 )
 
 func (c *DocsSedCmd) doPositionalInsert(ctx context.Context, docsSvc *docs.Service, u *ui.UI, id string, idx int64, replacement string) error {

@@ -1,0 +1,54 @@
+package serverconfig
+
+import (
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+const validConfig = `public_url: https://gog.example
+profile: home
+nebartva:
+  authority_url: https://nebartva.example
+  service_token: synthetic
+  callback_token: synthetic-callback-token-32-characters
+accounts:
+  personal:
+    subject: "123"
+    selector: synthetic@example.invalid
+credentials:
+  directory: /config/google
+  keyring_password: synthetic
+`
+
+func TestStrictConfiguration(t *testing.T) {
+	for _, tc := range []struct {
+		name, data string
+		valid      bool
+	}{
+		{"valid", validConfig, true},
+		{"unknown field", validConfig + "unknown_setting: true\n", false},
+		{"multiple documents", validConfig + "---\n{}\n", false},
+		{"duplicate field", validConfig + "profile: different\n", false},
+		{"unsafe public URL", strings.Replace(validConfig, "https://gog.example", "http://gog.example", 1), false},
+		{"path in origin", strings.Replace(validConfig, "https://gog.example", "https://gog.example/path", 1), false},
+		{"relative state", validConfig + "state:\n  directory: relative\n", false},
+		{"overlarge", validConfig + strings.Repeat("# padding\n", 120000), false},
+		{"unsafe limits", validConfig + "operations:\n  max_concurrency: -1\n", false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			path := filepath.Join(t.TempDir(), "config.yaml")
+			if err := os.WriteFile(path, []byte(tc.data), 0600); err != nil {
+				t.Fatal(err)
+			}
+			c, err := Load(path)
+			if (err == nil) != tc.valid {
+				t.Fatalf("valid=%v err=%v", tc.valid, err)
+			}
+			if tc.valid && c.Transfers.MaxFileBytes != 2<<30 {
+				t.Fatal("defaults lost")
+			}
+		})
+	}
+}

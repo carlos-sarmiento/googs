@@ -3,8 +3,8 @@ package main
 import (
 	"os"
 
-	"github.com/openclaw/gogcli/internal/cmd"
-	_ "github.com/openclaw/gogcli/internal/tzembed" // Embed IANA timezone database for Windows support
+	"github.com/carlos-sarmiento/googs/internal/cmd"
+	_ "github.com/carlos-sarmiento/googs/internal/tzembed" // Embed IANA timezone database for Windows support
 )
 
 func main() {

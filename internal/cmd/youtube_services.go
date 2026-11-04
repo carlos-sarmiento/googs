@@ -5,8 +5,8 @@ import (
 
 	youtube "google.golang.org/api/youtube/v3"
 
-	"github.com/openclaw/gogcli/internal/config"
-	"github.com/openclaw/gogcli/internal/googleapi"
+	"github.com/carlos-sarmiento/googs/internal/config"
+	"github.com/carlos-sarmiento/googs/internal/googleapi"
 )
 
 func getYouTubeAPIKey(ctx context.Context) (string, error) {

@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/openclaw/gogcli/internal/docsbatch"
+	"github.com/carlos-sarmiento/googs/internal/docsbatch"
 )
 
 func batchSubmissionAllowed(flags *RootFlags, profile bakedSafetyProfile) bool {

@@ -8,7 +8,7 @@ import (
 	"google.golang.org/api/keep/v1"
 	"google.golang.org/api/option"
 
-	"github.com/openclaw/gogcli/internal/googleauth"
+	"github.com/carlos-sarmiento/googs/internal/googleauth"
 )
 
 func NewKeep(ctx context.Context, email string) (*keep.Service, error) {

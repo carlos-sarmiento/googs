@@ -11,10 +11,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/openclaw/gogcli/internal/app"
-	"github.com/openclaw/gogcli/internal/config"
-	"github.com/openclaw/gogcli/internal/secrets"
-	"github.com/openclaw/gogcli/internal/tracking"
+	"github.com/carlos-sarmiento/googs/internal/app"
+	"github.com/carlos-sarmiento/googs/internal/config"
+	"github.com/carlos-sarmiento/googs/internal/secrets"
+	"github.com/carlos-sarmiento/googs/internal/tracking"
 )
 
 var errUnexpectedTrackingSecretStoreOpen = errors.New("unexpected tracking secret store open")

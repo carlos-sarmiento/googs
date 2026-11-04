@@ -9,7 +9,7 @@ import (
 
 	admin "google.golang.org/api/admin/directory/v1"
 
-	"github.com/openclaw/gogcli/internal/app"
+	"github.com/carlos-sarmiento/googs/internal/app"
 )
 
 func newAdminTestService(t *testing.T, handler http.Handler) *admin.Service {

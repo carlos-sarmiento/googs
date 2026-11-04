@@ -7,7 +7,7 @@ import (
 
 	"google.golang.org/api/sheets/v4"
 
-	"github.com/openclaw/gogcli/internal/sheetsdimension"
+	"github.com/carlos-sarmiento/googs/internal/sheetsdimension"
 )
 
 type SheetsResizeColumnsCmd struct {

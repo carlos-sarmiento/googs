@@ -7,7 +7,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/openclaw/gogcli/internal/safetyprofile"
+	"github.com/carlos-sarmiento/googs/internal/safetyprofile"
 )
 
 const usage = `Usage: bake-safety-profile <profile.yaml> <output.go>` + "\n"

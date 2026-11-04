@@ -2,7 +2,9 @@ package cmd
 
 import (
 	"context"
+	"crypto/sha256"
 	"encoding/base64"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"os"
@@ -13,9 +15,9 @@ import (
 
 	"google.golang.org/api/gmail/v1"
 
-	"github.com/openclaw/gogcli/internal/config"
-	"github.com/openclaw/gogcli/internal/outfmt"
-	"github.com/openclaw/gogcli/internal/ui"
+	"github.com/carlos-sarmiento/googs/internal/config"
+	"github.com/carlos-sarmiento/googs/internal/outfmt"
+	"github.com/carlos-sarmiento/googs/internal/ui"
 )
 
 type GmailAttachmentCmd struct {
@@ -26,6 +28,7 @@ type GmailAttachmentCmd struct {
 	Name                    string         `name:"name" help:"Filename (used when --out is empty or points to a directory)"`
 	Inline                  bool           `name:"inline" help:"Also return the attachment content base64-encoded (contentBase64) in the response; attachments over the inline size limit fall back to the file path with an explanatory reason"`
 	InlineMaxBytes          int            `name:"inline-max-bytes" default:"3145728" help:"Maximum attachment size --inline embeds (bytes)" env:"GOG_GMAIL_INLINE_MAX_BYTES"`
+	InlineOnly              bool           `name:"inline-only" help:"Return the attachment bytes base64-encoded (contentBase64) with their sha256 without writing any file; fails with truncated=true when the attachment exceeds --inline-max-bytes"`
 }
 
 const defaultGmailAttachmentFilename = "attachment.bin"
@@ -91,6 +94,12 @@ func (c *GmailAttachmentCmd) Run(ctx context.Context, flags *RootFlags) error {
 		if attachmentIndex < 0 {
 			return usagef("attachment index must be >= 0, got %d", attachmentIndex)
 		}
+	}
+	if c.InlineOnly {
+		if strings.TrimSpace(c.Output.Path) != "" || c.Inline {
+			return usage("--inline-only cannot be combined with --out or --inline")
+		}
+		return c.runInlineOnly(ctx, flags, u, messageID, attachmentID, attachmentIndex)
 	}
 	defaultDir := ""
 	if strings.TrimSpace(c.Output.Path) == "" {
@@ -378,4 +387,97 @@ func writeFileAtomic(outPath string, data []byte) error {
 		return err
 	}
 	return os.Rename(tmp, outPath)
+}
+
+// runInlineOnly fetches one attachment into memory and prints its complete
+// bytes as contentBase64 plus a sha256 digest, writing nothing to disk. An
+// attachment larger than --inline-max-bytes is never partially returned: the
+// result carries truncated=true with size metadata and the command fails.
+func (c *GmailAttachmentCmd) runInlineOnly(ctx context.Context, flags *RootFlags, u *ui.UI, messageID, attachmentID string, attachmentIndex int) error {
+	plan := map[string]any{
+		"message_id":       messageID,
+		"inline_only":      true,
+		"inline_max_bytes": c.InlineMaxBytes,
+	}
+	if c.UseIndexedAttachmentIDs {
+		plan["attachment_index"] = attachmentIndex
+	} else {
+		plan["attachment_id"] = attachmentID
+	}
+	if dryRunErr := dryRunExit(ctx, flags, "gmail.attachment.download", plan); dryRunErr != nil {
+		return dryRunErr
+	}
+	account, err := requireAccount(flags)
+	if err != nil {
+		return err
+	}
+	svc, err := gmailService(ctx, account)
+	if err != nil {
+		return err
+	}
+	var info *attachmentInfo
+	if c.UseIndexedAttachmentIDs {
+		att, lookupErr := attachmentByIndex(ctx, svc, messageID, attachmentIndex)
+		if lookupErr != nil {
+			return lookupErr
+		}
+		attachmentID = att.AttachmentID
+		info = &att
+	} else {
+		info = lookupAttachmentPartInfo(ctx, svc, messageID, attachmentID, true)
+	}
+	payload := map[string]any{}
+	if info != nil {
+		if info.Filename != "" {
+			payload["filename"] = info.Filename
+		}
+		if info.MimeType != "" {
+			payload["mimeType"] = info.MimeType
+		}
+		if info.Size > 0 {
+			payload["reportedBytes"] = info.Size
+		}
+	}
+	limit := int64(c.InlineMaxBytes)
+	if info != nil && info.Size > limit {
+		return c.inlineOnlyOversize(ctx, u, payload, info.Size, limit)
+	}
+	data, err := fetchAttachmentBytes(ctx, svc, messageID, attachmentID)
+	if err != nil {
+		return err
+	}
+	if int64(len(data)) > limit {
+		return c.inlineOnlyOversize(ctx, u, payload, int64(len(data)), limit)
+	}
+	sum := sha256.Sum256(data)
+	payload["bytes"] = len(data)
+	payload["sha256"] = hex.EncodeToString(sum[:])
+	payload["contentBase64"] = base64.StdEncoding.EncodeToString(data)
+	if outfmt.IsJSON(ctx) {
+		return outfmt.WriteJSON(ctx, stdoutWriter(ctx), payload)
+	}
+	for _, key := range []string{"bytes", "sha256", "filename", "mimeType", "contentBase64"} {
+		if v, ok := payload[key]; ok {
+			u.Out().Linef("%s\t%s", key, tsvSafeValue(v))
+		}
+	}
+	return nil
+}
+
+func (c *GmailAttachmentCmd) inlineOnlyOversize(ctx context.Context, u *ui.UI, payload map[string]any, size, limit int64) error {
+	reason := fmt.Sprintf("attachment size %d bytes exceeds the inline limit of %d bytes; no content was returned (use gog-remote gmail attachment --out <local path> for large files)", size, limit)
+	payload["truncated"] = true
+	payload["bytes"] = size
+	payload["inlineMaxBytes"] = limit
+	payload["reason"] = reason
+	if outfmt.IsJSON(ctx) {
+		if err := outfmt.WriteJSON(ctx, stdoutWriter(ctx), payload); err != nil {
+			return err
+		}
+	} else {
+		u.Out().Linef("truncated\ttrue")
+		u.Out().Linef("bytes\t%d", size)
+		u.Out().Linef("inlineMaxBytes\t%d", limit)
+	}
+	return &ExitError{Code: 1, Err: errors.New(reason)}
 }

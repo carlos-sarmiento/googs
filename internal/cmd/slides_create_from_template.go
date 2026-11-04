@@ -11,9 +11,9 @@ import (
 	"google.golang.org/api/drive/v3"
 	"google.golang.org/api/slides/v1"
 
-	"github.com/openclaw/gogcli/internal/errfmt"
-	"github.com/openclaw/gogcli/internal/outfmt"
-	"github.com/openclaw/gogcli/internal/ui"
+	"github.com/carlos-sarmiento/googs/internal/errfmt"
+	"github.com/carlos-sarmiento/googs/internal/outfmt"
+	"github.com/carlos-sarmiento/googs/internal/ui"
 )
 
 type SlidesCreateFromTemplateCmd struct {

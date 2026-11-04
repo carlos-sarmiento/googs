@@ -8,8 +8,8 @@ import (
 	"github.com/alecthomas/kong"
 	"google.golang.org/api/sheets/v4"
 
-	"github.com/openclaw/gogcli/internal/outfmt"
-	"github.com/openclaw/gogcli/internal/ui"
+	"github.com/carlos-sarmiento/googs/internal/outfmt"
+	"github.com/carlos-sarmiento/googs/internal/ui"
 )
 
 type SheetsDataSourceAddCmd struct {

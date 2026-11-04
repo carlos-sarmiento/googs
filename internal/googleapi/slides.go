@@ -5,7 +5,7 @@ import (
 
 	"google.golang.org/api/slides/v1"
 
-	"github.com/openclaw/gogcli/internal/googleauth"
+	"github.com/carlos-sarmiento/googs/internal/googleauth"
 )
 
 func NewSlides(ctx context.Context, email string) (*slides.Service, error) {

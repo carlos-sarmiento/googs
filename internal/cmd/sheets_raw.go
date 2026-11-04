@@ -7,7 +7,7 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/openclaw/gogcli/internal/ui"
+	"github.com/carlos-sarmiento/googs/internal/ui"
 )
 
 var sheetsRawBaseURL = "https://sheets.googleapis.com/v4"

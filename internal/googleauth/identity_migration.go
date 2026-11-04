@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/openclaw/gogcli/internal/secrets"
+	"github.com/carlos-sarmiento/googs/internal/secrets"
 )
 
 type EmailReferenceUpdater func(oldEmail, newEmail string) error

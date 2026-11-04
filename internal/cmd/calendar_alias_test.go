@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/openclaw/gogcli/internal/app"
-	"github.com/openclaw/gogcli/internal/config"
+	"github.com/carlos-sarmiento/googs/internal/app"
+	"github.com/carlos-sarmiento/googs/internal/config"
 )
 
 func TestCalendarAliasSetListUnset_JSON(t *testing.T) {

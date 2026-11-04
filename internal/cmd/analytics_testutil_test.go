@@ -9,7 +9,7 @@ import (
 	analyticsadminapi "google.golang.org/api/analyticsadmin/v1beta"
 	analyticsdataapi "google.golang.org/api/analyticsdata/v1beta"
 
-	"github.com/openclaw/gogcli/internal/app"
+	"github.com/carlos-sarmiento/googs/internal/app"
 )
 
 func newAnalyticsAdminTestService(t *testing.T, handler http.Handler) *analyticsadminapi.Service {

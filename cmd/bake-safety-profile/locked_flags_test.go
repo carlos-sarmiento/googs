@@ -7,7 +7,7 @@ import (
 	"go/token"
 	"testing"
 
-	"github.com/openclaw/gogcli/internal/safetyprofile"
+	"github.com/carlos-sarmiento/googs/internal/safetyprofile"
 )
 
 func TestGenerateLockedFlagsEmitsHashedLookup(t *testing.T) {

@@ -5,9 +5,9 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/openclaw/gogcli/internal/app"
-	"github.com/openclaw/gogcli/internal/config"
-	"github.com/openclaw/gogcli/internal/tracking"
+	"github.com/carlos-sarmiento/googs/internal/app"
+	"github.com/carlos-sarmiento/googs/internal/config"
+	"github.com/carlos-sarmiento/googs/internal/tracking"
 )
 
 var errTrackingSecretStoreRequired = errors.New("tracking secret store is required")

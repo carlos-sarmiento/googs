@@ -8,7 +8,7 @@ import (
 
 	"google.golang.org/api/docs/v1"
 
-	"github.com/openclaw/gogcli/internal/docsformat"
+	"github.com/carlos-sarmiento/googs/internal/docsformat"
 )
 
 type ValidationError string

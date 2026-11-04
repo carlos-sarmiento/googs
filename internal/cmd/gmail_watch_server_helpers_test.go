@@ -18,7 +18,7 @@ import (
 	"google.golang.org/api/googleapi"
 	"google.golang.org/api/idtoken"
 
-	"github.com/openclaw/gogcli/internal/gmailwatch"
+	"github.com/carlos-sarmiento/googs/internal/gmailwatch"
 )
 
 func TestParsePubSubPush(t *testing.T) {

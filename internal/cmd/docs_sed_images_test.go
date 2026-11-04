@@ -3,7 +3,7 @@ package cmd
 import (
 	"testing"
 
-	"github.com/openclaw/gogcli/internal/docssed"
+	"github.com/carlos-sarmiento/googs/internal/docssed"
 )
 
 func TestParseImageSyntax(t *testing.T) {

@@ -5,7 +5,7 @@ import (
 
 	"google.golang.org/api/driveactivity/v2"
 
-	"github.com/openclaw/gogcli/internal/googleauth"
+	"github.com/carlos-sarmiento/googs/internal/googleauth"
 )
 
 func NewDriveActivity(ctx context.Context, email string) (*driveactivity.Service, error) {

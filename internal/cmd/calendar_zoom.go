@@ -11,9 +11,9 @@ import (
 
 	"google.golang.org/api/calendar/v3"
 
-	"github.com/openclaw/gogcli/internal/app"
-	"github.com/openclaw/gogcli/internal/ui"
-	"github.com/openclaw/gogcli/internal/zoom"
+	"github.com/carlos-sarmiento/googs/internal/app"
+	"github.com/carlos-sarmiento/googs/internal/ui"
+	"github.com/carlos-sarmiento/googs/internal/zoom"
 )
 
 const conferenceProviderOther = "other"

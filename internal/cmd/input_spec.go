@@ -6,7 +6,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/openclaw/gogcli/internal/config"
+	"github.com/carlos-sarmiento/googs/internal/config"
 )
 
 // resolveInlineOrFileBytes supports agent-friendly inputs for flags that otherwise

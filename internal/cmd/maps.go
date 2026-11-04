@@ -7,10 +7,11 @@ import (
 	"os"
 	"strconv"
 	"strings"
+	"time"
 
-	"github.com/openclaw/gogcli/internal/googleapi"
-	"github.com/openclaw/gogcli/internal/outfmt"
-	"github.com/openclaw/gogcli/internal/ui"
+	"github.com/carlos-sarmiento/googs/internal/googleapi"
+	"github.com/carlos-sarmiento/googs/internal/outfmt"
+	"github.com/carlos-sarmiento/googs/internal/ui"
 )
 
 type MapsCmd struct {
@@ -24,6 +25,7 @@ type MapsCmd struct {
 type MapsPlacesCmd struct {
 	Search  MapsPlacesSearchCmd  `cmd:"" name:"search" aliases:"find" help:"Search Places by text"`
 	Details MapsPlacesDetailsCmd `cmd:"" name:"details" aliases:"get,info,show" help:"Get Place details"`
+	Nearby  MapsPlacesNearbyCmd  `cmd:"" name:"nearby" help:"Search Places within a radius of a coordinate"`
 }
 
 type MapsDirectionsCmd struct {
@@ -42,7 +44,7 @@ func (c *MapsDirectionsCmd) Run(ctx context.Context, flags *RootFlags) error {
 	if err != nil {
 		return err
 	}
-	client, err := newMapsClient(ctx)
+	client, err := newRoutesClient(ctx)
 	if err != nil {
 		return err
 	}
@@ -154,6 +156,12 @@ type MapsPlacesSearchCmd struct {
 	Query    []string `arg:"" name:"query" help:"Text search query"`
 	Language string   `name:"language" help:"BCP-47 language code"`
 	Region   string   `name:"region" help:"CLDR region code"`
+	Limit    int      `name:"limit" aliases:"max" help:"Maximum results (1-20)" default:"5"`
+	Lat      *float64 `name:"lat" help:"Latitude to bias results toward (requires --lng and --radius)"`
+	Lng      *float64 `name:"lng" help:"Longitude to bias results toward (requires --lat and --radius)"`
+	Radius   float64  `name:"radius" help:"Bias radius in meters, at most 50000"`
+	Type     string   `name:"type" help:"Restrict to one Google place type, e.g. restaurant"`
+	OpenNow  bool     `name:"open-now" help:"Return only places open now"`
 }
 
 func (c *MapsPlacesSearchCmd) Run(ctx context.Context, flags *RootFlags) error {
@@ -161,25 +169,105 @@ func (c *MapsPlacesSearchCmd) Run(ctx context.Context, flags *RootFlags) error {
 	if query == "" {
 		return usage("missing query")
 	}
+	opts := googleapi.PlacesSearchOptions{
+		PlacesLookupOptions: googleapi.PlacesLookupOptions{
+			LanguageCode: strings.TrimSpace(c.Language),
+			RegionCode:   strings.TrimSpace(c.Region),
+		},
+		Limit:        c.Limit,
+		IncludedType: strings.TrimSpace(c.Type),
+		OpenNow:      c.OpenNow,
+	}
+	if opts.Limit == 0 {
+		opts.Limit = 5
+	}
+	if opts.Limit < 1 || opts.Limit > googleapi.PlacesMaxResults {
+		return usage("--limit must be 1 through 20")
+	}
+	if c.Lat != nil || c.Lng != nil || c.Radius != 0 {
+		if c.Lat == nil || c.Lng == nil || c.Radius == 0 {
+			return usage("--lat, --lng, and --radius must be used together")
+		}
+		bias := googleapi.PlaceCircle{Latitude: *c.Lat, Longitude: *c.Lng, RadiusM: c.Radius}
+		if err := googleapi.ValidatePlaceCircle(bias); err != nil {
+			return usage(err.Error())
+		}
+		opts.Bias = &bias
+	}
+	if opts.IncludedType != "" {
+		if err := googleapi.ValidatePlaceType(opts.IncludedType); err != nil {
+			return usage(err.Error())
+		}
+	}
 	client, err := newMapsPlacesClient(ctx)
 	if err != nil {
 		return err
 	}
-	opts := googleapi.PlacesLookupOptions{
-		LanguageCode: strings.TrimSpace(c.Language),
-		RegionCode:   strings.TrimSpace(c.Region),
-	}
-	place, err := client.TextSearch(ctx, query, opts)
+	places, err := client.SearchPlaces(ctx, query, opts, time.Now())
 	if err != nil {
 		return err
 	}
-	return writeMapsPlace(ctx, place)
+	return writeMapsPlaces(ctx, places)
+}
+
+type MapsPlacesNearbyCmd struct {
+	Lat      float64  `name:"lat" help:"Center latitude" required:""`
+	Lng      float64  `name:"lng" help:"Center longitude" required:""`
+	Radius   float64  `name:"radius" help:"Search radius in meters, at most 50000" required:""`
+	Type     []string `name:"type" sep:"," help:"Google place types to include, e.g. restaurant (repeatable or comma-separated)"`
+	Limit    int      `name:"limit" aliases:"max" help:"Maximum results (1-20)" default:"10"`
+	Rank     string   `name:"rank" help:"Ranking: popularity or distance" enum:"popularity,distance" default:"popularity"`
+	Language string   `name:"language" help:"BCP-47 language code"`
+	Region   string   `name:"region" help:"CLDR region code"`
+}
+
+func (c *MapsPlacesNearbyCmd) Run(ctx context.Context, flags *RootFlags) error {
+	if c.Limit == 0 {
+		c.Limit = 10
+	}
+	center := googleapi.PlaceCircle{Latitude: c.Lat, Longitude: c.Lng, RadiusM: c.Radius}
+	if err := googleapi.ValidatePlaceCircle(center); err != nil {
+		return usage(err.Error())
+	}
+	if c.Limit < 1 || c.Limit > googleapi.PlacesMaxResults {
+		return usage("--limit must be 1 through 20")
+	}
+	types := make([]string, 0, len(c.Type))
+	for _, raw := range c.Type {
+		t := strings.TrimSpace(raw)
+		if t == "" {
+			continue
+		}
+		if err := googleapi.ValidatePlaceType(t); err != nil {
+			return usage(err.Error())
+		}
+		types = append(types, t)
+	}
+	client, err := newMapsPlacesClient(ctx)
+	if err != nil {
+		return err
+	}
+	places, err := client.NearbyPlaces(ctx, googleapi.PlacesNearbyOptions{
+		PlacesLookupOptions: googleapi.PlacesLookupOptions{
+			LanguageCode: strings.TrimSpace(c.Language),
+			RegionCode:   strings.TrimSpace(c.Region),
+		},
+		Center:        center,
+		IncludedTypes: types,
+		Limit:         c.Limit,
+		Rank:          c.Rank,
+	}, time.Now())
+	if err != nil {
+		return err
+	}
+	return writeMapsPlaces(ctx, places)
 }
 
 type MapsPlacesDetailsCmd struct {
 	PlaceID  string `arg:"" name:"placeId" help:"Place ID (places/{id} accepted)"`
 	Language string `name:"language" help:"BCP-47 language code"`
 	Region   string `name:"region" help:"CLDR region code"`
+	Reviews  bool   `name:"reviews" help:"Include up to five Google reviews"`
 }
 
 func (c *MapsPlacesDetailsCmd) Run(ctx context.Context, flags *RootFlags) error {
@@ -191,15 +279,17 @@ func (c *MapsPlacesDetailsCmd) Run(ctx context.Context, flags *RootFlags) error 
 	if err != nil {
 		return err
 	}
-	opts := googleapi.PlacesLookupOptions{
-		LanguageCode: strings.TrimSpace(c.Language),
-		RegionCode:   strings.TrimSpace(c.Region),
-	}
-	place, err := client.Details(ctx, placeID, opts)
+	place, err := client.PlaceDetails(ctx, placeID, googleapi.PlaceDetailOptions{
+		PlacesLookupOptions: googleapi.PlacesLookupOptions{
+			LanguageCode: strings.TrimSpace(c.Language),
+			RegionCode:   strings.TrimSpace(c.Region),
+		},
+		IncludeReviews: c.Reviews,
+	}, time.Now())
 	if err != nil {
 		return err
 	}
-	return writeMapsPlace(ctx, place)
+	return writeMapsPlaceResult(ctx, place)
 }
 
 func newMapsPlacesClient(ctx context.Context) (*googleapi.PlacesClient, error) {
@@ -208,6 +298,16 @@ func newMapsPlacesClient(ctx context.Context) (*googleapi.PlacesClient, error) {
 		return nil, err
 	}
 	return googleapi.NewPlacesClient(apiKey, googleapi.WithPlacesBaseURL(os.Getenv("GOG_PLACES_BASE_URL"))), nil
+}
+
+// newRoutesClient serves directions through the Routes API; the legacy
+// Directions API is refused for keys restricted to current Maps APIs.
+func newRoutesClient(ctx context.Context) (*googleapi.RoutesClient, error) {
+	apiKey, err := placesAPIKey(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return googleapi.NewRoutesClient(apiKey, googleapi.WithRoutesBaseURL(os.Getenv("GOG_ROUTES_BASE_URL"))), nil
 }
 
 func newMapsClient(ctx context.Context) (*googleapi.MapsClient, error) {
@@ -268,15 +368,47 @@ func normalizeMapsLatLng(rawLat string, rawLng string) (string, string, error) {
 	return latRaw, lngRaw, nil
 }
 
-func writeMapsPlace(ctx context.Context, place *googleapi.Place) error {
+// placeUntrustedKeys marks review and summary fields as external content in
+// addition to the default name/address/text keys.
+var placeUntrustedKeys = []string{"author", "summary", "today_hours", "weekly_hours", "relative_time"}
+
+func writeMapsPlaces(ctx context.Context, places []googleapi.PlaceResult) error {
 	u := ui.FromContext(ctx)
 	if outfmt.IsJSON(ctx) {
+		ctx = outfmt.WithUntrustedContentKeys(ctx, placeUntrustedKeys...)
+		if places == nil {
+			places = []googleapi.PlaceResult{}
+		}
+		return outfmt.WriteJSON(ctx, stdoutWriter(ctx), map[string]any{"places": places, "count": len(places)})
+	}
+	if len(places) == 0 {
+		u.Err().Println("No places")
+		return nil
+	}
+	for i := range places {
+		if i > 0 {
+			u.Out().Println("")
+		}
+		writeMapsPlaceLines(u, &places[i])
+	}
+	return nil
+}
+
+func writeMapsPlaceResult(ctx context.Context, place *googleapi.PlaceResult) error {
+	u := ui.FromContext(ctx)
+	if outfmt.IsJSON(ctx) {
+		ctx = outfmt.WithUntrustedContentKeys(ctx, placeUntrustedKeys...)
 		return outfmt.WriteJSON(ctx, stdoutWriter(ctx), map[string]any{"place": place})
 	}
 	if place == nil {
 		u.Err().Println("No place")
 		return nil
 	}
+	writeMapsPlaceLines(u, place)
+	return nil
+}
+
+func writeMapsPlaceLines(u *ui.UI, place *googleapi.PlaceResult) {
 	u.Out().Linef("id\t%s", place.ID)
 	if strings.TrimSpace(place.Name) != "" {
 		u.Out().Linef("name\t%s", place.Name)
@@ -284,10 +416,28 @@ func writeMapsPlace(ctx context.Context, place *googleapi.Place) error {
 	if strings.TrimSpace(place.FormattedAddress) != "" {
 		u.Out().Linef("address\t%s", place.FormattedAddress)
 	}
+	if place.DistanceM != nil {
+		u.Out().Linef("distance_m\t%d", *place.DistanceM)
+	}
+	if place.Rating != nil {
+		count := 0
+		if place.RatingCount != nil {
+			count = *place.RatingCount
+		}
+		u.Out().Linef("rating\t%.1f (%d)", *place.Rating, count)
+	}
+	if place.OpenNow != nil {
+		u.Out().Linef("open_now\t%t", *place.OpenNow)
+	}
+	if place.TodayHours != "" {
+		u.Out().Linef("today\t%s", place.TodayHours)
+	}
 	if strings.TrimSpace(place.GoogleMapsURI) != "" {
 		u.Out().Linef("maps_uri\t%s", place.GoogleMapsURI)
 	}
-	return nil
+	for _, review := range place.Reviews {
+		u.Out().Linef("review\t%.0f\t%s", review.Rating, review.Text)
+	}
 }
 
 func writeMapsDirections(ctx context.Context, resp *googleapi.MapsDirectionsResponse) error {

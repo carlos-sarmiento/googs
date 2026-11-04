@@ -7,8 +7,8 @@ import (
 
 	"google.golang.org/api/calendar/v3"
 
-	"github.com/openclaw/gogcli/internal/outfmt"
-	"github.com/openclaw/gogcli/internal/ui"
+	"github.com/carlos-sarmiento/googs/internal/outfmt"
+	"github.com/carlos-sarmiento/googs/internal/ui"
 )
 
 // CalendarUpdateCalendarCmd patches settings on a calendar resource itself

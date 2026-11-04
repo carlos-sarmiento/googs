@@ -10,9 +10,9 @@ import (
 
 	scriptapi "google.golang.org/api/script/v1"
 
-	"github.com/openclaw/gogcli/internal/config"
-	"github.com/openclaw/gogcli/internal/outfmt"
-	"github.com/openclaw/gogcli/internal/ui"
+	"github.com/carlos-sarmiento/googs/internal/config"
+	"github.com/carlos-sarmiento/googs/internal/outfmt"
+	"github.com/carlos-sarmiento/googs/internal/ui"
 )
 
 // Apps Script stores a file's extension in its type, not its name: a file named

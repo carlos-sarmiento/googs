@@ -6,15 +6,16 @@ import (
 
 	"google.golang.org/api/calendar/v3"
 
-	"github.com/openclaw/gogcli/internal/outfmt"
-	"github.com/openclaw/gogcli/internal/ui"
+	"github.com/carlos-sarmiento/googs/internal/outfmt"
+	"github.com/carlos-sarmiento/googs/internal/ui"
 )
 
 type CalendarCalendarsCmd struct {
-	Max       int64  `name:"max" aliases:"limit" help:"Max results" default:"100"`
-	Page      string `name:"page" aliases:"cursor" help:"Page token"`
-	All       bool   `name:"all" aliases:"all-pages,allpages" help:"Fetch all pages"`
-	FailEmpty bool   `name:"fail-empty" aliases:"non-empty,require-results" help:"Exit with code 3 if no results"`
+	IncludeHidden bool   `name:"include-hidden" help:"Include calendars hidden in the UI"`
+	Max           int64  `name:"max" aliases:"limit" help:"Max results" default:"100"`
+	Page          string `name:"page" aliases:"cursor" help:"Page token"`
+	All           bool   `name:"all" aliases:"all-pages,allpages" help:"Fetch all pages"`
+	FailEmpty     bool   `name:"fail-empty" aliases:"non-empty,require-results" help:"Exit with code 3 if no results"`
 }
 
 func (c *CalendarCalendarsCmd) Run(ctx context.Context, flags *RootFlags) error {
@@ -33,7 +34,7 @@ func (c *CalendarCalendarsCmd) Run(ctx context.Context, flags *RootFlags) error 
 	}
 
 	fetch := func(pageToken string) ([]*calendar.CalendarListEntry, string, error) {
-		call := svc.CalendarList.List().MaxResults(c.Max)
+		call := svc.CalendarList.List().MaxResults(c.Max).ShowHidden(c.IncludeHidden)
 		if strings.TrimSpace(pageToken) != "" {
 			call = call.PageToken(pageToken)
 		}

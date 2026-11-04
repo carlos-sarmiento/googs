@@ -3,7 +3,7 @@ package cmd
 import (
 	"google.golang.org/api/meet/v2"
 
-	"github.com/openclaw/gogcli/internal/ui"
+	"github.com/carlos-sarmiento/googs/internal/ui"
 )
 
 // MeetSpaceConfigFlags are the space settings shared by meet create and update.

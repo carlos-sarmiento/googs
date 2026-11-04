@@ -8,8 +8,8 @@ import (
 
 	"github.com/99designs/keyring"
 
-	"github.com/openclaw/gogcli/internal/config"
-	"github.com/openclaw/gogcli/internal/secrets"
+	"github.com/carlos-sarmiento/googs/internal/config"
+	"github.com/carlos-sarmiento/googs/internal/secrets"
 )
 
 const clientSecretKeyFmt = "client/%s/client-secret"

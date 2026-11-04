@@ -14,7 +14,7 @@ import (
 
 	"google.golang.org/api/gmail/v1"
 
-	"github.com/openclaw/gogcli/internal/gmailwatch"
+	"github.com/carlos-sarmiento/googs/internal/gmailwatch"
 )
 
 func TestGmailWatchStartCmd_JSON(t *testing.T) {

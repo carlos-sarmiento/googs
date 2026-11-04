@@ -10,11 +10,11 @@ import (
 
 	formsapi "google.golang.org/api/forms/v1"
 
-	"github.com/openclaw/gogcli/internal/authclient"
-	"github.com/openclaw/gogcli/internal/docsbatch"
-	"github.com/openclaw/gogcli/internal/googleapi"
-	"github.com/openclaw/gogcli/internal/outfmt"
-	"github.com/openclaw/gogcli/internal/ui"
+	"github.com/carlos-sarmiento/googs/internal/authclient"
+	"github.com/carlos-sarmiento/googs/internal/docsbatch"
+	"github.com/carlos-sarmiento/googs/internal/googleapi"
+	"github.com/carlos-sarmiento/googs/internal/outfmt"
+	"github.com/carlos-sarmiento/googs/internal/ui"
 )
 
 var formsBatchBaseURL = "https://forms.googleapis.com/v1"

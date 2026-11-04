@@ -7,8 +7,8 @@ import (
 
 	"google.golang.org/api/docs/v1"
 
-	"github.com/openclaw/gogcli/internal/docssed"
-	"github.com/openclaw/gogcli/internal/ui"
+	"github.com/carlos-sarmiento/googs/internal/docssed"
+	"github.com/carlos-sarmiento/googs/internal/ui"
 )
 
 func (c *DocsSedCmd) runImageReplace(ctx context.Context, u *ui.UI, account, docID string, ref *ImageRefPattern, replacement string, global bool) error {

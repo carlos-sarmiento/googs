@@ -9,7 +9,7 @@ import (
 
 	"google.golang.org/api/calendar/v3"
 
-	"github.com/openclaw/gogcli/internal/app"
+	"github.com/carlos-sarmiento/googs/internal/app"
 )
 
 func newCalendarServiceForTest(t *testing.T, h http.Handler) (*calendar.Service, func()) {

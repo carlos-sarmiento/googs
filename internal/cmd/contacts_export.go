@@ -9,7 +9,7 @@ import (
 
 	"google.golang.org/api/people/v1"
 
-	"github.com/openclaw/gogcli/internal/ui"
+	"github.com/carlos-sarmiento/googs/internal/ui"
 )
 
 const contactsExportReadMask = "names,nicknames,emailAddresses,phoneNumbers,addresses,birthdays,organizations,urls,biographies,memberships,userDefined,metadata"

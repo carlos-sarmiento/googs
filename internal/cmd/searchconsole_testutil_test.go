@@ -5,7 +5,7 @@ import (
 
 	searchconsoleapi "google.golang.org/api/searchconsole/v1"
 
-	"github.com/openclaw/gogcli/internal/app"
+	"github.com/carlos-sarmiento/googs/internal/app"
 )
 
 var searchConsoleTestServices = googleServiceTestSupport[searchconsoleapi.Service, app.SearchConsoleServiceFactory]{

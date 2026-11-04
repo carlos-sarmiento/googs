@@ -6,16 +6,16 @@ import (
 	"strings"
 	"time"
 
-	"github.com/openclaw/gogcli/internal/googleapi"
+	"github.com/carlos-sarmiento/googs/internal/googleapi"
 
 	"github.com/99designs/keyring"
 	gapi "google.golang.org/api/googleapi"
 	"google.golang.org/api/people/v1"
 
-	"github.com/openclaw/gogcli/internal/authclient"
-	"github.com/openclaw/gogcli/internal/googleauth"
-	"github.com/openclaw/gogcli/internal/outfmt"
-	"github.com/openclaw/gogcli/internal/ui"
+	"github.com/carlos-sarmiento/googs/internal/authclient"
+	"github.com/carlos-sarmiento/googs/internal/googleauth"
+	"github.com/carlos-sarmiento/googs/internal/outfmt"
+	"github.com/carlos-sarmiento/googs/internal/ui"
 )
 
 type PeopleCmd struct {

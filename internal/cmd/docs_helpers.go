@@ -13,7 +13,7 @@ import (
 	"google.golang.org/api/docs/v1"
 	gapi "google.golang.org/api/googleapi"
 
-	"github.com/openclaw/gogcli/internal/config"
+	"github.com/carlos-sarmiento/googs/internal/config"
 )
 
 const docsAtIndexEnd = "end"

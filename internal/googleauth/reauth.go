@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/openclaw/gogcli/internal/secrets"
+	"github.com/carlos-sarmiento/googs/internal/secrets"
 )
 
 var (

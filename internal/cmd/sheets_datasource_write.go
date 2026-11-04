@@ -6,8 +6,8 @@ import (
 
 	"google.golang.org/api/sheets/v4"
 
-	"github.com/openclaw/gogcli/internal/errfmt"
-	"github.com/openclaw/gogcli/internal/googleapi"
+	"github.com/carlos-sarmiento/googs/internal/errfmt"
+	"github.com/carlos-sarmiento/googs/internal/googleapi"
 )
 
 func executeConnectedSheetsWrite(ctx context.Context, flags *RootFlags, spreadsheetID string, request *sheets.BatchUpdateSpreadsheetRequest) (*sheets.BatchUpdateSpreadsheetResponse, error) {

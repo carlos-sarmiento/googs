@@ -10,7 +10,7 @@ import (
 	"golang.org/x/oauth2"
 	ggoogleapi "google.golang.org/api/googleapi"
 
-	"github.com/openclaw/gogcli/internal/zoom"
+	"github.com/carlos-sarmiento/googs/internal/zoom"
 )
 
 var errSyntheticOAuthSibling = errors.New("synthetic-secret-sibling")

@@ -7,7 +7,7 @@ import (
 
 	"google.golang.org/api/docs/v1"
 
-	"github.com/openclaw/gogcli/internal/docsedit"
+	"github.com/carlos-sarmiento/googs/internal/docsedit"
 )
 
 type docsAtAnchorFlags struct {

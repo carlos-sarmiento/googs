@@ -6,8 +6,8 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/openclaw/gogcli/internal/app"
-	"github.com/openclaw/gogcli/internal/googleapi"
+	"github.com/carlos-sarmiento/googs/internal/app"
+	"github.com/carlos-sarmiento/googs/internal/googleapi"
 )
 
 type photosTestServices struct {

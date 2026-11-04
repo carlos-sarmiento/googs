@@ -7,7 +7,7 @@ import (
 
 	searchconsoleapi "google.golang.org/api/searchconsole/v1"
 
-	"github.com/openclaw/gogcli/internal/outfmt"
+	"github.com/carlos-sarmiento/googs/internal/outfmt"
 )
 
 type SearchConsoleInspectCmd struct {

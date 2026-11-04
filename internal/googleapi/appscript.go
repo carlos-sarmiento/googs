@@ -5,7 +5,7 @@ import (
 
 	"google.golang.org/api/script/v1"
 
-	"github.com/openclaw/gogcli/internal/googleauth"
+	"github.com/carlos-sarmiento/googs/internal/googleauth"
 )
 
 func NewAppScript(ctx context.Context, email string) (*script.Service, error) {

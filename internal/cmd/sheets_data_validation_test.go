@@ -13,8 +13,8 @@ import (
 
 	"google.golang.org/api/sheets/v4"
 
-	"github.com/openclaw/gogcli/internal/outfmt"
-	"github.com/openclaw/gogcli/internal/sheetsvalidation"
+	"github.com/carlos-sarmiento/googs/internal/outfmt"
+	"github.com/carlos-sarmiento/googs/internal/sheetsvalidation"
 )
 
 func TestBuildDataValidationCondition(t *testing.T) {

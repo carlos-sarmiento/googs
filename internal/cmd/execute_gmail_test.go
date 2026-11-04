@@ -13,7 +13,7 @@ import (
 	"google.golang.org/api/gmail/v1"
 	"google.golang.org/api/option"
 
-	gogapi "github.com/openclaw/gogcli/internal/googleapi"
+	gogapi "github.com/carlos-sarmiento/googs/internal/googleapi"
 )
 
 func TestExecute_GmailExpiredToken(t *testing.T) {

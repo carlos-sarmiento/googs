@@ -8,7 +8,7 @@ import (
 
 	"google.golang.org/api/cloudidentity/v1"
 
-	"github.com/openclaw/gogcli/internal/app"
+	"github.com/carlos-sarmiento/googs/internal/app"
 )
 
 func newCloudIdentityTestService(t *testing.T, handler http.Handler) *cloudidentity.Service {

@@ -8,9 +8,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/openclaw/gogcli/internal/app"
-	"github.com/openclaw/gogcli/internal/config"
-	"github.com/openclaw/gogcli/internal/googleauth"
+	"github.com/carlos-sarmiento/googs/internal/app"
+	"github.com/carlos-sarmiento/googs/internal/config"
+	"github.com/carlos-sarmiento/googs/internal/googleauth"
 )
 
 func TestAuthKeepCmd_JSON(t *testing.T) {

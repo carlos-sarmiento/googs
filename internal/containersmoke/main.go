@@ -1,0 +1,193 @@
+// Command containersmoke validates real server startup and file staging without
+// production credentials. It is present only in the Docker validation target.
+package main
+
+import (
+	"bytes"
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"net"
+	"net/http"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"runtime"
+	"strings"
+	"syscall"
+	"time"
+
+	"github.com/carlos-sarmiento/googs/internal/config"
+	"github.com/carlos-sarmiento/googs/internal/core"
+	"github.com/carlos-sarmiento/googs/internal/nebartva"
+	"github.com/carlos-sarmiento/googs/internal/secrets"
+)
+
+func main() {
+	if err := run(); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+}
+func run() error {
+	if os.Getuid() == 0 || os.Getgid() == 0 {
+		return errors.New("smoke test requires a nonzero UID and GID")
+	}
+	fmt.Printf("uid=%d gid=%d\n", os.Getuid(), os.Getgid())
+	home := "/config/google"
+	resolver := config.NewResolver(config.Env{HomeOverride: home}, config.UserDirs{GOOS: runtime.GOOS, HomeDir: func() (string, error) { return home, nil }})
+	layout, err := resolver.Resolve(config.PathKindConfig, config.PathKindData, config.PathKindState, config.PathKindCache)
+	if err != nil {
+		return err
+	}
+	credentials := config.NewClientCredentialsStore(layout)
+	if err = credentials.Write("default", config.ClientCredentials{ClientID: "synthetic-client", ClientSecret: "synthetic-secret"}); err != nil {
+		return err
+	}
+	store, err := secrets.Open(secrets.OpenOptions{Layout: layout, Config: config.NewConfigStore(layout), Backend: "file", Password: "synthetic-keyring-password", PasswordSet: true, GOOS: runtime.GOOS, IsTTY: false, OpenTimeout: time.Second, LockTimeout: time.Second})
+	if err != nil {
+		return err
+	}
+	if err = store.SetToken("default", "synthetic@example.invalid", secrets.Token{Subject: "123", Email: "synthetic@example.invalid", RefreshToken: "synthetic-refresh", AccessToken: "synthetic-access", AccessTokenExpiresAt: time.Now().Add(time.Hour)}); err != nil {
+		return err
+	}
+	listener, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		return err
+	}
+	authority := &http.Server{ReadHeaderTimeout: time.Second, Handler: http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		principal := core.Principal{AgentID: "smoke", RuntimeID: "smoke", SessionFingerprint: "smoke-session"}
+		result := map[string]any{"version": nebartva.AuthorizeVersion, "allowed": true, "retry": false, "grant_id": "synthetic", "expires_at": time.Now().Add(time.Hour).Unix(), "principal": principal}
+		if r.URL.Path == "/v1/request-authenticate" {
+			result = map[string]any{"version": nebartva.AuthenticateVersion, "authenticated": true, "retry": false, "agent_id": "smoke", "expires_at": time.Now().Add(time.Hour).Unix(), "principal": principal}
+		}
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(result)
+	})}
+	go authority.Serve(listener)
+	defer authority.Close()
+	configuration := fmt.Sprintf(`listen: :8080
+public_url: https://synthetic.invalid
+profile: smoke
+nebartva:
+  authority_url: http://%s
+  service_token: synthetic
+  callback_token: synthetic-callback-token-at-least-32-chars
+accounts:
+  smoke:
+    client: default
+    selector: synthetic@example.invalid
+    subject: "123"
+credentials:
+  directory: /config/google
+  backend: file
+  keyring_password: synthetic-keyring-password
+state:
+  directory: /var/lib/googs
+`, listener.Addr().String())
+	if err = os.WriteFile("/config/config.yaml", []byte(configuration), 0600); err != nil {
+		return err
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, "/app/googs", "serve", "--config", "/config/config.yaml")
+	cmd.Stdout = os.Stdout
+	cmd.Stderr = os.Stderr
+	if err = cmd.Start(); err != nil {
+		return err
+	}
+	done := make(chan error, 1)
+	go func() { done <- cmd.Wait() }()
+	defer func() {
+		_ = cmd.Process.Signal(syscall.SIGTERM)
+		select {
+		case <-done:
+		case <-time.After(5 * time.Second):
+			_ = cmd.Process.Kill()
+		}
+	}()
+	client := &http.Client{Timeout: 5 * time.Second}
+	ready := false
+	for deadline := time.Now().Add(40 * time.Second); time.Now().Before(deadline); {
+		resp, e := client.Get("http://127.0.0.1:8080/readyz")
+		if e == nil {
+			resp.Body.Close()
+			if resp.StatusCode == 200 {
+				ready = true
+				break
+			}
+		}
+		select {
+		case e := <-done:
+			return fmt.Errorf("server exited before readiness: %v", e)
+		default:
+		}
+		time.Sleep(100 * time.Millisecond)
+	}
+	if !ready {
+		return errors.New("server did not become ready")
+	}
+	content := []byte{0, 255, 1, 2, 3}
+	hash := sha256.Sum256(content)
+	body, _ := json.Marshal(map[string]any{"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": map[string]any{"name": "files_prepare_upload", "arguments": map[string]any{"account": "smoke", "operation": "photos.upload", "filename": "synthetic.png", "mime_type": "image/png", "size_bytes": len(content), "sha256": hex.EncodeToString(hash[:])}}})
+	req, _ := http.NewRequest("POST", "http://127.0.0.1:8080/mcp", bytes.NewReader(body))
+	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("Accept", "application/json, text/event-stream")
+	req.Header.Set("MCP-Protocol-Version", "2025-06-18")
+	req.Header.Set("Nebartva-Request", "synthetic")
+	response, err := client.Do(req)
+	if err != nil {
+		return err
+	}
+	data, err := io.ReadAll(response.Body)
+	response.Body.Close()
+	if err != nil {
+		return err
+	}
+	if response.StatusCode != 200 {
+		return fmt.Errorf("prepare upload HTTP %d: %s", response.StatusCode, data)
+	}
+	for _, line := range strings.Split(string(data), "\n") {
+		if strings.HasPrefix(line, "data: ") {
+			data = []byte(strings.TrimPrefix(line, "data: "))
+			break
+		}
+	}
+	var reply struct {
+		Result struct {
+			IsError bool `json:"isError"`
+			Content struct {
+				ID string `json:"transfer_id"`
+			} `json:"structuredContent"`
+		} `json:"result"`
+	}
+	if err = json.Unmarshal(data, &reply); err != nil || reply.Result.IsError || reply.Result.Content.ID == "" {
+		return fmt.Errorf("invalid prepare upload response: %s", data)
+	}
+	id := reply.Result.Content.ID
+	req, _ = http.NewRequest("PUT", "http://127.0.0.1:8080/mcp/transfers/"+id+"/content", bytes.NewReader(content))
+	req.Header.Set("Content-Type", "application/octet-stream")
+	req.Header.Set("Nebartva-Request", "synthetic")
+	response, err = client.Do(req)
+	if err != nil {
+		return err
+	}
+	data, err = io.ReadAll(response.Body)
+	response.Body.Close()
+	if err != nil {
+		return err
+	}
+	if response.StatusCode != 201 {
+		return fmt.Errorf("upload HTTP %d: %s", response.StatusCode, data)
+	}
+	persisted, err := os.ReadFile(filepath.Join("/var/lib/googs/transfers", id+".bin"))
+	if err != nil || !bytes.Equal(content, persisted) {
+		return errors.New("binary staged bytes were not persisted intact")
+	}
+	fmt.Println("PASS: encrypted credential load, SQLite state, readiness, native MCP, authorized binary staging")
+	return nil
+}

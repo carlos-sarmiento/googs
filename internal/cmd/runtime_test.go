@@ -34,11 +34,11 @@ import (
 	"google.golang.org/api/slides/v1"
 	youtubeapi "google.golang.org/api/youtube/v3"
 
-	"github.com/openclaw/gogcli/internal/app"
-	"github.com/openclaw/gogcli/internal/config"
-	"github.com/openclaw/gogcli/internal/googleapi"
-	"github.com/openclaw/gogcli/internal/googleauth"
-	"github.com/openclaw/gogcli/internal/secrets"
+	"github.com/carlos-sarmiento/googs/internal/app"
+	"github.com/carlos-sarmiento/googs/internal/config"
+	"github.com/carlos-sarmiento/googs/internal/googleapi"
+	"github.com/carlos-sarmiento/googs/internal/googleauth"
+	"github.com/carlos-sarmiento/googs/internal/secrets"
 )
 
 func TestDefaultRuntimeSnapshotsKeyringOptions(t *testing.T) {

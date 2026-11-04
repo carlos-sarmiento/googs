@@ -9,8 +9,8 @@ import (
 
 	"google.golang.org/api/drive/v3"
 
-	"github.com/openclaw/gogcli/internal/app"
-	"github.com/openclaw/gogcli/internal/authclient"
+	"github.com/carlos-sarmiento/googs/internal/app"
+	"github.com/carlos-sarmiento/googs/internal/authclient"
 )
 
 func TestEnvOr(t *testing.T) {

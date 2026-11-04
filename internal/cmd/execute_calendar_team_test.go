@@ -12,7 +12,7 @@ import (
 	"google.golang.org/api/cloudidentity/v1"
 	"google.golang.org/api/option"
 
-	"github.com/openclaw/gogcli/internal/app"
+	"github.com/carlos-sarmiento/googs/internal/app"
 )
 
 func executeCalendarTeamTest(t *testing.T, args []string, calSvc *calendar.Service, cloudSvc *cloudidentity.Service) executeTestResult {

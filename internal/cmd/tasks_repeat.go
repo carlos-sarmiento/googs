@@ -6,7 +6,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/openclaw/gogcli/internal/timeparse"
+	"github.com/carlos-sarmiento/googs/internal/timeparse"
 )
 
 type repeatUnit int

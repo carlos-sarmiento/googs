@@ -7,8 +7,8 @@ import (
 
 	"google.golang.org/api/gmail/v1"
 
-	"github.com/openclaw/gogcli/internal/backup"
-	"github.com/openclaw/gogcli/internal/errfmt"
+	"github.com/carlos-sarmiento/googs/internal/backup"
+	"github.com/carlos-sarmiento/googs/internal/errfmt"
 )
 
 type gmailSettingsBackup struct {

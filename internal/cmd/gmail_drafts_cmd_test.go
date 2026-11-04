@@ -16,8 +16,8 @@ import (
 
 	"google.golang.org/api/gmail/v1"
 
-	"github.com/openclaw/gogcli/internal/mailmime"
-	"github.com/openclaw/gogcli/internal/outfmt"
+	"github.com/carlos-sarmiento/googs/internal/mailmime"
+	"github.com/carlos-sarmiento/googs/internal/outfmt"
 )
 
 type gmailQuoteSource struct {

@@ -5,7 +5,7 @@ import (
 	"log/slog"
 	"net/http"
 
-	"github.com/openclaw/gogcli/internal/authclient"
+	"github.com/carlos-sarmiento/googs/internal/authclient"
 )
 
 // Some Google APIs reject ADC and raw access tokens that carry no quota project.

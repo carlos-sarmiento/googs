@@ -12,8 +12,8 @@ import (
 	"golang.org/x/oauth2"
 	ggoogleapi "google.golang.org/api/googleapi"
 
-	"github.com/openclaw/gogcli/internal/config"
-	gogapi "github.com/openclaw/gogcli/internal/googleapi"
+	"github.com/carlos-sarmiento/googs/internal/config"
+	gogapi "github.com/carlos-sarmiento/googs/internal/googleapi"
 )
 
 func TestStableExitCode_PreservesExistingExitError(t *testing.T) {

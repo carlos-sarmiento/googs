@@ -4,7 +4,7 @@ import (
 	"context"
 	"strings"
 
-	"github.com/openclaw/gogcli/internal/backup"
+	"github.com/carlos-sarmiento/googs/internal/backup"
 )
 
 const backupSupportedServicesHelp = "all, admin, appscript, calendar, chat, classroom, contacts, drive, gmail, gmail-settings, groups, keep, tasks, workspace"

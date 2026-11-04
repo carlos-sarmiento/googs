@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/openclaw/gogcli/internal/backup"
-	appconfig "github.com/openclaw/gogcli/internal/config"
+	"github.com/carlos-sarmiento/googs/internal/backup"
+	appconfig "github.com/carlos-sarmiento/googs/internal/config"
 )
 
 func TestCheckpointerFlushesByRowsAndAtCompletion(t *testing.T) {

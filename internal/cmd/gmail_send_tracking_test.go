@@ -9,10 +9,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/openclaw/gogcli/internal/mailmime"
-	"github.com/openclaw/gogcli/internal/outfmt"
-	"github.com/openclaw/gogcli/internal/tracking"
-	"github.com/openclaw/gogcli/internal/ui"
+	"github.com/carlos-sarmiento/googs/internal/mailmime"
+	"github.com/carlos-sarmiento/googs/internal/outfmt"
+	"github.com/carlos-sarmiento/googs/internal/tracking"
+	"github.com/carlos-sarmiento/googs/internal/ui"
 )
 
 func TestResolveTrackingConfig(t *testing.T) {

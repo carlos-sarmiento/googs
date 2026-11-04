@@ -302,6 +302,14 @@ func applyUpdateDisplayOptions(input calendarUpdateInput, fields calendarUpdateF
 		patch.Transparency = transparency
 		changed = true
 	}
+	if fields.Status {
+		status := strings.TrimSpace(input.Status)
+		if status != "confirmed" && status != "tentative" {
+			return false, usage("status must be confirmed or tentative")
+		}
+		patch.Status = status
+		changed = true
+	}
 	return changed, nil
 }
 

@@ -17,10 +17,10 @@ import (
 
 	"google.golang.org/api/docs/v1"
 
-	"github.com/openclaw/gogcli/internal/app"
-	"github.com/openclaw/gogcli/internal/config"
-	"github.com/openclaw/gogcli/internal/docsbatch"
-	"github.com/openclaw/gogcli/internal/outfmt"
+	"github.com/carlos-sarmiento/googs/internal/app"
+	"github.com/carlos-sarmiento/googs/internal/config"
+	"github.com/carlos-sarmiento/googs/internal/docsbatch"
+	"github.com/carlos-sarmiento/googs/internal/outfmt"
 )
 
 func TestBatchEndAtomicSubmitsExactPayloadAndDeletesState(t *testing.T) {

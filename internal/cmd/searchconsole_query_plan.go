@@ -10,7 +10,7 @@ import (
 
 	searchconsoleapi "google.golang.org/api/searchconsole/v1"
 
-	"github.com/openclaw/gogcli/internal/config"
+	"github.com/carlos-sarmiento/googs/internal/config"
 )
 
 const (

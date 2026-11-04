@@ -6,7 +6,7 @@ import (
 	"math/big"
 	"strings"
 
-	"github.com/openclaw/gogcli/internal/errfmt"
+	"github.com/carlos-sarmiento/googs/internal/errfmt"
 )
 
 const (

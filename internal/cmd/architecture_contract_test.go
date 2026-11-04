@@ -13,7 +13,7 @@ import (
 	"testing"
 )
 
-const modulePath = "github.com/openclaw/gogcli"
+const modulePath = "github.com/carlos-sarmiento/googs"
 
 func TestInternalPackagesDoNotDependOnCommandLayer(t *testing.T) {
 	root := repositoryRoot(t)

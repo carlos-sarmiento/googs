@@ -14,7 +14,7 @@ import (
 
 	"google.golang.org/api/gmail/v1"
 
-	"github.com/openclaw/gogcli/internal/outfmt"
+	"github.com/carlos-sarmiento/googs/internal/outfmt"
 )
 
 func runGmailBulkDryRun(t *testing.T, cmd any, args []string) map[string]any {

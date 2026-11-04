@@ -13,7 +13,7 @@ import (
 
 	discovery "google.golang.org/api/discovery/v1"
 
-	"github.com/openclaw/gogcli/internal/filelock"
+	"github.com/carlos-sarmiento/googs/internal/filelock"
 )
 
 const (

@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/openclaw/gogcli/internal/docsbatch"
+	"github.com/carlos-sarmiento/googs/internal/docsbatch"
 )
 
 func TestSlidesBatchBeginTargets(t *testing.T) {

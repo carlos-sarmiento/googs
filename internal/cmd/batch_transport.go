@@ -10,7 +10,7 @@ import (
 
 	gapi "google.golang.org/api/googleapi"
 
-	"github.com/openclaw/gogcli/internal/googleapi"
+	"github.com/carlos-sarmiento/googs/internal/googleapi"
 )
 
 func postBatchUpdate(ctx context.Context, client *http.Client, service, endpoint string, payload, result any) error {

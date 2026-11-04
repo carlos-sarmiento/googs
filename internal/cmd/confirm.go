@@ -8,7 +8,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/openclaw/gogcli/internal/input"
+	"github.com/carlos-sarmiento/googs/internal/input"
 )
 
 func confirmDestructive(ctx context.Context, flags *RootFlags, action string) error {

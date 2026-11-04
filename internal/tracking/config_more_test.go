@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/openclaw/gogcli/internal/config"
+	"github.com/carlos-sarmiento/googs/internal/config"
 )
 
 func setupTrackingConfigEnv(t *testing.T) *ConfigStore {

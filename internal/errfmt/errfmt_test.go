@@ -9,8 +9,8 @@ import (
 	"github.com/alecthomas/kong"
 	ggoogleapi "google.golang.org/api/googleapi"
 
-	"github.com/openclaw/gogcli/internal/config"
-	gogapi "github.com/openclaw/gogcli/internal/googleapi"
+	"github.com/carlos-sarmiento/googs/internal/config"
+	gogapi "github.com/carlos-sarmiento/googs/internal/googleapi"
 )
 
 var errNope = errors.New("nope")

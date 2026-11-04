@@ -5,9 +5,9 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/openclaw/gogcli/internal/app"
-	"github.com/openclaw/gogcli/internal/backup"
-	"github.com/openclaw/gogcli/internal/config"
+	"github.com/carlos-sarmiento/googs/internal/app"
+	"github.com/carlos-sarmiento/googs/internal/backup"
+	"github.com/carlos-sarmiento/googs/internal/config"
 )
 
 func backupOptionsForCmdTest(t *testing.T, opts backup.Options) backup.Options {

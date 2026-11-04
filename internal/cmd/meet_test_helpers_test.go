@@ -8,7 +8,7 @@ import (
 
 	"google.golang.org/api/meet/v2"
 
-	"github.com/openclaw/gogcli/internal/app"
+	"github.com/carlos-sarmiento/googs/internal/app"
 )
 
 func newTestMeetService(t *testing.T, handler http.Handler) *meet.Service {

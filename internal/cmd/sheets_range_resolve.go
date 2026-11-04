@@ -9,8 +9,8 @@ import (
 	"google.golang.org/api/googleapi"
 	"google.golang.org/api/sheets/v4"
 
-	"github.com/openclaw/gogcli/internal/selectorutil"
-	"github.com/openclaw/gogcli/internal/sheetsa1"
+	"github.com/carlos-sarmiento/googs/internal/selectorutil"
+	"github.com/carlos-sarmiento/googs/internal/sheetsa1"
 )
 
 type spreadsheetRangeCatalog struct {

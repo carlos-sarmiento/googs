@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/openclaw/gogcli/internal/app"
-	"github.com/openclaw/gogcli/internal/docsbatch"
+	"github.com/carlos-sarmiento/googs/internal/app"
+	"github.com/carlos-sarmiento/googs/internal/docsbatch"
 )
 
 func TestSheetsPersistedBatchSubmissionPolicy(t *testing.T) {

@@ -14,8 +14,8 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/openclaw/gogcli/internal/config"
-	"github.com/openclaw/gogcli/internal/outfmt"
+	"github.com/carlos-sarmiento/googs/internal/config"
+	"github.com/carlos-sarmiento/googs/internal/outfmt"
 )
 
 const pollStateVersion = 1

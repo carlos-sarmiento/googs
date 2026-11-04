@@ -6,7 +6,7 @@ import (
 
 	"google.golang.org/api/people/v1"
 
-	"github.com/openclaw/gogcli/internal/outfmt"
+	"github.com/carlos-sarmiento/googs/internal/outfmt"
 )
 
 type contactsDedupeRow struct {

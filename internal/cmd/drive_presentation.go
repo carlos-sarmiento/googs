@@ -5,7 +5,7 @@ import (
 
 	"google.golang.org/api/drive/v3"
 
-	"github.com/openclaw/gogcli/internal/outfmt"
+	"github.com/carlos-sarmiento/googs/internal/outfmt"
 )
 
 func driveFileListColumns(plain bool) []outfmt.Column[*drive.File] {

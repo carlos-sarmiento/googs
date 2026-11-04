@@ -5,8 +5,8 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/openclaw/gogcli/internal/config"
-	"github.com/openclaw/gogcli/internal/termutil"
+	"github.com/carlos-sarmiento/googs/internal/config"
+	"github.com/carlos-sarmiento/googs/internal/termutil"
 )
 
 func testSystemLayout(tb testing.TB, kinds ...config.PathKind) config.Layout {

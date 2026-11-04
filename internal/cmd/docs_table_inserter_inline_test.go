@@ -5,7 +5,7 @@ import (
 
 	"google.golang.org/api/docs/v1"
 
-	"github.com/openclaw/gogcli/internal/docsmarkdown"
+	"github.com/carlos-sarmiento/googs/internal/docsmarkdown"
 )
 
 // Regression for #608: inline markdown markers inside table cells previously

@@ -3,7 +3,7 @@ package cmd
 import (
 	"errors"
 
-	"github.com/openclaw/gogcli/internal/sheetsvalues"
+	"github.com/carlos-sarmiento/googs/internal/sheetsvalues"
 )
 
 func sheetsValuesPlannerError(err error) error {

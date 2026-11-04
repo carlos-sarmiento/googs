@@ -11,10 +11,10 @@ import (
 	gapi "google.golang.org/api/googleapi"
 	"google.golang.org/api/sheets/v4"
 
-	"github.com/openclaw/gogcli/internal/authclient"
-	"github.com/openclaw/gogcli/internal/docsbatch"
-	"github.com/openclaw/gogcli/internal/outfmt"
-	"github.com/openclaw/gogcli/internal/ui"
+	"github.com/carlos-sarmiento/googs/internal/authclient"
+	"github.com/carlos-sarmiento/googs/internal/docsbatch"
+	"github.com/carlos-sarmiento/googs/internal/outfmt"
+	"github.com/carlos-sarmiento/googs/internal/ui"
 )
 
 const sheetsBatchMetadataFields = "sheets(properties(sheetId,title,index,gridProperties(rowCount,columnCount)),basicFilter(range),charts(chartId),bandedRanges(bandedRangeId),tables(tableId,name,range)),namedRanges(namedRangeId,name,range)"

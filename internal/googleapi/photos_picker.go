@@ -11,7 +11,7 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/openclaw/gogcli/internal/googleauth"
+	"github.com/carlos-sarmiento/googs/internal/googleauth"
 )
 
 const defaultPhotosPickerBaseURL = "https://photospicker.googleapis.com/v1"

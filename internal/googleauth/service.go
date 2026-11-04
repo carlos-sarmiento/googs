@@ -474,27 +474,42 @@ func ServicesMarkdown(infos []ServiceInfo) string {
 	if len(infos) == 0 {
 		return ""
 	}
-	var b strings.Builder
-	b.WriteString("| Service | User | APIs | Scopes | Notes |\n")
-	b.WriteString("| --- | --- | --- | --- | --- |\n")
-
+	rows := [][]string{{"Service", "User", "APIs", "Scopes", "Notes"}}
 	for _, info := range infos {
 		userLabel := "no"
 		if info.User {
 			userLabel = "yes"
 		}
-
+		rows = append(rows, []string{string(info.Service), userLabel, strings.Join(info.APIs, ", "), markdownScopes(info.Scopes), info.Note})
+	}
+	widths := make([]int, 5)
+	for _, row := range rows {
+		for i, cell := range row {
+			if len(cell) > widths[i] {
+				widths[i] = len(cell)
+			}
+		}
+	}
+	var b strings.Builder
+	writeRow := func(row []string) {
 		b.WriteString("| ")
-		b.WriteString(string(info.Service))
-		b.WriteString(" | ")
-		b.WriteString(userLabel)
-		b.WriteString(" | ")
-		b.WriteString(strings.Join(info.APIs, ", "))
-		b.WriteString(" | ")
-		b.WriteString(markdownScopes(info.Scopes))
-		b.WriteString(" | ")
-		b.WriteString(info.Note)
+		for i, cell := range row {
+			if i > 0 {
+				b.WriteString(" | ")
+			}
+			b.WriteString(cell)
+			b.WriteString(strings.Repeat(" ", widths[i]-len(cell)))
+		}
 		b.WriteString(" |\n")
+	}
+	writeRow(rows[0])
+	separators := make([]string, 5)
+	for i, w := range widths {
+		separators[i] = strings.Repeat("-", w)
+	}
+	writeRow(separators)
+	for _, row := range rows[1:] {
+		writeRow(row)
 	}
 
 	return b.String()

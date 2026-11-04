@@ -8,8 +8,8 @@ import (
 
 	"google.golang.org/api/calendar/v3"
 
-	"github.com/openclaw/gogcli/internal/config"
-	"github.com/openclaw/gogcli/internal/googleapi"
+	"github.com/carlos-sarmiento/googs/internal/config"
+	"github.com/carlos-sarmiento/googs/internal/googleapi"
 )
 
 const (

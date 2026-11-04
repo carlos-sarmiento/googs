@@ -3,7 +3,7 @@ package cmd
 import (
 	"context"
 
-	"github.com/openclaw/gogcli/internal/zoom"
+	"github.com/carlos-sarmiento/googs/internal/zoom"
 )
 
 type zoomIncludePasswordsContextKey struct{}

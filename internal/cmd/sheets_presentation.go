@@ -7,9 +7,9 @@ import (
 
 	"google.golang.org/api/sheets/v4"
 
-	"github.com/openclaw/gogcli/internal/outfmt"
-	"github.com/openclaw/gogcli/internal/sheetsbanding"
-	"github.com/openclaw/gogcli/internal/sheetsconditional"
+	"github.com/carlos-sarmiento/googs/internal/outfmt"
+	"github.com/carlos-sarmiento/googs/internal/sheetsbanding"
+	"github.com/carlos-sarmiento/googs/internal/sheetsconditional"
 )
 
 type sheetsChartItem struct {

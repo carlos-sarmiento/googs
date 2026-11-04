@@ -3,7 +3,7 @@ package cmd
 import (
 	"context"
 
-	"github.com/openclaw/gogcli/internal/gmailwatch"
+	"github.com/carlos-sarmiento/googs/internal/gmailwatch"
 )
 
 func (s *gmailWatchServer) watchProcessor() *gmailwatch.Processor {

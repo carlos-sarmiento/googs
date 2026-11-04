@@ -6,10 +6,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/openclaw/gogcli/internal/app"
-	"github.com/openclaw/gogcli/internal/config"
-	"github.com/openclaw/gogcli/internal/googleauth"
-	"github.com/openclaw/gogcli/internal/secrets"
+	"github.com/carlos-sarmiento/googs/internal/app"
+	"github.com/carlos-sarmiento/googs/internal/config"
+	"github.com/carlos-sarmiento/googs/internal/googleauth"
+	"github.com/carlos-sarmiento/googs/internal/secrets"
 )
 
 func TestExecute_AuthAdd_JSON(t *testing.T) {

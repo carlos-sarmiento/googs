@@ -11,7 +11,7 @@ import (
 	drivev2 "google.golang.org/api/drive/v2"
 	"google.golang.org/api/drive/v3"
 
-	"github.com/openclaw/gogcli/internal/app"
+	"github.com/carlos-sarmiento/googs/internal/app"
 )
 
 func newDriveTestService(t *testing.T, h http.Handler) (*drive.Service, func()) {

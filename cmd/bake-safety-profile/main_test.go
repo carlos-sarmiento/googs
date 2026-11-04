@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/openclaw/gogcli/internal/safetyprofile"
+	"github.com/carlos-sarmiento/googs/internal/safetyprofile"
 )
 
 func TestGenerateProducesParseableGoWithExpectedHashes(t *testing.T) {

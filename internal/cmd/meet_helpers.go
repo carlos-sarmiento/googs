@@ -6,7 +6,7 @@ import (
 
 	"google.golang.org/api/meet/v2"
 
-	"github.com/openclaw/gogcli/internal/errfmt"
+	"github.com/carlos-sarmiento/googs/internal/errfmt"
 )
 
 // wrapMeetError provides helpful error messages for common Meet API issues.

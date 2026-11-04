@@ -14,8 +14,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/openclaw/gogcli/internal/app"
-	"github.com/openclaw/gogcli/internal/outfmt"
+	"github.com/carlos-sarmiento/googs/internal/app"
+	"github.com/carlos-sarmiento/googs/internal/outfmt"
 )
 
 func withRawTestHTTP(t *testing.T, ctx context.Context, endpoint string) context.Context {

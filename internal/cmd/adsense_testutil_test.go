@@ -5,7 +5,7 @@ import (
 
 	adsenseapi "google.golang.org/api/adsense/v2"
 
-	"github.com/openclaw/gogcli/internal/app"
+	"github.com/carlos-sarmiento/googs/internal/app"
 )
 
 var adSenseTestServices = googleServiceTestSupport[adsenseapi.Service, app.AdSenseServiceFactory]{

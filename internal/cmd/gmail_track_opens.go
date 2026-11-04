@@ -10,10 +10,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/openclaw/gogcli/internal/outfmt"
-	"github.com/openclaw/gogcli/internal/timeparse"
-	"github.com/openclaw/gogcli/internal/tracking"
-	"github.com/openclaw/gogcli/internal/ui"
+	"github.com/carlos-sarmiento/googs/internal/outfmt"
+	"github.com/carlos-sarmiento/googs/internal/timeparse"
+	"github.com/carlos-sarmiento/googs/internal/tracking"
+	"github.com/carlos-sarmiento/googs/internal/ui"
 )
 
 const trackingUnknown = "unknown"

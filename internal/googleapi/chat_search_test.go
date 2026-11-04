@@ -13,7 +13,7 @@ import (
 	"google.golang.org/api/chat/v1"
 	gapi "google.golang.org/api/googleapi"
 
-	"github.com/openclaw/gogcli/internal/authclient"
+	"github.com/carlos-sarmiento/googs/internal/authclient"
 )
 
 func TestChatSearchClientDirectTokenReadOnly(t *testing.T) {

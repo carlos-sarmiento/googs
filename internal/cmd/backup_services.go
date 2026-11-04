@@ -11,8 +11,8 @@ import (
 	"google.golang.org/api/people/v1"
 	"google.golang.org/api/tasks/v1"
 
-	"github.com/openclaw/gogcli/internal/backup"
-	"github.com/openclaw/gogcli/internal/errfmt"
+	"github.com/carlos-sarmiento/googs/internal/backup"
+	"github.com/carlos-sarmiento/googs/internal/errfmt"
 )
 
 type calendarBackupEvent struct {

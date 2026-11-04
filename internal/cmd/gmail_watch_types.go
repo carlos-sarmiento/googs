@@ -4,7 +4,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/openclaw/gogcli/internal/gmailwatch"
+	"github.com/carlos-sarmiento/googs/internal/gmailwatch"
 )
 
 const (

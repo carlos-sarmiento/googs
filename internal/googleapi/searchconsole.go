@@ -6,7 +6,7 @@ import (
 
 	searchconsoleapi "google.golang.org/api/searchconsole/v1"
 
-	"github.com/openclaw/gogcli/internal/googleauth"
+	"github.com/carlos-sarmiento/googs/internal/googleauth"
 )
 
 func NewSearchConsole(ctx context.Context, email string) (*searchconsoleapi.Service, error) {

@@ -9,7 +9,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/openclaw/gogcli/internal/slidesmarkdown"
+	"github.com/carlos-sarmiento/googs/internal/slidesmarkdown"
 )
 
 func TestSlideyFixture_ParsesAndRenders(t *testing.T) {

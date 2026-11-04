@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/openclaw/gogcli/internal/googleapi"
-	"github.com/openclaw/gogcli/internal/ui"
+	"github.com/carlos-sarmiento/googs/internal/googleapi"
+	"github.com/carlos-sarmiento/googs/internal/ui"
 )
 
 func TestGroupsMembers_ValidationErrors(t *testing.T) {

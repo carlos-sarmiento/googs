@@ -14,9 +14,9 @@ import (
 	"google.golang.org/api/drivelabels/v2"
 	gapi "google.golang.org/api/googleapi"
 
-	"github.com/openclaw/gogcli/internal/errfmt"
-	"github.com/openclaw/gogcli/internal/outfmt"
-	"github.com/openclaw/gogcli/internal/ui"
+	"github.com/carlos-sarmiento/googs/internal/errfmt"
+	"github.com/carlos-sarmiento/googs/internal/outfmt"
+	"github.com/carlos-sarmiento/googs/internal/ui"
 )
 
 type DriveLabelsCmd struct {

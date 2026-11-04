@@ -16,9 +16,9 @@ import (
 
 	"google.golang.org/api/drive/v3"
 
-	"github.com/openclaw/gogcli/internal/config"
-	"github.com/openclaw/gogcli/internal/errfmt"
-	"github.com/openclaw/gogcli/internal/ui"
+	"github.com/carlos-sarmiento/googs/internal/config"
+	"github.com/carlos-sarmiento/googs/internal/errfmt"
+	"github.com/carlos-sarmiento/googs/internal/ui"
 )
 
 const (

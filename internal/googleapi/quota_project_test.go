@@ -13,7 +13,7 @@ import (
 	"google.golang.org/api/option"
 	"google.golang.org/api/tasks/v1"
 
-	"github.com/openclaw/gogcli/internal/authclient"
+	"github.com/carlos-sarmiento/googs/internal/authclient"
 )
 
 func TestQuotaProjectClients_SetHeader(t *testing.T) {

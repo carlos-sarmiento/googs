@@ -6,10 +6,10 @@ import (
 	"runtime/debug"
 	"time"
 
-	"github.com/openclaw/gogcli/internal/backup"
-	gmailbackup "github.com/openclaw/gogcli/internal/backup/gmail"
-	"github.com/openclaw/gogcli/internal/config"
-	"github.com/openclaw/gogcli/internal/ui"
+	"github.com/carlos-sarmiento/googs/internal/backup"
+	gmailbackup "github.com/carlos-sarmiento/googs/internal/backup/gmail"
+	"github.com/carlos-sarmiento/googs/internal/config"
+	"github.com/carlos-sarmiento/googs/internal/ui"
 )
 
 type gmailBackupOptions struct {

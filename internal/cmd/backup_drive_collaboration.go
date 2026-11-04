@@ -10,7 +10,7 @@ import (
 	"google.golang.org/api/drive/v3"
 	gapi "google.golang.org/api/googleapi"
 
-	"github.com/openclaw/gogcli/internal/errfmt"
+	"github.com/carlos-sarmiento/googs/internal/errfmt"
 )
 
 type driveBackupCollaboration struct {

@@ -7,7 +7,7 @@ import (
 
 	nethtml "golang.org/x/net/html"
 
-	"github.com/openclaw/gogcli/internal/gmailcontent"
+	"github.com/carlos-sarmiento/googs/internal/gmailcontent"
 )
 
 // Conversions between plain text and HTML: the author's text, which is marked

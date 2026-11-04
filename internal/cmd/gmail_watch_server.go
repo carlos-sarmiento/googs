@@ -14,8 +14,8 @@ import (
 	"google.golang.org/api/googleapi"
 	"google.golang.org/api/idtoken"
 
-	"github.com/openclaw/gogcli/internal/gmailwatch"
-	gogapi "github.com/openclaw/gogcli/internal/googleapi"
+	"github.com/carlos-sarmiento/googs/internal/gmailwatch"
+	gogapi "github.com/carlos-sarmiento/googs/internal/googleapi"
 )
 
 var errNoNewMessages = gmailwatch.ErrNoNewMessages

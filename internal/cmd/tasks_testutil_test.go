@@ -8,7 +8,7 @@ import (
 
 	"google.golang.org/api/tasks/v1"
 
-	"github.com/openclaw/gogcli/internal/app"
+	"github.com/carlos-sarmiento/googs/internal/app"
 )
 
 func newTasksServiceFromServer(t *testing.T, srv *httptest.Server) *tasks.Service {

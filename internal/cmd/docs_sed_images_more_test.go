@@ -4,7 +4,7 @@ import (
 	"regexp"
 	"testing"
 
-	"github.com/openclaw/gogcli/internal/docssed"
+	"github.com/carlos-sarmiento/googs/internal/docssed"
 )
 
 func TestMatchImagesEdgeCases(t *testing.T) {

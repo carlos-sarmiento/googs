@@ -12,7 +12,7 @@ import (
 	gapi "google.golang.org/api/googleapi"
 	searchconsoleapi "google.golang.org/api/searchconsole/v1"
 
-	"github.com/openclaw/gogcli/internal/app"
+	"github.com/carlos-sarmiento/googs/internal/app"
 )
 
 func TestWrapSearchConsoleError_AccessNotConfiguredUsesAPILibrary(t *testing.T) {

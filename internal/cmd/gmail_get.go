@@ -4,9 +4,9 @@ import (
 	"context"
 	"strings"
 
-	"github.com/openclaw/gogcli/internal/gmailcontent"
-	"github.com/openclaw/gogcli/internal/outfmt"
-	"github.com/openclaw/gogcli/internal/ui"
+	"github.com/carlos-sarmiento/googs/internal/gmailcontent"
+	"github.com/carlos-sarmiento/googs/internal/outfmt"
+	"github.com/carlos-sarmiento/googs/internal/ui"
 )
 
 type GmailGetCmd struct {

@@ -13,7 +13,7 @@ import (
 
 	"google.golang.org/api/docs/v1"
 
-	"github.com/openclaw/gogcli/internal/docsmarkdown"
+	"github.com/carlos-sarmiento/googs/internal/docsmarkdown"
 )
 
 func newDocsFindReplaceTestContext(t *testing.T, svc *docs.Service) context.Context {

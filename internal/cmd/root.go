@@ -12,17 +12,17 @@ import (
 	"github.com/alecthomas/kong"
 	"golang.org/x/oauth2"
 
-	"github.com/openclaw/gogcli/internal/app"
-	"github.com/openclaw/gogcli/internal/authclient"
-	"github.com/openclaw/gogcli/internal/config"
-	"github.com/openclaw/gogcli/internal/errfmt"
-	"github.com/openclaw/gogcli/internal/googleapi"
-	"github.com/openclaw/gogcli/internal/googleauth"
-	"github.com/openclaw/gogcli/internal/outfmt"
-	"github.com/openclaw/gogcli/internal/secrets"
-	"github.com/openclaw/gogcli/internal/termutil"
-	"github.com/openclaw/gogcli/internal/ui"
-	"github.com/openclaw/gogcli/internal/zoom"
+	"github.com/carlos-sarmiento/googs/internal/app"
+	"github.com/carlos-sarmiento/googs/internal/authclient"
+	"github.com/carlos-sarmiento/googs/internal/config"
+	"github.com/carlos-sarmiento/googs/internal/errfmt"
+	"github.com/carlos-sarmiento/googs/internal/googleapi"
+	"github.com/carlos-sarmiento/googs/internal/googleauth"
+	"github.com/carlos-sarmiento/googs/internal/outfmt"
+	"github.com/carlos-sarmiento/googs/internal/secrets"
+	"github.com/carlos-sarmiento/googs/internal/termutil"
+	"github.com/carlos-sarmiento/googs/internal/ui"
+	"github.com/carlos-sarmiento/googs/internal/zoom"
 )
 
 const (
@@ -122,7 +122,19 @@ func Execute(args []string) (err error) {
 	return executeWithRuntime(args, newDefaultRuntime())
 }
 
+func ExecuteRemote(args []string) (err error) {
+	return executeWithRemoteRuntime(args, newDefaultRuntime())
+}
+
 func executeWithRuntime(args []string, runtime *app.Runtime) (err error) {
+	return executeWithMode(args, runtime, false)
+}
+
+func executeWithRemoteRuntime(args []string, runtime *app.Runtime) (err error) {
+	return executeWithMode(args, runtime, true)
+}
+
+func executeWithMode(args []string, runtime *app.Runtime, remote bool) (err error) {
 	var kctx *kong.Context
 	runtime = normalizedRuntime(runtime)
 	runtimeIO := runtime.IO
@@ -229,6 +241,11 @@ func executeWithRuntime(args []string, runtime *app.Runtime) (err error) {
 	}
 	if err = enforceGmailNoSend(kctx, &cli.RootFlags, runtime); err != nil {
 		return reportEarlyError(kctx, runtimeIO.Err, err)
+	}
+	if remote {
+		if handled, remoteErr := dispatchRemoteCommand(kctx, cli, runtime, args); handled {
+			return reportEarlyError(kctx, runtimeIO.Err, remoteErr)
+		}
 	}
 
 	logLevel := slog.LevelWarn
@@ -668,4 +685,28 @@ func newUsageError(err error) error {
 		return nil
 	}
 	return &ExitError{Code: 2, Err: err}
+}
+
+// dispatchRemoteCommand routes a parsed gog-remote command. It reports
+// handled=false only for local commands that run in-process.
+func dispatchRemoteCommand(kctx *kong.Context, cli *CLI, runtime *app.Runtime, args []string) (bool, error) {
+	runtimeIO := runtime.IO
+	path := strings.Join(commandPath(kctx.Command()), ".")
+	switch {
+	case path == "gmail.drafts.upload":
+		return true, runRemoteGmailDraftUpload(&cli.Gmail.Drafts.Upload, &cli.RootFlags, runtimeIO)
+	case path == remoteAttachmentOperation:
+		defaultDir := func() (string, error) {
+			if err := configureRuntimeLayout(runtime, config.PathKindConfig); err != nil {
+				return "", err
+			}
+			return runtime.Layout.GmailAttachmentsDir(), nil
+		}
+		return true, runRemoteGmailAttachment(&cli.Gmail.Attachment, &cli.RootFlags, runtimeIO, defaultDir)
+	case isRemoteOperation(path):
+		return true, runRemoteOperation(args, path, &cli.RootFlags, runtimeIO)
+	case !isRemoteLocalCommand(path):
+		return true, usagef("command %q is not available through gog-remote", path)
+	}
+	return false, nil
 }

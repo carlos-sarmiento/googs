@@ -8,10 +8,10 @@ import (
 	"github.com/alecthomas/kong"
 	"google.golang.org/api/docs/v1"
 
-	"github.com/openclaw/gogcli/internal/docsedit"
-	"github.com/openclaw/gogcli/internal/docsmarkdown"
-	"github.com/openclaw/gogcli/internal/outfmt"
-	"github.com/openclaw/gogcli/internal/ui"
+	"github.com/carlos-sarmiento/googs/internal/docsedit"
+	"github.com/carlos-sarmiento/googs/internal/docsmarkdown"
+	"github.com/carlos-sarmiento/googs/internal/outfmt"
+	"github.com/carlos-sarmiento/googs/internal/ui"
 )
 
 type DocsInsertCmd struct {

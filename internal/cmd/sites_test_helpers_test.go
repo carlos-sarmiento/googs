@@ -7,7 +7,7 @@ import (
 
 	"google.golang.org/api/drive/v3"
 
-	"github.com/openclaw/gogcli/internal/app"
+	"github.com/carlos-sarmiento/googs/internal/app"
 )
 
 func fixedSitesDriveTestService(svc *drive.Service) app.DriveServiceFactory {

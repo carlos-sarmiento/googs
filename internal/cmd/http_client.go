@@ -1,7 +1,7 @@
 package cmd
 
 import (
-	"github.com/openclaw/gogcli/internal/googleapi"
+	"github.com/carlos-sarmiento/googs/internal/googleapi"
 )
 
 // outboundHTTPClient bounds response-header wait for unauthenticated

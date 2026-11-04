@@ -6,9 +6,9 @@ import (
 
 	"google.golang.org/api/sheets/v4"
 
-	"github.com/openclaw/gogcli/internal/outfmt"
-	"github.com/openclaw/gogcli/internal/sheetsa1"
-	"github.com/openclaw/gogcli/internal/ui"
+	"github.com/carlos-sarmiento/googs/internal/outfmt"
+	"github.com/carlos-sarmiento/googs/internal/sheetsa1"
+	"github.com/carlos-sarmiento/googs/internal/ui"
 )
 
 // SheetsLinksCmd groups the hyperlink read (get) and write (set) subcommands.

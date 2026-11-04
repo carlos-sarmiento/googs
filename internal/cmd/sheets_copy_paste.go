@@ -7,7 +7,7 @@ import (
 
 	"google.golang.org/api/sheets/v4"
 
-	"github.com/openclaw/gogcli/internal/sheetsvalidation"
+	"github.com/carlos-sarmiento/googs/internal/sheetsvalidation"
 )
 
 // pasteNormal is the default paste type / orientation keyword shared by the

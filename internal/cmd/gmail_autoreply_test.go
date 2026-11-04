@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/openclaw/gogcli/internal/mailmime"
+	"github.com/carlos-sarmiento/googs/internal/mailmime"
 )
 
 func TestRunGmailAutoReply_RepliesAndArchives(t *testing.T) {

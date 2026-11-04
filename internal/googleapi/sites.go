@@ -5,7 +5,7 @@ import (
 
 	"google.golang.org/api/drive/v3"
 
-	"github.com/openclaw/gogcli/internal/googleauth"
+	"github.com/carlos-sarmiento/googs/internal/googleauth"
 )
 
 func NewSitesDrive(ctx context.Context, email string) (*drive.Service, error) {

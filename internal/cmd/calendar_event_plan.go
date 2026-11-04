@@ -5,7 +5,7 @@ import (
 
 	"google.golang.org/api/calendar/v3"
 
-	"github.com/openclaw/gogcli/internal/config"
+	"github.com/carlos-sarmiento/googs/internal/config"
 )
 
 type focusTimeInput struct {
@@ -46,6 +46,7 @@ type calendarCreateInput struct {
 	ColorID               string
 	Visibility            string
 	Transparency          string
+	Status                string
 	SendUpdates           string
 	GuestsCanInviteOthers *bool
 	GuestsCanModify       *bool
@@ -104,6 +105,7 @@ type calendarUpdateFields struct {
 	ColorID               bool
 	Visibility            bool
 	Transparency          bool
+	Status                bool
 	GuestsCanInviteOthers bool
 	GuestsCanModify       bool
 	GuestsCanSeeOthers    bool
@@ -151,6 +153,7 @@ type calendarUpdateInput struct {
 	ColorID               string
 	Visibility            string
 	Transparency          string
+	Status                string
 	GuestsCanInviteOthers *bool
 	GuestsCanModify       *bool
 	GuestsCanSeeOthers    *bool
@@ -349,6 +352,10 @@ func buildCalendarCreatePlan(store *config.ConfigStore, input calendarCreateInpu
 	if err != nil {
 		return nil, err
 	}
+	status := strings.TrimSpace(input.Status)
+	if status != "" && status != "confirmed" && status != "tentative" {
+		return nil, usage("status must be confirmed or tentative")
+	}
 	sendUpdates, err := validateSendUpdates(input.SendUpdates)
 	if err != nil {
 		return nil, err
@@ -386,6 +393,7 @@ func buildCalendarCreatePlan(store *config.ConfigStore, input calendarCreateInpu
 		ColorId:            colorID,
 		Visibility:         applyEventTypeVisibilityDefault(visibility, eventType),
 		Transparency:       applyEventTypeTransparencyDefault(transparency, eventType),
+		Status:             status,
 		ConferenceData:     buildConferenceData(conferenceChoice{provider: conferenceProvider(input.WithMeet, input.WithZoom)}),
 		Attachments:        buildAttachments(input.Attachments),
 		ExtendedProperties: buildExtendedProperties(input.PrivateProps, input.SharedProps),

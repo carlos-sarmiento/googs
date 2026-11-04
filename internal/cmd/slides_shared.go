@@ -13,8 +13,8 @@ import (
 	gapi "google.golang.org/api/googleapi"
 	"google.golang.org/api/slides/v1"
 
-	"github.com/openclaw/gogcli/internal/errfmt"
-	"github.com/openclaw/gogcli/internal/ui"
+	"github.com/carlos-sarmiento/googs/internal/errfmt"
+	"github.com/carlos-sarmiento/googs/internal/ui"
 )
 
 const (

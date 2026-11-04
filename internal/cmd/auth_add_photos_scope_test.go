@@ -3,7 +3,7 @@ package cmd
 import (
 	"testing"
 
-	"github.com/openclaw/gogcli/internal/googleauth"
+	"github.com/carlos-sarmiento/googs/internal/googleauth"
 )
 
 func TestPhotosNarrowsGrant(t *testing.T) {

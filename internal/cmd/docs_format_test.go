@@ -9,9 +9,9 @@ import (
 
 	"google.golang.org/api/docs/v1"
 
-	"github.com/openclaw/gogcli/internal/docsedit"
-	"github.com/openclaw/gogcli/internal/docsformat"
-	"github.com/openclaw/gogcli/internal/docssed"
+	"github.com/carlos-sarmiento/googs/internal/docsedit"
+	"github.com/carlos-sarmiento/googs/internal/docsformat"
+	"github.com/carlos-sarmiento/googs/internal/docssed"
 )
 
 func TestDocsFormatFlagsBuildRequests(t *testing.T) {

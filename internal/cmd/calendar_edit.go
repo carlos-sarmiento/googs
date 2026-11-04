@@ -9,9 +9,9 @@ import (
 	"github.com/alecthomas/kong"
 	"google.golang.org/api/calendar/v3"
 
-	"github.com/openclaw/gogcli/internal/errfmt"
-	"github.com/openclaw/gogcli/internal/ui"
-	"github.com/openclaw/gogcli/internal/zoom"
+	"github.com/carlos-sarmiento/googs/internal/errfmt"
+	"github.com/carlos-sarmiento/googs/internal/ui"
+	"github.com/carlos-sarmiento/googs/internal/zoom"
 )
 
 var errZoomConferenceAlreadyHandled = errors.New("zoom conference already handled")
@@ -38,6 +38,7 @@ type CalendarCreateCmd struct {
 	ColorId               string   `name:"event-color" help:"Event color ID (1-11). Use 'gog calendar colors' to see available colors."`
 	Visibility            string   `name:"visibility" help:"Event visibility: default, public, private, confidential"`
 	Transparency          string   `name:"transparency" help:"Show as busy (opaque) or free (transparent). Aliases: busy, free"`
+	Status                string   `name:"status" help:"Event status: confirmed or tentative"`
 	SendUpdates           string   `name:"send-updates" help:"Notification mode: all, externalOnly, none (default: none)"`
 	GuestsCanInviteOthers *bool    `name:"guests-can-invite" help:"Allow guests to invite others"`
 	GuestsCanModify       *bool    `name:"guests-can-modify" help:"Allow guests to modify event"`
@@ -94,6 +95,7 @@ func calendarCreateInputFromCommand(c *CalendarCreateCmd) calendarCreateInput {
 		ColorID:               c.ColorId,
 		Visibility:            c.Visibility,
 		Transparency:          c.Transparency,
+		Status:                c.Status,
 		SendUpdates:           c.SendUpdates,
 		GuestsCanInviteOthers: c.GuestsCanInviteOthers,
 		GuestsCanModify:       c.GuestsCanModify,
@@ -203,6 +205,7 @@ type CalendarUpdateCmd struct {
 	ColorId               string   `name:"event-color" help:"Event color ID (1-11, or empty to clear)"`
 	Visibility            string   `name:"visibility" help:"Event visibility: default, public, private, confidential"`
 	Transparency          string   `name:"transparency" help:"Show as busy (opaque) or free (transparent). Aliases: busy, free"`
+	Status                string   `name:"status" help:"Event status: confirmed or tentative"`
 	GuestsCanInviteOthers *bool    `name:"guests-can-invite" help:"Allow guests to invite others"`
 	GuestsCanModify       *bool    `name:"guests-can-modify" help:"Allow guests to modify event"`
 	GuestsCanSeeOthers    *bool    `name:"guests-can-see-others" help:"Allow guests to see other guests"`
@@ -253,6 +256,7 @@ func calendarUpdateFieldsFromKong(kctx *kong.Context) calendarUpdateFields {
 		ColorID:               flagProvided(kctx, "event-color"),
 		Visibility:            flagProvided(kctx, "visibility"),
 		Transparency:          flagProvided(kctx, "transparency"),
+		Status:                flagProvided(kctx, "status"),
 		GuestsCanInviteOthers: flagProvided(kctx, "guests-can-invite"),
 		GuestsCanModify:       flagProvided(kctx, "guests-can-modify"),
 		GuestsCanSeeOthers:    flagProvided(kctx, "guests-can-see-others"),
@@ -302,6 +306,7 @@ func calendarUpdateInputFromCommand(c *CalendarUpdateCmd) calendarUpdateInput {
 		ColorID:               c.ColorId,
 		Visibility:            c.Visibility,
 		Transparency:          c.Transparency,
+		Status:                c.Status,
 		GuestsCanInviteOthers: c.GuestsCanInviteOthers,
 		GuestsCanModify:       c.GuestsCanModify,
 		GuestsCanSeeOthers:    c.GuestsCanSeeOthers,

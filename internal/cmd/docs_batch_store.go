@@ -13,9 +13,9 @@ import (
 	"google.golang.org/api/docs/v1"
 	gapi "google.golang.org/api/googleapi"
 
-	"github.com/openclaw/gogcli/internal/authclient"
-	"github.com/openclaw/gogcli/internal/config"
-	"github.com/openclaw/gogcli/internal/docsbatch"
+	"github.com/carlos-sarmiento/googs/internal/authclient"
+	"github.com/carlos-sarmiento/googs/internal/config"
+	"github.com/carlos-sarmiento/googs/internal/docsbatch"
 )
 
 const docsBatchBaseURLDefault = "https://docs.googleapis.com/v1"

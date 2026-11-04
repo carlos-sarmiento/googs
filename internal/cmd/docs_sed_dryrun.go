@@ -6,8 +6,8 @@ import (
 	"math"
 	"strings"
 
-	"github.com/openclaw/gogcli/internal/docssed"
-	"github.com/openclaw/gogcli/internal/ui"
+	"github.com/carlos-sarmiento/googs/internal/docssed"
+	"github.com/carlos-sarmiento/googs/internal/ui"
 )
 
 // runDryRun validates and classifies expressions without making API calls.

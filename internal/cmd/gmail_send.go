@@ -11,10 +11,10 @@ import (
 	"github.com/alecthomas/kong"
 	"google.golang.org/api/gmail/v1"
 
-	"github.com/openclaw/gogcli/internal/googleapi"
-	"github.com/openclaw/gogcli/internal/mailmime"
-	"github.com/openclaw/gogcli/internal/tracking"
-	"github.com/openclaw/gogcli/internal/ui"
+	"github.com/carlos-sarmiento/googs/internal/googleapi"
+	"github.com/carlos-sarmiento/googs/internal/mailmime"
+	"github.com/carlos-sarmiento/googs/internal/tracking"
+	"github.com/carlos-sarmiento/googs/internal/ui"
 )
 
 type GmailSendCmd struct {

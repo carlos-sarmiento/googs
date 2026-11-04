@@ -18,10 +18,10 @@ import (
 
 	"google.golang.org/api/sheets/v4"
 
-	"github.com/openclaw/gogcli/internal/app"
-	"github.com/openclaw/gogcli/internal/authclient"
-	"github.com/openclaw/gogcli/internal/docsbatch"
-	"github.com/openclaw/gogcli/internal/googleapi"
+	"github.com/carlos-sarmiento/googs/internal/app"
+	"github.com/carlos-sarmiento/googs/internal/authclient"
+	"github.com/carlos-sarmiento/googs/internal/docsbatch"
+	"github.com/carlos-sarmiento/googs/internal/googleapi"
 )
 
 const sheetsBatchMetadataFixture = `{"sheets":[{"properties":{"sheetId":0,"title":"Data","index":0,"gridProperties":{"rowCount":100,"columnCount":26}},"basicFilter":{"range":{"sheetId":0,"startRowIndex":0,"endRowIndex":5,"startColumnIndex":0,"endColumnIndex":2}},"charts":[{"chartId":101}],"bandedRanges":[{"bandedRangeId":11},{"bandedRangeId":22}],"tables":[{"tableId":"22","name":"ExistingTable","range":{"sheetId":0,"startRowIndex":0,"endRowIndex":5,"startColumnIndex":0,"endColumnIndex":2}}]},{"properties":{"sheetId":7,"title":"Other","index":1,"gridProperties":{"rowCount":100,"columnCount":26}}}],"namedRanges":[{"namedRangeId":"nr1","name":"ExistingRange","range":{"sheetId":0,"startRowIndex":0,"endRowIndex":5,"startColumnIndex":0,"endColumnIndex":2}}]}`

@@ -3,7 +3,7 @@ package docsedit
 import (
 	"strings"
 
-	"github.com/openclaw/gogcli/internal/docsmarkdown"
+	"github.com/carlos-sarmiento/googs/internal/docsmarkdown"
 )
 
 type MarkdownWriteMode uint8

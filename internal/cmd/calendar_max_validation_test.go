@@ -9,7 +9,7 @@ import (
 	"google.golang.org/api/calendar/v3"
 	"google.golang.org/api/people/v1"
 
-	"github.com/openclaw/gogcli/internal/app"
+	"github.com/carlos-sarmiento/googs/internal/app"
 )
 
 func TestCalendarMaxValidationFailsBeforeService(t *testing.T) {

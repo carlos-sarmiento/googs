@@ -14,8 +14,8 @@ import (
 
 	"google.golang.org/api/drive/v3"
 
-	"github.com/openclaw/gogcli/internal/errfmt"
-	"github.com/openclaw/gogcli/internal/slidesmarkdown"
+	"github.com/carlos-sarmiento/googs/internal/errfmt"
+	"github.com/carlos-sarmiento/googs/internal/slidesmarkdown"
 )
 
 // AssetMap pairs parsed AST references with uploaded Drive ImageRefs.

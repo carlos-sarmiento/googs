@@ -9,7 +9,7 @@ import (
 	"google.golang.org/api/chat/v1"
 	"google.golang.org/api/classroom/v1"
 
-	"github.com/openclaw/gogcli/internal/backup"
+	"github.com/carlos-sarmiento/googs/internal/backup"
 )
 
 type chatBackupMessage struct {

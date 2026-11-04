@@ -6,8 +6,8 @@ import (
 	"io"
 	"testing"
 
-	"github.com/openclaw/gogcli/internal/app"
-	"github.com/openclaw/gogcli/internal/config"
+	"github.com/carlos-sarmiento/googs/internal/app"
+	"github.com/carlos-sarmiento/googs/internal/config"
 )
 
 func TestTimeNowCmd_JSON(t *testing.T) {

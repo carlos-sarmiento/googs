@@ -3,7 +3,7 @@ package cmd
 import (
 	"strings"
 
-	"github.com/openclaw/gogcli/internal/ui"
+	"github.com/carlos-sarmiento/googs/internal/ui"
 )
 
 func warnTasksDueTime(u *ui.UI, due string) {

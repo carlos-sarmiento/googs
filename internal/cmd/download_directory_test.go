@@ -15,7 +15,7 @@ import (
 	"google.golang.org/api/drive/v3"
 	"google.golang.org/api/option"
 
-	"github.com/openclaw/gogcli/internal/googleapi"
+	"github.com/carlos-sarmiento/googs/internal/googleapi"
 )
 
 func TestDownloadResolversHonorNewDirectoryIntent(t *testing.T) {

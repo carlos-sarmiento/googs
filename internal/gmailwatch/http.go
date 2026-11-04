@@ -13,7 +13,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/openclaw/gogcli/internal/errfmt"
+	"github.com/carlos-sarmiento/googs/internal/errfmt"
 )
 
 var (

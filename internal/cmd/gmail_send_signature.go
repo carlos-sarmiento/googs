@@ -8,9 +8,9 @@ import (
 
 	"google.golang.org/api/gmail/v1"
 
-	"github.com/openclaw/gogcli/internal/config"
-	"github.com/openclaw/gogcli/internal/gmailcontent"
-	"github.com/openclaw/gogcli/internal/ui"
+	"github.com/carlos-sarmiento/googs/internal/config"
+	"github.com/carlos-sarmiento/googs/internal/gmailcontent"
+	"github.com/carlos-sarmiento/googs/internal/ui"
 )
 
 const maxComposeSignatureFileBytes = 1 << 20

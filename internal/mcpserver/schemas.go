@@ -1,0 +1,51 @@
+package mcpserver
+
+import (
+	"encoding/json"
+	"sort"
+
+	"github.com/carlos-sarmiento/googs/internal/core"
+	"github.com/carlos-sarmiento/googs/internal/registry"
+	"github.com/carlos-sarmiento/googs/internal/transfers"
+	"github.com/google/jsonschema-go/jsonschema"
+)
+
+func toolSchemas(d registry.Descriptor, accounts map[string]core.Account) (json.RawMessage, json.RawMessage, error) {
+	var input, output map[string]any
+	if err := json.Unmarshal(d.InputSchema, &input); err != nil {
+		return nil, nil, err
+	}
+	if err := json.Unmarshal(d.OutputSchema, &output); err != nil {
+		return nil, nil, err
+	}
+	if props, ok := input["properties"].(map[string]any); ok {
+		if account, ok := props["account"].(map[string]any); ok {
+			aliases := make([]string, 0, len(accounts))
+			for alias := range accounts {
+				aliases = append(aliases, alias)
+			}
+			sort.Strings(aliases)
+			account["enum"] = aliases
+		}
+	}
+	transfer, err := jsonschema.For[struct {
+		Transfer transfers.Metadata `json:"result_transfer"`
+	}](nil)
+	if err != nil {
+		return nil, nil, err
+	}
+	// References generated for the native payload remain rooted in these defs.
+	defs := output["$defs"]
+	delete(output, "$defs")
+	delete(output, "$schema")
+	combined := map[string]any{"type": "object", "anyOf": []any{output, transfer}}
+	if defs != nil {
+		combined["$defs"] = defs
+	}
+	in, err := json.Marshal(input)
+	if err != nil {
+		return nil, nil, err
+	}
+	out, err := json.Marshal(combined)
+	return in, out, err
+}

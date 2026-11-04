@@ -15,7 +15,7 @@ import (
 	jose "github.com/dvsekhvalnov/jose2go"
 	"github.com/mtibben/percent"
 
-	"github.com/openclaw/gogcli/internal/config"
+	"github.com/carlos-sarmiento/googs/internal/config"
 )
 
 const keyringBackendFile = "file"

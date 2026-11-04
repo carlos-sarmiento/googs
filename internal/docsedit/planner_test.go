@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/openclaw/gogcli/internal/docsformat"
+	"github.com/carlos-sarmiento/googs/internal/docsformat"
 )
 
 func TestBuildWriteRequestsReplaceAndFormat(t *testing.T) {

@@ -13,8 +13,8 @@ import (
 	"google.golang.org/api/sheets/v4"
 	"google.golang.org/api/slides/v1"
 
-	"github.com/openclaw/gogcli/internal/backup"
-	"github.com/openclaw/gogcli/internal/errfmt"
+	"github.com/carlos-sarmiento/googs/internal/backup"
+	"github.com/carlos-sarmiento/googs/internal/errfmt"
 )
 
 const (

@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# Commit explicitly reviewed paths without absorbing unrelated staged work.
+set -euo pipefail
+if (( $# < 2 )); then
+  echo 'usage: scripts/committer "type(scope): message" path...' >&2
+  exit 2
+fi
+message="$1"
+shift
+if [[ -z "$message" ]]; then
+  echo 'commit message must not be empty' >&2
+  exit 2
+fi
+for path in "$@"; do
+  if [[ "$path" == . || "$path" == / || "$path" == -* ]]; then
+    echo 'explicit repository-relative file paths are required' >&2
+    exit 2
+  fi
+done
+if ! git diff --cached --quiet; then
+  echo 'index already contains staged changes; preserve and review them first' >&2
+  exit 1
+fi
+git add -- "$@"
+if git diff --cached --quiet; then
+  echo 'no changes in the selected paths' >&2
+  exit 1
+fi
+git diff --cached --check
+git commit -m "$message" -- "$@"

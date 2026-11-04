@@ -6,7 +6,7 @@ import (
 	"io"
 	"os"
 
-	"github.com/openclaw/gogcli/internal/ui"
+	"github.com/carlos-sarmiento/googs/internal/ui"
 )
 
 func PromptLine(ctx context.Context, prompt string) (string, error) {

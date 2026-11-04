@@ -11,7 +11,7 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/openclaw/gogcli/internal/googleapi"
+	"github.com/carlos-sarmiento/googs/internal/googleapi"
 )
 
 func TestPhotosUploadCreatesItemsInAlbumWithDescription(t *testing.T) {

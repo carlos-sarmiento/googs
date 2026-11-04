@@ -6,7 +6,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/openclaw/gogcli/internal/docssed"
+	"github.com/carlos-sarmiento/googs/internal/docssed"
 )
 
 type (

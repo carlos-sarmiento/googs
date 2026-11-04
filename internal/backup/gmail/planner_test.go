@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/openclaw/gogcli/internal/backup"
+	"github.com/carlos-sarmiento/googs/internal/backup"
 )
 
 func TestBuildMessageShardsFromMessagesBucketsSortsAndChunks(t *testing.T) {

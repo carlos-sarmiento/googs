@@ -9,10 +9,10 @@ import (
 	"google.golang.org/api/calendar/v3"
 	gapi "google.golang.org/api/googleapi"
 
-	"github.com/openclaw/gogcli/internal/config"
-	"github.com/openclaw/gogcli/internal/errfmt"
-	"github.com/openclaw/gogcli/internal/outfmt"
-	"github.com/openclaw/gogcli/internal/ui"
+	"github.com/carlos-sarmiento/googs/internal/config"
+	"github.com/carlos-sarmiento/googs/internal/errfmt"
+	"github.com/carlos-sarmiento/googs/internal/outfmt"
+	"github.com/carlos-sarmiento/googs/internal/ui"
 )
 
 func calendarEventsListCall(ctx context.Context, svc *calendar.Service, calendarID, from, to string, maxResults int64, query, privatePropFilter, sharedPropFilter, fields string, eventTypes []string, pageToken string) *calendar.EventsListCall {
@@ -119,7 +119,7 @@ type calendarTimezoneHint struct {
 func listAllCalendarsEvents(ctx context.Context, svc *calendar.Service, from, to string, maxResults int64, page string, allPages bool, failEmpty bool, query, privatePropFilter, sharedPropFilter, fields string, eventTypes []string, showWeekday bool, showLocation bool, sortKey, sortOrder string, displayTZ *calendarTimezoneHint) error {
 	u := ui.FromContext(ctx)
 
-	calendars, err := listCalendarList(ctx, svc)
+	calendars, err := listCalendarListIncludingHidden(ctx, svc)
 	if err != nil {
 		return err
 	}
@@ -167,6 +167,9 @@ func listCalendarIDsEvents(ctx context.Context, svc *calendar.Service, calendarI
 
 		events, nextPageToken, err := loadPagedItems(page, allPages, fetch)
 		if err != nil {
+			if allPages {
+				return err // Never silently omit a calendar from a completeness-sensitive read.
+			}
 			u.Err().Linef("calendar %s: %v", calID, errfmt.FormatDiagnostic(err))
 			continue
 		}
@@ -362,8 +365,20 @@ func resolveCalendarIDs(ctx context.Context, store *config.ConfigStore, svc *cal
 }
 
 func listCalendarList(ctx context.Context, svc *calendar.Service) ([]*calendar.CalendarListEntry, error) {
+	return fetchCalendarList(ctx, svc, false)
+}
+
+// All-calendar event reads must include hidden calendars, unlike normal listings.
+func listCalendarListIncludingHidden(ctx context.Context, svc *calendar.Service) ([]*calendar.CalendarListEntry, error) {
+	return fetchCalendarList(ctx, svc, true)
+}
+
+func fetchCalendarList(ctx context.Context, svc *calendar.Service, includeHidden bool) ([]*calendar.CalendarListEntry, error) {
 	fetch := func(pageToken string) ([]*calendar.CalendarListEntry, string, error) {
 		call := svc.CalendarList.List().MaxResults(250).Context(ctx)
+		if includeHidden {
+			call = call.ShowHidden(true)
+		}
 		if pageToken != "" {
 			call = call.PageToken(pageToken)
 		}

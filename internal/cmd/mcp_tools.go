@@ -16,11 +16,36 @@ func mcpAllTools() []mcpToolSpec {
 		mcpGmailSearchTool(),
 		mcpGmailGetMessageTool(),
 		mcpGmailGetThreadTool(),
+		mcpGmailAttachmentTool(),
+		mcpGmailDraftCreateTool(),
+		mcpGmailDraftDeleteTool(),
+		mcpGmailDraftGetTool(),
+		mcpGmailDraftListTool(),
+		mcpGmailDraftReplyTool(),
+		mcpGmailDraftUploadTool(),
+		mcpGmailDraftSendTool(),
+		mcpGmailHistoryTool(),
 		mcpDriveSearchTool(),
 		mcpDriveGetTool(),
 		mcpDocsGetTool(),
 		mcpSheetsReadRangeTool(),
+		mcpCalendarCalendarsTool(),
 		mcpCalendarEventsTool(),
+		mcpCalendarCreateTool(),
+		mcpCalendarChangedTool(),
+		mcpCalendarGetEventTool(),
+		mcpCalendarSearchTool(),
+		mcpCalendarUpdateTool(),
+		mcpSlidesListSlidesTool(),
+		mcpSlidesReadSlideTool(),
+		mcpContactsSearchTool(),
+		mcpContactsGetTool(),
+		mcpYouTubeSearchTool(),
+		mcpPhotosSearchTool(),
+		mcpMapsDirectionsTool(),
+		mcpMapsPlacesSearchTool(),
+		mcpMapsPlaceDetailsTool(),
+		mcpMapsPlacesNearbyTool(),
 		mcpDocsWriteTool(),
 		mcpSheetsUpdateRangeTool(),
 	}, mcpGmailMutationTools()...)
@@ -256,10 +281,16 @@ func mcpCalendarEventsTool() mcpToolSpec {
 			mcp.WithInteger("days", mcp.Description("Window length in days, measured from the from argument when given, otherwise from today"), mcp.DefaultNumber(0), mcp.Min(0), mcp.Max(31)),
 			mcp.WithInteger("max", mcp.Description("Maximum results"), mcp.DefaultNumber(10), mcp.Min(1), mcp.Max(250)),
 			mcp.WithString("query", mcp.Description("Free text search")),
+			mcp.WithBoolean("all_calendars", mcp.Description("Read every calendar and every page; errors if complete result exceeds max or output limit"), mcp.DefaultBool(false)),
+			mcp.WithBoolean("all_pages", mcp.Description("Fetch all event pages; errors if complete result exceeds max or output limit"), mcp.DefaultBool(false)),
 		},
 		BuildArgs: func(req mcp.CallToolRequest) ([]string, error) {
 			args := []string{"calendar", "events"}
 			calendarID := strings.TrimSpace(req.GetString("calendar_id", ""))
+			allCalendars := req.GetBool("all_calendars", false)
+			if allCalendars && calendarID != "" {
+				return nil, fmt.Errorf("calendar_id cannot be combined with all_calendars")
+			}
 			for _, pair := range [][2]string{{"from", "--from"}, {"to", "--to"}, {"query", "--query"}} {
 				if v := strings.TrimSpace(req.GetString(pair[0], "")); v != "" {
 					args = append(args, pair[1], v)
@@ -275,12 +306,144 @@ func mcpCalendarEventsTool() mcpToolSpec {
 				args = append(args, "--days", strconv.Itoa(clampMCPInt(days, 1, 31)))
 			}
 			args = append(args, "--max", strconv.Itoa(clampMCPInt(req.GetInt("max", 10), 1, 250)))
+			if allCalendars {
+				args = append(args, "--all")
+			}
+			if allCalendars || req.GetBool("all_pages", false) {
+				args = append(args, "--all-pages")
+			}
 			if calendarID != "" {
 				args = append(args, "--", calendarID)
 			}
 			return args, nil
 		},
 	}
+}
+
+func mcpCalendarCreateTool() mcpToolSpec {
+	return mcpToolSpec{
+		Name:        "calendar_create",
+		Service:     "calendar",
+		Risk:        mcpRiskWrite,
+		Description: "Create a timed Google Calendar event. Requires --allow-write on the MCP server.",
+		Options: []mcp.ToolOption{
+			mcp.WithString("calendar_id", mcp.Description("Calendar ID or selector; default primary")),
+			mcp.WithString("summary", mcp.Description("Event summary/title"), mcp.Required()),
+			mcp.WithString("start", mcp.Description("Start time in RFC3339 format"), mcp.Required()),
+			mcp.WithString("end", mcp.Description("End time in RFC3339 format"), mcp.Required()),
+			mcp.WithString("description", mcp.Description("Event description")),
+			mcp.WithString("status", mcp.Description("Native Google Calendar event status"), mcp.Enum("confirmed", "tentative")),
+			mcp.WithString("transparency", mcp.Description("Whether this event blocks time"), mcp.Enum("opaque", "transparent")),
+		},
+		BuildArgs: func(req mcp.CallToolRequest) ([]string, error) {
+			summary, err := requireMCPString(req, "summary")
+			if err != nil {
+				return nil, err
+			}
+			start, err := requireMCPString(req, "start")
+			if err != nil {
+				return nil, err
+			}
+			end, err := requireMCPString(req, "end")
+			if err != nil {
+				return nil, err
+			}
+			args := []string{"calendar", "create", "--summary", summary, "--from", start, "--to", end}
+			if description := strings.TrimSpace(req.GetString("description", "")); description != "" {
+				args = append(args, "--description", description)
+			}
+			if status := strings.TrimSpace(req.GetString("status", "")); status != "" {
+				args = append(args, "--status", status)
+			}
+			if transparency := strings.TrimSpace(req.GetString("transparency", "")); transparency != "" {
+				args = append(args, "--transparency", transparency)
+			}
+			calendarID := strings.TrimSpace(req.GetString("calendar_id", ""))
+			if calendarID == "" {
+				calendarID = "primary"
+			}
+			return append(args, "--", calendarID), nil
+		},
+	}
+}
+
+func mcpSlidesListSlidesTool() mcpToolSpec {
+	return mcpToolSpec{Name: "slides_list_slides", Service: "slides", Risk: mcpRiskRead, Description: "List slides with object IDs and skipped state.", Options: []mcp.ToolOption{mcp.WithString("presentation_id", mcp.Description("Google Slides presentation ID"), mcp.Required())}, BuildArgs: func(req mcp.CallToolRequest) ([]string, error) {
+		id, err := requireMCPString(req, "presentation_id")
+		if err != nil {
+			return nil, err
+		}
+		return []string{"slides", "list-slides", "--", id}, nil
+	}}
+}
+
+func mcpSlidesReadSlideTool() mcpToolSpec {
+	return mcpToolSpec{Name: "slides_read_slide", Service: "slides", Risk: mcpRiskRead, Description: "Read text, notes, images, and tables from one slide.", Options: []mcp.ToolOption{
+		mcp.WithString("presentation_id", mcp.Description("Google Slides presentation ID"), mcp.Required()), mcp.WithString("slide_id", mcp.Description("Slide object ID"), mcp.Required()), mcp.WithBoolean("detail", mcp.Description("Include normalized element details"), mcp.DefaultBool(false)),
+	}, BuildArgs: func(req mcp.CallToolRequest) ([]string, error) {
+		presentationID, err := requireMCPString(req, "presentation_id")
+		if err != nil {
+			return nil, err
+		}
+		slideID, err := requireMCPString(req, "slide_id")
+		if err != nil {
+			return nil, err
+		}
+		args := []string{"slides", "read-slide"}
+		if req.GetBool("detail", false) {
+			args = append(args, "--detail")
+		}
+		return append(args, "--", presentationID, slideID), nil
+	}}
+}
+
+func mcpContactsSearchTool() mcpToolSpec {
+	return mcpToolSpec{Name: "contacts_search", Service: "contacts", Risk: mcpRiskRead, Description: "Search Google Contacts.", Options: []mcp.ToolOption{
+		mcp.WithString("query", mcp.Description("Contact search query"), mcp.Required()), mcp.WithInteger("max", mcp.Description("Maximum results"), mcp.DefaultNumber(10), mcp.Min(1), mcp.Max(100)),
+	}, BuildArgs: func(req mcp.CallToolRequest) ([]string, error) {
+		query, err := requireMCPString(req, "query")
+		if err != nil {
+			return nil, err
+		}
+		return []string{"contacts", "search", "--max", strconv.Itoa(clampMCPInt(req.GetInt("max", 10), 1, 100)), "--", query}, nil
+	}}
+}
+
+func mcpYouTubeSearchTool() mcpToolSpec {
+	return mcpToolSpec{Name: "youtube_search", Service: "youtube", Risk: mcpRiskRead, Description: "Search YouTube videos, channels, or playlists.", Options: []mcp.ToolOption{
+		mcp.WithString("query", mcp.Description("YouTube search query"), mcp.Required()), mcp.WithString("type", mcp.Description("Resource type"), mcp.Enum("video", "channel", "playlist"), mcp.DefaultString("video")), mcp.WithString("order", mcp.Description("Sort order"), mcp.Enum("relevance", "date", "rating", "title", "videoCount", "viewCount"), mcp.DefaultString("relevance")), mcp.WithString("channel_id", mcp.Description("Optional channel ID restriction")), mcp.WithInteger("max", mcp.Description("Maximum results"), mcp.DefaultNumber(25), mcp.Min(1), mcp.Max(50)), mcp.WithString("page", mcp.Description("Optional page token")),
+	}, BuildArgs: func(req mcp.CallToolRequest) ([]string, error) {
+		query, err := requireMCPString(req, "query")
+		if err != nil {
+			return nil, err
+		}
+		args := []string{"youtube", "search", "list", "--type", req.GetString("type", "video"), "--order", req.GetString("order", "relevance"), "--max", strconv.Itoa(clampMCPInt(req.GetInt("max", 25), 1, 50))}
+		if v := strings.TrimSpace(req.GetString("channel_id", "")); v != "" {
+			args = append(args, "--channel-id", v)
+		}
+		if v := strings.TrimSpace(req.GetString("page", "")); v != "" {
+			args = append(args, "--page", v)
+		}
+		return append(args, "--", query), nil
+	}}
+}
+
+func mcpPhotosSearchTool() mcpToolSpec {
+	return mcpToolSpec{Name: "photos_search", Service: "photos", Risk: mcpRiskRead, Description: "Search app-created Google Photos media.", Options: []mcp.ToolOption{
+		mcp.WithString("album", mcp.Description("Optional album ID")), mcp.WithString("media_type", mcp.Description("Media type"), mcp.Enum("PHOTO", "VIDEO", "ALL_MEDIA"), mcp.DefaultString("ALL_MEDIA")), mcp.WithBoolean("include_archived", mcp.Description("Include archived media"), mcp.DefaultBool(false)), mcp.WithString("order", mcp.Description("Creation-time order"), mcp.Enum("desc", "asc"), mcp.DefaultString("desc")), mcp.WithInteger("max", mcp.Description("Maximum results"), mcp.DefaultNumber(25), mcp.Min(1), mcp.Max(100)), mcp.WithString("page", mcp.Description("Optional page token")),
+	}, BuildArgs: func(req mcp.CallToolRequest) ([]string, error) {
+		args := []string{"photos", "search", "--media-type", req.GetString("media_type", "ALL_MEDIA"), "--order", req.GetString("order", "desc"), "--max", strconv.Itoa(clampMCPInt(req.GetInt("max", 25), 1, 100))}
+		if v := strings.TrimSpace(req.GetString("album", "")); v != "" {
+			args = append(args, "--album", v)
+		}
+		if req.GetBool("include_archived", false) {
+			args = append(args, "--include-archived")
+		}
+		if v := strings.TrimSpace(req.GetString("page", "")); v != "" {
+			args = append(args, "--page", v)
+		}
+		return args, nil
+	}}
 }
 
 func mcpDocsWriteTool() mcpToolSpec {

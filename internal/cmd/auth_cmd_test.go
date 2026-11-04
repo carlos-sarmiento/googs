@@ -13,10 +13,10 @@ import (
 
 	"github.com/99designs/keyring"
 
-	"github.com/openclaw/gogcli/internal/app"
-	"github.com/openclaw/gogcli/internal/config"
-	"github.com/openclaw/gogcli/internal/oauthclient"
-	"github.com/openclaw/gogcli/internal/secrets"
+	"github.com/carlos-sarmiento/googs/internal/app"
+	"github.com/carlos-sarmiento/googs/internal/config"
+	"github.com/carlos-sarmiento/googs/internal/oauthclient"
+	"github.com/carlos-sarmiento/googs/internal/secrets"
 )
 
 type memSecretsStore struct {

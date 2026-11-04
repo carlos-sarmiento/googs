@@ -12,7 +12,7 @@ import (
 
 	"google.golang.org/api/drive/v3"
 
-	"github.com/openclaw/gogcli/internal/outfmt"
+	"github.com/carlos-sarmiento/googs/internal/outfmt"
 )
 
 func TestDriveRevisionsListCmd_AllPagesJSON(t *testing.T) {

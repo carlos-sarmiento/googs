@@ -12,13 +12,13 @@ import (
 
 	"google.golang.org/api/calendar/v3"
 
-	"github.com/openclaw/gogcli/internal/authclient"
-	"github.com/openclaw/gogcli/internal/config"
-	"github.com/openclaw/gogcli/internal/googleapi"
-	"github.com/openclaw/gogcli/internal/googleauth"
-	"github.com/openclaw/gogcli/internal/oauthclient"
-	"github.com/openclaw/gogcli/internal/secrets"
-	"github.com/openclaw/gogcli/internal/termutil"
+	"github.com/carlos-sarmiento/googs/internal/authclient"
+	"github.com/carlos-sarmiento/googs/internal/config"
+	"github.com/carlos-sarmiento/googs/internal/googleapi"
+	"github.com/carlos-sarmiento/googs/internal/googleauth"
+	"github.com/carlos-sarmiento/googs/internal/oauthclient"
+	"github.com/carlos-sarmiento/googs/internal/secrets"
+	"github.com/carlos-sarmiento/googs/internal/termutil"
 )
 
 func integrationAccount(t *testing.T, store secrets.Store) string {

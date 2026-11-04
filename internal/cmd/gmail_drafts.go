@@ -9,11 +9,11 @@ import (
 
 	"google.golang.org/api/gmail/v1"
 
-	"github.com/openclaw/gogcli/internal/config"
-	"github.com/openclaw/gogcli/internal/gmailcontent"
-	"github.com/openclaw/gogcli/internal/mailmime"
-	"github.com/openclaw/gogcli/internal/outfmt"
-	"github.com/openclaw/gogcli/internal/ui"
+	"github.com/carlos-sarmiento/googs/internal/config"
+	"github.com/carlos-sarmiento/googs/internal/gmailcontent"
+	"github.com/carlos-sarmiento/googs/internal/mailmime"
+	"github.com/carlos-sarmiento/googs/internal/outfmt"
+	"github.com/carlos-sarmiento/googs/internal/ui"
 )
 
 type GmailDraftsCmd struct {
@@ -26,6 +26,7 @@ type GmailDraftsCmd struct {
 	Reply    GmailDraftsReplyCmd    `cmd:"" name:"reply" help:"Save a reply as a draft"`
 	ReplyAll GmailDraftsReplyAllCmd `cmd:"" name:"reply-all" aliases:"replyall" help:"Save a reply-all as a draft"`
 	Forward  GmailDraftsForwardCmd  `cmd:"" name:"forward" aliases:"fwd" help:"Save a forward as a draft"`
+	Upload   GmailDraftsUploadCmd   `cmd:"" name:"upload" help:"Create a draft or upload attachments into an existing draft (credentialless; runs through gog-remote)"`
 }
 
 type GmailDraftsListCmd struct {
@@ -106,6 +107,58 @@ type GmailDraftsGetCmd struct {
 	Format                  string `name:"format" help:"Draft format: full|raw (raw emits RFC822 bytes in text mode)" default:"full" enum:"full,raw"`
 	UseIndexedAttachmentIDs bool   `name:"use-indexed-attachment-ids" help:"Use 0-based indexes as attachment ids everywhere (output, the download argument, and saved filenames)" env:"GOG_GMAIL_USE_INDEXED_ATTACHMENT_IDS"`
 	Download                bool   `name:"download" help:"Download draft attachments"`
+	AttachmentMetadata      bool   `name:"attachment-metadata" help:"Print only the draft content revision (sha256 of the stored raw RFC822) and attachment metadata (filename, MIME type, size, sha256); no content bytes"`
+}
+
+// GmailDraftsUploadCmd is the credentialless draft attachment upload command.
+// It is intercepted by gog-remote before execution; plain gog refuses it.
+type GmailDraftsUploadCmd struct {
+	Attach           []string `name:"attach" help:"Attachment file to upload (repeatable; read locally by gog-remote)"`
+	DraftID          string   `name:"draft-id" help:"Existing draft ID to update; omit to create a new draft"`
+	Mode             string   `name:"mode" help:"Attachment mode: append|replace|clear" default:"append" enum:"append,replace,clear"`
+	RequestID        string   `name:"request-id" help:"Required UUIDv4 idempotency key for this upload request"`
+	ExpectedRevision string   `name:"expected-revision" help:"Required for update: 64-char lowercase sha256 of the current stored raw draft"`
+	// Pointer flags track presence: update must reject an explicitly passed
+	// (even empty) --to/--subject/--body instead of silently ignoring it.
+	To      *string `name:"to" help:"Create only: To recipients (comma-separated)"`
+	Subject *string `name:"subject" help:"Create only: draft subject (may be empty)"`
+	Body    *string `name:"body" help:"Create only: plain text body (may be empty)"`
+}
+
+func (c *GmailDraftsUploadCmd) Run(ctx context.Context, flags *RootFlags) error {
+	return usage("gmail drafts upload reads local files without Google credentials and is only available through gog-remote: gog-remote --account <alias> gmail drafts upload --request-id <uuid> [--draft-id <id>] [--attach <file>...]")
+}
+
+// runAttachmentMetadata implements gmail drafts get --attachment-metadata: a
+// read-only revision and attachment metadata report without content bytes.
+func (c *GmailDraftsGetCmd) runAttachmentMetadata(ctx context.Context, flags *RootFlags, draftID string) error {
+	if c.Download {
+		return usage("--attachment-metadata cannot be combined with --download")
+	}
+	if c.Format != "" && c.Format != gmailFormatFull {
+		return usage("--attachment-metadata cannot be combined with --format")
+	}
+	_, svc, err := requireGmailService(ctx, flags)
+	if err != nil {
+		return err
+	}
+	report, err := fetchDraftUploadMetadataReport(ctx, svc, draftID)
+	if err != nil {
+		return err
+	}
+	if outfmt.IsJSON(ctx) {
+		return outfmt.WriteJSON(ctx, stdoutWriter(ctx), report)
+	}
+	w := stdoutWriter(ctx)
+	if _, err = fmt.Fprintf(w, "Draft: %s\nRevision: %s\nAttachments: %d (%d bytes)\n", report.DraftID, report.Revision, report.AttachmentCount, report.TotalBytes); err != nil {
+		return err
+	}
+	for _, att := range report.Attachments {
+		if _, err = fmt.Fprintf(w, "- %s (%s, %d bytes, sha256 %s)\n", att.Filename, att.MIMEType, att.Size, att.SHA256); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 func (c *GmailDraftsGetCmd) Run(ctx context.Context, flags *RootFlags) error {
@@ -113,6 +166,9 @@ func (c *GmailDraftsGetCmd) Run(ctx context.Context, flags *RootFlags) error {
 	draftID := strings.TrimSpace(c.DraftID)
 	if draftID == "" {
 		return usage("empty draftId")
+	}
+	if c.AttachmentMetadata {
+		return c.runAttachmentMetadata(ctx, flags, draftID)
 	}
 
 	attachDir := ""

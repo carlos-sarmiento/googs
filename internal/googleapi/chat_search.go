@@ -11,7 +11,7 @@ import (
 	"google.golang.org/api/chat/v1"
 	gapi "google.golang.org/api/googleapi"
 
-	"github.com/openclaw/gogcli/internal/googleauth"
+	"github.com/carlos-sarmiento/googs/internal/googleauth"
 )
 
 type ChatSearchClient struct {

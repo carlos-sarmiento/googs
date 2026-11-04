@@ -10,7 +10,7 @@ import (
 	"google.golang.org/api/drive/v3"
 	"google.golang.org/api/slides/v1"
 
-	"github.com/openclaw/gogcli/internal/app"
+	"github.com/carlos-sarmiento/googs/internal/app"
 )
 
 func newSlidesImageDriveTestService(t *testing.T, fileID string, deleted *bool) *drive.Service {

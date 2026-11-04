@@ -9,7 +9,7 @@ import (
 
 	"google.golang.org/api/docs/v1"
 
-	"github.com/openclaw/gogcli/internal/app"
+	"github.com/carlos-sarmiento/googs/internal/app"
 )
 
 func TestExecuteRejectsEmptyBatchFlag(t *testing.T) {

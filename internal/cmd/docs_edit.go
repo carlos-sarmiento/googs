@@ -4,7 +4,7 @@ import (
 	"context"
 	"strings"
 
-	"github.com/openclaw/gogcli/internal/ui"
+	"github.com/carlos-sarmiento/googs/internal/ui"
 )
 
 // resolveTabArg returns the effective tab value from --tab or the deprecated

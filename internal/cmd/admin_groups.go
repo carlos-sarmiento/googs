@@ -7,8 +7,8 @@ import (
 
 	admin "google.golang.org/api/admin/directory/v1"
 
-	"github.com/openclaw/gogcli/internal/outfmt"
-	"github.com/openclaw/gogcli/internal/ui"
+	"github.com/carlos-sarmiento/googs/internal/outfmt"
+	"github.com/carlos-sarmiento/googs/internal/ui"
 )
 
 // AdminGroupsCmd manages Workspace groups.

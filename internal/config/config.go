@@ -9,7 +9,7 @@ import (
 
 	"github.com/yosuke-furukawa/json5/encoding/json5"
 
-	"github.com/openclaw/gogcli/internal/filelock"
+	"github.com/carlos-sarmiento/googs/internal/filelock"
 )
 
 type File struct {

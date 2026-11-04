@@ -8,7 +8,7 @@ import (
 
 	scriptapi "google.golang.org/api/script/v1"
 
-	"github.com/openclaw/gogcli/internal/app"
+	"github.com/carlos-sarmiento/googs/internal/app"
 )
 
 func newAppScriptTestService(t *testing.T, srv *httptest.Server) *scriptapi.Service {

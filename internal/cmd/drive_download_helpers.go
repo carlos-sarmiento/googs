@@ -8,7 +8,7 @@ import (
 
 	"google.golang.org/api/drive/v3"
 
-	"github.com/openclaw/gogcli/internal/config"
+	"github.com/carlos-sarmiento/googs/internal/config"
 )
 
 func resolveDriveDownloadDestPath(meta *drive.File, outPathFlag, defaultDir string) (string, error) {

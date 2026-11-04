@@ -4,8 +4,8 @@ import (
 	"context"
 	"strings"
 
-	"github.com/openclaw/gogcli/internal/authclient"
-	"github.com/openclaw/gogcli/internal/config"
+	"github.com/carlos-sarmiento/googs/internal/authclient"
+	"github.com/carlos-sarmiento/googs/internal/config"
 )
 
 func resolveClientOverride(flags *RootFlags) string {

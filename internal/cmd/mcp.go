@@ -9,6 +9,7 @@ import (
 	"io"
 	"os"
 	"os/exec"
+	"strconv"
 	"strings"
 	"time"
 	"unicode/utf8"
@@ -46,6 +47,16 @@ type mcpToolSpec struct {
 	Description string
 	Options     []mcp.ToolOption
 	BuildArgs   func(mcp.CallToolRequest) ([]string, error)
+	// Direct, when set, executes the tool in process instead of exec-ing a
+	// child gog with argv. Used for tools whose arguments carry bulk bytes.
+	Direct func(runCtx context.Context, req mcp.CallToolRequest, flags *RootFlags, timeout time.Duration) (*mcp.CallToolResult, error)
+	// OutputBytes, when set, raises the per-call stdout capture limit above the
+	// server-wide --max-output-bytes for tools whose typed arguments bound a
+	// larger payload (for example an inline attachment's max_bytes).
+	OutputBytes func(mcp.CallToolRequest) int
+	// FailOnTruncation discards truncated stdout and fails the call instead of
+	// returning a partial payload. Binary payloads must never be cut silently.
+	FailOnTruncation bool
 }
 
 type mcpCommandResult struct {
@@ -56,6 +67,7 @@ type mcpCommandResult struct {
 	ExitCode   int    `json:"exit_code"`
 	Stdout     any    `json:"stdout,omitempty"`
 	Stderr     string `json:"stderr,omitempty"`
+	Truncated  bool   `json:"truncated,omitempty"`
 }
 
 func (c *McpCmd) Run(ctx context.Context, flags *RootFlags) error {
@@ -92,6 +104,20 @@ func (c *McpCmd) Run(ctx context.Context, flags *RootFlags) error {
 	s := newMCPServer()
 	for _, spec := range tools {
 		tool := spec
+		if tool.Direct != nil {
+			s.AddTool(newMCPTool(tool), func(reqCtx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
+				// Keep server-global values but propagate per-call
+				// cancellation: when the client goes away, the mutation
+				// must stop instead of finishing after the bridge already
+				// recorded an ambiguous outcome.
+				callCtx, cancel := context.WithCancel(ctx)
+				stop := context.AfterFunc(reqCtx, cancel)
+				defer stop()
+				defer cancel()
+				return tool.Direct(callCtx, req, flags, timeout)
+			})
+			continue
+		}
 		s.AddTool(newMCPTool(tool), func(reqCtx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 			childCommandArgs, buildErr := tool.BuildArgs(req)
 			if buildErr != nil {
@@ -106,7 +132,7 @@ func (c *McpCmd) Run(ctx context.Context, flags *RootFlags) error {
 				commandArgs:    childCommandArgs,
 				safetySuffix:   safetySuffix,
 				timeout:        timeout,
-				maxOutputBytes: maxOutputBytes,
+				maxOutputBytes: mcpToolOutputLimit(tool, req, maxOutputBytes),
 				accessToken:    directAccessToken(flags),
 				force:          flags != nil && flags.Force,
 			}), nil
@@ -193,11 +219,80 @@ func mcpRunGogTool(reqCtx context.Context, opts mcpRunOptions) *mcp.CallToolResu
 		Stdout:     parseMCPStdout(stdoutBuf.String()),
 		Stderr:     stderrBuf.String(),
 	}
+	if opts.tool.Name == "calendar_events" && containsMCPArg(opts.commandArgs, "--all-pages") && exitCode == 0 {
+		if err := validateCompleteCalendarEvents(result.Stdout, opts.commandArgs, stdoutBuf.truncated); err != nil {
+			result.Stdout = nil // Never return an incomplete set as successful duplicate-check data.
+			result.ExitCode = 1
+			result.Stderr = err.Error()
+			exitCode = 1
+		}
+	}
+	if stdoutBuf.truncated {
+		result.Truncated = true
+		if opts.tool.FailOnTruncation {
+			result.Stdout = nil // Never return a partial binary payload.
+			result.ExitCode = 1
+			result.Stderr = fmt.Sprintf("tool output exceeded %d bytes and was discarded; no partial content is returned", opts.maxOutputBytes)
+			exitCode = 1
+		}
+	}
 	callResult := mcp.NewToolResultStructuredOnly(result)
 	if exitCode != 0 {
 		callResult.IsError = true
 	}
 	return callResult
+}
+
+// mcpToolOutputLimit returns the stdout capture limit for one call: the
+// server-wide limit, raised to the tool's typed payload bound when larger.
+func mcpToolOutputLimit(tool mcpToolSpec, req mcp.CallToolRequest, serverLimit int) int {
+	if tool.OutputBytes == nil {
+		return serverLimit
+	}
+	if limit := tool.OutputBytes(req); limit > serverLimit {
+		return limit
+	}
+	return serverLimit
+}
+
+func containsMCPArg(args []string, want string) bool {
+	for _, arg := range args {
+		if arg == want {
+			return true
+		}
+	}
+	return false
+}
+
+func validateCompleteCalendarEvents(stdout any, args []string, truncated bool) error {
+	if truncated {
+		return fmt.Errorf("calendar events output exceeds configured byte limit")
+	}
+	limit := 10
+	for i := 0; i+1 < len(args); i++ {
+		if args[i] == "--max" {
+			limit, _ = strconv.Atoi(args[i+1]) // BuildArgs validates and bounds max.
+			break
+		}
+	}
+	data, ok := stdout.(map[string]any)
+	if !ok {
+		return fmt.Errorf("calendar events returned invalid JSON")
+	}
+	events, ok := data["events"].([]any)
+	if !ok {
+		return fmt.Errorf("calendar events response has no event list")
+	}
+	if len(events) > limit {
+		return fmt.Errorf("calendar events exceed max %d; narrow the time window", limit)
+	}
+	if token, _ := data["nextPageToken"].(string); token != "" {
+		return fmt.Errorf("calendar events response has an unread page")
+	}
+	if tokens, ok := data["nextPageTokens"].([]any); ok && len(tokens) > 0 {
+		return fmt.Errorf("calendar events response has unread calendar pages")
+	}
+	return nil
 }
 
 func parseMCPStdout(s string) any {

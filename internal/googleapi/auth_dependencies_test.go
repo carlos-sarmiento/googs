@@ -5,7 +5,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/openclaw/gogcli/internal/config"
+	"github.com/carlos-sarmiento/googs/internal/config"
 )
 
 func TestStoredAuthRequiresDependencies(t *testing.T) {

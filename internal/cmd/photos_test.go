@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/openclaw/gogcli/internal/googleapi"
+	"github.com/carlos-sarmiento/googs/internal/googleapi"
 )
 
 func TestPhotosSearchBuildsReadOnlyRequest(t *testing.T) {

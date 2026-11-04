@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/openclaw/gogcli/internal/backup"
+	"github.com/carlos-sarmiento/googs/internal/backup"
 )
 
 func TestDecodeGmailRawAcceptsBase64URLVariants(t *testing.T) {

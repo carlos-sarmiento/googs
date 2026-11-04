@@ -48,30 +48,40 @@ func TestMapsPlacesSearch(t *testing.T) {
 
 func TestMapsDirections(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.Method != http.MethodGet || r.URL.Path != "/directions/json" {
+		if r.Method != http.MethodPost || r.URL.Path != "/directions/v2:computeRoutes" {
 			http.NotFound(w, r)
 			return
 		}
-		requireQuery(t, r, "key", "test-key")
-		requireQuery(t, r, "origin", "Barcelona")
-		requireQuery(t, r, "destination", "Blanes")
+		if got := r.Header.Get("X-Goog-Api-Key"); got != "test-key" {
+			t.Errorf("missing API key header: %q", got)
+		}
+		if r.URL.Query().Get("key") != "" {
+			t.Errorf("API key must not be sent in the query string")
+		}
+		var body map[string]any
+		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+			t.Errorf("decode body: %v", err)
+		}
+		if body["travelMode"] != "DRIVE" || body["routingPreference"] != "TRAFFIC_UNAWARE" {
+			t.Errorf("unexpected routing body: %v", body)
+		}
 		w.Header().Set("Content-Type", "application/json")
 		_ = json.NewEncoder(w).Encode(map[string]any{
-			"status": "OK",
 			"routes": []map[string]any{{
-				"summary": "C-32",
+				"description":    "C-32",
+				"distanceMeters": 70000,
+				"duration":       "3600s",
 				"legs": []map[string]any{{
-					"start_address": "Barcelona",
-					"end_address":   "Blanes",
-					"distance":      map[string]any{"text": "70 km", "value": 70000},
-					"duration":      map[string]any{"text": "1 hour", "value": 3600},
+					"distanceMeters":  70000,
+					"duration":        "3600s",
+					"localizedValues": map[string]any{"distance": map[string]any{"text": "70 km"}, "duration": map[string]any{"text": "1 hour"}},
 				}},
 			}},
 		})
 	}))
 	defer srv.Close()
 	t.Setenv("GOG_PLACES_API_KEY", "test-key")
-	t.Setenv("GOG_MAPS_BASE_URL", srv.URL)
+	t.Setenv("GOG_ROUTES_BASE_URL", srv.URL)
 
 	var stdout bytes.Buffer
 	err := (&MapsDirectionsCmd{Origin: "Barcelona", Destination: "Blanes"}).Run(

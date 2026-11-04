@@ -15,8 +15,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/openclaw/gogcli/internal/backup"
-	"github.com/openclaw/gogcli/internal/gmailcontent"
+	"github.com/carlos-sarmiento/googs/internal/backup"
+	"github.com/carlos-sarmiento/googs/internal/gmailcontent"
 )
 
 type gmailExportIndexEntry struct {

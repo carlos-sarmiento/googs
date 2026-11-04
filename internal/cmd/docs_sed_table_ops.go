@@ -7,8 +7,8 @@ import (
 
 	"google.golang.org/api/docs/v1"
 
-	"github.com/openclaw/gogcli/internal/docstable"
-	"github.com/openclaw/gogcli/internal/ui"
+	"github.com/carlos-sarmiento/googs/internal/docstable"
+	"github.com/carlos-sarmiento/googs/internal/ui"
 )
 
 // runTableRowColOp handles row and column operations: insert, delete, and append.

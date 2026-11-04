@@ -13,8 +13,8 @@ import (
 
 	keepapi "google.golang.org/api/keep/v1"
 
-	"github.com/openclaw/gogcli/internal/config"
-	"github.com/openclaw/gogcli/internal/googleapi"
+	"github.com/carlos-sarmiento/googs/internal/config"
+	"github.com/carlos-sarmiento/googs/internal/googleapi"
 )
 
 func writeKeepSA(t *testing.T) string {

@@ -1,6 +1,6 @@
 package cmd
 
-import "github.com/openclaw/gogcli/internal/docssed"
+import "github.com/carlos-sarmiento/googs/internal/docssed"
 
 var (
 	parseBraceExpr        = docssed.ParseBraceExpression
