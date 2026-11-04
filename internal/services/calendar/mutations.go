@@ -405,7 +405,11 @@ func (s *Service) create(ctx context.Context, a core.Access, in CreateInput) (*g
 	if e != nil {
 		return nil, core.BeforeEffect(e)
 	}
-	return c.Events.Insert(id, event).SendUpdates(in.SendUpdates).SupportsAttachments(true).ConferenceDataVersion(1).Context(ctx).Do()
+	call := c.Events.Insert(id, event).SupportsAttachments(true).ConferenceDataVersion(1).Context(ctx)
+	if in.SendUpdates != "" {
+		call.SendUpdates(in.SendUpdates)
+	}
+	return call.Do()
 }
 func (s *Service) update(ctx context.Context, a core.Access, in UpdateInput) (*gcal.Event, error) {
 	if e := in.Validate(); e != nil {
@@ -494,7 +498,10 @@ func (s *Service) update(ctx context.Context, a core.Access, in UpdateInput) (*g
 			}
 		}
 	}
-	call := c.Events.Patch(id, in.EventID, event).SendUpdates(in.SendUpdates).SupportsAttachments(true).ConferenceDataVersion(1).Context(ctx)
+	call := c.Events.Patch(id, in.EventID, event).SupportsAttachments(true).ConferenceDataVersion(1).Context(ctx)
+	if in.SendUpdates != "" {
+		call.SendUpdates(in.SendUpdates)
+	}
 	if etag != "" {
 		call.Header().Set("If-Match", etag)
 	}
@@ -537,7 +544,11 @@ func (s *Service) Move(ctx context.Context, a core.Access, in MoveInput) (*gcal.
 	if strings.EqualFold(id, destination) {
 		return nil, core.BeforeEffect(invalid("destination calendar must differ from source calendar"))
 	}
-	return c.Events.Move(id, in.EventID, destination).SendUpdates(in.SendUpdates).Context(ctx).Do()
+	call := c.Events.Move(id, in.EventID, destination).Context(ctx)
+	if in.SendUpdates != "" {
+		call.SendUpdates(in.SendUpdates)
+	}
+	return call.Do()
 }
 func (s *Service) Respond(ctx context.Context, a core.Access, in RespondInput) (*gcal.Event, error) {
 	if e := in.Validate(); e != nil {
@@ -576,7 +587,10 @@ func (s *Service) Respond(ctx context.Context, a core.Access, in RespondInput) (
 	if old.Etag == "" {
 		return nil, core.BeforeEffect(core.E("provider_error", 502, "event etag missing"))
 	}
-	call := c.Events.Patch(id, in.EventID, &gcal.Event{Attendees: old.Attendees}).SendUpdates(in.SendUpdates).Context(ctx)
+	call := c.Events.Patch(id, in.EventID, &gcal.Event{Attendees: old.Attendees}).Context(ctx)
+	if in.SendUpdates != "" {
+		call.SendUpdates(in.SendUpdates)
+	}
 	call.Header().Set("If-Match", old.Etag)
 	result, err := call.Do()
 	return result, firstGuardedWriteError(err, true)

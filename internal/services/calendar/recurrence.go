@@ -226,7 +226,10 @@ func (s *Service) updateFuture(ctx context.Context, c *gcal.Service, calendarID 
 		return nil, core.BeforeEffect(core.E("conflict", 409, "series has changed"))
 	}
 	if sameStart(target.Parent.Start, in.OriginalStart) {
-		call := c.Events.Patch(calendarID, target.Parent.Id, patch).SendUpdates(in.SendUpdates).SupportsAttachments(true).ConferenceDataVersion(1).Context(ctx)
+		call := c.Events.Patch(calendarID, target.Parent.Id, patch).SupportsAttachments(true).ConferenceDataVersion(1).Context(ctx)
+		if in.SendUpdates != "" {
+			call.SendUpdates(in.SendUpdates)
+		}
 		call.Header().Set("If-Match", target.Parent.Etag)
 		result, err := call.Do()
 		return result, firstGuardedWriteError(err, true)
@@ -247,11 +250,18 @@ func (s *Service) updateFuture(ctx context.Context, c *gcal.Service, calendarID 
 	if e != nil {
 		return nil, core.BeforeEffect(e)
 	}
-	created, e := c.Events.Insert(calendarID, next).SendUpdates(in.SendUpdates).SupportsAttachments(true).ConferenceDataVersion(1).Context(ctx).Do()
+	insert := c.Events.Insert(calendarID, next).SupportsAttachments(true).ConferenceDataVersion(1).Context(ctx)
+	if in.SendUpdates != "" {
+		insert.SendUpdates(in.SendUpdates)
+	}
+	created, e := insert.Do()
 	if e != nil {
 		return nil, e
 	}
-	trim := c.Events.Patch(calendarID, target.Parent.Id, &gcal.Event{Recurrence: trunc}).SendUpdates(in.SendUpdates).Context(ctx)
+	trim := c.Events.Patch(calendarID, target.Parent.Id, &gcal.Event{Recurrence: trunc}).Context(ctx)
+	if in.SendUpdates != "" {
+		trim.SendUpdates(in.SendUpdates)
+	}
 	trim.Header().Set("If-Match", target.Parent.Etag)
 	if _, e = trim.Do(); e != nil {
 		return nil, core.E("outcome_unknown", 409, "new recurring series "+next.Id+" was created but the original series was not confirmed truncated; reconcile both series")
@@ -264,14 +274,21 @@ func (s *Service) deleteScoped(ctx context.Context, c *gcal.Service, calendarID 
 		return Deleted{}, core.BeforeEffect(e)
 	}
 	if in.Scope != "future" {
-		e = c.Events.Delete(calendarID, target.ID).SendUpdates(in.SendUpdates).Context(ctx).Do()
+		call := c.Events.Delete(calendarID, target.ID).Context(ctx)
+		if in.SendUpdates != "" {
+			call.SendUpdates(in.SendUpdates)
+		}
+		e = call.Do()
 		return Deleted{e == nil}, e
 	}
 	if target.Parent.Etag == "" {
 		return Deleted{}, core.BeforeEffect(core.E("provider_error", 502, "series etag is missing"))
 	}
 	if sameStart(target.Parent.Start, in.OriginalStart) {
-		call := c.Events.Delete(calendarID, target.Parent.Id).SendUpdates(in.SendUpdates).Context(ctx)
+		call := c.Events.Delete(calendarID, target.Parent.Id).Context(ctx)
+		if in.SendUpdates != "" {
+			call.SendUpdates(in.SendUpdates)
+		}
 		call.Header().Set("If-Match", target.Parent.Etag)
 		e = call.Do()
 		return Deleted{e == nil}, firstGuardedWriteError(e, true)
@@ -280,7 +297,10 @@ func (s *Service) deleteScoped(ctx context.Context, c *gcal.Service, calendarID 
 	if e != nil {
 		return Deleted{}, core.BeforeEffect(e)
 	}
-	call := c.Events.Patch(calendarID, target.Parent.Id, &gcal.Event{Recurrence: rules}).SendUpdates(in.SendUpdates).Context(ctx)
+	call := c.Events.Patch(calendarID, target.Parent.Id, &gcal.Event{Recurrence: rules}).Context(ctx)
+	if in.SendUpdates != "" {
+		call.SendUpdates(in.SendUpdates)
+	}
 	call.Header().Set("If-Match", target.Parent.Etag)
 	_, e = call.Do()
 	return Deleted{e == nil}, firstGuardedWriteError(e, true)

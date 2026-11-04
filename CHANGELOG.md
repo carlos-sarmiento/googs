@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## [2026.11.04.5] — 2026-11-04
+
+- Omit unset Calendar notification parameters on creates, updates, deletes,
+  moves, RSVP changes and recurring-series operations, preserving Google defaults.
+- Verify actual Google SDK query serialization for omitted and explicit
+  notification modes across all Calendar mutation paths.
+
 ## [2026.11.04.4] — 2026-11-04
 
 - Authenticate ordinary transfer requests before disclosing lifecycle state;
