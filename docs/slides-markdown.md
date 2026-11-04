@@ -7,10 +7,10 @@ markdown. Slidey conventions are documented here.
 
 Each slide may begin with a YAML frontmatter block. Recognized keys:
 
-| Key       | Values                                                | Behavior |
-|-----------|-------------------------------------------------------|----------|
+| Key       | Values                                                                      | Behavior                                                                   |
+| --------- | --------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
 | `layout`  | `title`, `hero`, `statement`, `center`, `default`, `two-cols`, `three-cols` | Picks the slide's visual treatment. Unknown values fall back to `default`. |
-| `content` | `wide`, `narrow`                                       | Parsed but not yet applied (Slides has fixed text-box widths). |
+| `content` | `wide`, `narrow`                                                            | Parsed but not yet applied (Slides has fixed text-box widths).             |
 
 ```
 ---
@@ -50,12 +50,12 @@ Inline shortcodes `:fa-name:`, `:fas-name:`, `:far-name:`, `:fab-name:`,
 inserted as PNG images. If no SVG rasterizer is available, icons are skipped
 with a warning; `--strict` makes that fatal. Style derivation:
 
-| Prefix  | Resolved style |
-|---------|----------------|
-| `fa-`   | `--fa-style` (default `solid`) |
-| `fas-`  | `solid`        |
-| `far-`  | `regular`      |
-| `fab-`  | `brands`       |
+| Prefix         | Resolved style                         |
+| -------------- | -------------------------------------- |
+| `fa-`          | `--fa-style` (default `solid`)         |
+| `fas-`         | `solid`                                |
+| `far-`         | `regular`                              |
+| `fab-`         | `brands`                               |
 | `fal-`, `fad-` | `solid` (FA Free has no light/duotone) |
 
 Icons placed at the start of a bullet item render as a small inline image

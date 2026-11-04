@@ -26,12 +26,12 @@ gog --readonly --account user@example.com sites --help
 
 ## Commands
 
-| Command | Purpose |
-| --- | --- |
-| `get` | Get Google Site metadata |
-| `list` | List Google Sites visible in Drive |
+| Command  | Purpose                                    |
+| -------- | ------------------------------------------ |
+| `get`    | Get Google Site metadata                   |
+| `list`   | List Google Sites visible in Drive         |
 | `search` | Search Google Sites by text or Drive query |
-| `url` | Print Google Site editor URLs |
+| `url`    | Print Google Site editor URLs              |
 
 Run `gog sites <command> --help` for flags and `gog schema sites <command> --json`
 for the machine-readable contract. Do not guess command syntax.

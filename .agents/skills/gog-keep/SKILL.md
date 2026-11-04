@@ -26,14 +26,14 @@ gog --readonly --account user@example.com keep --help
 
 ## Commands
 
-| Command | Purpose |
-| --- | --- |
-| `attachment` | Download an attachment |
-| `create` | Create a new note |
-| `delete` | Delete a note |
-| `get` | Get a note |
-| `list` | List notes |
-| `search` | Search notes by text (client-side) |
+| Command      | Purpose                            |
+| ------------ | ---------------------------------- |
+| `attachment` | Download an attachment             |
+| `create`     | Create a new note                  |
+| `delete`     | Delete a note                      |
+| `get`        | Get a note                         |
+| `list`       | List notes                         |
+| `search`     | Search notes by text (client-side) |
 
 Run `gog keep <command> --help` for flags and `gog schema keep <command> --json`
 for the machine-readable contract. Do not guess command syntax.

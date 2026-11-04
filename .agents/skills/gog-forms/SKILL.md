@@ -26,19 +26,19 @@ gog --readonly --account user@example.com forms --help
 
 ## Commands
 
-| Command | Purpose |
-| --- | --- |
-| `add-question` | Add a question to a form |
-| `create` | Create a form |
-| `delete-question` | Delete a question by index |
-| `get` | Get a form |
-| `move-question` | Move a question to a new position |
-| `publish` | Publish or unpublish a form |
-| `questions` | Form questions |
-| `raw` | Dump raw Google Forms API response as JSON (Forms.Get; lossless; for scripting and LLM consumption) |
-| `responses` | Form responses |
-| `update` | Update form title, description, or settings |
-| `watch` | Response watches (push notifications) |
+| Command           | Purpose                                                                                             |
+| ----------------- | --------------------------------------------------------------------------------------------------- |
+| `add-question`    | Add a question to a form                                                                            |
+| `create`          | Create a form                                                                                       |
+| `delete-question` | Delete a question by index                                                                          |
+| `get`             | Get a form                                                                                          |
+| `move-question`   | Move a question to a new position                                                                   |
+| `publish`         | Publish or unpublish a form                                                                         |
+| `questions`       | Form questions                                                                                      |
+| `raw`             | Dump raw Google Forms API response as JSON (Forms.Get; lossless; for scripting and LLM consumption) |
+| `responses`       | Form responses                                                                                      |
+| `update`          | Update form title, description, or settings                                                         |
+| `watch`           | Response watches (push notifications)                                                               |
 
 Run `gog forms <command> --help` for flags and `gog schema forms <command> --json`
 for the machine-readable contract. Do not guess command syntax.

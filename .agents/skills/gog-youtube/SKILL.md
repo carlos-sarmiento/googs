@@ -26,15 +26,15 @@ gog --readonly --account user@example.com youtube --help
 
 ## Commands
 
-| Command | Purpose |
-| --- | --- |
-| `activities` | List channel activities |
-| `channels` | List channels |
-| `comments` | List comment threads |
-| `playlists` | Manage playlists |
-| `search` | Search YouTube for videos, channels, or playlists |
-| `subscriptions` | Manage channel subscriptions |
-| `videos` | List or get videos |
+| Command         | Purpose                                           |
+| --------------- | ------------------------------------------------- |
+| `activities`    | List channel activities                           |
+| `channels`      | List channels                                     |
+| `comments`      | List comment threads                              |
+| `playlists`     | Manage playlists                                  |
+| `search`        | Search YouTube for videos, channels, or playlists |
+| `subscriptions` | Manage channel subscriptions                      |
+| `videos`        | List or get videos                                |
 
 Run `gog youtube <command> --help` for flags and `gog schema youtube <command> --json`
 for the machine-readable contract. Do not guess command syntax.

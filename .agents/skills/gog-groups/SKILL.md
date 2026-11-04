@@ -26,10 +26,10 @@ gog --readonly --account user@example.com groups --help
 
 ## Commands
 
-| Command | Purpose |
-| --- | --- |
-| `list` | List groups you belong to |
-| `members` | List members of a group |
+| Command   | Purpose                   |
+| --------- | ------------------------- |
+| `list`    | List groups you belong to |
+| `members` | List members of a group   |
 
 Run `gog groups <command> --help` for flags and `gog schema groups <command> --json`
 for the machine-readable contract. Do not guess command syntax.

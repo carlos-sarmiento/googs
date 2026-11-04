@@ -90,14 +90,14 @@ gog mcp --allow-tool gmail_search,docs_get
 
 Accepted selectors:
 
-| Selector | Meaning |
-| --- | --- |
-| `gmail_search` | One exact tool |
-| `gmail` | All Gmail tools allowed by risk mode |
-| `gmail.*` | All Gmail tools allowed by risk mode |
-| `read` | All read tools |
-| `write` | All write tools, only when `--allow-write` is also set |
-| `*` or `all` | All tools allowed by risk mode |
+| Selector       | Meaning                                                |
+| -------------- | ------------------------------------------------------ |
+| `gmail_search` | One exact tool                                         |
+| `gmail`        | All Gmail tools allowed by risk mode                   |
+| `gmail.*`      | All Gmail tools allowed by risk mode                   |
+| `read`         | All read tools                                         |
+| `write`        | All write tools, only when `--allow-write` is also set |
+| `*` or `all`   | All tools allowed by risk mode                         |
 
 Examples:
 
@@ -200,41 +200,41 @@ to inspect the final registered surface.
 
 Read tools:
 
-| Tool | Purpose |
-| --- | --- |
-| `gmail_search` | Search Gmail messages with Gmail query syntax. |
-| `gmail_get_message` | Read one Gmail message by ID. Sanitized content is on by default. |
-| `gmail_get_thread` | Read one Gmail thread by ID. Sanitized content is on by default. |
-| `gmail_list_drafts` | List draft, message, and thread IDs with bounded pagination. |
-| `gmail_get_draft` | Read one draft's MIME payload without downloading attachments. |
-| `gmail_list_labels` | List label names and case-sensitive IDs. |
-| `drive_search` | Search Drive files by text or Drive query language. |
-| `drive_get` | Read Drive file metadata by ID. |
-| `docs_get` | Read a Google Doc as wrapped text, optionally one tab or all tabs. |
-| `sheets_read_range` | Read values from a Sheets range. |
-| `calendar_events` | List Calendar events. |
+| Tool                | Purpose                                                            |
+| ------------------- | ------------------------------------------------------------------ |
+| `gmail_search`      | Search Gmail messages with Gmail query syntax.                     |
+| `gmail_get_message` | Read one Gmail message by ID. Sanitized content is on by default.  |
+| `gmail_get_thread`  | Read one Gmail thread by ID. Sanitized content is on by default.   |
+| `gmail_list_drafts` | List draft, message, and thread IDs with bounded pagination.       |
+| `gmail_get_draft`   | Read one draft's MIME payload without downloading attachments.     |
+| `gmail_list_labels` | List label names and case-sensitive IDs.                           |
+| `drive_search`      | Search Drive files by text or Drive query language.                |
+| `drive_get`         | Read Drive file metadata by ID.                                    |
+| `docs_get`          | Read a Google Doc as wrapped text, optionally one tab or all tabs. |
+| `sheets_read_range` | Read values from a Sheets range.                                   |
+| `calendar_events`   | List Calendar events.                                              |
 
 Write tools, hidden unless `--allow-write`:
 
-| Tool | Purpose |
-| --- | --- |
-| `docs_write` | Append or replace Google Docs text, optionally as Markdown. |
-| `sheets_update_range` | Update values in a Sheets range from a literal JSON 2D array. |
-| `gmail_create_draft` | Compose a draft from literal plain text and/or HTML. |
-| `gmail_update_draft` | Replace a draft's subject and body. |
-| `gmail_create_label` | Create a label. |
-| `gmail_modify_messages` | Add/remove labels on 1–1000 explicit message IDs. |
-| `gmail_modify_thread` | Add/remove labels on every message in an explicit thread. |
-| `gmail_mark_read`, `gmail_mark_unread` | Change read state for explicit messages. |
-| `gmail_archive_messages` | Remove `INBOX` from explicit messages. |
-| `gmail_trash_messages` | Add `TRASH` and remove `INBOX` from explicit messages. |
-| `gmail_restore_messages` | Remove `TRASH`; this does not add `INBOX`. |
+| Tool                                   | Purpose                                                       |
+| -------------------------------------- | ------------------------------------------------------------- |
+| `docs_write`                           | Append or replace Google Docs text, optionally as Markdown.   |
+| `sheets_update_range`                  | Update values in a Sheets range from a literal JSON 2D array. |
+| `gmail_create_draft`                   | Compose a draft from literal plain text and/or HTML.          |
+| `gmail_update_draft`                   | Replace a draft's subject and body.                           |
+| `gmail_create_label`                   | Create a label.                                               |
+| `gmail_modify_messages`                | Add/remove labels on 1–1000 explicit message IDs.             |
+| `gmail_modify_thread`                  | Add/remove labels on every message in an explicit thread.     |
+| `gmail_mark_read`, `gmail_mark_unread` | Change read state for explicit messages.                      |
+| `gmail_archive_messages`               | Remove `INBOX` from explicit messages.                        |
+| `gmail_trash_messages`                 | Add `TRASH` and remove `INBOX` from explicit messages.        |
+| `gmail_restore_messages`               | Remove `TRASH`; this does not add `INBOX`.                    |
 
 Additional gated write tools:
 
-| Tool | Additional authorization |
-| --- | --- |
-| `gmail_send_message`, `gmail_send_draft` | `--allow-gmail-send` or configured `allow_gmail_send`. |
+| Tool                                          | Additional authorization                                                                          |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `gmail_send_message`, `gmail_send_draft`      | `--allow-gmail-send` or configured `allow_gmail_send`.                                            |
 | `gmail_delete_draft`, `gmail_delete_messages` | `--allow-gmail-delete` or configured `allow_gmail_delete`, plus root `--force` for real deletion. |
 
 All message-list mutations take explicit IDs, with at most 1000 per call;

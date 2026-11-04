@@ -89,11 +89,11 @@ it unset. Extra commas around actual command names are accepted.
 
 The top-level `automation` object has three parts:
 
-| Field | Meaning |
-| --- | --- |
-| `output_formats` | Stable machine-output modes supported by the CLI. |
-| `exit_codes` | Named process exit statuses for branching without parsing stderr. |
-| `safety` | Effective runtime flags, command guards, and baked safety profile. |
+| Field            | Meaning                                                            |
+| ---------------- | ------------------------------------------------------------------ |
+| `output_formats` | Stable machine-output modes supported by the CLI.                  |
+| `exit_codes`     | Named process exit statuses for branching without parsing stderr.  |
+| `safety`         | Effective runtime flags, command guards, and baked safety profile. |
 
 Example:
 
@@ -179,20 +179,20 @@ If `sheets append` reports missing update metadata, it returns an error without
 success output or another append attempt. Inspect the spreadsheet before
 retrying: the write may have succeeded despite the incomplete response.
 
-| Code | Name | Meaning |
-| ---: | --- | --- |
-| 0 | `ok` | Success |
-| 1 | `error` | Generic or unclassified failure |
-| 2 | `usage` | Invalid command syntax, arguments, or flags |
-| 3 | `empty_results` | Successful query with no results where empty-result signaling applies |
-| 4 | `auth_required` | Missing, expired, revoked, or unusable authentication |
-| 5 | `not_found` | Requested resource does not exist |
-| 6 | `permission_denied` | Authenticated caller lacks permission |
-| 7 | `rate_limited` | API quota or rate limit reached |
-| 8 | `retryable` | Transient server, network timeout, or circuit-breaker failure |
-| 10 | `config` | Required local configuration or credentials are missing |
-| 11 | `orphaned` | Requested Docs comment is no longer attached to content |
-| 130 | `cancelled` | Interrupted with Ctrl-C or context cancellation |
+| Code | Name                | Meaning                                                               |
+| ---: | ------------------- | --------------------------------------------------------------------- |
+|    0 | `ok`                | Success                                                               |
+|    1 | `error`             | Generic or unclassified failure                                       |
+|    2 | `usage`             | Invalid command syntax, arguments, or flags                           |
+|    3 | `empty_results`     | Successful query with no results where empty-result signaling applies |
+|    4 | `auth_required`     | Missing, expired, revoked, or unusable authentication                 |
+|    5 | `not_found`         | Requested resource does not exist                                     |
+|    6 | `permission_denied` | Authenticated caller lacks permission                                 |
+|    7 | `rate_limited`      | API quota or rate limit reached                                       |
+|    8 | `retryable`         | Transient server, network timeout, or circuit-breaker failure         |
+|   10 | `config`            | Required local configuration or credentials are missing               |
+|   11 | `orphaned`          | Requested Docs comment is no longer attached to content               |
+|  130 | `cancelled`         | Interrupted with Ctrl-C or context cancellation                       |
 
 Malformed local payloads, such as invalid token-import JSON or timestamps, use
 `usage` (`2`). Commands that cannot run because their required local setup is

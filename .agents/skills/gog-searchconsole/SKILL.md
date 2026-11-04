@@ -26,13 +26,13 @@ gog --readonly --account user@example.com searchconsole --help
 
 ## Commands
 
-| Command | Purpose |
-| --- | --- |
-| `inspect` | Inspect URL index status (URL Inspection API) |
-| `query` | Run a Search Analytics query |
-| `searchanalytics` | Search Analytics queries |
-| `sitemaps` | List/get/submit/delete sitemaps |
-| `sites` | List and inspect Search Console sites |
+| Command           | Purpose                                       |
+| ----------------- | --------------------------------------------- |
+| `inspect`         | Inspect URL index status (URL Inspection API) |
+| `query`           | Run a Search Analytics query                  |
+| `searchanalytics` | Search Analytics queries                      |
+| `sitemaps`        | List/get/submit/delete sitemaps               |
+| `sites`           | List and inspect Search Console sites         |
 
 Run `gog searchconsole <command> --help` for flags and `gog schema searchconsole <command> --json`
 for the machine-readable contract. Do not guess command syntax.

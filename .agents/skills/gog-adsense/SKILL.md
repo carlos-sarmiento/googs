@@ -26,18 +26,18 @@ gog --readonly --account user@example.com adsense --help
 
 ## Commands
 
-| Command | Purpose |
-| --- | --- |
-| `accounts` | List/get AdSense accounts |
-| `adclients` | List/get ad clients |
-| `adunits` | List/get ad units |
-| `alerts` | List account alerts |
-| `customchannels` | List/get custom channels |
-| `payments` | List account payments |
-| `policyissues` | List/get policy issues |
-| `reports` | Generate AdSense reports |
-| `sites` | List/get AdSense sites |
-| `urlchannels` | List/get URL channels |
+| Command          | Purpose                   |
+| ---------------- | ------------------------- |
+| `accounts`       | List/get AdSense accounts |
+| `adclients`      | List/get ad clients       |
+| `adunits`        | List/get ad units         |
+| `alerts`         | List account alerts       |
+| `customchannels` | List/get custom channels  |
+| `payments`       | List account payments     |
+| `policyissues`   | List/get policy issues    |
+| `reports`        | Generate AdSense reports  |
+| `sites`          | List/get AdSense sites    |
+| `urlchannels`    | List/get URL channels     |
 
 Run `gog adsense <command> --help` for flags and `gog schema adsense <command> --json`
 for the machine-readable contract. Do not guess command syntax.

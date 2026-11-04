@@ -26,14 +26,14 @@ gog --readonly --account user@example.com meet --help
 
 ## Commands
 
-| Command | Purpose |
-| --- | --- |
-| `create` | Create a meeting space |
-| `end` | End active conference |
-| `get` | Get a meeting space |
-| `history` | List past calls in a meeting |
+| Command        | Purpose                                |
+| -------------- | -------------------------------------- |
+| `create`       | Create a meeting space                 |
+| `end`          | End active conference                  |
+| `get`          | Get a meeting space                    |
+| `history`      | List past calls in a meeting           |
 | `participants` | List participants from the latest call |
-| `update` | Update space config |
+| `update`       | Update space config                    |
 
 Run `gog meet <command> --help` for flags and `gog schema meet <command> --json`
 for the machine-readable contract. Do not guess command syntax.

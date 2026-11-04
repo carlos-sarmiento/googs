@@ -30,16 +30,16 @@ s/text/{c=red}warning{b}/           # before and after
 
 ### Boolean Flags
 
-| Key | Long | Effect |
-|-----|------|--------|
-| `b` | `bold` | **Bold** |
-| `i` | `italic` | *Italic* |
-| `_` | `underline` | Underline |
-| `-` | `strike` | ~~Strikethrough~~ |
-| `#` | `code` | `Monospace` (Courier New + grey bg) |
-| `^` | `sup` | Superscript |
-| `,` | `sub` | Subscript |
-| `w` | `smallcaps` | Small Caps |
+| Key | Long        | Effect                              |
+| --- | ----------- | ----------------------------------- |
+| `b` | `bold`      | **Bold**                            |
+| `i` | `italic`    | *Italic*                            |
+| `_` | `underline` | Underline                           |
+| `-` | `strike`    | ~~Strikethrough~~                   |
+| `#` | `code`      | `Monospace` (Courier New + grey bg) |
+| `^` | `sup`       | Superscript                         |
+| `,` | `sub`       | Subscript                           |
+| `w` | `smallcaps` | Small Caps                          |
 
 Negate with `!`: `{!b}` removes bold, `{!i}` removes italic.
 
@@ -57,23 +57,23 @@ s/loud/{!b}loud/                     # remove bold
 
 ### Key=Value Properties
 
-| Key | Long | Value | Effect |
-|-----|------|-------|--------|
-| `c` | `color` | hex/name | Text color |
-| `z` | `bg` | hex/name | Background/highlight |
-| `f` | `font` | name | Font family |
-| `s` | `size` | pt | Font size |
-| `u` | `url` | URL | Hyperlink |
-| `h` | `heading` | 1-6/t/s | Heading level (t=title, s=subtitle) |
-| `a` | `align` | left/center/right | Paragraph alignment |
-| `l` | `leading` | pt | Line spacing |
-| `n` | `indent` | pt | Indentation |
-| `o` | `opacity` | 0-100 | Text opacity |
-| `k` | `kerning` | pt | Letter spacing |
-| `p` | `spacing` | before,after | Paragraph spacing (pt) |
-| `e` | `effect` | name | Text effect |
-| `x` | `width` | px | Image width |
-| `y` | `height` | px | Image height |
+| Key | Long      | Value             | Effect                              |
+| --- | --------- | ----------------- | ----------------------------------- |
+| `c` | `color`   | hex/name          | Text color                          |
+| `z` | `bg`      | hex/name          | Background/highlight                |
+| `f` | `font`    | name              | Font family                         |
+| `s` | `size`    | pt                | Font size                           |
+| `u` | `url`     | URL               | Hyperlink                           |
+| `h` | `heading` | 1-6/t/s           | Heading level (t=title, s=subtitle) |
+| `a` | `align`   | left/center/right | Paragraph alignment                 |
+| `l` | `leading` | pt                | Line spacing                        |
+| `n` | `indent`  | pt                | Indentation                         |
+| `o` | `opacity` | 0-100             | Text opacity                        |
+| `k` | `kerning` | pt                | Letter spacing                      |
+| `p` | `spacing` | before,after      | Paragraph spacing (pt)              |
+| `e` | `effect`  | name              | Text effect                         |
+| `x` | `width`   | px                | Image width                         |
+| `y` | `height`  | px                | Image height                        |
 
 ```bash
 s/error/{c=red}error/                # red text
@@ -335,12 +335,12 @@ gog docs sed <DOC_ID> '$a/Last line/'   # append after last paragraph
 
 ### Address Syntax
 
-| Address | Meaning |
-|---------|---------|
-| `N` | Paragraph number N (1-based) |
-| `N,M` | Range from paragraph N to M |
-| `$` | Last paragraph |
-| `N,$` | From paragraph N to end |
+| Address | Meaning                      |
+| ------- | ---------------------------- |
+| `N`     | Paragraph number N (1-based) |
+| `N,M`   | Range from paragraph N to M  |
+| `$`     | Last paragraph               |
+| `N,$`   | From paragraph N to end      |
 
 ### Multi-Tab Support
 
@@ -375,12 +375,12 @@ gog docs sed <DOC_ID> -a <account> -f format-doc.sed
 
 ## Options
 
-| Flag | Effect |
-|------|--------|
-| `-f <file>` | Read expressions from file (batch mode) |
-| `-p` | Paste mode (insert file content as text) |
-| `-n` / `--dry-run` | Preview without applying changes |
-| `-a <account>` | Google account to use |
+| Flag               | Effect                                   |
+| ------------------ | ---------------------------------------- |
+| `-f <file>`        | Read expressions from file (batch mode)  |
+| `-p`               | Paste mode (insert file content as text) |
+| `-n` / `--dry-run` | Preview without applying changes         |
+| `-a <account>`     | Google account to use                    |
 
 ---
 

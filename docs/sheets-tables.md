@@ -45,11 +45,11 @@ gog sheets table create "$spreadsheet_id" MyNamedRange \
 `gog` validates table column types before sending the mutation to Google. Use
 the Sheets API enum names:
 
-| Use | Instead of |
-| --- | --- |
-| `DOUBLE` | `NUMBER` |
-| `BOOLEAN` | `CHECKBOX` |
-| `RATINGS_CHIP` | `RATING` |
+| Use                                                          | Instead of   |
+| ------------------------------------------------------------ | ------------ |
+| `DOUBLE`                                                     | `NUMBER`     |
+| `BOOLEAN`                                                    | `CHECKBOX`   |
+| `RATINGS_CHIP`                                               | `RATING`     |
 | `FILES_CHIP`, `PEOPLE_CHIP`, `FINANCE_CHIP`, or `PLACE_CHIP` | `SMART_CHIP` |
 
 Supported create types are `TEXT`, `DOUBLE`, `CURRENCY`, `PERCENT`, `DATE`,

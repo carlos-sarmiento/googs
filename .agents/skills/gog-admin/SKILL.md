@@ -26,11 +26,11 @@ gog --readonly --account user@example.com admin --help
 
 ## Commands
 
-| Command | Purpose |
-| --- | --- |
-| `groups` | Manage Workspace groups |
+| Command    | Purpose                               |
+| ---------- | ------------------------------------- |
+| `groups`   | Manage Workspace groups               |
 | `orgunits` | Manage Workspace organizational units |
-| `users` | Manage Workspace users |
+| `users`    | Manage Workspace users                |
 
 Run `gog admin <command> --help` for flags and `gog schema admin <command> --json`
 for the machine-readable contract. Do not guess command syntax.
