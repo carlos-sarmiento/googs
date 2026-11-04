@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## [2026.11.04] — 2026-11-04
+
+- Migrate native server and transfer companion releases to calendar versioning:
+  `YYYY.MM.DD`, followed by `.1`, `.2`, and so on for same-day releases.
+- Validate calendar dates and release ordering in CI; publish immutable calendar
+  release tags alongside commit and rolling container tags.
+
 ## 0.48.1 - 2026-11-04
 
 - Load OAuth client secrets from the existing encrypted keyring during native

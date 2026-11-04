@@ -111,6 +111,21 @@ image and versioned Homebrew companion archives. The source-parity gate passes.
 The production acceptance record distinguishes real Photos downloads from
 synthetic provider tests and the isolated agent session's expected grant denial.
 
+## Release versions
+
+Native application releases moved to calendar versioning
+starting with `v2026.11.04`. The server and companion share the version in
+`internal/buildversion/version.go`. Use a zero-padded `YYYY.MM.DD` for the first
+release of a date, then `.1`, `.2`, and so on for further releases that day.
+The first release never uses `.0`. Git tags and release names add the `v` prefix;
+the Homebrew version and container release tag use the unprefixed value.
+
+Every release includes an explicit version change. CI validates the date and
+increasing release order, and never republishes an existing release or overwrites
+its container tag. Commit tags and `latest` continue to identify CI image builds.
+This is application distribution versioning; the Go module import path remains
+stable and Go module consumers are not offered calendar versions as semver.
+
 ## Optional tracking and Zoom bindings
 
 The strict operator configuration accepts `gmail_tracking` and `calendar_zoom`
