@@ -97,7 +97,7 @@ func (s *Service) ThreadAttachments(ctx context.Context, a core.Access, in Threa
 		for index, att := range attachments(m.Payload) {
 			v := ThreadAttachment{MessageID: m.Id, Attachment: att}
 			if in.Download {
-				meta, e := s.Attachment(ctx, a, AttachmentInput{MessageID: m.Id, AttachmentID: att.ID})
+				meta, e := s.prepareAttachment(a, c, m, att, "", nil)
 				if e != nil {
 					return ThreadAttachmentsResult{}, e
 				}

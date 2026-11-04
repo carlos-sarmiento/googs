@@ -196,7 +196,7 @@ type DraftUploadInput struct {
 	registry.MutationInput
 	DraftID          string   `json:"draft_id,omitempty"`
 	ExpectedRevision string   `json:"expected_revision,omitempty"`
-	Mode             string   `json:"mode,omitempty"`
+	Mode             string   `json:"mode,omitempty" jsonschema:"enum=,enum=append,enum=replace,enum=clear,description=Attachment mode; omitted or empty means append"`
 	To               *string  `json:"to,omitempty"`
 	Subject          *string  `json:"subject,omitempty"`
 	Body             *string  `json:"body,omitempty"`
@@ -307,7 +307,7 @@ func (s *Service) GetDraft(ctx context.Context, a core.Access, in DraftInput) (D
 		return Draft{}, e
 	}
 	v := view(d.Message, true, true, nil)
-	if e = s.prepareMessageFiles(ctx, a, &v, in.Download, in.UseIndexedAttachmentIDs); e != nil {
+	if e = s.prepareMessageFiles(ctx, a, &v, d.Message, in.Download, in.UseIndexedAttachmentIDs); e != nil {
 		return Draft{}, e
 	}
 	return Draft{DraftID: d.Id, Message: &v}, nil

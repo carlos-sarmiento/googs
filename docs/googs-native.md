@@ -86,6 +86,19 @@ the user, wait for selection using `photos_picker_wait`, list selections with
 Then complete the HTTP download above. Photos library tools cover app-created
 media; they cannot replace Picker access to the user's personal library.
 
+## Gmail attachment selectors
+
+Google can rotate opaque attachment IDs between message reads. Attachment
+downloads accept the original provider ID, a numeric index with
+`use_indexed_attachment_ids:true`, or `part:<part_id>` using the part ID in
+message metadata. Part selectors resolve current metadata; automatic draft and
+thread downloads use the original message snapshot without refetching IDs.
+
+When an opaque ID no longer matches current metadata, Google validates it on
+the account/message-scoped attachment endpoint. The download uses a generic
+filename and MIME type because the old ID cannot reliably identify metadata in
+the new snapshot; supply `name` or use a part selector when the filename matters.
+
 ## Upload files
 
 1. Determine the local file's byte count, MIME type, and lowercase SHA-256.

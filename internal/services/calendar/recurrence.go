@@ -228,7 +228,8 @@ func (s *Service) updateFuture(ctx context.Context, c *gcal.Service, calendarID 
 	if sameStart(target.Parent.Start, in.OriginalStart) {
 		call := c.Events.Patch(calendarID, target.Parent.Id, patch).SendUpdates(in.SendUpdates).SupportsAttachments(true).ConferenceDataVersion(1).Context(ctx)
 		call.Header().Set("If-Match", target.Parent.Etag)
-		return call.Do()
+		result, err := call.Do()
+		return result, firstGuardedWriteError(err, true)
 	}
 	trunc, e := truncatedRule(target.Parent, in.OriginalStart)
 	if e != nil {
@@ -273,7 +274,7 @@ func (s *Service) deleteScoped(ctx context.Context, c *gcal.Service, calendarID 
 		call := c.Events.Delete(calendarID, target.Parent.Id).SendUpdates(in.SendUpdates).Context(ctx)
 		call.Header().Set("If-Match", target.Parent.Etag)
 		e = call.Do()
-		return Deleted{e == nil}, e
+		return Deleted{e == nil}, firstGuardedWriteError(e, true)
 	}
 	rules, e := truncatedRule(target.Parent, in.OriginalStart)
 	if e != nil {
@@ -282,5 +283,5 @@ func (s *Service) deleteScoped(ctx context.Context, c *gcal.Service, calendarID 
 	call := c.Events.Patch(calendarID, target.Parent.Id, &gcal.Event{Recurrence: rules}).SendUpdates(in.SendUpdates).Context(ctx)
 	call.Header().Set("If-Match", target.Parent.Etag)
 	_, e = call.Do()
-	return Deleted{e == nil}, e
+	return Deleted{e == nil}, firstGuardedWriteError(e, true)
 }

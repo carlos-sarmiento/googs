@@ -2,7 +2,9 @@ package calendar
 
 import (
 	"context"
+	"errors"
 	"maps"
+	"net/http"
 	"strings"
 	"time"
 
@@ -10,6 +12,7 @@ import (
 	"github.com/carlos-sarmiento/googs/internal/registry"
 	"github.com/carlos-sarmiento/googs/internal/timeparse"
 	gcal "google.golang.org/api/calendar/v3"
+	"google.golang.org/api/googleapi"
 )
 
 type EventFields struct {
@@ -490,7 +493,8 @@ func (s *Service) update(ctx context.Context, a core.Access, in UpdateInput) (*g
 	if etag != "" {
 		call.Header().Set("If-Match", etag)
 	}
-	return call.Do()
+	result, err := call.Do()
+	return result, firstGuardedWriteError(err, etag != "")
 }
 func (s *Service) Delete(ctx context.Context, a core.Access, in DeleteInput) (Deleted, error) {
 	if in.Scope == "" {
@@ -569,7 +573,19 @@ func (s *Service) Respond(ctx context.Context, a core.Access, in RespondInput) (
 	}
 	call := c.Events.Patch(id, in.EventID, &gcal.Event{Attendees: old.Attendees}).SendUpdates(in.SendUpdates).Context(ctx)
 	call.Header().Set("If-Match", old.Etag)
-	return call.Do()
+	result, err := call.Do()
+	return result, firstGuardedWriteError(err, true)
+}
+
+// firstGuardedWriteError applies only before this Calendar workflow has made any
+// provider changes. A structured 412 rejects the guarded request without effect;
+// later failures after series creation or external meeting creation stay uncertain.
+func firstGuardedWriteError(err error, guarded bool) error {
+	var provider *googleapi.Error
+	if guarded && errors.As(err, &provider) && provider.Code == http.StatusPreconditionFailed {
+		return core.BeforeEffect(core.E("conflict", 409, "event has changed"))
+	}
+	return err
 }
 
 type CalendarMutationInput struct {

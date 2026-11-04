@@ -177,6 +177,10 @@ func TestAttachmentDownloadIsBinaryAndOwnerBound(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		calls++
 		w.Header().Set("Content-Type", "application/json")
+		if strings.HasSuffix(r.URL.Path, "/attachments/wrong") {
+			http.Error(w, `{"error":{"code":404,"message":"not bound to message"}}`, 404)
+			return
+		}
 		if strings.Contains(r.URL.Path, "/attachments/") {
 			json.NewEncoder(w).Encode(&api.MessagePartBody{AttachmentId: "att", Size: int64(len(data)), Data: base64.RawURLEncoding.EncodeToString(data)})
 			return
@@ -219,7 +223,7 @@ func TestAttachmentDownloadIsBinaryAndOwnerBound(t *testing.T) {
 	if e != nil || !bytes.Equal(data, got) || m.SHA256 != sha256Hex(data) {
 		t.Fatal("binary integrity failure", got, e)
 	}
-	if calls != 3 {
+	if calls != 4 {
 		t.Fatal("unexpected provider call count", calls)
 	}
 }

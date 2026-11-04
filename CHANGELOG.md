@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## [2026.11.04.3] — 2026-11-04
+
+- Fix Gmail attachment downloads when provider attachment IDs change between
+  message reads, including draft and thread automatic downloads.
+- Document stable Gmail attachment part selectors and enumerate draft upload
+  modes in tool schemas.
+- Return a conflict for rejected Calendar preconditions before any mutation,
+  while preserving uncertainty after earlier effects in multi-step workflows.
+
 ## [2026.11.04.2] — 2026-11-04
 
 - Enumerate valid staged-upload operation IDs and their consuming MCP tools.

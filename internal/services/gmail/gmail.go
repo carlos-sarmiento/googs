@@ -193,7 +193,7 @@ type AttachmentInput struct {
 	UseIndexedAttachmentIDs bool   `json:"use_indexed_attachment_ids,omitempty"`
 	registry.AccountInput
 	MessageID    string `json:"message_id"`
-	AttachmentID string `json:"attachment_id"`
+	AttachmentID string `json:"attachment_id" jsonschema:"Provider attachment ID or part:<part_id> from message metadata; use a numeric index only with use_indexed_attachment_ids. Rotated provider IDs use a generic filename and MIME type unless name is supplied; part selectors retain current metadata."`
 }
 
 func (in AttachmentInput) Validate() error {
@@ -478,7 +478,7 @@ func (s *Service) GetThread(ctx context.Context, a core.Access, in ThreadInput) 
 	out := Thread{ID: t.Id, Messages: []Message{}, Untrusted: true}
 	for _, m := range t.Messages {
 		v := view(m, in.Full, cleanEnabled(in.SanitizeContent), nil)
-		if e = s.prepareMessageFiles(ctx, a, &v, in.Download, in.UseIndexedAttachmentIDs); e != nil {
+		if e = s.prepareMessageFiles(ctx, a, &v, m, in.Download, in.UseIndexedAttachmentIDs); e != nil {
 			return Thread{}, e
 		}
 		out.Messages = append(out.Messages, v)
@@ -510,18 +510,38 @@ func (s *Service) Attachment(ctx context.Context, a core.Access, in AttachmentIn
 	}
 	var item *Attachment
 	for _, v := range all {
-		if v.ID == in.AttachmentID {
+		if v.ID == in.AttachmentID || (v.PartID != "" && "part:"+v.PartID == in.AttachmentID) {
 			copy := v
 			item = &copy
 			break
 		}
 	}
+	var body *api.MessagePartBody
 	if item == nil {
-		return transfers.Metadata{}, core.E("not_found", 404, "attachment does not belong to this message")
+		if strings.HasPrefix(in.AttachmentID, "part:") {
+			return transfers.Metadata{}, core.E("not_found", 404, "attachment part does not belong to this message")
+		}
+		// Gmail may rotate attachment IDs between message reads. The account-
+		// and message-scoped provider endpoint validates the original opaque ID;
+		// comparing it with a fresh message snapshot is not an ownership check.
+		body, e = c.Users.Messages.Attachments.Get("me", in.MessageID, in.AttachmentID).Context(ctx).Do()
+		if e != nil {
+			return transfers.Metadata{}, e
+		}
+		item = &Attachment{ID: in.AttachmentID, Size: body.Size}
 	}
-	name := item.Filename
-	if in.Name != "" {
-		name = in.Name
+	return s.prepareAttachment(a, c, m, *item, in.Name, body)
+}
+
+// prepareAttachment keeps metadata and provider IDs from the same snapshot.
+// A previously fetched body is used only for an opaque ID absent from that
+// snapshot, where Gmail has already validated the message/attachment binding.
+func (s *Service) prepareAttachment(a core.Access, c *api.Service, m *api.Message, item Attachment, name string, body *api.MessagePartBody) (transfers.Metadata, error) {
+	if s.Transfers == nil {
+		return transfers.Metadata{}, invalid("file transfer storage unavailable")
+	}
+	if name == "" {
+		name = item.Filename
 	}
 	if name == "" || strings.ContainsAny(name, "/\\\r\n") {
 		name = "attachment"
@@ -531,12 +551,14 @@ func (s *Service) Attachment(ctx context.Context, a core.Access, in AttachmentIn
 		typ = "application/octet-stream"
 	}
 	return s.Transfers.PrepareDownloadSized(a, "gmail.attachment", "gmail", name, typ, item.Size, func(job context.Context) (io.ReadCloser, error) {
-		var b *api.MessagePartBody
+		b := body
 		var e error
-		if strings.HasPrefix(item.ID, "part:") {
-			b = inlineAttachmentBody(m.Payload, item.PartID)
-		} else {
-			b, e = c.Users.Messages.Attachments.Get("me", in.MessageID, in.AttachmentID).Context(job).Do()
+		if b == nil {
+			if strings.HasPrefix(item.ID, "part:") {
+				b = inlineAttachmentBody(m.Payload, item.PartID)
+			} else {
+				b, e = c.Users.Messages.Attachments.Get("me", m.Id, item.ID).Context(job).Do()
+			}
 		}
 		if e == nil && b == nil {
 			e = core.E("not_found", 404, "inline attachment body missing")
@@ -641,10 +663,18 @@ func inlineAttachmentBody(p *api.MessagePart, id string) *api.MessagePartBody {
 	return nil
 }
 
-func (s *Service) prepareMessageFiles(ctx context.Context, a core.Access, message *Message, download, indexed bool) error {
+func (s *Service) prepareMessageFiles(ctx context.Context, a core.Access, message *Message, source *api.Message, download, indexed bool) error {
+	var c *api.Service
+	if download {
+		var err error
+		c, err = s.client(ctx, a.Account, api.GmailReadonlyScope)
+		if err != nil {
+			return err
+		}
+	}
 	for i := range message.Attachments {
 		if download {
-			m, e := s.Attachment(ctx, a, AttachmentInput{MessageID: message.ID, AttachmentID: message.Attachments[i].ID})
+			m, e := s.prepareAttachment(a, c, source, message.Attachments[i], "", nil)
 			if e != nil {
 				return e
 			}
