@@ -1,10 +1,11 @@
 # Googs native MCP
 
 All 409 native source paths are implemented and qualified with field and
-workflow evidence. Production cutover still requires live acceptance. See the
-[rebuild plan](plans/googs-rebuild.md),
-[implementation status](implementation-status.md), and run `googs coverage` for the current
-source-operation report. Registered operations are not necessarily qualified.
+workflow evidence. Version 0.48.1 is deployed, with live Photos download and
+agent discovery and authorization verification recorded in the
+[rebuild plan](plans/googs-rebuild.md) and
+[implementation status](implementation-status.md). Run `googs coverage` for the
+current source-operation report. Registration alone does not qualify behavior.
 
 ## Run and configure
 
@@ -20,6 +21,8 @@ The credential directory is the existing gog-format home, containing config,
 data, state, and cache subdirectories. The native server resolves this directory
 explicitly and verifies each configured account's immutable Google subject
 against its stored credential. OAuth refreshes persist in the encrypted store.
+OAuth client metadata may contain only the client ID; the native server reads
+the corresponding client secret from the same encrypted keyring.
 The retained `googs auth ...` commands are local operator commands; MCP handlers
 never execute those commands or a gog binary. Server configuration is strict YAML;
 unknown fields and multiple documents fail startup. It does not expand shell
@@ -104,8 +107,9 @@ workflow/policy test references for the captured source inventory. Operator-only
 daemons and credential setup have explicit reviewed dispositions. Missing
 business behavior cannot be waived as operator maintenance. CI requires tests,
 container validation, and parity qualification before publishing a CI-built
-image. The source-parity gate now passes; live acceptance remains a separate
-production cutover requirement.
+image and versioned Homebrew companion archives. The source-parity gate passes.
+The production acceptance record distinguishes real Photos downloads from
+synthetic provider tests and the isolated agent session's expected grant denial.
 
 ## Optional tracking and Zoom bindings
 
