@@ -24,6 +24,7 @@ import (
 	"github.com/carlos-sarmiento/googs/internal/config"
 	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/carlos-sarmiento/googs/internal/nebartva"
+	"github.com/carlos-sarmiento/googs/internal/oauthclient"
 	"github.com/carlos-sarmiento/googs/internal/secrets"
 )
 
@@ -44,13 +45,23 @@ func run() error {
 	if err != nil {
 		return err
 	}
-	credentials := config.NewClientCredentialsStore(layout)
-	if err = credentials.Write("default", config.ClientCredentials{ClientID: "synthetic-client", ClientSecret: "synthetic-secret"}); err != nil {
-		return err
-	}
 	store, err := secrets.Open(secrets.OpenOptions{Layout: layout, Config: config.NewConfigStore(layout), Backend: "file", Password: "synthetic-keyring-password", PasswordSet: true, GOOS: runtime.GOOS, IsTTY: false, OpenTimeout: time.Second, LockTimeout: time.Second})
 	if err != nil {
 		return err
+	}
+	credentials, err := oauthclient.NewCredentialsStore(config.NewClientCredentialsStore(layout), store)
+	if err != nil {
+		return err
+	}
+	if err = credentials.Write("default", config.ClientCredentials{ClientID: "synthetic-client", ClientSecret: "synthetic-secret"}, false); err != nil {
+		return err
+	}
+	metadata, err := config.NewClientCredentialsStore(layout).ReadMetadata("default")
+	if err != nil {
+		return err
+	}
+	if metadata.ClientSecret != "" {
+		return errors.New("smoke credentials leaked plaintext client secret")
 	}
 	if err = store.SetToken("default", "synthetic@example.invalid", secrets.Token{Subject: "123", Email: "synthetic@example.invalid", RefreshToken: "synthetic-refresh", AccessToken: "synthetic-access", AccessTokenExpiresAt: time.Now().Add(time.Hour)}); err != nil {
 		return err

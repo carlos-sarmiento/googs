@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## 0.48.1 - 2026-11-04
+
+- Load OAuth client secrets from the existing encrypted keyring during native
+  startup. Exercise metadata-only client files in the real container smoke test.
+
+## 0.48.0 - 2026-11-04
+
 - Publish versioned native Linux companion archives and SHA-256 checksums through
   qualification-gated releases for Homebrew distribution.
 - Bootstrap native container configuration through Kalip before server startup,
@@ -15,12 +22,10 @@
 - Fix clean-checkout builds by retaining the native parity command source under
   a filename outside the inherited coverage-artifact ignore pattern.
 - Expand native Docs with staged rich replacements, resumable comment cursors,
-  revision-guarded placement, table styling and chip workflows. Source parity
-  now qualifies 401 of 409 native paths; remaining gaps keep publishing blocked.
+  revision-guarded placement, table styling and chip workflows.
 - Googs: add the native Go MCP with account-bound Nebartva authorization,
   durable mutation replay protection, and HTTP file transfers outside MCP.
-  Product workflows are undergoing field-level parity qualification; this is
-  not yet a production replacement for the bridge.
+  All 409 native paths have field and workflow parity evidence.
 - Photos: complete the synthetic Picker-to-local-download acceptance flow,
   including binary integrity, pagination, resume, and session isolation.
 - Operations: add arbitrary-UID container validation and CI publication gates

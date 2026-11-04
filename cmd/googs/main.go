@@ -22,6 +22,7 @@ import (
 	"github.com/carlos-sarmiento/googs/internal/ledger"
 	"github.com/carlos-sarmiento/googs/internal/mcpserver"
 	"github.com/carlos-sarmiento/googs/internal/nebartva"
+	"github.com/carlos-sarmiento/googs/internal/oauthclient"
 	"github.com/carlos-sarmiento/googs/internal/registry"
 	"github.com/carlos-sarmiento/googs/internal/secrets"
 	"github.com/carlos-sarmiento/googs/internal/serverconfig"
@@ -87,7 +88,11 @@ func serveConfig(cfg serverconfig.Config) error {
 	if e != nil {
 		return errors.New("unable to open Google credential store")
 	}
-	manager, e := accounts.New(ctx, cfg.Accounts, store, config.NewClientCredentialsStore(layout))
+	credentials, e := oauthclient.NewCredentialsStore(config.NewClientCredentialsStore(layout), store)
+	if e != nil {
+		return errors.New("unable to open Google OAuth client credential store")
+	}
+	manager, e := accounts.New(ctx, cfg.Accounts, store, credentials)
 	if e != nil {
 		return e
 	}

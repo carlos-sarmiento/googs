@@ -31,7 +31,11 @@ type entry struct {
 }
 type Manager struct{ entries map[string]entry }
 
-func New(ctx context.Context, accounts map[string]core.Account, store secrets.Store, credentials *config.ClientCredentialsStore) (*Manager, error) {
+type CredentialsReader interface {
+	Read(string) (config.ClientCredentials, error)
+}
+
+func New(ctx context.Context, accounts map[string]core.Account, store secrets.Store, credentials CredentialsReader) (*Manager, error) {
 	if len(accounts) == 0 {
 		return nil, errors.New("at least one Google account is required")
 	}
