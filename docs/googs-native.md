@@ -1,8 +1,9 @@
 # Googs native MCP
 
 All 409 native source paths are implemented and qualified with field and
-workflow evidence. Version 0.48.1 is deployed, with live Photos download and
-agent discovery and authorization verification recorded in the
+workflow evidence. Native releases use calendar versions starting with
+`v2026.11.04`. Live Photos download and agent discovery and authorization
+verification are recorded in the
 [rebuild plan](plans/googs-rebuild.md) and
 [implementation status](implementation-status.md). Run `googs coverage` for the
 current source-operation report. Registration alone does not qualify behavior.

@@ -30,6 +30,15 @@
   - `GOG_IT_ACCOUNT=you@gmail.com go test -tags=integration ./internal/integration`
   - Requires OAuth client credentials + a stored refresh token in your keyring.
 
+## Native application versions
+
+Native Googs application releases use calendar versions.
+The version source is `internal/buildversion/version.go`: use `YYYY.MM.DD`,
+then `.1`, `.2`, and so on for later releases on the same date. Git release tags
+add `v`; Homebrew and OCI release tags use the unprefixed version. Never reuse a
+published version. Release validation lives in `scripts/release_version.py`.
+This application policy does not change the Go module import path.
+
 ## Commit & Pull Request Guidelines
 
 - Create commits with `committer "<msg>" <file...>`; avoid manual staging.
