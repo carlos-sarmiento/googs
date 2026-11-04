@@ -56,6 +56,9 @@ type HTTPStatusError struct {
 	Err    error
 }
 
+// HTTPStatusCode exposes structured status without exposing provider details.
+func (e *HTTPStatusError) HTTPStatusCode() int { return e.Code }
+
 func (e *HTTPStatusError) Error() string {
 	if e.Err != nil {
 		return e.Err.Error()

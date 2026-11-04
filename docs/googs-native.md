@@ -75,6 +75,11 @@ private partial-file path; pass that path with `--resume-from` on the next
 attempt. Metadata expiry still applies. A transfer belongs to the requesting
 agent session and Google account, so a different session cannot reuse it.
 
+After verifying the file and finishing any resume checks, call
+`files_release_transfer`. Ready downloads retain both staging bytes and an
+active handle until release or expiry. Process downloads in bounded batches;
+quota errors identify whether the active-handle or reserved-byte limit was hit.
+
 For Google Photos, call `photos_picker_create`, give the returned Picker URI to
 the user, wait for selection using `photos_picker_wait`, list selections with
 `photos_picker_list`, and prepare each file with `photos_picker_download`.
@@ -85,7 +90,7 @@ media; they cannot replace Picker access to the user's personal library.
 
 1. Determine the local file's byte count, MIME type, and lowercase SHA-256.
 2. Call `files_prepare_upload` with `account`, the exact destination `operation`
-   (for example `photos.upload`), `filename`, `mime_type`, `size_bytes`, and
+   from its schema enum, `filename`, `mime_type`, `size_bytes`, and
    `sha256`. Save the returned metadata object as JSON.
 3. Send the bytes with:
 
@@ -97,6 +102,10 @@ media; they cannot replace Picker access to the user's personal library.
    field and a canonical UUID `request_id`. Reuse that UUID only for an
    identical mutation retry. A different destination operation needs a new
    upload reservation.
+
+The operation schema maps each upload operation ID to its consuming tool. For
+example, `gmail.drafts.upload` handles belong to `gmail_draft_upload`;
+`gmail_draft_create` cannot consume them.
 
 The companion snapshots and verifies the source before uploading. Large files
 use bounded HTTP chunks with safe identical retries. Confirmed provider success

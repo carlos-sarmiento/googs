@@ -8,6 +8,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -415,5 +416,106 @@ func TestKnownEmptyDownloadsStillConsumeActiveCapacity(t *testing.T) {
 	}
 	if _, err := s.PrepareDownloadSized(a, "download", "gmail", "x", "application/octet-stream", 0, fetch); err != nil {
 		t.Fatal("released capacity unavailable", err)
+	}
+}
+
+func TestStagingQuotaExplainsLimitAndReleaseRestoresCapacity(t *testing.T) {
+	for _, tc := range []struct {
+		name, message string
+		sizes         []int64
+		owners        []string
+		target        string
+		size          int64
+		countLimit    bool
+	}{
+		{"session count", "session active-transfer limit", []int64{1, 1}, []string{"a", "a"}, "a", 1, true},
+		{"server count", "server active-transfer limit", []int64{1, 1, 1}, []string{"a", "b", "c"}, "d", 1, true},
+		{"session bytes", "session staging-byte limit", []int64{10, 10}, []string{"a", "a"}, "a", 1, false},
+		{"server bytes", "server staging-byte limit", []int64{10, 10, 10}, []string{"a", "b", "c"}, "d", 1, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			limits := DefaultLimits()
+			limits.MaxFile, limits.MaxOwner, limits.MaxTotal = 10, 20, 30
+			if tc.countLimit {
+				limits.MaxOwnerActive, limits.MaxActive = 2, 3
+			}
+			s, err := Open(t.TempDir(), "https://googs.example", limits)
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer s.Close()
+			var first Metadata
+			for i, size := range tc.sizes {
+				a := owner()
+				a.Principal.AgentID = tc.owners[i]
+				m, err := s.PrepareUpload(a, "drive.upload", "drive", "x", "application/octet-stream", size, hash(nil))
+				if err != nil {
+					t.Fatal(err)
+				}
+				if i == 0 {
+					first = m
+				}
+			}
+			a := owner()
+			a.Principal.AgentID = tc.target
+			_, err = s.PrepareUpload(a, "drive.upload", "drive", "x", "application/octet-stream", tc.size, hash(nil))
+			public := core.PublicError(err)
+			if err == nil || public.Code != "quota_exceeded" || !strings.Contains(public.Error(), tc.message) || !strings.Contains(public.Error(), "files_release_transfer") {
+				t.Fatalf("unexpected quota error: %v", err)
+			}
+			firstOwner := owner()
+			firstOwner.Principal.AgentID = tc.owners[0]
+			if err := s.Release(first.ID, firstOwner); err != nil {
+				t.Fatal(err)
+			}
+			if _, err := s.PrepareUpload(a, "drive.upload", "drive", "x", "application/octet-stream", tc.size, hash(nil)); err != nil {
+				t.Fatalf("release did not restore capacity: %v", err)
+			}
+		})
+	}
+}
+
+func TestUploadCompletionQuotaPreservesChunksForRetry(t *testing.T) {
+	for _, scope := range []string{"session", "server"} {
+		t.Run(scope, func(t *testing.T) {
+			limits := DefaultLimits()
+			limits.MaxFile, limits.MaxOwner, limits.MaxTotal = 10, 20, 30
+			s, err := Open(t.TempDir(), "https://googs.example", limits)
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer s.Close()
+			a := owner()
+			data := []byte("0123456789")
+			m, err := s.PrepareUpload(a, "drive.upload", "drive", "x", "application/octet-stream", 10, hash(data))
+			if err != nil {
+				t.Fatal(err)
+			}
+			index := int64(0)
+			if _, err := s.Receive(context.Background(), m.ID, &index, bytes.NewReader(data), verify(a)); err != nil {
+				t.Fatal(err)
+			}
+			other := a
+			if scope == "server" {
+				other.Principal.AgentID = "other"
+				if _, err := s.PrepareUpload(other, "drive.upload", "drive", "x", "application/octet-stream", 10, hash(data)); err != nil {
+					t.Fatal(err)
+				}
+			}
+			extra, err := s.PrepareUpload(other, "drive.upload", "drive", "x", "application/octet-stream", 1, hash(nil))
+			if err != nil {
+				t.Fatal(err)
+			}
+			if _, err := s.Complete(context.Background(), m.ID, a); err == nil || !strings.Contains(err.Error(), scope+" staging-byte limit") || !strings.Contains(err.Error(), "files_release_transfer") {
+				t.Fatalf("unexpected completion error: %v", err)
+			}
+			if err := s.Release(extra.ID, other); err != nil {
+				t.Fatal(err)
+			}
+			completed, err := s.Complete(context.Background(), m.ID, a)
+			if err != nil || completed.SHA256 != hash(data) || completed.Status != "ready" {
+				t.Fatalf("completion retry lost upload: %+v, %v", completed, err)
+			}
+		})
 	}
 }

@@ -39,14 +39,14 @@ func RegisterTransfers(r *registry.Registry, store *transfers.Store) error {
 		}
 		d, ok := r.Operation(in.Operation)
 		if !ok || !d.AcceptsUpload {
-			return "", "", core.E("invalid_argument", 400, "operation does not accept uploads")
+			return "", "", core.E("invalid_argument", 400, "operation does not accept uploads; choose an operation ID from the files_prepare_upload schema")
 		}
 		return d.Product, "write", nil
 	}
-	if e := registry.Add(r, registry.Descriptor{ID: "files.prepare_upload", Name: "files_prepare_upload", Product: "files", Effect: "write", Description: "Reserve an owned upload. Send bytes to the returned HTTP URL using Nebartva; never send file bytes through MCP.", Resolve: resolveOperation}, func(ctx context.Context, a core.Access, in prepareUpload) (transfers.Metadata, error) {
+	if e := registry.Add(r, registry.Descriptor{ID: "files.prepare_upload", Name: "files_prepare_upload", Product: "files", Effect: "write", Description: "Reserve an owned upload for an operation ID from the operation enum. The schema lists the matching consumer tool for each ID; transfers cannot be consumed by a different operation. Send bytes to the returned HTTP URL using Nebartva; never send file bytes through MCP.", Resolve: resolveOperation}, func(ctx context.Context, a core.Access, in prepareUpload) (transfers.Metadata, error) {
 		d, ok := r.Operation(in.Operation)
 		if !ok || !d.AcceptsUpload {
-			return transfers.Metadata{}, core.E("invalid_argument", 400, "operation does not accept uploads")
+			return transfers.Metadata{}, core.E("invalid_argument", 400, "operation does not accept uploads; choose an operation ID from the files_prepare_upload schema")
 		}
 		return store.PrepareUpload(a, in.Operation, d.Product, in.Filename, in.MIMEType, in.Size, in.SHA256)
 	}); e != nil {

@@ -3,6 +3,7 @@ package mcpserver
 import (
 	"encoding/json"
 	"sort"
+	"strings"
 
 	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/carlos-sarmiento/googs/internal/registry"
@@ -10,7 +11,7 @@ import (
 	"github.com/google/jsonschema-go/jsonschema"
 )
 
-func toolSchemas(d registry.Descriptor, accounts map[string]core.Account) (json.RawMessage, json.RawMessage, error) {
+func toolSchemas(d registry.Descriptor, accounts map[string]core.Account, operations []registry.Descriptor, product string) (json.RawMessage, json.RawMessage, error) {
 	var input, output map[string]any
 	if err := json.Unmarshal(d.InputSchema, &input); err != nil {
 		return nil, nil, err
@@ -19,6 +20,29 @@ func toolSchemas(d registry.Descriptor, accounts map[string]core.Account) (json.
 		return nil, nil, err
 	}
 	if props, ok := input["properties"].(map[string]any); ok {
+		if d.ID == "files.prepare_upload" {
+			if operation, ok := props["operation"].(map[string]any); ok {
+				ids := make([]string, 0)
+				consumers := make([]string, 0)
+				for _, candidate := range operations {
+					if !candidate.AcceptsUpload || product != "" && candidate.Product != product {
+						continue
+					}
+					ids = append(ids, candidate.ID)
+					consumers = append(consumers, candidate.ID+" -> "+candidate.Name)
+				}
+				sort.Strings(ids)
+				sort.Strings(consumers)
+				if len(ids) > 0 {
+					operation["enum"] = ids
+				} else {
+					// A product may have no upload consumers. Keep the schema
+					// valid while disallowing every operation value.
+					operation["not"] = map[string]any{}
+				}
+				operation["description"] = "Upload operation ID (not a tool name). The returned transfer is bound to this operation; after uploading and completing it over HTTP, pass its ID in the upload field specified by the matching consumer tool schema. Consumers: " + strings.Join(consumers, "; ") + "."
+			}
+		}
 		if account, ok := props["account"].(map[string]any); ok {
 			aliases := make([]string, 0, len(accounts))
 			for alias := range accounts {

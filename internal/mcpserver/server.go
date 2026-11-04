@@ -114,7 +114,7 @@ func (s *Server) Init() error {
 				tool := mcp.NewTool(d.Name, mcp.WithDescription(d.Description), mcp.WithReadOnlyHintAnnotation(d.Effect == "read" && !d.MutatesProvider), mcp.WithDestructiveHintAnnotation(d.Effect == "destructive"), mcp.WithOpenWorldHintAnnotation(true))
 				tool.InputSchema = mcp.ToolInputSchema{}
 				var schemaErr error
-				tool.RawInputSchema, tool.RawOutputSchema, schemaErr = toolSchemas(d, s.Accounts)
+				tool.RawInputSchema, tool.RawOutputSchema, schemaErr = toolSchemas(d, s.Accounts, s.Registry.List(), product)
 				if schemaErr != nil {
 					return schemaErr
 				}
@@ -455,6 +455,9 @@ Nebartva-signed PUT to the returned /mcp/transfers URL. Files above 64 MiB use
 zero-based chunks and POST complete. Download tools return an owned transfer;
 poll files_transfer_status until ready, then use a signed GET and verify size
 and SHA-256. Use signed offset/length query parameters to resume downloads.
+After verification and any resume checks, call files_release_transfer. Ready
+downloads retain staging bytes and an active handle until release or expiry;
+process files in bounded batches rather than accumulating completed transfers.
 All normal transfer accesses require fresh authorization and the original owner
 session. Save the ready metadata object (not the MCP envelope) as transfer.json.
 The local companion downloads and verifies bytes with:

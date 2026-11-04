@@ -6,6 +6,8 @@ import (
 	"encoding/json"
 	"errors"
 	"time"
+
+	"google.golang.org/api/googleapi"
 )
 
 type Principal struct {
@@ -62,6 +64,14 @@ func PublicError(err error) *Error {
 	}
 	if errors.Is(err, context.DeadlineExceeded) {
 		return E("deadline_exceeded", 504, "request deadline exceeded")
+	}
+	// Classify only structured provider status, never provider text: response
+	// bodies can contain account identifiers, request URLs, or credentials.
+	var googleError *googleapi.Error
+	var statusError interface{ HTTPStatusCode() int }
+	if (errors.As(err, &googleError) && googleError.Code == 404) ||
+		(errors.As(err, &statusError) && statusError.HTTPStatusCode() == 404) {
+		return E("not_found", 404, "requested resource not found")
 	}
 	return E("provider_error", 502, "provider operation failed")
 }

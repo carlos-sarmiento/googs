@@ -193,6 +193,11 @@ func (s *Store) owned(id string, a core.Access) (record, error) {
 	}
 	return r, nil
 }
+
+// Ready downloads retain their staging reservation so HTTP resume remains possible.
+func stagingQuota(reason string) *core.Error {
+	return core.E("quota_exceeded", 429, reason+"; after verifying downloads, call files_release_transfer for transfers no longer needed, then retry; otherwise wait for capacity or expiry")
+}
 func notFound() *core.Error { return core.E("not_found", 404, "transfer not found") }
 func validFile(name, typ string) bool {
 	if name == "" || !utf8.ValidString(name) || utf8.RuneCountInString(name) > 255 || name == "." || name == ".." || strings.ContainsAny(name, "/\\") {
@@ -237,8 +242,17 @@ func (s *Store) newRecord(a core.Access, op, product, effect, direction, name, t
 			}
 		}
 	}
-	if size > s.limits.MaxTotal-total || size > s.limits.MaxOwner-owner || count >= s.limits.MaxActive || ownCount >= s.limits.MaxOwnerActive {
-		return record{}, core.E("quota_exceeded", 429, "transfer staging capacity exceeded")
+	if ownCount >= s.limits.MaxOwnerActive {
+		return record{}, stagingQuota("session active-transfer limit reached")
+	}
+	if count >= s.limits.MaxActive {
+		return record{}, stagingQuota("server active-transfer limit reached")
+	}
+	if size > s.limits.MaxOwner-owner {
+		return record{}, stagingQuota("session staging-byte limit reached")
+	}
+	if size > s.limits.MaxTotal-total {
+		return record{}, stagingQuota("server staging-byte limit reached")
 	}
 	id := uuid.NewString()
 	r := record{Metadata: Metadata{ID: id, Direction: direction, Status: "reserved", Filename: name, MIMEType: typ, Size: size, SHA256: digest, ExpiresAt: s.now().Add(s.limits.TTL).Unix(), URL: s.publicURL + "/mcp/transfers/" + id + "/content"}, Owner: a.Principal, Subject: a.Account.Subject, Operation: op, Product: product, Effect: effect, Reserved: size}
@@ -445,9 +459,13 @@ func (s *Store) Complete(ctx context.Context, id string, a core.Access) (Metadat
 			owner += v.Reserved
 		}
 	}
-	if r.Size > s.limits.MaxTotal-total || r.Size > s.limits.MaxOwner-owner {
+	if r.Size > s.limits.MaxOwner-owner {
 		s.mu.Unlock()
-		return Metadata{}, core.E("quota_exceeded", 429, "completion needs temporary staging capacity")
+		return Metadata{}, stagingQuota("upload completion needs temporary bytes beyond the session staging-byte limit")
+	}
+	if r.Size > s.limits.MaxTotal-total {
+		s.mu.Unlock()
+		return Metadata{}, stagingQuota("upload completion needs temporary bytes beyond the server staging-byte limit")
 	}
 	r.Status = "receiving"
 	r.Reserved = 2 * r.Size

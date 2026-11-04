@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+## [2026.11.04.2] — 2026-11-04
+
+- Enumerate valid staged-upload operation IDs and their consuming MCP tools.
+- Return sanitized `not_found` errors for missing Google resources, including
+  deleted Gmail drafts and Photos Picker sessions.
+- Distinguish staging handle and byte quota limits and explain when to release
+  verified downloads while preserving resumability.
+- Record the agent's live photo/video, Gmail attachment, Drive, document, replay and
+  cleanup verification.
+
 ## [2026.11.04.1] — 2026-11-04
 
 - Fix empty tool listings for Ilekun and other 2026-07-28 clients: the SDK now
