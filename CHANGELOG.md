@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Publish versioned native Linux companion archives and SHA-256 checksums through
+  qualification-gated releases for Homebrew distribution.
 - Bootstrap native container configuration through Kalip before server startup,
   preserving private file permissions and arbitrary UID/GID deployment.
 - Complete qualification of all 409 native source paths, including Docs structural
