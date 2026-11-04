@@ -1,4 +1,5 @@
 # syntax=docker/dockerfile:1
+FROM ghcr.io/carlos-sarmiento/kalip-init:latest AS kalip-init
 FROM golang:alpine AS build
 RUN apk add --no-cache ca-certificates git tzdata
 WORKDIR /src
@@ -15,7 +16,9 @@ LABEL org.opencontainers.image.source="https://github.com/carlos-sarmiento/googs
 LABEL org.opencontainers.image.description="Native Go Google MCP with Nebartva authorization and HTTP file transfers"
 LABEL org.opencontainers.image.licenses="MIT"
 COPY --from=build /out/googs /app/googs
-RUN chmod -R a+rX /app \
+COPY --from=kalip-init /usr/local/bin/kalip-init /usr/local/bin/kalip-init
+COPY --chmod=0555 scripts/container-entrypoint.sh /app/container-entrypoint
+RUN chmod -R a+rX /app /usr/local/bin/kalip-init \
     && mkdir -p /config /var/lib/googs \
     && chmod 1777 /config /var/lib/googs
 WORKDIR /app
@@ -23,7 +26,7 @@ EXPOSE 8080
 USER 1000:1000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=15s \
     CMD wget -q --spider http://127.0.0.1:8080/healthz || exit 1
-ENTRYPOINT ["/app/googs"]
+ENTRYPOINT ["/app/container-entrypoint"]
 CMD ["serve", "--config", "/config/config.yaml"]
 
 # Synthetic credentials/authority fixture exists only in this validation target.

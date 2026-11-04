@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Bootstrap native container configuration through Kalip before server startup,
+  preserving private file permissions and arbitrary UID/GID deployment.
 - Complete qualification of all 409 native source paths, including Docs structural
   sed/editing and Drive-backed images, Calendar Zoom controls and Gmail tracking.
 - Persist partial mutation receipts across restart without replaying provider

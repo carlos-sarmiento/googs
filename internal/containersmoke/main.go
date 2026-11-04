@@ -89,12 +89,40 @@ credentials:
 state:
   directory: /var/lib/googs
 `, listener.Addr().String())
-	if err = os.WriteFile("/config/config.yaml", []byte(configuration), 0600); err != nil {
+	// Exercise the published image entrypoint, including its real Kalip helper.
+	fetched := make(chan struct{}, 1)
+	kalipListener, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
 		return err
+	}
+	kalip := &http.Server{ReadHeaderTimeout: time.Second, Handler: http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/config.yaml" || r.Header.Get("Authorization") != "Bearer synthetic-kalip-token" {
+			http.Error(w, "unauthorized", http.StatusUnauthorized)
+			return
+		}
+		select {
+		case fetched <- struct{}{}:
+		default:
+		}
+		w.Header().Set("Content-Type", "application/yaml")
+		_, _ = io.WriteString(w, configuration)
+	})}
+	go kalip.Serve(kalipListener)
+	defer kalip.Close()
+	if err = os.WriteFile("/config/kalip-token", []byte("synthetic-kalip-token"), 0600); err != nil {
+		return err
+	}
+	// Non-server commands must remain available even if deployment bootstrap
+	// variables are incomplete (e.g. an operator checking the image version).
+	version := exec.Command("/app/container-entrypoint", "version")
+	version.Env = append(os.Environ(), "KALIP_INIT_URL=invalid")
+	if output, e := version.CombinedOutput(); e != nil {
+		return fmt.Errorf("non-server entrypoint: %w: %s", e, output)
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
 	defer cancel()
-	cmd := exec.CommandContext(ctx, "/app/googs", "serve", "--config", "/config/config.yaml")
+	cmd := exec.CommandContext(ctx, "/app/container-entrypoint", "serve", "--config", "/config/config.yaml")
+	cmd.Env = append(os.Environ(), "KALIP_INIT_URL=http://"+kalipListener.Addr().String()+"/config.yaml", "KALIP_INIT_DESTINATION=/config/config.yaml", "KALIP_INIT_TOKEN_FILE=/config/kalip-token")
 	cmd.Stdout = os.Stdout
 	cmd.Stderr = os.Stderr
 	if err = cmd.Start(); err != nil {
@@ -130,6 +158,15 @@ state:
 	}
 	if !ready {
 		return errors.New("server did not become ready")
+	}
+	select {
+	case <-fetched:
+	default:
+		return errors.New("entrypoint did not fetch configuration from Kalip")
+	}
+	installed, e := os.Stat("/config/config.yaml")
+	if e != nil || installed.Mode().Perm() != 0600 {
+		return errors.New("Kalip config must be installed privately as mode0600")
 	}
 	content := []byte{0, 255, 1, 2, 3}
 	hash := sha256.Sum256(content)
@@ -188,6 +225,6 @@ state:
 	if err != nil || !bytes.Equal(content, persisted) {
 		return errors.New("binary staged bytes were not persisted intact")
 	}
-	fmt.Println("PASS: encrypted credential load, SQLite state, readiness, native MCP, authorized binary staging")
+	fmt.Println("PASS: Kalip bootstrap mode0600, encrypted credential load, SQLite state, readiness, native MCP, authorized binary staging")
 	return nil
 }
