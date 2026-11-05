@@ -19,7 +19,15 @@ import (
 
 func sharedUploadFixture(t *testing.T) (*Store, core.Access, string, []byte) {
 	t.Helper()
-	s := openStore(t)
+	return sharedUploadFixtureAt(t, t.TempDir())
+}
+func sharedUploadFixtureAt(t *testing.T, directory string) (*Store, core.Access, string, []byte) {
+	t.Helper()
+	s, err := OpenForShared(directory, "https://files.example.test", DefaultLimits())
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { s.Close() })
 	r := registry.New()
 	type input struct {
 		registry.MutationInput
@@ -123,50 +131,180 @@ func TestSharedUncertainClaimRequiresExplicitProvenOutcome(t *testing.T) {
 		t.Fatal(err)
 	}
 }
-func TestSharedCutoverRejectsUnexpiredLegacyState(t *testing.T) {
-	s := openStore(t)
-	data := []byte("legacy")
-	if _, err := s.PrepareUpload(owner(), "docs.insert-image", "docs", "old.png", "image/png", int64(len(data)), hash(data)); err != nil {
+func TestSharedCutoverPreservesAndIsolatesLegacyEvidence(t *testing.T) {
+	directory := t.TempDir()
+	legacy, err := Open(directory, "https://files.example.test", DefaultLimits())
+	if err != nil {
 		t.Fatal(err)
 	}
-	if err := s.EnableShared(registry.New(), map[string]core.Account{}, "validation", "gog"); err == nil {
-		t.Fatal("weak legacy binding silently promoted")
+	a := owner()
+	data := []byte("legacy ambiguous")
+	var ids []string
+	for _, status := range []string{"reserved", "ready", "claimed", "claimed-missing", "expired"} {
+		m, err := legacy.PrepareUpload(a, "docs.insert-image", "docs", "image.png", "image/png", int64(len(data)), hash(data))
+		if err != nil {
+			t.Fatal(err)
+		}
+		ids = append(ids, m.ID)
+		if status != "reserved" && status != "expired" {
+			if _, err := legacy.Receive(context.Background(), m.ID, nil, bytes.NewReader(data), verify(a)); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if strings.HasPrefix(status, "claimed") {
+			reader, _, err := legacy.OpenUpload(m.ID, a, "docs.insert-image")
+			if err != nil {
+				t.Fatal(err)
+			}
+			reader.Close()
+		}
+		if status == "claimed-missing" {
+			if err := os.Remove(filepath.Join(directory, m.ID+".bin")); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if status == "expired" {
+			r, err := legacy.get(m.ID)
+			if err != nil {
+				t.Fatal(err)
+			}
+			r.ExpiresAt = time.Now().Add(-time.Hour).Unix()
+			if err := legacy.put(r); err != nil {
+				t.Fatal(err)
+			}
+		}
 	}
-	s.now = func() time.Time { return time.Now().Add(time.Hour) }
-	if err := s.EnableShared(registry.New(), map[string]core.Account{}, "validation", "gog"); err != nil {
+	// Old callback credentials and incomplete ingest are also forensic evidence.
+	token := strings.Repeat("a", 43)
+	if _, err := legacy.db.Exec("INSERT INTO provider_tokens VALUES(?,?,?)", hash([]byte(token)), ids[2], time.Now().Add(-time.Hour).Unix()); err != nil {
 		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(directory, "ingest-preserve.part"), []byte("partial"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if err := legacy.Close(); err != nil {
+		t.Fatal(err)
+	}
+	evidence := map[string][]byte{}
+	entries, err := os.ReadDir(directory)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, entry := range entries {
+		if !entry.IsDir() {
+			content, err := os.ReadFile(filepath.Join(directory, entry.Name()))
+			if err != nil {
+				t.Fatal(err)
+			}
+			evidence[entry.Name()] = content
+		}
+	}
+	assertPreserved := func() {
+		t.Helper()
+		for name, want := range evidence {
+			got, err := os.ReadFile(filepath.Join(directory, name))
+			if err != nil || !bytes.Equal(got, want) {
+				t.Fatalf("legacy evidence changed: %s: %v", name, err)
+			}
+		}
+	}
+	s, access, id, freshData := sharedUploadFixtureAt(t, directory)
+	for _, oldID := range ids {
+		if _, err := s.Status(oldID, a); err == nil {
+			t.Fatal("legacy status exposed")
+		}
+		if _, _, err := s.OpenUpload(oldID, a, "docs.insert-image"); err == nil {
+			t.Fatal("legacy upload consumed")
+		}
+		if err := s.FinishUpload(oldID, a, true, false); err == nil {
+			t.Fatal("legacy outcome rewritten")
+		}
+		if _, _, err := s.ProviderURL(oldID, a, "docs.insert-image"); err == nil {
+			t.Fatal("legacy callback reissued")
+		}
+	}
+	if _, _, err := s.OpenProvider(token); err == nil {
+		t.Fatal("legacy callback accepted")
+	}
+	if err := s.Sweep(); err != nil {
+		t.Fatal(err)
+	}
+	assertPreserved()
+	if err := s.Close(); err != nil {
+		t.Fatal(err)
+	}
+	// A fresh shared upload remains usable across restart while old claims stay isolated.
+	s, err = OpenForShared(directory, "https://files.example.test", DefaultLimits())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	reg := registry.New()
+	type input struct {
+		registry.MutationInput
+		DocumentID string `json:"document_id"`
+		UploadID   string `json:"upload_id"`
+	}
+	if err := registry.Add(reg, registry.Descriptor{ID: "docs.insert-image", Name: "docs_insert_image", Product: "docs", Effect: "write", AcceptsUpload: true}, func(context.Context, core.Access, input) (map[string]bool, error) { return nil, nil }); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.EnableShared(reg, map[string]core.Account{"personal": access.Account}, access.Profile, "gog"); err != nil {
+		t.Fatal(err)
+	}
+	reader, _, err := s.OpenUpload(id, access, access.TransferOperation)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := io.ReadAll(reader)
+	reader.Close()
+	if err != nil || !bytes.Equal(got, freshData) {
+		t.Fatalf("new shared content after restart: %q %v", got, err)
+	}
+	if err := s.FinishUpload(id, access, true, false); err != nil {
+		t.Fatal(err)
+	}
+	if m, err := s.Status(id, access); err != nil || m.Status != "consumed" {
+		t.Fatalf("new shared lifecycle: %s %v", m.Status, err)
+	}
+	for _, oldID := range ids {
+		if _, err := s.Status(oldID, a); err == nil {
+			t.Fatal("legacy ID became visible after shared restart")
+		}
+	}
+	if err := s.Close(); err != nil {
+		t.Fatal(err)
+	}
+	assertPreserved()
+}
+
+func TestLegacyRecordJSONPreservesAuthorization(t *testing.T) {
+	size := int64(123)
+	want := record{Metadata: Metadata{ID: "legacy", Status: "claimed", ExpiresAt: 1234}, Owner: owner().Principal, Subject: "subject", Operation: "docs.insert-image", Product: "docs", Effect: "write", Reserved: 123, ExpectedSize: &size}
+	raw, err := json.Marshal(want)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var got record
+	if err := json.Unmarshal(raw, &got); err != nil {
+		t.Fatal(err)
+	}
+	if got.ID != want.ID || got.Status != want.Status || got.Owner != want.Owner || got.Subject != want.Subject || got.Operation != want.Operation || got.Product != want.Product || got.Effect != want.Effect || got.Reserved != want.Reserved || got.ExpectedSize == nil || *got.ExpectedSize != size {
+		t.Fatalf("legacy authorization lost during round trip: %#v", got)
 	}
 }
 
-func TestSharedPreflightRetainsMissingLegacyClaimOutcome(t *testing.T) {
-	directory := t.TempDir()
-	store, err := Open(directory, "https://files.example.test", DefaultLimits())
+func TestSharedExpiredProviderURLIsDenied(t *testing.T) {
+	s, a, id, _ := sharedUploadFixture(t)
+	target, revoke, err := s.ProviderURL(id, a, a.TransferOperation)
 	if err != nil {
 		t.Fatal(err)
 	}
-	data := []byte("legacy ambiguous")
-	a := owner()
-	metadata, err := store.PrepareUpload(a, "docs.insert-image", "docs", "image.png", "image/png", int64(len(data)), hash(data))
-	if err != nil {
-		t.Fatal(err)
-	}
-	if _, err := store.Receive(context.Background(), metadata.ID, nil, bytes.NewReader(data), verify(a)); err != nil {
-		t.Fatal(err)
-	}
-	reader, _, err := store.OpenUpload(metadata.ID, a, "docs.insert-image")
-	if err != nil {
-		t.Fatal(err)
-	}
-	reader.Close()
-	if err := store.Close(); err != nil {
-		t.Fatal(err)
-	}
-	if err := os.Remove(filepath.Join(directory, metadata.ID+".bin")); err != nil {
-		t.Fatal(err)
-	}
-	if reopened, err := OpenForShared(directory, "https://files.example.test", DefaultLimits()); err == nil {
-		reopened.Close()
-		t.Fatal("missing source file erased ambiguous provider outcome during recovery")
+	defer revoke()
+	u, _ := url.Parse(target)
+	token := strings.TrimPrefix(u.Path, "/mcp/transfers/provider/")
+	s.now = func() time.Time { return time.Now().Add(time.Hour) }
+	if _, _, err := s.OpenProvider(token); err == nil {
+		t.Fatal("expired provider URL accepted")
 	}
 }
 

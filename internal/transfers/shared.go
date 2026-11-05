@@ -11,7 +11,6 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"net/url"
 	"os"
 	"path/filepath"
 	"strings"
@@ -101,82 +100,38 @@ func (s *Store) Shared() *ft.Store {
 	return s.shared.store
 }
 
-// OpenForShared inspects legacy claims before legacy recovery can change any
-// record. A missing staged file cannot prove a pending provider effect failed.
+// OpenForShared isolates the shared transport from all legacy state. In particular,
+// it must never run legacy recovery or sweep: a claimed record may describe an
+// uncertain provider effect, and its original evidence must remain untouched.
 func OpenForShared(directory, origin string, limits Limits) (*Store, error) {
-	path := filepath.Join(directory, "transfers.db")
-	if _, err := os.Stat(path); err == nil {
-		target := url.URL{Scheme: "file", Path: path}
-		db, err := sql.Open("sqlite", target.String()+"?mode=ro")
-		if err != nil {
-			return nil, err
-		}
-		rows, err := db.Query("SELECT record FROM transfers")
-		if err != nil {
-			db.Close()
-			return nil, err
-		}
-		for rows.Next() {
-			var data []byte
-			var existing record
-			if err := rows.Scan(&data); err != nil {
-				rows.Close()
-				db.Close()
-				return nil, err
-			}
-			if json.Unmarshal(data, &existing) != nil {
-				rows.Close()
-				db.Close()
-				return nil, errors.New("invalid legacy transfer state")
-			}
-			if existing.Status == "claimed" {
-				rows.Close()
-				db.Close()
-				return nil, errors.New("legacy provider outcome must be reconciled before shared cutover")
-			}
-		}
-		err = rows.Err()
-		rows.Close()
-		db.Close()
-		if err != nil {
-			return nil, err
-		}
-	} else if !os.IsNotExist(err) {
+	if limits.MaxFile < 1 || limits.MaxTotal < limits.MaxFile || limits.MaxOwner < limits.MaxFile || limits.MaxOwner > limits.MaxTotal || limits.MaxActive < 1 || limits.MaxOwnerActive < 1 || limits.MaxOwnerActive > limits.MaxActive || limits.Concurrency < 1 || limits.TTL <= 0 || limits.Timeout <= 0 {
+		return nil, errors.New("invalid transfer limits")
+	}
+	if err := os.MkdirAll(directory, 0700); err != nil {
 		return nil, err
 	}
-	return Open(directory, origin, limits)
+	// Retain the Store lifecycle and deny legacy lookups even before EnableShared.
+	// This database is deliberately ephemeral and never opens transfers.db.
+	db, err := sql.Open("sqlite", ":memory:")
+	if err != nil {
+		return nil, err
+	}
+	db.SetMaxOpenConns(1)
+	if _, err := db.Exec(`CREATE TABLE transfers(id TEXT PRIMARY KEY,record BLOB NOT NULL);
+ CREATE TABLE provider_tokens(digest TEXT PRIMARY KEY,transfer_id TEXT NOT NULL,expires INTEGER NOT NULL);
+ CREATE TABLE chunks(id TEXT NOT NULL,idx INTEGER NOT NULL,size INTEGER NOT NULL,digest TEXT NOT NULL,PRIMARY KEY(id,idx));`); err != nil {
+		db.Close()
+		return nil, err
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	return &Store{db: db, dir: directory, publicURL: strings.TrimRight(origin, "/"), limits: limits, now: time.Now, ctx: ctx, cancel: cancel, workers: make(chan struct{}, limits.Concurrency), ingest: make(chan struct{}, 2)}, nil
 }
 
-// EnableShared is called before serving. Ambiguous legacy claims are never
-// silently abandoned and weak legacy contexts are never promoted into v1.
+// EnableShared is called before serving. Legacy IDs are never imported into the
+// separate shared-v1 namespace, regardless of their status or expiration.
 func (s *Store) EnableShared(reg *registry.Registry, accounts map[string]core.Account, profile, serviceID string) error {
 	if s.shared != nil {
 		return errors.New("shared transfers already initialized")
-	}
-	rows, err := s.db.Query("SELECT record FROM transfers")
-	if err != nil {
-		return err
-	}
-	for rows.Next() {
-		var raw []byte
-		var r record
-		if err = rows.Scan(&raw); err != nil {
-			rows.Close()
-			return err
-		}
-		if json.Unmarshal(raw, &r) != nil {
-			rows.Close()
-			return errors.New("invalid legacy transfer state")
-		}
-		if r.Status == "claimed" || (r.ExpiresAt > s.now().Unix() && r.Status != "consumed" && r.Status != "released" && r.Status != "failed") {
-			rows.Close()
-			return errors.New("legacy transfer state requires expiry or explicit provider reconciliation before shared cutover")
-		}
-	}
-	err = rows.Err()
-	rows.Close()
-	if err != nil {
-		return err
 	}
 	engine, err := ft.NewStore(ft.StoreOptions{Directory: filepath.Join(s.dir, "shared-v1"), Origin: s.publicURL, ServiceID: serviceID, Limits: ft.StoreLimits{MaxFileBytes: s.limits.MaxFile, MaxReservedBytes: s.limits.MaxTotal, MaxSessionBytes: s.limits.MaxOwner, MaxHandles: s.limits.MaxActive, MaxSessionHandles: s.limits.MaxOwnerActive, Producers: s.limits.Concurrency}})
 	if err != nil {

@@ -1,12 +1,21 @@
 # Changelog
 
+Native Googs releases appear first; retained upstream history follows.
+
 ## Unreleased
+
+No unreleased changes.
+
+## [2026.11.05] — 2026-11-05
 
 - Adopt the shared Nebartva file-transfer extension with exact domain and input
   role binding, canonical base64url SHA-256, shared HTTP streaming and one local
   client for direct and Ilekun-authenticated agents.
 - Preserve native file consumers, large-result and partial-receipt downloads,
-  and separate scoped Google image callbacks; refuse unsafe legacy state cutover.
+  and separate scoped Google image callbacks.
+- Isolate legacy transfer handles while preserving their records, staged bytes
+  and mutation receipts. Unresolved legacy transfers no longer block startup
+  or become eligible for consumption by the shared transfer engine.
 
 ## [2026.11.04.5] — 2026-11-04
 
