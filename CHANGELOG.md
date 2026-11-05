@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Adopt the shared Nebartva file-transfer extension with exact domain and input
+  role binding, canonical base64url SHA-256, shared HTTP streaming and one local
+  client for direct and Ilekun-authenticated agents.
+- Preserve native file consumers, large-result and partial-receipt downloads,
+  and separate scoped Google image callbacks; refuse unsafe legacy state cutover.
+
 ## [2026.11.04.5] — 2026-11-04
 
 - Omit unset Calendar notification parameters on creates, updates, deletes,

@@ -100,7 +100,7 @@ func serveConfig(cfg serverconfig.Config) error {
 	if e != nil {
 		return e
 	}
-	files, e := transfers.Open(filepath.Join(cfg.State.Directory, "transfers"), cfg.PublicURL, cfg.TransferLimits())
+	files, e := transfers.OpenForShared(filepath.Join(cfg.State.Directory, "transfers"), cfg.PublicURL, cfg.TransferLimits())
 	if e != nil {
 		return e
 	}
@@ -112,6 +112,9 @@ func serveConfig(cfg serverconfig.Config) error {
 	defer mutations.Close()
 	reg := registry.New()
 	if e = services.Register(reg, manager, files, services.Options{ProviderKeys: cfg.ProviderKeys, StateDirectory: cfg.State.Directory, GmailTracking: cfg.GmailTracking, CalendarZoom: cfg.CalendarZoom}); e != nil {
+		return e
+	}
+	if e = files.EnableShared(reg, manager.Accounts(), cfg.Profile, cfg.Nebartva.ServiceID); e != nil {
 		return e
 	}
 	if e = mcpserver.RegisterTransfers(reg, files); e != nil {

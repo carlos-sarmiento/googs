@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"io"
+	"strings"
 	"unicode/utf8"
 
 	"github.com/carlos-sarmiento/googs/internal/core"
@@ -83,10 +84,30 @@ func (s *Service) Create(ctx context.Context, a core.Access, in CreateInput) (*a
 	}
 	var doc *api.Document
 	_, err := s.withStagedText(ctx, a, in.UploadID, "docs.create", func(text string) (*api.BatchUpdateDocumentResponse, error) {
-		if _, e := prepareRich(text); e != nil {
+		plan, e := prepareRich(text)
+		if e != nil {
 			return nil, core.BeforeEffect(e)
 		}
-		var e error
+		a, e = bindRichEmbedded(a, plan)
+		if e != nil {
+			return nil, core.BeforeEffect(e)
+		}
+		// Validate locally knowable image ownership, binding, state and type
+		// before creating a provider document. Release these no-effect claims;
+		// the rich write takes its normal claims under the original create args.
+		for _, id := range plan.uploadIDs {
+			reader, metadata, err := s.Transfers.OpenUpload(id, a, "docs.create")
+			if err != nil {
+				return nil, core.BeforeEffect(err)
+			}
+			reader.Close()
+			if err = s.Transfers.FinishUpload(id, a, false, true); err != nil {
+				return nil, core.BeforeEffect(err)
+			}
+			if !strings.HasPrefix(metadata.MIMEType, "image/") {
+				return nil, core.BeforeEffect(invalid("owned Markdown image requires image MIME type"))
+			}
+		}
 		doc, e = s.createEmpty(ctx, a, in)
 		if e != nil {
 			return nil, e

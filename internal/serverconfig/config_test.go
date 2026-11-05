@@ -58,3 +58,32 @@ func TestStrictConfiguration(t *testing.T) {
 		})
 	}
 }
+
+func TestServiceAudienceConfiguration(t *testing.T) {
+	for _, tc := range []struct {
+		name, field, want string
+		valid             bool
+	}{
+		{"preserved deployed default", "", "gog", true},
+		{"configured audience", "service_id: custom-gog.v2", "custom-gog.v2", true},
+		{"explicit empty", "service_id: ''", "", false},
+		{"invalid characters", "service_id: invalid/audience", "", false},
+		{"uppercase", "service_id: Googs", "", false},
+		{"too long", "service_id: " + strings.Repeat("a", 129), "", false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			data := strings.Replace(validConfig, "nebartva:\n", "nebartva:\n  "+tc.field+"\n", 1)
+			path := filepath.Join(t.TempDir(), "config.yaml")
+			if err := os.WriteFile(path, []byte(data), 0600); err != nil {
+				t.Fatal(err)
+			}
+			c, err := Load(path)
+			if (err == nil) != tc.valid {
+				t.Fatalf("valid=%v err=%v", tc.valid, err)
+			}
+			if tc.valid && c.Nebartva.ServiceID != tc.want {
+				t.Fatalf("audience=%q want %q", c.Nebartva.ServiceID, tc.want)
+			}
+		})
+	}
+}

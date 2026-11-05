@@ -8,6 +8,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"regexp"
 	"time"
 
 	"github.com/carlos-sarmiento/googs/internal/core"
@@ -22,6 +23,7 @@ type Config struct {
 	PublicURL string `yaml:"public_url"`
 	Profile   string `yaml:"profile"`
 	Nebartva  struct {
+		ServiceID      string `yaml:"service_id"`
 		AuthorityURL   string `yaml:"authority_url"`
 		ServiceToken   string `yaml:"service_token"`
 		CallbackToken  string `yaml:"callback_token"`
@@ -69,6 +71,7 @@ func Defaults() Config {
 	c.Listen = ":8080"
 	c.State.Directory = "/var/lib/googs"
 	c.Credentials.Backend = "file"
+	c.Nebartva.ServiceID = "gog"
 	c.Nebartva.TimeoutSeconds = 5
 	c.MCP.MaxRequestBytes = 16 << 20
 	c.MCP.MaxInlineResultBytes = 1 << 20
@@ -110,7 +113,13 @@ func Load(path string) (Config, error) {
 	}
 	return c, c.Validate()
 }
+
+var serviceIDPattern = regexp.MustCompile(`^[a-z0-9][a-z0-9._-]{0,127}$`)
+
 func (c Config) Validate() error {
+	if !serviceIDPattern.MatchString(c.Nebartva.ServiceID) {
+		return errors.New("nebartva.service_id must be a lowercase service audience identifier")
+	}
 	for alias, zoom := range c.CalendarZoom {
 		if _, ok := c.Accounts[alias]; !ok {
 			return errors.New("calendar_zoom requires a configured account alias")

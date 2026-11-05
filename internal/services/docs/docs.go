@@ -543,6 +543,10 @@ func (s *Service) writeInline(ctx context.Context, a core.Access, in WriteInput)
 		if e != nil {
 			return nil, e
 		}
+		a, e = bindRichEmbedded(a, rich)
+		if e != nil {
+			return nil, e
+		}
 		format, text, _ = docsmarkdown.MarkdownToDocsRequests(rich.elements, index, info(props).ID)
 	}
 	if text != "" {
@@ -813,7 +817,7 @@ func (s *Service) descriptor(id, name, effect, description string) registry.Desc
 	if id == "docs.batch-update" {
 		sources = nil
 	}
-	return registry.Descriptor{ID: id, Name: name, Product: "docs", Effect: effect, Description: description, Sources: sources, MutatesProvider: effect != "read", Preflight: func(ctx context.Context, a core.Access) error { _, e := s.Accounts.Client(a.Account, scope); return e }}
+	return embeddedDescriptor(registry.Descriptor{ID: id, Name: name, Product: "docs", Effect: effect, Description: description, Sources: sources, MutatesProvider: effect != "read", Preflight: func(ctx context.Context, a core.Access) error { _, e := s.Accounts.Client(a.Account, scope); return e }})
 }
 func (s *Service) Register(r *registry.Registry) error {
 	adds := []func() error{

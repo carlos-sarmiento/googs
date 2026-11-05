@@ -85,6 +85,14 @@ func (s *Service) sedInline(ctx context.Context, a core.Access, in SedInput) (re
 	if e != nil {
 		return result, core.BeforeEffect(e)
 	}
+	normalized, ids, e := normalizedSed(expressions)
+	if e != nil {
+		return result, core.BeforeEffect(e)
+	}
+	a, e = bindEmbedded(a, "sed", normalized, ids)
+	if e != nil {
+		return result, core.BeforeEffect(e)
+	}
 	for _, exp := range expressions {
 		if exp.Brace != nil && exp.Brace.Comment != "" {
 			if _, e = s.drive(ctx, a.Account, true); e != nil {

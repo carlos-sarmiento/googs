@@ -40,6 +40,7 @@ func DefaultLimits() Limits {
 }
 
 type Metadata struct {
+	canonical *sharedDescriptor
 	ID        string `json:"transfer_id"`
 	Direction string `json:"direction"`
 	Status    string `json:"status"`
@@ -59,6 +60,7 @@ type record struct {
 	ExpectedSize                        *int64 `json:",omitempty"`
 }
 type Store struct {
+	shared          *sharedState
 	db              *sql.DB
 	dir, publicURL  string
 	limits          Limits
@@ -126,6 +128,11 @@ func Open(dir, publicURL string, limits Limits) (*Store, error) {
 	return s, nil
 }
 func (s *Store) Close() error {
+	if s.shared != nil {
+		if err := s.shared.store.Close(); err != nil {
+			return err
+		}
+	}
 	s.closeOnce.Do(func() {
 		s.mu.Lock()
 		s.closed = true
@@ -279,6 +286,13 @@ func (s *Store) Requirement(id string) (subject, product, effect string, err err
 	return r.Subject, r.Product, r.Effect, nil
 }
 func (s *Store) Status(id string, a core.Access) (Metadata, error) {
+	if s.shared != nil {
+		if err := s.checkSharedAccount(id, a); err != nil {
+			return Metadata{}, err
+		}
+		d, err := s.shared.store.Status(sharedAccess(a), id)
+		return sharedMetadata(d), err
+	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	r, e := s.owned(id, a)
@@ -562,7 +576,10 @@ func (s *Store) Complete(ctx context.Context, id string, a core.Access) (Metadat
 
 // OpenUpload claims the immutable input for its exact destination operation.
 // FinishUpload consumes it only after a confirmed provider success.
-func (s *Store) OpenUpload(id string, a core.Access, operation string) (*os.File, Metadata, error) {
+func (s *Store) OpenUpload(id string, a core.Access, operation string) (io.ReadSeekCloser, Metadata, error) {
+	if s.shared != nil {
+		return s.sharedOpenUpload(id, a, operation)
+	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	r, e := s.owned(id, a)
@@ -584,6 +601,9 @@ func (s *Store) OpenUpload(id string, a core.Access, operation string) (*os.File
 	return f, r.Metadata, nil
 }
 func (s *Store) FinishUpload(id string, a core.Access, success, knownNoEffect bool) error {
+	if s.shared != nil {
+		return s.sharedFinishUpload(id, a, success, knownNoEffect)
+	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	r, e := s.get(id)
@@ -621,12 +641,18 @@ func (s *Store) OpenDownload(id string, a core.Access) (*os.File, Metadata, erro
 	return f, r.Metadata, e
 }
 func (s *Store) PrepareDownload(a core.Access, op, product, name, typ string, fetch func(context.Context) (io.ReadCloser, error)) (Metadata, error) {
+	if s.shared != nil {
+		return s.sharedDownload(a, op, product, name, typ, nil, fetch)
+	}
 	return s.prepareDownload(a, op, product, name, typ, nil, fetch)
 }
 
 // PrepareDownloadSized reserves the provider's known byte count, then verifies
 // that count before making the file available. A zero size is known, not absent.
 func (s *Store) PrepareDownloadSized(a core.Access, op, product, name, typ string, expectedSize int64, fetch func(context.Context) (io.ReadCloser, error)) (Metadata, error) {
+	if s.shared != nil {
+		return s.sharedDownload(a, op, product, name, typ, &expectedSize, fetch)
+	}
 	return s.prepareDownload(a, op, product, name, typ, &expectedSize, fetch)
 }
 
@@ -759,6 +785,10 @@ func (s *Store) removeFiles(id string) error {
 	return e
 }
 func (s *Store) Release(id string, a core.Access) error {
+	if s.shared != nil {
+		_, err := s.shared.store.Release(sharedAccess(a), id)
+		return err
+	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	r, e := s.owned(id, a)

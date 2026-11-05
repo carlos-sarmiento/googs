@@ -3,7 +3,11 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 image="${IMAGE:-googs:uid-validation}"
 if [[ "${BUILD:-1}" == "1" ]]; then
-  docker build --target validation -t "$image" .
+  build_context=()
+  if [[ -n "${FILE_GO_PROXY_OUTPUT:-}" ]]; then
+    build_context+=(--build-context "private-go-proxy=$FILE_GO_PROXY_OUTPUT")
+  fi
+  docker build "${build_context[@]}" --target validation -t "$image" .
 fi
 random_uid=$((20001 + RANDOM * 2))
 random_gid=$((20001 + RANDOM * 2))

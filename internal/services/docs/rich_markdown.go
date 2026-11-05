@@ -27,9 +27,11 @@ type richImage struct {
 	width, height        float64
 }
 type richPlan struct {
-	elements []docsmarkdown.MarkdownElement
-	tables   []richTable
-	images   []richImage
+	normalizedSource string
+	uploadIDs        []string
+	elements         []docsmarkdown.MarkdownElement
+	tables           []richTable
+	images           []richImage
 }
 
 var imagePattern = regexp.MustCompile(`!\[([^\]]*)\]\((?:<([^>]+)>|([^)\s]+))(?:\s+(?:"[^"]*"|'[^']*'|\([^)]*\)))?\)(?:\{([^}]*)\})?`)
@@ -42,7 +44,11 @@ func prepareRich(text string) (richPlan, error) {
 	}
 	prefix := "GOOGS" + hex.EncodeToString(nonce)
 	var parseErr error
+	normalizedMatches := []string{}
+	ordinals := map[string]int{}
 	cleaned := imagePattern.ReplaceAllStringFunc(text, func(match string) string {
+		normalizedMatch := match
+		defer func() { normalizedMatches = append(normalizedMatches, normalizedMatch) }()
 		parts := imagePattern.FindStringSubmatch(match)
 		uri := parts[2]
 		if uri == "" {
@@ -56,6 +62,18 @@ func prepareRich(text string) (richPlan, error) {
 		img := richImage{token: fmt.Sprintf("%sIMAGE%d", prefix, len(p.images)), uri: uri}
 		if strings.HasPrefix(uri, "upload:") {
 			img.uploadID = strings.TrimPrefix(uri, "upload:")
+			ordinal, exists := ordinals[img.uploadID]
+			if !exists {
+				ordinal = len(p.uploadIDs)
+				ordinals[img.uploadID] = ordinal
+				p.uploadIDs = append(p.uploadIDs, img.uploadID)
+			}
+			indices := imagePattern.FindStringSubmatchIndex(match)
+			start, end := indices[4], indices[5]
+			if start < 0 {
+				start, end = indices[6], indices[7]
+			}
+			normalizedMatch = match[:start] + fmt.Sprintf("upload:slot:%d", ordinal) + match[end:]
 			if img.uploadID == "" {
 				parseErr = invalid("upload image ID is empty")
 			}
@@ -86,6 +104,8 @@ func prepareRich(text string) (richPlan, error) {
 	if parseErr != nil {
 		return p, parseErr
 	}
+	normalizedIndex := 0
+	p.normalizedSource = imagePattern.ReplaceAllStringFunc(text, func(string) string { value := normalizedMatches[normalizedIndex]; normalizedIndex++; return value })
 	p.elements = docsmarkdown.ParseMarkdown(cleaned)
 	for i, el := range p.elements {
 		if el.Type != docsmarkdown.MDTable {

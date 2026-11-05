@@ -3,6 +3,8 @@ listen: :8080
 public_url: https://googs.example.invalid
 profile: personal
 nebartva:
+  # Preserve the existing Nebartva authority audience; MCP assignment alias is googs.
+  service_id: gog
   authority_url: https://nebartva.example.invalid
   service_token: replace-with-service-token
   callback_token: replace-with-a-secret-of-at-least-32-characters

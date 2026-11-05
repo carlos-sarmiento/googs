@@ -6,7 +6,6 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"io"
-	"os"
 	"path"
 	"sort"
 	"strings"
@@ -96,7 +95,7 @@ type SyncResult struct {
 	Complete bool         `json:"complete"`
 }
 type syncMedia struct {
-	file   *os.File
+	file   io.ReadSeekCloser
 	meta   transfers.Metadata
 	md5    string
 	retain bool

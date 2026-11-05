@@ -19,6 +19,7 @@ import (
 	"github.com/carlos-sarmiento/googs/internal/registry"
 	"github.com/carlos-sarmiento/googs/internal/strictjson"
 	"github.com/carlos-sarmiento/googs/internal/transfers"
+	ftmcpgo "github.com/carlos-sarmiento/nebartva/pkg/filetransfers/mcpgo"
 	"github.com/mark3labs/mcp-go/mcp"
 	sdk "github.com/mark3labs/mcp-go/server"
 )
@@ -106,6 +107,14 @@ func (s *Server) Init() error {
 			// The SDK answers initialize and server/discover, so both protocol eras
 			// learn the same capabilities. Resources and skills are served below.
 			server := sdk.NewMCPServer("googs", buildversion.Version, sdk.WithToolCapabilities(false), sdk.WithResourceCapabilities(false, false), sdk.WithExtensions(map[string]any{skillsExtension: map[string]any{}}), sdk.WithInputSchemaValidation(), sdk.WithPaginationLimit(100))
+			if s.Transfers.Shared() != nil {
+				registration := s.Transfers.SharedRegistration(s.sharedMCPAuthorize, product, readOnly)
+				var err error
+				server, err = ftmcpgo.NewServer("googs", buildversion.Version, registration, ftmcpgo.Options{ServerOptions: []sdk.ServerOption{sdk.WithToolCapabilities(false), sdk.WithResourceCapabilities(false, false), sdk.WithInputSchemaValidation(), sdk.WithPaginationLimit(100)}, Extensions: map[string]any{skillsExtension: map[string]any{}}})
+				if err != nil {
+					return err
+				}
+			}
 			for _, d := range s.Registry.List() {
 				if readOnly && d.Effect != "read" || product != "" && d.Product != product && d.Product != "files" {
 					continue
@@ -115,6 +124,9 @@ func (s *Server) Init() error {
 				tool.InputSchema = mcp.ToolInputSchema{}
 				var schemaErr error
 				tool.RawInputSchema, tool.RawOutputSchema, schemaErr = toolSchemas(d, s.Accounts, s.Registry.List(), product)
+				if schemaErr == nil && s.Transfers.Shared() != nil {
+					tool.RawOutputSchema, schemaErr = sharedOutputSchema(tool.RawOutputSchema)
+				}
 				if schemaErr != nil {
 					return schemaErr
 				}
@@ -127,14 +139,24 @@ func (s *Server) Init() error {
 					if !ok {
 						return toolError(core.E("unauthenticated", 401, "verified arguments required")), nil
 					}
+					a.TransferOperation = desc.ID
+					a.TransferArguments = append(json.RawMessage(nil), body...)
 					var e error
-					ctx, cancel := context.WithTimeout(ctx, s.Timeout)
+					deadline := time.Now().Add(s.Timeout)
+					if !a.ExpiresAt.IsZero() && a.ExpiresAt.Before(deadline) {
+						deadline = a.ExpiresAt
+					}
+					ctx, cancel := context.WithDeadline(ctx, deadline)
 					defer cancel()
+					a.TransferContext = ctx
 					select {
 					case s.concurrency <- struct{}{}:
 						defer func() { <-s.concurrency }()
 					case <-ctx.Done():
 						return toolError(ctx.Err()), nil
+					}
+					if err := ctx.Err(); err != nil {
+						return toolError(core.BeforeEffect(err)), nil
 					}
 					select {
 					case s.accountLimits[a.Account.Subject] <- struct{}{}:
@@ -142,10 +164,16 @@ func (s *Server) Init() error {
 					case <-ctx.Done():
 						return toolError(ctx.Err()), nil
 					}
+					if err := ctx.Err(); err != nil {
+						return toolError(core.BeforeEffect(err)), nil
+					}
 					if desc.Preflight != nil {
 						if e := desc.Preflight(ctx, a); e != nil {
 							return toolError(e), nil
 						}
+					}
+					if err := ctx.Err(); err != nil {
+						return toolError(core.BeforeEffect(err)), nil
 					}
 					var result any
 					if desc.MutatesProvider && !strings.HasSuffix(a.Capability, ".read") {
@@ -153,7 +181,12 @@ func (s *Server) Init() error {
 							RequestID string `json:"request_id"`
 						}
 						_ = json.Unmarshal(body, &args)
-						result, e = s.Ledger.Execute(ctx, a, desc.ID, args.RequestID, json.RawMessage(body), func(ctx context.Context) (any, error) { return desc.Invoke(ctx, a, body) })
+						result, e = s.Ledger.Execute(ctx, a, desc.ID, args.RequestID, json.RawMessage(body), func(ctx context.Context) (any, error) {
+							if err := ctx.Err(); err != nil {
+								return nil, core.BeforeEffect(err)
+							}
+							return desc.Invoke(ctx, a, body)
+						})
 					} else {
 						result, e = desc.Invoke(ctx, a, body)
 					}
@@ -264,6 +297,10 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if strings.HasPrefix(r.URL.Path, "/mcp/transfers/") {
+		if s.Transfers.Shared() != nil {
+			s.sharedHTTP(w, r)
+			return
+		}
 		s.transfer(w, r)
 		return
 	}
@@ -332,7 +369,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			URI  string          `json:"uri"`
 			Meta json.RawMessage `json:"_meta,omitempty"`
 		}
-		if strictjson.Decode(request.Params, &p) != nil || (p.URI != "skill://googs/SKILL.md" && p.URI != "skill://gog/SKILL.md") {
+		if strictjson.Decode(request.Params, &p) != nil || (p.URI != "skill://googs/SKILL.md" && p.URI != "skill://gog/SKILL.md" && !(s.Transfers.Shared() != nil && p.URI == "skill://nebartva/file-transfers")) {
 			writeError(w, core.E("invalid_argument", 400, "unknown resource"))
 			return
 		}
@@ -340,6 +377,10 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		var c call
 		if strictjson.Decode(request.Params, &c) != nil || c.Name == "" {
 			writeError(w, core.E("invalid_argument", 400, "invalid tool call"))
+			return
+		}
+		if s.Transfers.Shared() != nil && sharedTool(c.Name) {
+			s.sharedFilesCall(w, r, request.ID, c.Name, c.Arguments, observed)
 			return
 		}
 		d, ok := s.Registry.Get(c.Name)
@@ -450,25 +491,33 @@ Use scope session, standing false, and ttl_seconds 86400 (300 through 259200).
 Read tool descriptions for Google OAuth prerequisites. Nebartva grants do not
 add Google OAuth scopes. Google Photos personal-library access uses Picker.
 
-Files never travel through MCP. Prepare uploads, then send raw bytes with a
-Nebartva-signed PUT to the returned /mcp/transfers URL. Files above 64 MiB use
-zero-based chunks and POST complete. Download tools return an owned transfer;
-poll files_transfer_status until ready, then use a signed GET and verify size
-and SHA-256. Use signed offset/length query parameters to resume downloads.
-After verification and any resume checks, call files_release_transfer. Ready
-downloads retain staging bytes and an active handle until release or expiry;
-process files in bounded batches rather than accumulating completed transfers.
-All normal transfer accesses require fresh authorization and the original owner
-session. Save the ready metadata object (not the MCP envelope) as transfer.json.
-The local companion downloads and verifies bytes with:
-    googs transfer download --metadata transfer.json --file ./photo.jpg
-Use --resume-from for an interrupted partial or explicit --overwrite to replace
-an existing local destination only after verification. The companion uses the
-installed nebartva-http signer; it needs no Google credentials.
-For uploads, reserve with files_prepare_upload for the exact destination
-operation and local SHA-256/size, save its metadata, then run:
-    googs transfer upload --metadata transfer.json --file ./photo.jpg
-Pass the transfer ID to the destination tool's upload_id/upload_ids field.
+Files never travel through MCP. The server implements the internal Nebartva
+file-transfer extension with 8 MiB chunks and canonical unpadded base64url SHA-256.
+Discover files_prepare_upload and use its exact operation/context schema.
+Upload operation IDs begin googs.upload.; the context binds complete account,
+target, revision, request_id and one input slot. Declare null placeholders where
+future upload IDs belong, then use the returned IDs in the native consumer call.
+Different body, attachment, text, notes, asset and embedded-image roles cannot
+be interchanged. Preserve every context selector when invoking the consumer.
+Save the descriptor object, not the MCP envelope, as transfer.json.
+
+The common client handles hashing, chunking, resumability and verification:
+    nebartva-http download --metadata transfer.json --file ./photo.jpg \
+      --auth local --service gog --origin https://<configured-resource-origin>
+Use upload in place of download for prepared uploads. For agents authenticated
+through Ilekun, use the configured assignment and private token file:
+    nebartva-http download --metadata transfer.json --file ./photo.jpg \
+      --auth ilekun --ilekun-url https://<configured-ilekun-endpoint>/mcp \
+      --ilekun-token-file /path/to/private-token --server googs
+Never send the token to the resource server. Ilekun issues an exact-request,
+short-lived attestation after checking current assignment and authority.
+The googs transfer upload/download commands forward to this same client.
+Use --resume-from for a partial download and --overwrite only when intentionally
+replacing a destination. Poll files_transfer_status until ready, then verify
+size and canonical digest through the client. Release staging with
+files_release_transfer after use. Keep bounded batches rather than accumulating
+handles. Read-only aliases expose download lifecycle and cleanup, with no upload
+preparation or consumption. Every ordinary HTTP request obtains fresh authority.
 Never put binary data or base64 file bodies into MCP arguments/results.
 Read each tool's schema; source CLI fields may have typed native equivalents.
 Use the product endpoints to limit discovery, and follow tools/list nextCursor
@@ -491,8 +540,15 @@ func (s *Server) extension(w http.ResponseWriter, r rpc) bool {
 		result = map[string]any{"resourceTemplates": []any{}}
 	case "resources/list":
 		result = map[string]any{"resources": []any{map[string]any{"uri": "skill://googs/SKILL.md", "name": "googs", "mimeType": "text/markdown"}}}
+		if s.Transfers.Shared() != nil {
+			result.(map[string]any)["resources"] = append(result.(map[string]any)["resources"].([]any), map[string]any{"uri": "skill://nebartva/file-transfers", "name": "nebartva-file-transfers", "mimeType": "text/markdown"})
+		}
 	case "resources/read":
-		result = map[string]any{"contents": []any{map[string]any{"uri": "skill://googs/SKILL.md", "mimeType": "text/markdown", "text": skill}}}
+		var params struct {
+			URI string `json:"uri"`
+		}
+		_ = json.Unmarshal(r.Params, &params)
+		result = map[string]any{"contents": []any{map[string]any{"uri": params.URI, "mimeType": "text/markdown", "text": skill}}}
 	case "skills/list":
 		result = map[string]any{"resultType": "complete", "skills": []any{skillEntry}}
 	case "skills/get":

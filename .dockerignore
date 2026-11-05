@@ -9,3 +9,5 @@ gog.exe
 *.test
 coverage*
 .DS_Store
+
+.ci

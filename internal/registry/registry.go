@@ -13,17 +13,21 @@ import (
 )
 
 type Descriptor struct {
-	Preflight       func(context.Context, core.Access) error `json:"-"`
-	ID              string                                   `json:"id"`
-	Name            string                                   `json:"name"`
-	Product         string                                   `json:"product"`
-	Effect          string                                   `json:"effect"`
-	Description     string                                   `json:"description"`
-	InputSchema     json.RawMessage                          `json:"input_schema"`
-	OutputSchema    json.RawMessage                          `json:"output_schema"`
-	Sources         []string                                 `json:"source_paths"`
-	AcceptsUpload   bool                                     `json:"accepts_upload"`
-	MutatesProvider bool                                     `json:"mutates_provider"`
+	// EmbeddedTransferRoles identifies parser-confirmed dependencies in a source
+	// body. The validator accepts source-free target projections only.
+	EmbeddedTransferRoles    []string                                 `json:"embedded_transfer_roles,omitempty"`
+	ValidateEmbeddedTransfer func(json.RawMessage, string) error      `json:"-"`
+	Preflight                func(context.Context, core.Access) error `json:"-"`
+	ID                       string                                   `json:"id"`
+	Name                     string                                   `json:"name"`
+	Product                  string                                   `json:"product"`
+	Effect                   string                                   `json:"effect"`
+	Description              string                                   `json:"description"`
+	InputSchema              json.RawMessage                          `json:"input_schema"`
+	OutputSchema             json.RawMessage                          `json:"output_schema"`
+	Sources                  []string                                 `json:"source_paths"`
+	AcceptsUpload            bool                                     `json:"accepts_upload"`
+	MutatesProvider          bool                                     `json:"mutates_provider"`
 	// Resolve narrows transfer helpers to the underlying product/effect.
 	Resolve  func(json.RawMessage) (string, string, error)                    `json:"-"`
 	Validate func(json.RawMessage) error                                      `json:"-"`

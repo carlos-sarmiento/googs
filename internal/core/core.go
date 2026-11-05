@@ -7,6 +7,7 @@ import (
 	"errors"
 	"time"
 
+	ft "github.com/carlos-sarmiento/nebartva/pkg/filetransfers"
 	"google.golang.org/api/googleapi"
 )
 
@@ -25,11 +26,16 @@ type Account struct {
 }
 
 type Access struct {
-	Principal  Principal
-	Account    Account
-	Profile    string
-	Capability string
-	ExpiresAt  time.Time
+	// Domain request binding is set only by the verified MCP dispatcher.
+	TransferOperation string
+	TransferArguments json.RawMessage
+	TransferEmbedded  map[string]json.RawMessage
+	TransferContext   context.Context
+	Principal         Principal
+	Account           Account
+	Profile           string
+	Capability        string
+	ExpiresAt         time.Time
 }
 
 type accessKey struct{}
@@ -55,6 +61,17 @@ func E(code string, status int, message string) *Error {
 	return &Error{Code: code, Status: status, Message: message}
 }
 func PublicError(err error) *Error {
+	var transfer *ft.StoreError
+	if errors.As(err, &transfer) {
+		status := map[string]int{"invalid_argument": 400, "unauthenticated": 401, "permission_denied": 403, "not_found": 404, "conflict": 409, "transfer_not_ready": 409, "transfer_in_use": 409, "transfer_expired": 410, "too_large": 413, "quota_exceeded": 429, "unavailable": 503}[transfer.Code]
+		if status == 0 {
+			status = 503
+		}
+		return &Error{Code: transfer.Code, Message: transfer.Message, Retryable: transfer.Retryable, Status: status}
+	}
+	if errors.Is(err, ft.ErrInvalid) {
+		return E("invalid_argument", 400, "invalid transfer metadata")
+	}
 	var e *Error
 	if errors.As(err, &e) {
 		return e

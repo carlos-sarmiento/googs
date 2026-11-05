@@ -4,6 +4,7 @@ import (
 	"crypto/rand"
 	"crypto/sha256"
 	"encoding/hex"
+	"io"
 	"os"
 	"strings"
 	"time"
@@ -17,6 +18,9 @@ import (
 // The handle is claimed. The caller revokes the URL and finishes the upload only
 // on confirmed success (or resets it on a proven no-effect failure).
 func (s *Store) ProviderURL(id string, a core.Access, operation string) (string, func(), error) {
+	if s.shared != nil {
+		return s.sharedProviderURL(id, a, operation)
+	}
 	m, err := s.Status(id, a)
 	if err != nil {
 		return "", nil, err
@@ -65,7 +69,10 @@ func (s *Store) ProviderURL(id string, a core.Access, operation string) (string,
 // OpenProvider is the sole intentional unauthenticated transfer exception. The
 // unguessable token authorizes only GET/HEAD of its exact image until expiry;
 // ordinary content/chunk/status routes still require fresh Nebartva authority.
-func (s *Store) OpenProvider(token string) (*os.File, Metadata, error) {
+func (s *Store) OpenProvider(token string) (io.ReadSeekCloser, Metadata, error) {
+	if s.shared != nil {
+		return s.sharedOpenProvider(token)
+	}
 	if len(token) != 64 || !digestPattern.MatchString(token) {
 		return nil, Metadata{}, notFound()
 	}

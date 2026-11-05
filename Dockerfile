@@ -1,10 +1,15 @@
-# syntax=docker/dockerfile:1
+# syntax=docker/dockerfile:1.7
 FROM ghcr.io/carlos-sarmiento/kalip-init:latest AS kalip-init
+# CI supplies a checksum-verified, credential-free source proxy as a named context.
+FROM scratch AS private-go-proxy
 FROM golang:alpine AS build
 RUN apk add --no-cache ca-certificates git tzdata
 WORKDIR /src
 COPY go.mod go.sum ./
-RUN --mount=type=cache,target=/go/pkg/mod go mod download
+RUN --mount=type=cache,target=/go/pkg/mod \
+    --mount=type=bind,from=private-go-proxy,target=/private-go-proxy \
+    GONOSUMDB=git.example.com GONOPROXY=none \
+    GOPROXY=file:///private-go-proxy,https://proxy.golang.org go mod download
 COPY . .
 RUN --mount=type=cache,target=/go/pkg/mod --mount=type=cache,target=/root/.cache/go-build \
     CGO_ENABLED=0 go build -trimpath -ldflags='-s -w' -o /out/googs ./cmd/googs \

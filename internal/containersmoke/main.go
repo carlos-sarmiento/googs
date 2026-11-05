@@ -6,7 +6,7 @@ import (
 	"bytes"
 	"context"
 	"crypto/sha256"
-	"encoding/hex"
+	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -181,7 +181,7 @@ state:
 	}
 	content := []byte{0, 255, 1, 2, 3}
 	hash := sha256.Sum256(content)
-	body, _ := json.Marshal(map[string]any{"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": map[string]any{"name": "files_prepare_upload", "arguments": map[string]any{"account": "smoke", "operation": "photos.upload", "filename": "synthetic.png", "mime_type": "image/png", "size_bytes": len(content), "sha256": hex.EncodeToString(hash[:])}}})
+	body, _ := json.Marshal(map[string]any{"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": map[string]any{"name": "files_prepare_upload", "arguments": map[string]any{"operation": "googs.upload.photos.upload", "context": map[string]any{"arguments": map[string]any{"account": "smoke", "request_id": "00112233-4455-4677-8899-aabbccddeeff", "upload_ids": []any{nil}}, "slot": "/upload_ids/0"}, "filename": "synthetic.png", "mime_type": "image/png", "size_bytes": len(content), "sha256": base64.RawURLEncoding.EncodeToString(hash[:])}}})
 	req, _ := http.NewRequest("POST", "http://127.0.0.1:8080/mcp", bytes.NewReader(body))
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("Accept", "application/json, text/event-stream")
@@ -219,7 +219,8 @@ state:
 	id := reply.Result.Content.ID
 	req, _ = http.NewRequest("PUT", "http://127.0.0.1:8080/mcp/transfers/"+id+"/content", bytes.NewReader(content))
 	req.Header.Set("Content-Type", "application/octet-stream")
-	req.Header.Set("Nebartva-Request", "synthetic")
+	claimed, _ := json.Marshal(map[string]any{"request": map[string]any{"body_sha256": base64.RawURLEncoding.EncodeToString(hash[:])}})
+	req.Header.Set("Nebartva-Request", "e30."+base64.RawURLEncoding.EncodeToString(claimed)+".signature")
 	response, err = client.Do(req)
 	if err != nil {
 		return err
@@ -229,13 +230,13 @@ state:
 	if err != nil {
 		return err
 	}
-	if response.StatusCode != 201 {
+	if response.StatusCode != 200 {
 		return fmt.Errorf("upload HTTP %d: %s", response.StatusCode, data)
 	}
-	persisted, err := os.ReadFile(filepath.Join("/var/lib/googs/transfers", id+".bin"))
+	persisted, err := os.ReadFile(filepath.Join("/var/lib/googs/transfers/shared-v1", id+".content"))
 	if err != nil || !bytes.Equal(content, persisted) {
 		return errors.New("binary staged bytes were not persisted intact")
 	}
-	fmt.Println("PASS: Kalip bootstrap mode0600, encrypted credential load, SQLite state, readiness, native MCP, authorized binary staging")
+	fmt.Println("PASS validation: arbitrary UID, Kalip mode0600, encrypted fixture credentials, SQLite, native MCP and shared staging; authority/provider dependencies are synthetic")
 	return nil
 }

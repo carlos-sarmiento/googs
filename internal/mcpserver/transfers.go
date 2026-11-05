@@ -33,6 +33,9 @@ type transferInput struct {
 }
 
 func RegisterTransfers(r *registry.Registry, store *transfers.Store) error {
+	if store.Shared() != nil {
+		return nil
+	}
 	resolveOperation := func(b json.RawMessage) (string, string, error) {
 		var in prepareUpload
 		if strictjson.Decode(b, &in) != nil {

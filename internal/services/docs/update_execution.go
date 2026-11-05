@@ -76,6 +76,10 @@ func (s *Service) updateInline(ctx context.Context, a core.Access, in UpdateInpu
 		if e != nil {
 			return nil, core.BeforeEffect(e)
 		}
+		a, e = bindRichEmbedded(a, rich)
+		if e != nil {
+			return nil, core.BeforeEffect(e)
+		}
 		styles, text, _ = docsmarkdown.MarkdownToDocsRequests(rich.elements, place.Index, id)
 	}
 	reqs := docsedit.BuildUpdateRequests(text, place.Index, id, place.Range)
