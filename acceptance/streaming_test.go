@@ -3,9 +3,9 @@ package acceptance
 import (
 	"context"
 	"crypto/sha256"
+	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
-	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -22,38 +22,9 @@ import (
 	"github.com/carlos-sarmiento/googs/internal/mcpserver"
 	"github.com/carlos-sarmiento/googs/internal/nebartva"
 	"github.com/carlos-sarmiento/googs/internal/registry"
-	"github.com/carlos-sarmiento/googs/internal/transferclient"
 	"github.com/carlos-sarmiento/googs/internal/transfers"
+	ft "github.com/carlos-sarmiento/nebartva/pkg/filetransfers"
 )
-
-type streamingSender struct{ client *http.Client }
-
-func (s streamingSender) Send(ctx context.Context, method, target, body string, out io.Writer) error {
-	if body != "" {
-		info, err := os.Stat(body)
-		if err != nil {
-			return err
-		}
-		if info.Size() != 0 {
-			return fmt.Errorf("unexpected upload body")
-		}
-	}
-	r, e := http.NewRequestWithContext(ctx, method, target, nil)
-	if e != nil {
-		return e
-	}
-	r.Header.Set("Nebartva-Request", "synthetic")
-	resp, e := s.client.Do(r)
-	if e != nil {
-		return e
-	}
-	defer resp.Body.Close()
-	if resp.StatusCode != 200 && resp.StatusCode != 206 {
-		return fmt.Errorf("HTTP %d", resp.StatusCode)
-	}
-	_, e = io.Copy(out, resp.Body)
-	return e
-}
 
 func peakRSS(t *testing.T) int64 {
 	t.Helper()
@@ -76,7 +47,7 @@ func peakRSS(t *testing.T) int64 {
 }
 
 // This is an unconditional Linux CI acceptance gate, not an opt-in benchmark.
-// It drives provider HTTP -> staging -> authenticated HTTPS -> local companion.
+// It drives provider HTTP -> staging -> authenticated HTTPS -> shared Nebartva transfer client.
 func TestOneGiBTransferStreamsWithinMemoryBudget(t *testing.T) {
 	if runtime.GOOS != "linux" {
 		t.Skip("RSS contract is validated on the Linux deployment platform")
@@ -117,13 +88,19 @@ func TestOneGiBTransferStreamsWithinMemoryBudget(t *testing.T) {
 	if e = mcpserver.RegisterTransfers(reg, store); e != nil {
 		t.Fatal(e)
 	}
+	if e = registry.Add(reg, registry.Descriptor{ID: "drive.download", Name: "drive_download", Product: "drive", Effect: "read"}, func(context.Context, core.Access, registry.AccountInput) (map[string]string, error) { return nil, nil }); e != nil {
+		t.Fatal(e)
+	}
+	if e = store.EnableShared(reg, map[string]core.Account{"personal": account}, "test", "googs"); e != nil {
+		t.Fatal(e)
+	}
 	app := &mcpserver.Server{Registry: reg, Accounts: map[string]core.Account{"personal": account}, Authority: auth, Profile: "test", Transfers: store, Ledger: led}
 	if e = app.Init(); e != nil {
 		t.Fatal(e)
 	}
 	server := httptest.NewTLSServer(app)
 	defer server.Close()
-	access := core.Access{Principal: principal, Account: account, Profile: "test", ExpiresAt: time.Now().Add(time.Hour)}
+	access := core.Access{Principal: principal, Account: account, Profile: "test", ExpiresAt: time.Now().Add(time.Hour), TransferOperation: "drive.download", TransferArguments: json.RawMessage(`{"account":"personal"}`)}
 	m, e := store.PrepareDownloadSized(access, "drive.download", "drive", "large.bin", "application/octet-stream", size, func(ctx context.Context) (io.ReadCloser, error) {
 		r, e := http.NewRequestWithContext(ctx, "GET", provider.URL, nil)
 		if e != nil {
@@ -149,13 +126,24 @@ func TestOneGiBTransferStreamsWithinMemoryBudget(t *testing.T) {
 			t.Fatal(e)
 		}
 	}
-	if m.Size != size || m.SHA256 != expected {
+	expectedBytes, _ := hex.DecodeString(expected)
+	if m.Size != size || m.SHA256 != base64.RawURLEncoding.EncodeToString(expectedBytes) {
 		t.Fatal("staging size/digest mismatch")
 	}
-	m.URL = server.URL + "/mcp/transfers/" + m.ID + "/content"
+	raw, e := json.Marshal(m)
+	if e != nil {
+		t.Fatal(e)
+	}
+	descriptor, e := ft.ParseDescriptor(raw, "https://placeholder")
+	if e != nil {
+		t.Fatal(e)
+	}
+	descriptor.URL = server.URL + "/mcp/transfers/" + m.ID + "/content"
 	destination := filepath.Join(dir, "download.bin")
-	client := transferclient.Client{Sender: streamingSender{server.Client()}}
-	if e = client.Download(context.Background(), m, destination, ""); e != nil {
+	client := ft.Transport{Origin: server.URL, Server: "googs", HTTP: server.Client(), Sign: func(_ context.Context, request ft.SignRequest) (ft.SignResponse, error) {
+		return ft.SignResponse{URL: server.URL + request.PathQuery, HeaderName: "Nebartva-Request", Attestation: "e30." + base64.RawURLEncoding.EncodeToString([]byte(`{"request":{"body_sha256":"`+request.BodySHA256+`"}}`)) + ".signature", ExpiresAt: time.Now().Add(20 * time.Second).Unix()}, nil
+	}}
+	if e = client.Download(context.Background(), descriptor, destination, ft.DownloadOptions{}); e != nil {
 		t.Fatal(e)
 	}
 	f, e := os.Open(destination)

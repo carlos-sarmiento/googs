@@ -64,14 +64,15 @@ is the `principal` in Nebartva's answer; the `Nebartva-Request` header, up to
 2. Poll `files_transfer_status` with `account` and `transfer_id` until `status`
    is `ready`. A failed transfer carries an error; it is not a completed file.
 3. Save the metadata object as JSON, excluding the MCP response envelope.
-4. Run the local companion with the existing Nebartva signer available:
+4. Run the shared Nebartva client with the existing signer available:
 
    ```sh
-   googs transfer download --metadata transfer.json --file ./photo.jpg
+   nebartva-http download --metadata transfer.json --file ./photo.jpg \
+     --auth local --service googs --origin https://googs.example.com
    ```
 
-The companion invokes `nebartva-http --service googs` to authenticate HTTP byte
-requests. It verifies the exact size and SHA-256, then publishes the local file
+The shared client authenticates each HTTP byte request through Nebartva. It
+verifies the exact size and SHA-256, then publishes the local file
 without overwriting an existing destination by default. Explicit `--overwrite`
 atomically replaces the destination only after verification; a failed transfer
 leaves the old file intact. No Google credentials are needed
@@ -102,18 +103,21 @@ thread downloads use the original message snapshot without refetching IDs.
 When an opaque ID no longer matches current metadata, Google validates it on
 the account/message-scoped attachment endpoint. The download uses a generic
 filename and MIME type because the old ID cannot reliably identify metadata in
-the new snapshot; supply `name` or use a part selector when the filename matters.
+the new snapshot; supply `name` or use a part selector when the filename
+matters.
 
 ## Upload files
 
-1. Determine the local file's byte count, MIME type, and lowercase SHA-256.
+1. Determine the local file's byte count, MIME type, and canonical unpadded
+   base64url SHA-256.
 2. Call `files_prepare_upload` with `account`, the exact destination `operation`
    from its schema enum, `filename`, `mime_type`, `size_bytes`, and
    `sha256`. Save the returned metadata object as JSON.
 3. Send the bytes with:
 
    ```sh
-   googs transfer upload --metadata transfer.json --file ./photo.jpg
+   nebartva-http upload --metadata transfer.json --file ./photo.jpg \
+     --auth local --service googs --origin https://googs.example.com
    ```
 
 4. Call the destination product operation with its `upload_id` or `upload_ids`
@@ -125,8 +129,8 @@ The operation schema maps each upload operation ID to its consuming tool. For
 example, `gmail.drafts.upload` handles belong to `gmail_draft_upload`;
 `gmail_draft_create` cannot consume them.
 
-The companion snapshots and verifies the source before uploading. Large files
-use bounded HTTP chunks with safe identical retries. Confirmed provider success
+The shared client snapshots and verifies the source before uploading. Large files use
+bounded HTTP chunks with safe identical retries. Confirmed provider success
 consumes the staged input. An ambiguous provider outcome retains the claim and
 returns an error; do not make a new request UUID to blindly repeat the write.
 `files_release_transfer` frees staging only; it never deletes Google content.
@@ -143,24 +147,26 @@ Google writes.
 `googs coverage --check` additionally requires field mappings and concrete
 workflow/policy test references for the captured source inventory. Operator-only
 daemons and credential setup have explicit reviewed dispositions. Missing
-business behavior cannot be waived as operator maintenance. CI requires tests,
-container validation, and parity qualification before publishing a CI-built
-image and versioned Homebrew companion archives. The source-parity gate passes.
+business behavior cannot be waived as operator maintenance. CI runs tests,
+container validation, and parity qualification in the validation
+workflow. Image publishing runs independently, in parallel with validation. The
+source-parity gate passes.
 The production acceptance record distinguishes real Photos downloads from
 synthetic provider tests and the isolated agent session's expected grant denial.
 
 ## Release versions
 
 Native application releases moved to calendar versioning
-starting with `v2026.11.04`. The server and companion share the version in
+starting with `v2026.11.04`. The server version is defined in
 `internal/buildversion/version.go`. Use a zero-padded `YYYY.MM.DD` for the first
 release of a date, then `.1`, `.2`, and so on for further releases that day.
-The first release never uses `.0`. Git tags and release names add the `v` prefix;
-the Homebrew version and container release tag use the unprefixed value.
+The first release never uses `.0`. Git tags and release names add the `v`
+prefix; the container release tag uses the unprefixed value.
 
 Every release includes an explicit version change. CI validates the date and
-increasing release order, and never republishes an existing release or overwrites
-its container tag. Commit tags and `latest` continue to identify CI image builds.
+increasing release order, and never republishes an existing release or
+overwrites its container tag. Commit tags and `latest` continue to identify CI image
+builds.
 This is application distribution versioning; the Go module import path remains
 stable and Go module consumers are not offered calendar versions as semver.
 
@@ -168,7 +174,8 @@ stable and Go module consumers are not offered calendar versions as semver.
 
 The strict operator configuration accepts `gmail_tracking` and `calendar_zoom`
 maps keyed by a configured Google account alias. An unknown alias rejects
-startup. Both maps default to empty; ordinary Google operations remain available.
+startup. Both maps default to empty; ordinary Google operations remain
+available.
 Credentials stay in the protected server configuration, outside MCP inputs and
 responses. See the commented placeholders in the example configuration.
 
@@ -200,8 +207,9 @@ the new meeting; an ambiguous write preserves it and returns a reconciliation
 error. Cleanup failures are reported explicitly.
 
 Partial failures include a `partial_result` receipt when effects are confirmed.
-The server stores that receipt durably and returns it for an identical authorized
-request without repeating provider writes. A large receipt contains a
+The server stores that receipt durably and returns it for an identical
+authorized request without repeating provider writes. A large receipt contains a
 `result_transfer` handle for authenticated HTTP retrieval. Reconciliation errors
 remain MCP errors with `retryable: false`; repeating an identical request only
-retrieves the outcome. A new request UUID is a new mutation, not a recovery action.
+retrieves the outcome. A new request UUID is a new mutation, not a recovery
+action.

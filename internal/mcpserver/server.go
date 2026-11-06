@@ -463,7 +463,6 @@ through Ilekun, use the configured assignment and private token file:
       --ilekun-token-file /path/to/private-token --server googs
 Never send the token to the resource server. Ilekun issues an exact-request,
 short-lived attestation after checking current assignment and authority.
-The googs transfer upload/download commands forward to this same client.
 Use --resume-from for a partial download and --overwrite only when intentionally
 replacing a destination. Poll files_transfer_status until ready, then verify
 size and canonical digest through the client. Release staging with

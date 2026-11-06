@@ -40,13 +40,11 @@ func main() {
 }
 func run(args []string) error {
 	if len(args) == 0 {
-		return errors.New("usage: googs serve --config FILE | auth ... | coverage [--check] | api-token create ... | transfer ... | version")
+		return errors.New("usage: googs serve --config FILE | auth ... | coverage [--check] | api-token create ... | version")
 	}
 	switch args[0] {
 	case "api-token":
 		return apiToken(args[1:])
-	case "transfer":
-		return transfer(args[1:])
 	case "coverage":
 		return coverage(args[1:])
 	case "version":

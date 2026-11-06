@@ -6,6 +6,12 @@ Native Googs releases appear first; retained upstream history follows.
 
 No unreleased changes.
 
+## [2026.11.05.5] — 2026-11-05
+
+- Remove the Googs file-transfer companion; use `nebartva-http` directly for
+  uploads and downloads. Stop publishing separate client binaries.
+- Build and publish server images in parallel with the validation workflow.
+
 ## [2026.11.05.4] — 2026-11-05
 
 - Keep permission-table headers visible while scrolling through actions, with
