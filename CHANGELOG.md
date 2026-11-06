@@ -6,6 +6,10 @@ Native Googs releases appear first; retained upstream history follows.
 
 No unreleased changes.
 
+## [2026.11.05.3] — 2026-11-05
+
+- Default the service-access console to light mode.
+
 ## [2026.11.05.2] — 2026-11-05
 
 - Expose native actions and owned file transfers under `/api` using revocable

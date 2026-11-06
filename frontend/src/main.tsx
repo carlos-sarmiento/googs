@@ -705,7 +705,7 @@ function TokenForm({
   );
 }
 createRoot(document.getElementById("root")!).render(
-  <Theme theme={neutralTheme} mode="system">
+  <Theme theme={neutralTheme} mode="light">
     <App />
   </Theme>,
 );
