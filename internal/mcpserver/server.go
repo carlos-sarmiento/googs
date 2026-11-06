@@ -220,6 +220,10 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(r.Context(), timeout)
 	defer cancel()
 	r = r.WithContext(ctx)
+	if r.URL.Path == OpenAPIPath {
+		serveOpenAPI(w, r)
+		return
+	}
 	if r.URL.Path == "/healthz" || r.URL.Path == "/readyz" {
 		if r.Method != "GET" && r.Method != "HEAD" {
 			http.Error(w, "method not allowed", 405)

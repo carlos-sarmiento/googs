@@ -1,0 +1,1238 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Googs API",
+    "version": "1",
+    "description": "HTTP API of the Googs Google Workspace server: the native token API, the admin console API, the MCP endpoints, file transfers, Nebartva's grant callbacks, probes, and this document."
+  },
+  "paths": {
+    "/healthz": {
+      "get": {
+        "operationId": "getHealthz",
+        "summary": "Liveness probe",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Serving.",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/readyz": {
+      "get": {
+        "operationId": "getReadyz",
+        "summary": "Readiness probe",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Ready.",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/.well-known/openapi.json": {
+      "get": {
+        "operationId": "getOpenAPI",
+        "summary": "This OpenAPI document",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "OpenAPI document.",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/": {
+      "get": {
+        "operationId": "getConsole",
+        "summary": "Admin console page",
+        "security": [
+          {
+            "browserSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Console page.",
+            "content": {
+              "text/html": {}
+            }
+          },
+          "401": {
+            "description": "Authentication required.",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/assets/{path}": {
+      "get": {
+        "operationId": "getConsoleAsset",
+        "summary": "Admin console asset",
+        "security": [
+          {
+            "browserSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "path",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Asset."
+          },
+          "401": {
+            "description": "Authentication required.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "404": {
+            "description": "No such asset."
+          }
+        }
+      }
+    },
+    "/api": {
+      "get": {
+        "operationId": "getApi",
+        "summary": "List the actions this API token may call",
+        "security": [
+          {
+            "apiToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Permitted actions, accounts and permissions.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "401": {
+            "description": "Authentication required.",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/api/tools": {
+      "get": {
+        "operationId": "listApiTools",
+        "summary": "List the actions this API token may call",
+        "security": [
+          {
+            "apiToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Permitted actions, accounts and permissions.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "401": {
+            "description": "Authentication required.",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/api/tools/{name}": {
+      "post": {
+        "operationId": "callApiTool",
+        "summary": "Call an action",
+        "security": [
+          {
+            "apiToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Action name."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {}
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Action result.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "400": {
+            "description": "Invalid arguments.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "401": {
+            "description": "Authentication required.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "403": {
+            "description": "Token does not allow this action or account.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "404": {
+            "description": "Unknown action."
+          }
+        }
+      }
+    },
+    "/api/admin/session": {
+      "get": {
+        "operationId": "getAdminSession",
+        "summary": "Read the signed-in human and CSRF token",
+        "security": [
+          {
+            "browserSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Session.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "401": {
+            "description": "Authentication required.",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/catalog": {
+      "get": {
+        "operationId": "getAdminCatalog",
+        "summary": "List actions and accounts for token configuration",
+        "security": [
+          {
+            "browserSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Catalog.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "401": {
+            "description": "Authentication required.",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/tokens": {
+      "get": {
+        "operationId": "listAdminTokens",
+        "summary": "List API tokens",
+        "security": [
+          {
+            "browserSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Tokens.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "401": {
+            "description": "Authentication required.",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "createAdminToken",
+        "summary": "Create an API token",
+        "security": [
+          {
+            "browserSession": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {}
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created token and its secret.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "400": {
+            "description": "Invalid token configuration.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "401": {
+            "description": "Authentication required.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "403": {
+            "description": "CSRF check failed.",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/tokens/{id}": {
+      "patch": {
+        "operationId": "updateAdminToken",
+        "summary": "Update an API token",
+        "security": [
+          {
+            "browserSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {}
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated token.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "400": {
+            "description": "Invalid token configuration.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "401": {
+            "description": "Authentication required.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "403": {
+            "description": "CSRF check failed.",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteAdminToken",
+        "summary": "Revoke an API token",
+        "security": [
+          {
+            "browserSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {}
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Revoked.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "401": {
+            "description": "Authentication required.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "403": {
+            "description": "CSRF check failed.",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/api/transfers/{transfer_id}/content": {
+      "get": {
+        "operationId": "apiDownloadContent",
+        "summary": "Download transfer content",
+        "security": [
+          {
+            "apiToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "transfer_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Transfer UUID."
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "length",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Content, or the requested interval.",
+            "content": {
+              "application/octet-stream": {}
+            }
+          },
+          "401": {
+            "description": "Authentication required.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "404": {
+            "description": "Transfer not found.",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      },
+      "put": {
+        "operationId": "apiUploadContent",
+        "summary": "Upload transfer content",
+        "security": [
+          {
+            "apiToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "transfer_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Transfer UUID."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/octet-stream": {}
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Upload state.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "401": {
+            "description": "Authentication required.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "404": {
+            "description": "Transfer not found.",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/api/transfers/{transfer_id}/chunks/{index}": {
+      "put": {
+        "operationId": "apiUploadChunk",
+        "summary": "Upload one transfer chunk",
+        "security": [
+          {
+            "apiToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "transfer_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Transfer UUID."
+          },
+          {
+            "name": "index",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/octet-stream": {}
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Upload state.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "401": {
+            "description": "Authentication required.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "404": {
+            "description": "Transfer not found.",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/api/transfers/{transfer_id}/complete": {
+      "post": {
+        "operationId": "apiCompleteTransfer",
+        "summary": "Complete an upload",
+        "security": [
+          {
+            "apiToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "transfer_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Transfer UUID."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Transfer state.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "401": {
+            "description": "Authentication required.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "404": {
+            "description": "Transfer not found.",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/mcp/transfers/{transfer_id}/content": {
+      "get": {
+        "operationId": "mcpDownloadContent",
+        "summary": "Download transfer content",
+        "security": [],
+        "parameters": [
+          {
+            "name": "Nebartva-Request",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Nebartva request attestation."
+          },
+          {
+            "name": "transfer_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Transfer UUID."
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "length",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Content.",
+            "content": {
+              "application/octet-stream": {}
+            }
+          },
+          "206": {
+            "description": "Requested interval.",
+            "content": {
+              "application/octet-stream": {}
+            }
+          },
+          "401": {
+            "description": "Authentication required.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "404": {
+            "description": "Transfer not found.",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      },
+      "put": {
+        "operationId": "mcpUploadContent",
+        "summary": "Upload transfer content",
+        "security": [],
+        "parameters": [
+          {
+            "name": "Nebartva-Request",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Nebartva request attestation."
+          },
+          {
+            "name": "transfer_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Transfer UUID."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/octet-stream": {}
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Upload state.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "401": {
+            "description": "Authentication required.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "404": {
+            "description": "Transfer not found.",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/mcp/transfers/{transfer_id}/chunks/{index}": {
+      "put": {
+        "operationId": "mcpUploadChunk",
+        "summary": "Upload one transfer chunk",
+        "security": [],
+        "parameters": [
+          {
+            "name": "Nebartva-Request",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Nebartva request attestation."
+          },
+          {
+            "name": "transfer_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Transfer UUID."
+          },
+          {
+            "name": "index",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/octet-stream": {}
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Upload state.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "401": {
+            "description": "Authentication required.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "404": {
+            "description": "Transfer not found.",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/mcp/transfers/{transfer_id}/complete": {
+      "post": {
+        "operationId": "mcpCompleteTransfer",
+        "summary": "Complete an upload",
+        "security": [],
+        "parameters": [
+          {
+            "name": "Nebartva-Request",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Nebartva request attestation."
+          },
+          {
+            "name": "transfer_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Transfer UUID."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Transfer state.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "401": {
+            "description": "Authentication required.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "404": {
+            "description": "Transfer not found.",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/mcp/transfers/provider/{token}": {
+      "get": {
+        "operationId": "getProviderTransfer",
+        "summary": "Download a provider-hosted file through a signed link",
+        "security": [],
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Signed download token."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "File content.",
+            "content": {
+              "application/octet-stream": {}
+            }
+          },
+          "404": {
+            "description": "Unknown or expired link."
+          }
+        }
+      }
+    },
+    "/mcp": {
+      "post": {
+        "operationId": "mcp",
+        "summary": "MCP endpoint for every product",
+        "description": "Stateless streamable-HTTP MCP endpoint. Each request is one JSON-RPC 2.0 message authenticated by a relayed Nebartva-Request attestation; tool calls need a Nebartva grant.",
+        "security": [],
+        "parameters": [
+          {
+            "name": "Nebartva-Request",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Nebartva request attestation."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {}
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "JSON-RPC response.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "202": {
+            "description": "Notification accepted."
+          },
+          "400": {
+            "description": "Invalid JSON-RPC request.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "401": {
+            "description": "Authentication required.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "403": {
+            "description": "A Nebartva grant is required.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "413": {
+            "description": "Request body too large.",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/mcp/read": {
+      "post": {
+        "operationId": "mcpRead",
+        "summary": "Read-only MCP endpoint for every product",
+        "description": "Stateless streamable-HTTP MCP endpoint. Each request is one JSON-RPC 2.0 message authenticated by a relayed Nebartva-Request attestation; tool calls need a Nebartva grant.",
+        "security": [],
+        "parameters": [
+          {
+            "name": "Nebartva-Request",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Nebartva request attestation."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {}
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "JSON-RPC response.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "202": {
+            "description": "Notification accepted."
+          },
+          "400": {
+            "description": "Invalid JSON-RPC request.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "401": {
+            "description": "Authentication required.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "403": {
+            "description": "A Nebartva grant is required.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "413": {
+            "description": "Request body too large.",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/mcp/products/{product}": {
+      "post": {
+        "operationId": "mcpProduct",
+        "summary": "MCP endpoint for one product",
+        "description": "Stateless streamable-HTTP MCP endpoint. Each request is one JSON-RPC 2.0 message authenticated by a relayed Nebartva-Request attestation; tool calls need a Nebartva grant.",
+        "security": [],
+        "parameters": [
+          {
+            "name": "Nebartva-Request",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Nebartva request attestation."
+          },
+          {
+            "name": "product",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Google product, such as gmail or drive."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {}
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "JSON-RPC response.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "202": {
+            "description": "Notification accepted."
+          },
+          "400": {
+            "description": "Invalid JSON-RPC request.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "401": {
+            "description": "Authentication required.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "403": {
+            "description": "A Nebartva grant is required.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "413": {
+            "description": "Request body too large.",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/mcp/products/{product}/read": {
+      "post": {
+        "operationId": "mcpProductRead",
+        "summary": "Read-only MCP endpoint for one product",
+        "description": "Stateless streamable-HTTP MCP endpoint. Each request is one JSON-RPC 2.0 message authenticated by a relayed Nebartva-Request attestation; tool calls need a Nebartva grant.",
+        "security": [],
+        "parameters": [
+          {
+            "name": "Nebartva-Request",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Nebartva request attestation."
+          },
+          {
+            "name": "product",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Google product, such as gmail or drive."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {}
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "JSON-RPC response.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "202": {
+            "description": "Notification accepted."
+          },
+          "400": {
+            "description": "Invalid JSON-RPC request.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "401": {
+            "description": "Authentication required.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "403": {
+            "description": "A Nebartva grant is required.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "413": {
+            "description": "Request body too large.",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/.well-known/nebartva/validate": {
+      "post": {
+        "operationId": "nebartvaValidate",
+        "summary": "Nebartva grant validation callback",
+        "security": [
+          {
+            "nebartvaCallback": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {}
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Validation result.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "400": {
+            "description": "Unreadable request."
+          },
+          "401": {
+            "description": "Missing or invalid validation credential."
+          }
+        }
+      }
+    },
+    "/.well-known/nebartva/revocations": {
+      "post": {
+        "operationId": "nebartvaRevocations",
+        "summary": "Nebartva grant revocation push",
+        "security": [
+          {
+            "nebartvaCallback": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {}
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Revocation accepted."
+          },
+          "400": {
+            "description": "Invalid revocation."
+          },
+          "401": {
+            "description": "Missing or invalid validation credential."
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "apiToken": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Native API token created in the admin console."
+      },
+      "browserSession": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "Remote-Kind",
+        "description": "Human browser session established by the auth gateway; mutating requests also need the X-CSRF-Token header from /api/admin/session."
+      },
+      "nebartvaCallback": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Nebartva validation callback credential."
+      }
+    }
+  }
+}

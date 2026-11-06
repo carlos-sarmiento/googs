@@ -4,6 +4,8 @@ Native Googs releases appear first; retained upstream history follows.
 
 ## Unreleased
 
+- Serve an OpenAPI 3.1 document for every HTTP route at
+  `/.well-known/openapi.json`, without authentication.
 - Serve the Nebartva grant validation callback at
   `/.well-known/nebartva/validate`, and accept bearer-authenticated grant
   revocation pushes at `/.well-known/nebartva/revocations`. The legacy

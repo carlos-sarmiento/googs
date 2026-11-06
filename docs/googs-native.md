@@ -44,7 +44,10 @@ the configured `nebartva.validation_token` bearer and bypass in-app browser and
 API-token authentication. Googs checks every request with Nebartva and keeps no
 grant cache, so it acknowledges revocations with `204 No Content`. File routes
 are under `/mcp/transfers/`. Configure the existing gateway for those exact routes.
-`/healthz` and `/readyz` are public health reads. MCP and normal transfer
+`/healthz` and `/readyz` are public health reads. `GET /.well-known/openapi.json`
+publicly serves the OpenAPI document for every HTTP route
+(`internal/mcpserver/openapi.json`); a test fails when a served route is
+missing from it. MCP and normal transfer
 requests require Nebartva request attestation. Temporary image-fetch capability
 URLs are the narrowly scoped exception needed for Google Docs/Slides to retrieve
 staged images. The public edge must allow GET/HEAD on the exact
