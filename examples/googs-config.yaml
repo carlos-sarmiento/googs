@@ -7,7 +7,7 @@ nebartva:
   service_id: googs
   authority_url: https://nebartva.example.invalid
   service_token: replace-with-service-token
-  callback_token: replace-with-a-secret-of-at-least-32-characters
+  validation_token: replace-with-a-secret-of-at-least-32-characters
 accounts:
   personal:
     client: default

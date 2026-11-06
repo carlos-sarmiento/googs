@@ -12,7 +12,7 @@ profile: home
 nebartva:
   authority_url: https://nebartva.example
   service_token: synthetic
-  callback_token: synthetic-callback-token-32-characters
+  validation_token: synthetic-callback-token-32-characters
 accounts:
   personal:
     subject: "123"

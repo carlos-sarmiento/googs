@@ -87,7 +87,7 @@ profile: smoke
 nebartva:
   authority_url: http://%s
   service_token: synthetic
-  callback_token: synthetic-callback-token-at-least-32-chars
+  validation_token: synthetic-callback-token-at-least-32-chars
 accounts:
   smoke:
     client: default

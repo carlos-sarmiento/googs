@@ -143,7 +143,7 @@ func serveConfig(cfg serverconfig.Config) error {
 			capabilities["googs."+d.Product+"."+d.Effect] = true
 		}
 	}
-	callback := nebartva.GrantCallback(cfg.Nebartva.CallbackToken, cfg.Profile, manager.Accounts(), capabilities)
+	callback := nebartva.GrantCallback(cfg.Nebartva.ValidationToken, cfg.Profile, manager.Accounts(), capabilities)
 	handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path == "/mcp/grants/validate" {
 			callback.ServeHTTP(w, r)
