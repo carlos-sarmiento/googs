@@ -2,6 +2,13 @@
 FROM ghcr.io/carlos-sarmiento/kalip-init:latest AS kalip-init
 # CI supplies a checksum-verified, credential-free source proxy as a named context.
 FROM scratch AS private-go-proxy
+FROM oven/bun:latest AS frontend
+WORKDIR /ui
+COPY frontend/package.json frontend/bun.lock ./
+RUN bun install --frozen-lockfile
+COPY frontend/ ./
+RUN bun run test && bun run build
+
 FROM golang:alpine AS build
 RUN apk add --no-cache ca-certificates git tzdata
 WORKDIR /src
@@ -21,6 +28,7 @@ LABEL org.opencontainers.image.source="https://github.com/carlos-sarmiento/googs
 LABEL org.opencontainers.image.description="Native Go Google MCP with Nebartva authorization and HTTP file transfers"
 LABEL org.opencontainers.image.licenses="MIT"
 COPY --from=build /out/googs /app/googs
+COPY --from=frontend /ui/dist /app/ui
 COPY --from=kalip-init /usr/local/bin/kalip-init /usr/local/bin/kalip-init
 COPY --chmod=0555 scripts/container-entrypoint.sh /app/container-entrypoint
 RUN chmod -R a+rX /app /usr/local/bin/kalip-init \

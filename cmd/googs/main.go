@@ -15,6 +15,8 @@ import (
 	"time"
 
 	"github.com/carlos-sarmiento/googs/internal/accounts"
+	"github.com/carlos-sarmiento/googs/internal/apitokens"
+	"github.com/carlos-sarmiento/googs/internal/browserauth"
 	"github.com/carlos-sarmiento/googs/internal/buildversion"
 	legacy "github.com/carlos-sarmiento/googs/internal/cmd"
 	"github.com/carlos-sarmiento/googs/internal/config"
@@ -38,9 +40,11 @@ func main() {
 }
 func run(args []string) error {
 	if len(args) == 0 {
-		return errors.New("usage: googs serve --config FILE | auth ... | coverage [--check] | transfer ... | version")
+		return errors.New("usage: googs serve --config FILE | auth ... | coverage [--check] | api-token create ... | transfer ... | version")
 	}
 	switch args[0] {
+	case "api-token":
+		return apiToken(args[1:])
 	case "transfer":
 		return transfer(args[1:])
 	case "coverage":
@@ -120,7 +124,16 @@ func serveConfig(cfg serverconfig.Config) error {
 	if e = mcpserver.RegisterTransfers(reg, files); e != nil {
 		return e
 	}
-	app := &mcpserver.Server{Registry: reg, Accounts: manager.Accounts(), Authority: authority, Profile: cfg.Profile, Transfers: files, Ledger: mutations, MaxRequest: cfg.MCP.MaxRequestBytes, MaxResult: cfg.MCP.MaxInlineResultBytes, Timeout: time.Duration(cfg.Operations.TimeoutSeconds) * time.Second, TransferTimeout: time.Duration(cfg.Transfers.TimeoutSeconds) * time.Second, Concurrency: cfg.Operations.MaxConcurrency, PerAccount: cfg.Operations.MaxPerAccount}
+	tokens, e := apitokens.Open(filepath.Join(cfg.State.Directory, "api-tokens.db"))
+	if e != nil {
+		return e
+	}
+	defer tokens.Close()
+	browser, e := browserauth.New(cfg.Browser, cfg.PublicURL)
+	if e != nil {
+		return e
+	}
+	app := &mcpserver.Server{Tokens: tokens, Browser: browser, UI: http.FileServer(http.Dir(cfg.Browser.Directory)), Registry: reg, Accounts: manager.Accounts(), Authority: authority, Profile: cfg.Profile, Transfers: files, Ledger: mutations, MaxRequest: cfg.MCP.MaxRequestBytes, MaxResult: cfg.MCP.MaxInlineResultBytes, Timeout: time.Duration(cfg.Operations.TimeoutSeconds) * time.Second, TransferTimeout: time.Duration(cfg.Transfers.TimeoutSeconds) * time.Second, Concurrency: cfg.Operations.MaxConcurrency, PerAccount: cfg.Operations.MaxPerAccount}
 	if e = app.Init(); e != nil {
 		return e
 	}

@@ -12,6 +12,8 @@ import (
 	"sync"
 	"time"
 
+	"github.com/carlos-sarmiento/googs/internal/apitokens"
+	"github.com/carlos-sarmiento/googs/internal/browserauth"
 	"github.com/carlos-sarmiento/googs/internal/buildversion"
 	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/carlos-sarmiento/googs/internal/ledger"
@@ -27,6 +29,9 @@ import (
 type verifiedArgumentsKey struct{}
 
 type Server struct {
+	Tokens                *apitokens.Store
+	Browser               *browserauth.Auth
+	UI                    http.Handler
 	pendingMu             sync.Mutex
 	pending               map[string]context.CancelFunc
 	Concurrency           int
@@ -139,72 +144,7 @@ func (s *Server) Init() error {
 					if !ok {
 						return toolError(core.E("unauthenticated", 401, "verified arguments required")), nil
 					}
-					a.TransferOperation = desc.ID
-					a.TransferArguments = append(json.RawMessage(nil), body...)
-					var e error
-					deadline := time.Now().Add(s.Timeout)
-					if !a.ExpiresAt.IsZero() && a.ExpiresAt.Before(deadline) {
-						deadline = a.ExpiresAt
-					}
-					ctx, cancel := context.WithDeadline(ctx, deadline)
-					defer cancel()
-					a.TransferContext = ctx
-					select {
-					case s.concurrency <- struct{}{}:
-						defer func() { <-s.concurrency }()
-					case <-ctx.Done():
-						return toolError(ctx.Err()), nil
-					}
-					if err := ctx.Err(); err != nil {
-						return toolError(core.BeforeEffect(err)), nil
-					}
-					select {
-					case s.accountLimits[a.Account.Subject] <- struct{}{}:
-						defer func() { <-s.accountLimits[a.Account.Subject] }()
-					case <-ctx.Done():
-						return toolError(ctx.Err()), nil
-					}
-					if err := ctx.Err(); err != nil {
-						return toolError(core.BeforeEffect(err)), nil
-					}
-					if desc.Preflight != nil {
-						if e := desc.Preflight(ctx, a); e != nil {
-							return toolError(e), nil
-						}
-					}
-					if err := ctx.Err(); err != nil {
-						return toolError(core.BeforeEffect(err)), nil
-					}
-					var result any
-					if desc.MutatesProvider && !strings.HasSuffix(a.Capability, ".read") {
-						var args struct {
-							RequestID string `json:"request_id"`
-						}
-						_ = json.Unmarshal(body, &args)
-						result, e = s.Ledger.Execute(ctx, a, desc.ID, args.RequestID, json.RawMessage(body), func(ctx context.Context) (any, error) {
-							if err := ctx.Err(); err != nil {
-								return nil, core.BeforeEffect(err)
-							}
-							return desc.Invoke(ctx, a, body)
-						})
-					} else {
-						result, e = desc.Invoke(ctx, a, body)
-					}
-					if e != nil {
-						return s.operationError(a, desc, e), nil
-					}
-					encoded, e := json.Marshal(result)
-					if e != nil {
-						return toolError(e), nil
-					}
-					if int64(len(encoded)) > s.MaxResult {
-						meta, e := s.Transfers.PrepareDownload(a, desc.ID, desc.Product, "result.json", "application/json", func(context.Context) (io.ReadCloser, error) { return io.NopCloser(bytes.NewReader(encoded)), nil })
-						if e != nil {
-							return toolError(e), nil
-						}
-						return providerResult(map[string]any{"result_transfer": meta}), nil
-					}
-					return providerResult(result), nil
+					return s.execute(ctx, a, desc, body), nil
 				})
 			}
 			s.routes[path] = sdk.NewStreamableHTTPServer(server, sdk.WithStateLess(true), sdk.WithEndpointPath(path))
@@ -264,7 +204,7 @@ func writeError(w http.ResponseWriter, err error) {
 }
 func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	timeout := s.Timeout
-	if strings.HasPrefix(r.URL.Path, "/mcp/transfers/") {
+	if strings.HasPrefix(r.URL.Path, "/mcp/transfers/") || strings.HasPrefix(r.URL.Path, "/api/transfers/") {
 		timeout = s.TransferTimeout
 		if timeout == 0 {
 			timeout = 30 * time.Minute
@@ -292,6 +232,14 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, 200, map[string]bool{"ok": true})
 		return
 	}
+	if r.URL.Path == "/api" || strings.HasPrefix(r.URL.Path, "/api/") {
+		s.api(w, r)
+		return
+	}
+	if r.URL.Path == "/" || strings.HasPrefix(r.URL.Path, "/assets/") {
+		s.ui(w, r)
+		return
+	}
 	if strings.HasPrefix(r.URL.Path, "/mcp/transfers/provider/") {
 		s.providerTransfer(w, r)
 		return
@@ -302,6 +250,10 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		s.transfer(w, r)
+		return
+	}
+	if len(r.Header.Values("Authorization")) > 0 {
+		writeError(w, core.E("unauthenticated", 401, "API tokens are accepted only under /api"))
 		return
 	}
 	handler, ok := s.routes[r.URL.Path]
@@ -558,4 +510,73 @@ func (s *Server) extension(w http.ResponseWriter, r rpc) bool {
 	}
 	writeJSON(w, 200, map[string]any{"jsonrpc": "2.0", "id": r.ID, "result": result})
 	return true
+}
+
+func (s *Server) execute(ctx context.Context, a core.Access, desc registry.Descriptor, body json.RawMessage) *mcp.CallToolResult {
+	a.TransferOperation = desc.ID
+	a.TransferArguments = append(json.RawMessage(nil), body...)
+	var e error
+	deadline := time.Now().Add(s.Timeout)
+	if !a.ExpiresAt.IsZero() && a.ExpiresAt.Before(deadline) {
+		deadline = a.ExpiresAt
+	}
+	ctx, cancel := context.WithDeadline(ctx, deadline)
+	defer cancel()
+	a.TransferContext = ctx
+	select {
+	case s.concurrency <- struct{}{}:
+		defer func() { <-s.concurrency }()
+	case <-ctx.Done():
+		return toolError(ctx.Err())
+	}
+	if err := ctx.Err(); err != nil {
+		return toolError(core.BeforeEffect(err))
+	}
+	select {
+	case s.accountLimits[a.Account.Subject] <- struct{}{}:
+		defer func() { <-s.accountLimits[a.Account.Subject] }()
+	case <-ctx.Done():
+		return toolError(ctx.Err())
+	}
+	if err := ctx.Err(); err != nil {
+		return toolError(core.BeforeEffect(err))
+	}
+	if desc.Preflight != nil {
+		if e := desc.Preflight(ctx, a); e != nil {
+			return toolError(e)
+		}
+	}
+	if err := ctx.Err(); err != nil {
+		return toolError(core.BeforeEffect(err))
+	}
+	var result any
+	if desc.MutatesProvider && !strings.HasSuffix(a.Capability, ".read") {
+		var args struct {
+			RequestID string `json:"request_id"`
+		}
+		_ = json.Unmarshal(body, &args)
+		result, e = s.Ledger.Execute(ctx, a, desc.ID, args.RequestID, json.RawMessage(body), func(ctx context.Context) (any, error) {
+			if err := ctx.Err(); err != nil {
+				return nil, core.BeforeEffect(err)
+			}
+			return desc.Invoke(ctx, a, body)
+		})
+	} else {
+		result, e = desc.Invoke(ctx, a, body)
+	}
+	if e != nil {
+		return s.operationError(a, desc, e)
+	}
+	encoded, e := json.Marshal(result)
+	if e != nil {
+		return toolError(e)
+	}
+	if int64(len(encoded)) > s.MaxResult {
+		meta, e := s.Transfers.PrepareDownload(a, desc.ID, desc.Product, "result.json", "application/json", func(context.Context) (io.ReadCloser, error) { return io.NopCloser(bytes.NewReader(encoded)), nil })
+		if e != nil {
+			return toolError(e)
+		}
+		return providerResult(map[string]any{"result_transfer": meta})
+	}
+	return providerResult(result)
 }

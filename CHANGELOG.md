@@ -6,6 +6,16 @@ Native Googs releases appear first; retained upstream history follows.
 
 No unreleased changes.
 
+## [2026.11.05.2] — 2026-11-05
+
+- Expose native actions and owned file transfers under `/api` using revocable
+  service tokens with explicit account and action permissions.
+- Add an Astryx console for gateway-authenticated administrators to create,
+  edit and revoke service tokens without Nebartva grants.
+- Preserve shared execution, mutation receipts and isolated transfer ownership
+  across MCP agents and native service clients.
+- Return Gmail body MIME types for native service consumers.
+
 ## [2026.11.05.1] — 2026-11-05
 
 - Rename the native service audience and product capabilities from `gog` to

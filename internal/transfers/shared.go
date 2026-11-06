@@ -78,7 +78,7 @@ func (m Metadata) MarshalJSON() ([]byte, error) {
 	return json.Marshal(plain(m))
 }
 func sharedAccess(a core.Access) ft.Access {
-	return ft.Access{AgentID: a.Principal.AgentID, Session: a.Principal.SessionFingerprint, GrantDeadline: a.ExpiresAt}
+	return ft.Access{AgentID: a.Principal.OwnerID(), Session: a.Principal.OwnerScope(), GrantDeadline: a.ExpiresAt}
 }
 func sharedMetadata(d ft.Descriptor) Metadata {
 	m := Metadata{canonical: &d, ID: d.TransferID, Direction: d.Direction, Status: d.Status, Filename: d.Filename, MIMEType: d.MIMEType, ExpiresAt: d.ExpiresAt, URL: d.URL}

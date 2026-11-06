@@ -11,6 +11,7 @@ import (
 	"regexp"
 	"time"
 
+	"github.com/carlos-sarmiento/googs/internal/browserauth"
 	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/carlos-sarmiento/googs/internal/services/calendar"
 	"github.com/carlos-sarmiento/googs/internal/services/gmail"
@@ -19,9 +20,10 @@ import (
 )
 
 type Config struct {
-	Listen    string `yaml:"listen"`
-	PublicURL string `yaml:"public_url"`
-	Profile   string `yaml:"profile"`
+	Browser   browserauth.Config `yaml:"browser"`
+	Listen    string             `yaml:"listen"`
+	PublicURL string             `yaml:"public_url"`
+	Profile   string             `yaml:"profile"`
 	Nebartva  struct {
 		ServiceID      string `yaml:"service_id"`
 		AuthorityURL   string `yaml:"authority_url"`
@@ -69,6 +71,7 @@ type Config struct {
 func Defaults() Config {
 	var c Config
 	c.Listen = ":8080"
+	c.Browser.Directory = "/app/ui"
 	c.State.Directory = "/var/lib/googs"
 	c.Credentials.Backend = "file"
 	c.Nebartva.ServiceID = "googs"
@@ -117,6 +120,12 @@ func Load(path string) (Config, error) {
 var serviceIDPattern = regexp.MustCompile(`^[a-z0-9][a-z0-9._-]{0,127}$`)
 
 func (c Config) Validate() error {
+	if !filepath.IsAbs(c.Browser.Directory) {
+		return errors.New("browser.directory must be an absolute path")
+	}
+	if err := c.Browser.Validate(); err != nil {
+		return err
+	}
 	if !serviceIDPattern.MatchString(c.Nebartva.ServiceID) {
 		return errors.New("nebartva.service_id must be a lowercase service audience identifier")
 	}

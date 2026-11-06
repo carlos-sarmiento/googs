@@ -188,7 +188,7 @@ func (s *Store) all() ([]record, error) {
 	return list, rows.Err()
 }
 func owns(r record, a core.Access) bool {
-	return r.Owner.AgentID == a.Principal.AgentID && r.Owner.SessionFingerprint == a.Principal.SessionFingerprint && r.Subject == a.Account.Subject && a.Account.Subject != ""
+	return r.Owner.OwnerID() == a.Principal.OwnerID() && r.Owner.OwnerScope() == a.Principal.OwnerScope() && r.Subject == a.Account.Subject && a.Account.Subject != ""
 }
 func (s *Store) owned(id string, a core.Access) (record, error) {
 	r, e := s.get(id)
@@ -222,7 +222,7 @@ func (s *Store) newRecord(a core.Access, op, product, effect, direction, name, t
 	if s.closed {
 		return record{}, core.E("unavailable", 503, "transfer store is shutting down")
 	}
-	if a.Principal.AgentID == "" || a.Principal.SessionFingerprint == "" || a.Account.Subject == "" {
+	if a.Principal.OwnerID() == "" || a.Principal.OwnerScope() == "" || a.Account.Subject == "" {
 		return record{}, core.E("unauthenticated", 401, "verified identity required")
 	}
 	if !validFile(name, typ) || size < 0 || size > s.limits.MaxFile {
@@ -236,7 +236,7 @@ func (s *Store) newRecord(a core.Access, op, product, effect, direction, name, t
 	var count, ownCount int
 	for _, r := range list {
 		total += r.Reserved
-		owned := r.Owner.AgentID == a.Principal.AgentID && r.Owner.SessionFingerprint == a.Principal.SessionFingerprint
+		owned := r.Owner.OwnerID() == a.Principal.OwnerID() && r.Owner.OwnerScope() == a.Principal.OwnerScope()
 		if owned {
 			owner += r.Reserved
 		}
@@ -490,7 +490,7 @@ func (s *Store) Complete(ctx context.Context, id string, a core.Access) (Metadat
 	var total, owner int64
 	for _, v := range list {
 		total += v.Reserved
-		if v.Owner.AgentID == a.Principal.AgentID && v.Owner.SessionFingerprint == a.Principal.SessionFingerprint {
+		if v.Owner.OwnerID() == a.Principal.OwnerID() && v.Owner.OwnerScope() == a.Principal.OwnerScope() {
 			owner += v.Reserved
 		}
 	}

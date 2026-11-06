@@ -1,0 +1,68 @@
+package main
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"flag"
+	"fmt"
+	"os"
+	"path/filepath"
+	"strings"
+
+	"github.com/carlos-sarmiento/googs/internal/apitokens"
+	"github.com/carlos-sarmiento/googs/internal/registry"
+	"github.com/carlos-sarmiento/googs/internal/serverconfig"
+	"github.com/carlos-sarmiento/googs/internal/services"
+)
+
+// api-token is a local operator command, never an HTTP or MCP privilege.
+// It is used to provision application secrets without a reusable admin API key.
+func apiToken(args []string) error {
+	if len(args) == 0 || args[0] != "create" {
+		return errors.New("usage: googs api-token create --config FILE --name SERVICE --accounts ALIASES --actions TOOL_NAMES")
+	}
+	f := flag.NewFlagSet("api-token create", flag.ContinueOnError)
+	config := f.String("config", "/config/config.yaml", "server configuration")
+	name := f.String("name", "", "service name")
+	accounts := f.String("accounts", "", "comma separated account aliases")
+	actions := f.String("actions", "", "comma separated exact tool names")
+	if err := f.Parse(args[1:]); err != nil {
+		return err
+	}
+	if f.NArg() != 0 {
+		return errors.New("unexpected token arguments")
+	}
+	cfg, err := serverconfig.Load(*config)
+	if err != nil {
+		return err
+	}
+	p := apitokens.Permissions{Accounts: strings.Split(*accounts, ","), Actions: strings.Split(*actions, ",")}
+	for _, alias := range p.Accounts {
+		if _, ok := cfg.Accounts[alias]; !ok {
+			return errors.New("unknown account alias")
+		}
+	}
+	reg := registry.New()
+	if err := services.Register(reg, nil, nil); err != nil {
+		return err
+	}
+	for _, action := range p.Actions {
+		if _, ok := reg.Get(action); !ok && action != "files_prepare_upload" && action != "files_transfer_status" && action != "files_release_transfer" {
+			return errors.New("unknown action")
+		}
+	}
+	store, err := apitokens.Open(filepath.Join(cfg.State.Directory, "api-tokens.db"))
+	if err != nil {
+		return err
+	}
+	defer store.Close()
+	token, secret, err := store.Create(context.Background(), *name, p, "local-operator")
+	if err != nil {
+		return err
+	}
+	if err = json.NewEncoder(os.Stdout).Encode(map[string]any{"token": token, "secret": secret}); err != nil {
+		return fmt.Errorf("token created, but could not print it: %w", err)
+	}
+	return nil
+}

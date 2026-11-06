@@ -182,7 +182,7 @@ func (c *Client) Check(ctx context.Context, r *http.Request, observed Observed, 
 		return Decision{}, unavailable()
 	}
 	var p core.Principal
-	if strictjson.Decode(raw["principal"], &p) != nil || !agentID.MatchString(p.AgentID) || !runtimeID.MatchString(p.RuntimeID) || p.SessionFingerprint == "" || len(p.SessionFingerprint) > 128 {
+	if strictjson.Decode(raw["principal"], &p) != nil || p.ServiceID != "" || p.ServiceName != "" || !agentID.MatchString(p.AgentID) || !runtimeID.MatchString(p.RuntimeID) || p.SessionFingerprint == "" || len(p.SessionFingerprint) > 128 {
 		return Decision{}, unavailable()
 	}
 	if capability == nil {

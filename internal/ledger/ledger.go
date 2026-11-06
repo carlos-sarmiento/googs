@@ -57,7 +57,7 @@ func Open(path string, ttl time.Duration, limit int) (*Store, error) {
 }
 func (s *Store) Close() error { return s.db.Close() }
 func identity(a core.Access, op, id string) string {
-	b, _ := json.Marshal([]string{a.Principal.AgentID, a.Principal.SessionFingerprint, a.Account.Subject, op, id})
+	b, _ := json.Marshal([]string{a.Principal.OwnerID(), a.Principal.OwnerScope(), a.Account.Subject, op, id})
 	sum := sha256.Sum256(b)
 	return hex.EncodeToString(sum[:])
 }
@@ -125,7 +125,7 @@ func (s *Store) Execute(ctx context.Context, a core.Access, op, id string, input
 	if err != nil || parsed.String() != id {
 		return nil, core.E("invalid_argument", 400, "request_id must be a canonical UUID")
 	}
-	if a.Principal.AgentID == "" || a.Principal.SessionFingerprint == "" || a.Account.Subject == "" {
+	if a.Principal.OwnerID() == "" || a.Principal.OwnerScope() == "" || a.Account.Subject == "" {
 		return nil, core.E("unauthenticated", 401, "verified request identity required")
 	}
 	encoded, err := json.Marshal(input)

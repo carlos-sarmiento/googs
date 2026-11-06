@@ -53,7 +53,7 @@ func (in WatchHookInput) hook(a core.Access) *WatchHook {
 	return &WatchHook{WatchHookInput: in, Owner: a.Principal}
 }
 func watchHookOwner(h *WatchHook, a core.Access) bool {
-	return h.Owner.AgentID == a.Principal.AgentID && h.Owner.SessionFingerprint == a.Principal.SessionFingerprint
+	return h.Owner.OwnerID() == a.Principal.OwnerID() && h.Owner.OwnerScope() == a.Principal.OwnerScope()
 }
 func resolveWatchHook(old *WatchHook, in WatchHookInput, a core.Access) (*WatchHook, error) {
 	if old != nil && !watchHookOwner(old, a) {

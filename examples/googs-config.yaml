@@ -36,3 +36,9 @@ state:
 #     account_id: replace-with-zoom-account-id
 #     client_id: replace-with-zoom-client-id
 #     client_secret: replace-with-zoom-client-secret
+# Optional browser console, behind the shared browser/API gateway middleware.
+# browser:
+#   issuer: https://id.example.com
+#   trusted_proxy_ips: [192.0.2.10]  # Set the actual reverse proxy socket peer.
+#   allowed_groups: [admins]
+#   directory: /app/ui

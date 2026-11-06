@@ -12,6 +12,8 @@ import (
 )
 
 type Principal struct {
+	ServiceID          string `json:"service_id,omitempty"`
+	ServiceName        string `json:"service_name,omitempty"`
 	AgentID            string `json:"agent_id"`
 	RuntimeID          string `json:"runtime_id"`
 	SessionFingerprint string `json:"session_fingerprint"`
@@ -106,3 +108,19 @@ type BeforeEffectError struct{ Err error }
 
 func (e *BeforeEffectError) Error() string { return e.Err.Error() }
 func (e *BeforeEffectError) Unwrap() error { return e.Err }
+
+// OwnerID and OwnerScope isolate service tokens from agent/session ownership.
+// The shared transfer engine calls its opaque owner keys AgentID and Session;
+// services use namespaced token keys there, never Nebartva identities or sessions.
+func (p Principal) OwnerID() string {
+	if p.ServiceID != "" {
+		return "service:" + p.ServiceID
+	}
+	return p.AgentID
+}
+func (p Principal) OwnerScope() string {
+	if p.ServiceID != "" {
+		return "token:" + p.ServiceID
+	}
+	return p.SessionFingerprint
+}

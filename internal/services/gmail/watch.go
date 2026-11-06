@@ -474,7 +474,7 @@ func (s *Service) AcknowledgeWatch(ctx context.Context, a core.Access, in WatchA
 		return nil, core.E("not_found", 404, "watch receipt not found")
 	}
 	var receipt watchReceipt
-	if len(data) > 1<<20 || strictjson.Decode(data, &receipt) != nil || receipt.Owner.AgentID != a.Principal.AgentID || receipt.Owner.SessionFingerprint != a.Principal.SessionFingerprint || receipt.Subject != a.Account.Subject {
+	if len(data) > 1<<20 || strictjson.Decode(data, &receipt) != nil || receipt.Owner.OwnerID() != a.Principal.OwnerID() || receipt.Owner.OwnerScope() != a.Principal.OwnerScope() || receipt.Subject != a.Account.Subject {
 		return nil, core.E("not_found", 404, "watch receipt not found")
 	}
 	if receipt.ExpiresAt <= time.Now().Unix() {

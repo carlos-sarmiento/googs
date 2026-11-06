@@ -226,6 +226,7 @@ type Message struct {
 	Snippet        string            `json:"snippet,omitempty"`
 	Headers        map[string]string `json:"headers"`
 	Body           string            `json:"body,omitempty"`
+	BodyMIMEType   string            `json:"body_mime_type,omitempty"`
 	Attachments    []Attachment      `json:"attachments,omitempty"`
 	Untrusted      bool              `json:"untrusted_content"`
 }
@@ -320,6 +321,10 @@ func view(m *api.Message, body, clean bool, headers []string) Message {
 			b = sanitize(b, isHTML)
 		}
 		out.Body = b
+		out.BodyMIMEType = "text/plain"
+		if isHTML && !clean {
+			out.BodyMIMEType = "text/html"
+		}
 	}
 	if clean {
 		out.Snippet = sanitize(out.Snippet, false)
