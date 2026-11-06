@@ -31,7 +31,9 @@ def inspect(current, previous, published, dispatch=False):
             raise ValueError("semver migration is allowed only before the first CalVer release")
     elif previous:
         prior = parse(previous)
-        if target < prior:
+        # An unissued source version may be corrected after cancelled CI.
+        # Published versions and the next release sequence remain authoritative.
+        if target < prior and f"v{previous}" in published:
             raise ValueError("application version regressed from previous commit")
     elif not calendars and "v0.48.1" not in published:
         raise ValueError("cannot establish the 0.48.1 migration baseline")

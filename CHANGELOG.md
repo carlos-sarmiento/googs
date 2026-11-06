@@ -6,10 +6,6 @@ Native Googs releases appear first; retained upstream history follows.
 
 No unreleased changes.
 
-## [2026.11.05.3] — 2026-11-05
-
-- Default the service-access console to light mode.
-
 ## [2026.11.05.2] — 2026-11-05
 
 - Expose native actions and owned file transfers under `/api` using revocable
@@ -19,6 +15,7 @@ No unreleased changes.
 - Preserve shared execution, mutation receipts and isolated transfer ownership
   across MCP agents and native service clients.
 - Return Gmail body MIME types for native service consumers.
+- Default the service-access console to light mode.
 
 ## [2026.11.05.1] — 2026-11-05
 

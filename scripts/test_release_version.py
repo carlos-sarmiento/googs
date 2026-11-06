@@ -38,10 +38,18 @@ class ReleaseVersionTests(unittest.TestCase):
         self.assertTrue(inspect("2026.11.04.2", "2026.11.04.1", ["v2026.11.04.1"]))
         self.assertFalse(inspect("2026.11.04.2", "2026.11.04.2", ["v2026.11.04.2"], True))
 
+    def test_correct_cancelled_unpublished_version(self):
+        published = ["v2026.11.04", "v2026.11.04.1"]
+        self.assertTrue(inspect("2026.11.04.2", "2026.11.04.3", published))
+        with self.assertRaises(ValueError):
+            inspect("2026.11.04.2", "2026.11.04.3", published + ["v2026.11.04.3"])
+        with self.assertRaises(ValueError):
+            inspect("2026.11.04.4", "2026.11.04.3", published)
+
     def test_order(self):
         self.assertTrue(inspect("2026.11.04.10", "2026.11.04.9", ["v2026.11.04.9"]))
         self.assertTrue(inspect("2026.11.05", "2026.11.04.10", ["v2026.11.04.10"]))
-        for previous, published in (("0.48.0", []), ("2026.11.05", []),
+        for previous, published in (("0.48.0", []), ("2026.11.05", ["v2026.11.05"]),
                                     ("2026.11.04", ["v2026.11.04.1"]),
                                     ("0.48.1", ["v2026.11.03"]), ("", [])):
             with self.subTest(previous=previous, published=published), self.assertRaises(ValueError):
