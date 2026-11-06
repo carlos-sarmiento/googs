@@ -130,13 +130,12 @@ example, `gmail.drafts.upload` handles belong to `gmail_draft_upload`;
 `gmail_draft_create` cannot consume them.
 
 The shared client snapshots and verifies the source before uploading. Large
-files use
-bounded HTTP chunks with safe identical retries. Confirmed provider
-success
-consumes the staged input. An ambiguous provider outcome retains the claim and
-returns an error; do not make a new request UUID to blindly repeat the write.
-`files_release_transfer` frees staging only; it never deletes Google content.
-Binary bytes and base64 file bodies do not belong in MCP arguments or results.
+files use bounded HTTP chunks with safe identical retries. Confirmed provider
+success consumes the staged input. An ambiguous provider outcome retains the
+claim and returns an error; do not make a new request UUID to blindly repeat
+the write. `files_release_transfer` frees staging only; it never deletes Google
+content. Binary bytes and base64 file bodies do not belong in MCP arguments or
+results.
 
 ## Validation and release gate
 
