@@ -42,7 +42,7 @@ func sharedUploadFixtureAt(t *testing.T, directory string) (*Store, core.Access,
 	a.Profile = "validation"
 	a.TransferContext = context.Background()
 	a.TransferOperation = "docs.insert-image"
-	if err := s.EnableShared(r, map[string]core.Account{"personal": a.Account}, a.Profile, "gog"); err != nil {
+	if err := s.EnableShared(r, map[string]core.Account{"personal": a.Account}, a.Profile, "googs"); err != nil {
 		t.Fatal(err)
 	}
 	data := []byte("synthetic image bytes")
@@ -248,7 +248,7 @@ func TestSharedCutoverPreservesAndIsolatesLegacyEvidence(t *testing.T) {
 	if err := registry.Add(reg, registry.Descriptor{ID: "docs.insert-image", Name: "docs_insert_image", Product: "docs", Effect: "write", AcceptsUpload: true}, func(context.Context, core.Access, input) (map[string]bool, error) { return nil, nil }); err != nil {
 		t.Fatal(err)
 	}
-	if err := s.EnableShared(reg, map[string]core.Account{"personal": access.Account}, access.Profile, "gog"); err != nil {
+	if err := s.EnableShared(reg, map[string]core.Account{"personal": access.Account}, access.Profile, "googs"); err != nil {
 		t.Fatal(err)
 	}
 	reader, _, err := s.OpenUpload(id, access, access.TransferOperation)

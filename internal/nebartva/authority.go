@@ -39,7 +39,7 @@ type Capability struct {
 }
 
 func ProductCapability(profile string, account core.Account, product, effect string) Capability {
-	return Capability{Type: "gog." + product + "." + effect, Payload: map[string]string{"resource": "gog", "profile": profile, "account_id": "google:" + account.Subject}, Scope: "session", AllowAgentFallback: true}
+	return Capability{Type: "googs." + product + "." + effect, Payload: map[string]string{"resource": "googs", "profile": profile, "account_id": "google:" + account.Subject}, Scope: "session", AllowAgentFallback: true}
 }
 
 type Decision struct {

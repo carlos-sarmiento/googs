@@ -44,7 +44,7 @@ func GrantCallback(token, profile string, accounts map[string]core.Account, capa
 				TTL      *int   `json:"ttl_seconds"`
 			} `json:"requested"`
 		}
-		valid := strictjson.Decode(b, &in) == nil && agentID.MatchString(in.AgentID) && in.Session != "" && capabilities[in.Type] && in.Payload.Resource == "gog" && in.Payload.Profile == profile && in.Requested.Scope == "session" && in.Requested.Standing != nil && !*in.Requested.Standing && in.Requested.TTL != nil && *in.Requested.TTL >= 300 && *in.Requested.TTL <= 259200
+		valid := strictjson.Decode(b, &in) == nil && agentID.MatchString(in.AgentID) && in.Session != "" && capabilities[in.Type] && in.Payload.Resource == "googs" && in.Payload.Profile == profile && in.Requested.Scope == "session" && in.Requested.Standing != nil && !*in.Requested.Standing && in.Requested.TTL != nil && *in.Requested.TTL >= 300 && *in.Requested.TTL <= 259200
 		known := false
 		for _, a := range accounts {
 			if "google:"+a.Subject == in.Payload.AccountID {

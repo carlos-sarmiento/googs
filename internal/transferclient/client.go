@@ -34,7 +34,7 @@ func (h Helper) Send(ctx context.Context, method, target, body string, out io.Wr
 	if path == "" {
 		path = "nebartva-http"
 	}
-	cmd := exec.CommandContext(ctx, path, "--service", "gog", "--url", target, "--method", method, "--body-file", body, "--content-type", "application/octet-stream")
+	cmd := exec.CommandContext(ctx, path, "--service", "googs", "--url", target, "--method", method, "--body-file", body, "--content-type", "application/octet-stream")
 	cmd.Stdout, cmd.Stderr = out, h.Stderr
 	if err := cmd.Run(); err != nil {
 		return fmt.Errorf("Nebartva file request failed: %w", err)

@@ -53,7 +53,7 @@ func TestRecoverRemovesAbandonedIngressSpools(t *testing.T) {
 	if err := os.WriteFile(path, []byte("private incomplete upload"), 0600); err != nil {
 		t.Fatal(err)
 	}
-	s, err := Open(dir, "https://gog.example", DefaultLimits())
+	s, err := Open(dir, "https://googs.example", DefaultLimits())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -66,7 +66,7 @@ func TestRecoverRemovesAbandonedIngressSpools(t *testing.T) {
 func TestUnauthenticatedIngressHasConfiguredByteBound(t *testing.T) {
 	limits := DefaultLimits()
 	limits.MaxFile, limits.MaxOwner, limits.MaxTotal = 4, 8, 16
-	s, err := Open(t.TempDir(), "https://gog.example", limits)
+	s, err := Open(t.TempDir(), "https://googs.example", limits)
 	if err != nil {
 		t.Fatal(err)
 	}

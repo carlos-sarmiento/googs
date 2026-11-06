@@ -30,7 +30,7 @@ func (a *transferTestAuthority) Check(_ context.Context, r *http.Request, observ
 	if r.Header.Get("Nebartva-Request") != "valid" {
 		return nebartva.Decision{}, core.E("unauthenticated", 401, "invalid attestation")
 	}
-	if cap == nil || cap.Type != "gog.drive.write" || cap.Payload["account_id"] != "google:123" {
+	if cap == nil || cap.Type != "googs.drive.write" || cap.Payload["account_id"] != "google:123" {
 		return nebartva.Decision{}, core.E("permission_denied", 403, "missing capability")
 	}
 	return nebartva.Decision{Principal: a.principal, ExpiresAt: time.Now().Add(time.Hour)}, nil
@@ -43,7 +43,7 @@ func (*countedBody) Close() error                 { return nil }
 
 func TestTransferRoutesAuthenticateBeforeExistenceAndLifecycle(t *testing.T) {
 	dir := t.TempDir()
-	store, err := transfers.Open(dir, "https://gog.example", transfers.DefaultLimits())
+	store, err := transfers.Open(dir, "https://googs.example", transfers.DefaultLimits())
 	if err != nil {
 		t.Fatal(err)
 	}

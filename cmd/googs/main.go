@@ -127,7 +127,7 @@ func serveConfig(cfg serverconfig.Config) error {
 	capabilities := map[string]bool{}
 	for _, d := range reg.List() {
 		if d.Product != "files" {
-			capabilities["gog."+d.Product+"."+d.Effect] = true
+			capabilities["googs."+d.Product+"."+d.Effect] = true
 		}
 	}
 	callback := nebartva.GrantCallback(cfg.Nebartva.CallbackToken, cfg.Profile, manager.Accounts(), capabilities)

@@ -74,7 +74,7 @@ func listingServer(t *testing.T) (*httptest.Server, *ungrantedAuthority, int, in
 		}
 	}
 	dir := t.TempDir()
-	store, err := transfers.Open(filepath.Join(dir, "files"), "https://gog.example", transfers.DefaultLimits())
+	store, err := transfers.Open(filepath.Join(dir, "files"), "https://googs.example", transfers.DefaultLimits())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -271,8 +271,8 @@ func TestUngrantedToolCallIsDeniedInBothEras(t *testing.T) {
 	srv, auth, _, _ := listingServer(t)
 	for _, era := range []string{modernVersion, "2025-11-25"} {
 		for _, call := range []struct{ path, tool, capability string }{
-			{"/mcp/read", "gmail_read_000", "gog.gmail.read"},
-			{"/mcp", "gmail_write_000", "gog.gmail.write"},
+			{"/mcp/read", "gmail_read_000", "googs.gmail.read"},
+			{"/mcp", "gmail_write_000", "googs.gmail.write"},
 		} {
 			c := &eraClient{t: t, srv: srv, path: call.path, agent: "relay.gateway", era: era}
 			c.connect()
@@ -286,7 +286,7 @@ func TestUngrantedToolCallIsDeniedInBothEras(t *testing.T) {
 				Service string `json:"service"`
 				Type    string `json:"type"`
 			}
-			if status != http.StatusForbidden || json.Unmarshal(reply["grant_request"], &grant) != nil || grant.Service != "gog" || grant.Type != call.capability {
+			if status != http.StatusForbidden || json.Unmarshal(reply["grant_request"], &grant) != nil || grant.Service != "googs" || grant.Type != call.capability {
 				t.Fatalf("%s %s (%s): HTTP %d %v", call.path, call.tool, era, status, reply)
 			}
 			if checked := auth.capabilities(); len(checked) != before+1 || checked[before] != call.capability {

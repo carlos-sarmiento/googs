@@ -6,6 +6,11 @@ Native Googs releases appear first; retained upstream history follows.
 
 No unreleased changes.
 
+## [2026.11.05.1] — 2026-11-05
+
+- Rename the native service audience and product capabilities from `gog` to
+  `googs`, including grant callbacks, file transfers, and client guidance.
+
 ## [2026.11.05] — 2026-11-05
 
 - Adopt the shared Nebartva file-transfer extension with exact domain and input

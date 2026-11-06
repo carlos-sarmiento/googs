@@ -28,7 +28,7 @@ func metadata(data []byte, direction string) transfers.Metadata {
 	if direction == "upload" {
 		status = "reserved"
 	}
-	return transfers.Metadata{ID: id, URL: "https://gog.example/mcp/transfers/" + id + "/content", Size: int64(len(data)), SHA256: hex.EncodeToString(hash[:]), Direction: direction, Status: status, ExpiresAt: time.Now().Add(time.Hour).Unix()}
+	return transfers.Metadata{ID: id, URL: "https://googs.example/mcp/transfers/" + id + "/content", Size: int64(len(data)), SHA256: hex.EncodeToString(hash[:]), Direction: direction, Status: status, ExpiresAt: time.Now().Add(time.Hour).Unix()}
 }
 func TestDownloadBinaryAtomicAndResume(t *testing.T) {
 	data := []byte{0, 255, 254, 1, 2, 3}
@@ -159,7 +159,7 @@ func TestLargeUploadChunksAndCompletion(t *testing.T) {
 }
 func TestRejectInvalidMetadataBeforeHTTP(t *testing.T) {
 	for _, mutate := range []func(*transfers.Metadata){
-		func(m *transfers.Metadata) { m.URL = "http://gog.example/mcp/transfers/" + m.ID + "/content" },
+		func(m *transfers.Metadata) { m.URL = "http://googs.example/mcp/transfers/" + m.ID + "/content" },
 		func(m *transfers.Metadata) { m.URL += "?offset=3" },
 		func(m *transfers.Metadata) { m.ExpiresAt = 1 },
 		func(m *transfers.Metadata) { m.Status = "preparing" },

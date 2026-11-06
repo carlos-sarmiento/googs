@@ -44,7 +44,7 @@ func (a *sharedValidationAuthority) Check(_ context.Context, r *http.Request, _ 
 func sharedApp(t *testing.T, r *registry.Registry, store *transfers.Store) (*Server, *httptest.Server, *sharedValidationAuthority) {
 	t.Helper()
 	accounts := map[string]core.Account{"personal": {Alias: "personal", Subject: "123"}}
-	if err := store.EnableShared(r, accounts, "validation", "gog"); err != nil {
+	if err := store.EnableShared(r, accounts, "validation", "googs"); err != nil {
 		t.Fatal(err)
 	}
 	l, err := ledger.Open(filepath.Join(t.TempDir(), "ledger.db"), 7*24*time.Hour, 100)
@@ -133,8 +133,8 @@ func TestSharedTransferNativeUploadAndGenericResultValidation(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if descriptor.ServiceID != "gog" {
-		t.Fatalf("descriptor audience = %q, want deployed gog authority audience", descriptor.ServiceID)
+	if descriptor.ServiceID != "googs" {
+		t.Fatalf("descriptor audience = %q, want deployed googs authority audience", descriptor.ServiceID)
 	}
 	before := authority.checks.Load()
 	request, err := http.NewRequest("PUT", srv.URL+"/mcp/transfers/"+descriptor.TransferID+"/content", strings.NewReader(string(bytes)))

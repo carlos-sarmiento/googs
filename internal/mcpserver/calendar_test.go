@@ -47,9 +47,9 @@ func TestCalendarSettingsCheckUsesReadPolicyAndWritesUseLedger(t *testing.T) {
 			Check bool `json:"check"`
 		}
 		json.Unmarshal(b, &input)
-		expected := "gog.calendar.write"
+		expected := "googs.calendar.write"
 		if input.Check {
-			expected = "gog.calendar.read"
+			expected = "googs.calendar.read"
 		}
 		if a.Capability != expected {
 			t.Errorf("capability=%s want=%s", a.Capability, expected)

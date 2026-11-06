@@ -26,7 +26,7 @@ func (a *testAuthority) Check(_ context.Context, r *http.Request, _ nebartva.Obs
 	if a.denied.Load() {
 		return nebartva.Decision{}, core.E("permission_denied", 403, "denied")
 	}
-	if cap != nil && (cap.Payload["account_id"] != "google:123" || cap.Payload["resource"] != "gog") {
+	if cap != nil && (cap.Payload["account_id"] != "google:123" || cap.Payload["resource"] != "googs") {
 		return nebartva.Decision{}, core.E("permission_denied", 403, "bad account binding")
 	}
 	return nebartva.Decision{Principal: core.Principal{AgentID: "test", RuntimeID: "runtime", SessionFingerprint: r.Header.Get("Nebartva-Request")}, ExpiresAt: time.Now().Add(time.Hour)}, nil
@@ -34,7 +34,7 @@ func (a *testAuthority) Check(_ context.Context, r *http.Request, _ nebartva.Obs
 func testServer(t *testing.T, r *registry.Registry) (*httptest.Server, *testAuthority) {
 	t.Helper()
 	dir := t.TempDir()
-	store, e := transfers.Open(filepath.Join(dir, "files"), "https://gog.example", transfers.DefaultLimits())
+	store, e := transfers.Open(filepath.Join(dir, "files"), "https://googs.example", transfers.DefaultLimits())
 	if e != nil {
 		t.Fatal(e)
 	}
@@ -93,7 +93,7 @@ func TestDynamicPreviewAndAuthorizedMutationLedger(t *testing.T) {
 	}}
 	if e := registry.Add(r, descriptor, func(_ context.Context, a core.Access, in input) (map[string]bool, error) {
 		if in.Apply {
-			if a.Capability != "gog.contacts.destructive" {
+			if a.Capability != "googs.contacts.destructive" {
 				t.Error("wrong mutation capability")
 			}
 			writes.Add(1)

@@ -7,7 +7,7 @@ import (
 	"testing"
 )
 
-const validConfig = `public_url: https://gog.example
+const validConfig = `public_url: https://googs.example
 profile: home
 nebartva:
   authority_url: https://nebartva.example
@@ -31,8 +31,8 @@ func TestStrictConfiguration(t *testing.T) {
 		{"unknown field", validConfig + "unknown_setting: true\n", false},
 		{"multiple documents", validConfig + "---\n{}\n", false},
 		{"duplicate field", validConfig + "profile: different\n", false},
-		{"unsafe public URL", strings.Replace(validConfig, "https://gog.example", "http://gog.example", 1), false},
-		{"path in origin", strings.Replace(validConfig, "https://gog.example", "https://gog.example/path", 1), false},
+		{"unsafe public URL", strings.Replace(validConfig, "https://googs.example", "http://googs.example", 1), false},
+		{"path in origin", strings.Replace(validConfig, "https://googs.example", "https://googs.example/path", 1), false},
 		{"relative state", validConfig + "state:\n  directory: relative\n", false},
 		{"overlarge", validConfig + strings.Repeat("# padding\n", 120000), false},
 		{"unsafe limits", validConfig + "operations:\n  max_concurrency: -1\n", false},
@@ -64,8 +64,8 @@ func TestServiceAudienceConfiguration(t *testing.T) {
 		name, field, want string
 		valid             bool
 	}{
-		{"preserved deployed default", "", "gog", true},
-		{"configured audience", "service_id: custom-gog.v2", "custom-gog.v2", true},
+		{"native default", "", "googs", true},
+		{"configured audience", "service_id: custom-googs.v2", "custom-googs.v2", true},
 		{"explicit empty", "service_id: ''", "", false},
 		{"invalid characters", "service_id: invalid/audience", "", false},
 		{"uppercase", "service_id: Googs", "", false},

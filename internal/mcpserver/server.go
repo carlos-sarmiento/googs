@@ -369,7 +369,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			URI  string          `json:"uri"`
 			Meta json.RawMessage `json:"_meta,omitempty"`
 		}
-		if strictjson.Decode(request.Params, &p) != nil || (p.URI != "skill://googs/SKILL.md" && p.URI != "skill://gog/SKILL.md" && !(s.Transfers.Shared() != nil && p.URI == "skill://nebartva/file-transfers")) {
+		if strictjson.Decode(request.Params, &p) != nil || (p.URI != "skill://googs/SKILL.md" && !(s.Transfers.Shared() != nil && p.URI == "skill://nebartva/file-transfers")) {
 			writeError(w, core.E("invalid_argument", 400, "unknown resource"))
 			return
 		}
@@ -449,7 +449,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if e != nil {
 		public := core.PublicError(e)
 		if cap != nil && public.Status == 403 {
-			writeJSON(w, 403, map[string]any{"error": public, "grant_request": map[string]any{"service": "gog", "type": cap.Type, "payload": cap.Payload, "scope": "session", "standing": false, "ttl_seconds": 86400}})
+			writeJSON(w, 403, map[string]any{"error": public, "grant_request": map[string]any{"service": "googs", "type": cap.Type, "payload": cap.Payload, "scope": "session", "standing": false, "ttl_seconds": 86400}})
 		} else {
 			writeError(w, e)
 		}
@@ -486,7 +486,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 const skill = `# Googs
 
-Native Google operations require service gog and an account-bound product grant.
+Native Google operations require service googs and an account-bound product grant.
 Use scope session, standing false, and ttl_seconds 86400 (300 through 259200).
 Read tool descriptions for Google OAuth prerequisites. Nebartva grants do not
 add Google OAuth scopes. Google Photos personal-library access uses Picker.
@@ -503,7 +503,7 @@ Save the descriptor object, not the MCP envelope, as transfer.json.
 
 The common client handles hashing, chunking, resumability and verification:
     nebartva-http download --metadata transfer.json --file ./photo.jpg \
-      --auth local --service gog --origin https://<configured-resource-origin>
+      --auth local --service googs --origin https://<configured-resource-origin>
 Use upload in place of download for prepared uploads. For agents authenticated
 through Ilekun, use the configured assignment and private token file:
     nebartva-http download --metadata transfer.json --file ./photo.jpg \

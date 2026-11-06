@@ -90,7 +90,7 @@ func (s *Server) sharedFilesCall(w http.ResponseWriter, r *http.Request, id json
 	if err != nil {
 		var failure *ft.StoreError
 		if errors.As(err, &failure) && failure.Code == "permission_denied" && attempted != nil {
-			writeJSON(w, 403, map[string]any{"error": failure.TransferError, "grant_request": map[string]any{"service": "gog", "type": attempted.Type, "payload": attempted.Payload, "scope": "session", "standing": false, "ttl_seconds": 86400}})
+			writeJSON(w, 403, map[string]any{"error": failure.TransferError, "grant_request": map[string]any{"service": "googs", "type": attempted.Type, "payload": attempted.Payload, "scope": "session", "standing": false, "ttl_seconds": 86400}})
 			return
 		}
 		result := providerResult(ft.ErrorResponse(err))

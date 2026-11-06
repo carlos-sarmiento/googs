@@ -22,7 +22,7 @@ func TestEncryptedClientCredentialsStartup(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			account := core.Account{Subject: "123", Client: "gog-mcp", Selector: "synthetic@example.invalid"}
+			account := core.Account{Subject: "123", Client: "googs-mcp", Selector: "synthetic@example.invalid"}
 			if err = store.SetToken(account.Client, account.Selector, secrets.Token{Subject: account.Subject, Email: account.Selector, RefreshToken: "synthetic-refresh"}); err != nil {
 				t.Fatal(err)
 			}

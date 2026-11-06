@@ -45,7 +45,7 @@ func TestGuardDeniesBeforeSending(t *testing.T) {
 			called = true
 			return &http.Response{StatusCode: 200}, nil
 		})}
-		ctx := core.WithAccess(context.Background(), core.Access{Capability: "gog.drive.read"})
+		ctx := core.WithAccess(context.Background(), core.Access{Capability: "googs.drive.read"})
 		req, err := http.NewRequestWithContext(ctx, tc.method, tc.url, nil)
 		if err != nil {
 			t.Fatal(err)

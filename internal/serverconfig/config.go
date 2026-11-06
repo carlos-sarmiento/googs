@@ -71,7 +71,7 @@ func Defaults() Config {
 	c.Listen = ":8080"
 	c.State.Directory = "/var/lib/googs"
 	c.Credentials.Backend = "file"
-	c.Nebartva.ServiceID = "gog"
+	c.Nebartva.ServiceID = "googs"
 	c.Nebartva.TimeoutSeconds = 5
 	c.MCP.MaxRequestBytes = 16 << 20
 	c.MCP.MaxInlineResultBytes = 1 << 20

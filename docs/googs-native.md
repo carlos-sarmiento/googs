@@ -18,14 +18,15 @@ replace its placeholders, and start with:
 bin/googs serve --config /absolute/path/config.yaml
 ```
 
-The credential directory is the existing gog-format home, containing config,
+The credential directory is the encrypted credential home, containing config,
 data, state, and cache subdirectories. The native server resolves this directory
 explicitly and verifies each configured account's immutable Google subject
 against its stored credential. OAuth refreshes persist in the encrypted store.
 OAuth client metadata may contain only the client ID; the native server reads
 the corresponding client secret from the same encrypted keyring.
 The retained `googs auth ...` commands are local operator commands; MCP handlers
-never execute those commands or a gog binary. Server configuration is strict YAML;
+never execute operator commands as subprocesses. Server configuration is strict
+YAML;
 unknown fields and multiple documents fail startup. It does not expand shell
 variables inside YAML.
 
@@ -69,7 +70,7 @@ is the `principal` in Nebartva's answer; the `Nebartva-Request` header, up to
    googs transfer download --metadata transfer.json --file ./photo.jpg
    ```
 
-The companion invokes `nebartva-http --service gog` to authenticate HTTP byte
+The companion invokes `nebartva-http --service googs` to authenticate HTTP byte
 requests. It verifies the exact size and SHA-256, then publishes the local file
 without overwriting an existing destination by default. Explicit `--overwrite`
 atomically replaces the destination only after verification; a failed transfer
