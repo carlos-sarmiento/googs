@@ -129,8 +129,10 @@ The operation schema maps each upload operation ID to its consuming tool. For
 example, `gmail.drafts.upload` handles belong to `gmail_draft_upload`;
 `gmail_draft_create` cannot consume them.
 
-The shared client snapshots and verifies the source before uploading. Large files use
-bounded HTTP chunks with safe identical retries. Confirmed provider success
+The shared client snapshots and verifies the source before uploading. Large
+files use
+bounded HTTP chunks with safe identical retries. Confirmed provider
+success
 consumes the staged input. An ambiguous provider outcome retains the claim and
 returns an error; do not make a new request UUID to blindly repeat the write.
 `files_release_transfer` frees staging only; it never deletes Google content.
@@ -165,7 +167,8 @@ prefix; the container release tag uses the unprefixed value.
 
 Every release includes an explicit version change. CI validates the date and
 increasing release order, and never republishes an existing release or
-overwrites its container tag. Commit tags and `latest` continue to identify CI image
+overwrites its container tag. Commit tags and `latest` continue to identify CI
+image
 builds.
 This is application distribution versioning; the Go module import path remains
 stable and Go module consumers are not offered calendar versions as semver.
@@ -182,7 +185,8 @@ responses. See the commented placeholders in the example configuration.
 For an existing tracking worker, set `worker_url` to an HTTPS URL without
 credentials, query or fragment; set `key` to its base64 32-byte encryption key.
 `key_version` defaults to zero for legacy pixels and accepts 1 through 255 for
-versioned keys. `gmail.send` accepts `track` and `track_split`. Tracking requires
+versioned keys. `gmail.send` accepts `track` and `track_split`. Tracking
+requires
 an HTML body and a single recipient unless splitting is enabled. Splitting
 combines To/Cc/Bcc, deduplicates bare addresses case-insensitively, preserves
 mailbox display names, and sends a separate message to each recipient. Each
