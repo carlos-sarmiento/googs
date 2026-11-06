@@ -42,9 +42,8 @@ The MCP endpoints are `/mcp`, `/mcp/read`, and
 `POST /.well-known/nebartva/revocations` to push grant revocations; both require
 the configured `nebartva.validation_token` bearer and bypass in-app browser and
 API-token authentication. Googs checks every request with Nebartva and keeps no
-grant cache, so it acknowledges revocations with `204 No Content`. The legacy
-validation route `/mcp/grants/validate` remains until cutover. File routes are
-under `/mcp/transfers/`. Configure the existing gateway for those exact routes.
+grant cache, so it acknowledges revocations with `204 No Content`. File routes
+are under `/mcp/transfers/`. Configure the existing gateway for those exact routes.
 `/healthz` and `/readyz` are public health reads. MCP and normal transfer
 requests require Nebartva request attestation. Temporary image-fetch capability
 URLs are the narrowly scoped exception needed for Google Docs/Slides to retrieve

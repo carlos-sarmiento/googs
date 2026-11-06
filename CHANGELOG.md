@@ -5,9 +5,10 @@ Native Googs releases appear first; retained upstream history follows.
 ## Unreleased
 
 - Serve the Nebartva grant validation callback at
-  `/.well-known/nebartva/validate` alongside `/mcp/grants/validate`, and accept
-  bearer-authenticated grant revocation pushes at
-  `/.well-known/nebartva/revocations`.
+  `/.well-known/nebartva/validate`, and accept bearer-authenticated grant
+  revocation pushes at `/.well-known/nebartva/revocations`. The legacy
+  `/mcp/grants/validate` callback is no longer served, because Nebartva now
+  calls only the well-known paths.
 - Reject unapprovable Nebartva grant requests with the rejection codes Nebartva
   accepts (`request_invalid`, `capability_invalid`, `scope_unsupported`,
   `standing_unsupported`, or `ttl_out_of_range` with `max_ttl_seconds`), so

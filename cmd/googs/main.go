@@ -162,11 +162,10 @@ func serveConfig(cfg serverconfig.Config) error {
 	}
 }
 
-// Nebartva callback paths. The legacy validation path stays until cutover.
+// Nebartva callback paths.
 const (
-	legacyValidationPath = "/mcp/grants/validate"
-	validationPath       = "/.well-known/nebartva/validate"
-	revocationPath       = "/.well-known/nebartva/revocations"
+	validationPath = "/.well-known/nebartva/validate"
+	revocationPath = "/.well-known/nebartva/revocations"
 )
 
 // routes sends the exact Nebartva callback paths to their bearer-checked
@@ -176,7 +175,7 @@ const (
 func routes(callback, revocations, app http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
-		case legacyValidationPath, validationPath:
+		case validationPath:
 			callback.ServeHTTP(w, r)
 		case revocationPath:
 			revocations.ServeHTTP(w, r)

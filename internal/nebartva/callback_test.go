@@ -34,7 +34,7 @@ func TestGrantCallbackExactSessionAccountPolicy(t *testing.T) {
 		{"duplicate field", strings.Replace(valid, `"standing":false`, `"standing":true,"standing":false`, 1), "Bearer " + token, 200, false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			r := httptest.NewRequest(http.MethodPost, "/mcp/grants/validate", strings.NewReader(tc.body))
+			r := httptest.NewRequest(http.MethodPost, "/.well-known/nebartva/validate", strings.NewReader(tc.body))
 			r.Header.Set("Authorization", tc.auth)
 			w := httptest.NewRecorder()
 			h.ServeHTTP(w, r)
@@ -51,7 +51,7 @@ func TestGrantCallbackExactSessionAccountPolicy(t *testing.T) {
 			}
 		})
 	}
-	r := httptest.NewRequest(http.MethodPost, "/mcp/grants/validate", strings.NewReader(valid))
+	r := httptest.NewRequest(http.MethodPost, "/.well-known/nebartva/validate", strings.NewReader(valid))
 	r.Header.Add("Authorization", "Bearer "+token)
 	r.Header.Add("Authorization", "Bearer "+token)
 	w := httptest.NewRecorder()
@@ -174,7 +174,7 @@ func TestGrantCallbackValidReplyUnchanged(t *testing.T) {
 
 func TestGrantCallbackCannotUseEmptySecret(t *testing.T) {
 	h := GrantCallback("", "home", nil, nil)
-	r := httptest.NewRequest(http.MethodPost, "/mcp/grants/validate", strings.NewReader("{}"))
+	r := httptest.NewRequest(http.MethodPost, "/.well-known/nebartva/validate", strings.NewReader("{}"))
 	r.Header.Set("Authorization", "Bearer ")
 	w := httptest.NewRecorder()
 	h.ServeHTTP(w, r)

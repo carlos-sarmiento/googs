@@ -25,7 +25,7 @@ func TestNebartvaCallbackRoutes(t *testing.T) {
 		valid                          bool
 	}{
 		{"well-known validate", http.MethodPost, "/.well-known/nebartva/validate", validation, "Bearer " + token, 200, true},
-		{"legacy validate", http.MethodPost, "/mcp/grants/validate", validation, "Bearer " + token, 200, true},
+		{"retired legacy validate reaches app", http.MethodPost, "/mcp/grants/validate", validation, "Bearer " + token, http.StatusTeapot, false},
 		{"well-known validate missing bearer", http.MethodPost, "/.well-known/nebartva/validate", validation, "", 401, false},
 		{"well-known validate wrong bearer", http.MethodPost, "/.well-known/nebartva/validate", validation, "Bearer wrong", 401, false},
 		{"well-known validate get", http.MethodGet, "/.well-known/nebartva/validate", "", "Bearer " + token, 405, false},
