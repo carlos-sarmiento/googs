@@ -1,3 +1,4 @@
+import { productLabels, effectLabels } from "./permissions";
 import type {
   EnumItem,
   PowerSearchConfig,
@@ -27,13 +28,15 @@ export function decodeFilters(
     return v.filter((f) => {
       if (
         !f ||
-        !["name", "status", "product", "effect"].includes(f.field) ||
+        !["name", "text", "status", "product", "effect", "access"].includes(
+          f.field,
+        ) ||
         !f.value ||
         f.isReadOnly
       )
         return false;
       const value = f.value;
-      if (f.field === "name")
+      if (f.field === "name" || f.field === "text")
         return (
           ["is", "not", "contains", "prefix"].includes(f.operator) &&
           value.type === "string" &&
@@ -66,13 +69,23 @@ function search(
 ) {
   const config: PowerSearchConfig = {
     name,
-    contentSearchFieldKey: "name",
+    contentSearchFieldKey: fields[0].key,
     fields: fields.map((f) => ({
       key: f.key,
       label: f.label,
       defaultOperator: f.values ? "is" : "contains",
       operators: f.values
-        ? setOps(f.values.map((value) => ({ value, label: value })))
+        ? setOps(
+            f.values.map((value) => ({
+              value,
+              label:
+                (f.key === "product"
+                  ? productLabels[value]
+                  : f.key === "effect"
+                    ? effectLabels[value]
+                    : undefined) || value,
+            })),
+          )
         : stringOps,
     })),
   };
@@ -115,11 +128,20 @@ export const tokenSearch = search("tokens", [
 ]);
 export const actionSearch = (products: string[]) =>
   search("actions", [
-    { key: "name", label: "Action" },
+    { key: "text", label: "Action" },
+    { key: "access", label: "Access", values: ["allowed", "blocked"] },
     { key: "product", label: "Product", values: products },
     {
       key: "effect",
       label: "Effect",
-      values: ["read", "write", "send", "destructive", "admin", "dynamic"],
+      values: [
+        "read",
+        "write",
+        "render",
+        "send",
+        "destructive",
+        "admin",
+        "dynamic",
+      ],
     },
   ]);

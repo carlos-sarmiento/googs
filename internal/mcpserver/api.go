@@ -32,6 +32,7 @@ type actionInfo struct {
 func (s *Server) catalog() ([]actionInfo, error) {
 	return s.catalogFor(s.Accounts)
 }
+
 func (s *Server) catalogFor(accounts map[string]core.Account) ([]actionInfo, error) {
 	out := []actionInfo{}
 	for _, d := range s.Registry.List() {
@@ -65,7 +66,12 @@ func (s *Server) catalogFor(accounts map[string]core.Account) ([]actionInfo, err
 	sort.Slice(out, func(i, j int) bool { return out[i].Name < out[j].Name })
 	return out, nil
 }
+
 func (s *Server) validPermissions(p apitokens.Permissions) error {
+	if len(p.Accounts) > 100 || len(p.Actions) > 2000 || len(p.Rules) > 200000 {
+		return core.E("invalid_argument", 400, "too many permissions")
+	}
+	p = p.Canonical()
 	for _, account := range p.Accounts {
 		if _, ok := s.Accounts[account]; !ok {
 			return core.E("invalid_argument", 400, "unknown account alias")
@@ -86,6 +92,7 @@ func (s *Server) validPermissions(p apitokens.Permissions) error {
 	}
 	return nil
 }
+
 func bearer(r *http.Request) (string, error) {
 	deny := core.E("unauthenticated", 401, "a single API bearer token is required")
 	if len(r.Header.Values("Nebartva-Request")) > 0 || len(r.Header.Values("Agent-Session")) > 0 || len(r.Header.Values("Proxy-Authorization")) > 0 {
@@ -101,6 +108,7 @@ func bearer(r *http.Request) (string, error) {
 	}
 	return v[1], nil
 }
+
 func (s *Server) api(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Cache-Control", "no-store")
 	w.Header().Set("X-Content-Type-Options", "nosniff")
@@ -143,12 +151,39 @@ func (s *Server) api(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		out := []actionInfo{}
+		scopedCatalogs := map[string][]actionInfo{}
 		for _, d := range all {
 			if slices.Contains(token.Actions, d.Name) {
-				out = append(out, d)
+				permittedAccounts := map[string]core.Account{}
+				aliases := []string{}
+				for _, alias := range token.Accounts {
+					if token.Allows(alias, d.Name) {
+						if account, ok := accounts[alias]; ok {
+							permittedAccounts[alias] = account
+							aliases = append(aliases, alias)
+						}
+					}
+				}
+				key := strings.Join(aliases, "\x00")
+				scoped, exists := scopedCatalogs[key]
+				if !exists {
+					var scopeErr error
+					scoped, scopeErr = s.catalogFor(permittedAccounts)
+					if scopeErr != nil {
+						writeError(w, scopeErr)
+						return
+					}
+					scopedCatalogs[key] = scoped
+				}
+				for _, candidate := range scoped {
+					if candidate.Name == d.Name {
+						out = append(out, candidate)
+						break
+					}
+				}
 			}
 		}
-		writeJSON(w, 200, map[string]any{"tools": out, "accounts": token.Accounts})
+		writeJSON(w, 200, map[string]any{"tools": out, "accounts": token.Accounts, "permissions": token.Pairs()})
 		return
 	}
 	if !strings.HasPrefix(r.URL.Path, "/api/tools/") {
@@ -222,6 +257,7 @@ func (s *Server) api(w http.ResponseWriter, r *http.Request) {
 	}
 	writeAPIJSON(w, 200, result.StructuredContent)
 }
+
 func readAPIJSON(w http.ResponseWriter, r *http.Request, limit int64) (json.RawMessage, error) {
 	media, _, err := mime.ParseMediaType(r.Header.Get("Content-Type"))
 	if err != nil || media != "application/json" || len(r.Header.Values("Content-Type")) != 1 {
@@ -242,6 +278,7 @@ func readAPIJSON(w http.ResponseWriter, r *http.Request, limit int64) (json.RawM
 	}
 	return json.Marshal(value)
 }
+
 func methodNotAllowed(w http.ResponseWriter, allowed string) {
 	w.Header().Set("Allow", allowed)
 	writeError(w, core.E("method_not_allowed", 405, "method not allowed"))
@@ -283,6 +320,7 @@ func writeAPIJSON(w http.ResponseWriter, status int, value any) {
 	walk(raw)
 	writeJSON(w, status, raw)
 }
+
 func (s *Server) tokenBinding(t apitokens.Token, b *ft.OperationBinding) (ft.Access, error) {
 	access := ft.Access{AgentID: t.Principal().OwnerID(), Session: t.Principal().OwnerScope()}
 	if b == nil {
@@ -299,9 +337,18 @@ func (s *Server) tokenBinding(t apitokens.Token, b *ft.OperationBinding) (ft.Acc
 	}
 	return access, nil
 }
+
 func (s *Server) apiFilesCall(w http.ResponseWriter, r *http.Request, t apitokens.Token, name string, args json.RawMessage) {
 	registration := s.Transfers.SharedRegistration(func(ctx context.Context, _ any, b *ft.OperationBinding) (ft.Access, error) {
 		a, e := s.tokenBinding(t, b)
+		if e == nil && b != nil {
+			account, _, _, bindingErr := s.Transfers.SharedRequirement(b)
+			if bindingErr != nil {
+				e = bindingErr
+			} else if !t.Allows(account.Alias, name) {
+				e = core.E("permission_denied", 403, "token does not allow this file action on this account")
+			}
+		}
 		return a, asTransferError(e)
 	}, "", false)
 	result, err := registration.Call(r.Context(), r, name, args)
@@ -311,6 +358,7 @@ func (s *Server) apiFilesCall(w http.ResponseWriter, r *http.Request, t apitoken
 	}
 	writeAPIJSON(w, 200, result)
 }
+
 func (s *Server) apiTransfer(w http.ResponseWriter, r *http.Request, t apitokens.Token) {
 	store := s.Transfers.Shared()
 	if store == nil {

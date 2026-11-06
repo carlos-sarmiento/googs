@@ -1,4 +1,6 @@
+export type Permission = { account: string; action: string };
 export type Token = {
+  permissions?: Permission[];
   id: string;
   name: string;
   prefix: string;

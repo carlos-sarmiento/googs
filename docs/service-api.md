@@ -10,15 +10,26 @@ Open the Googs home page through the authentication gateway. Only verified
 humans belonging to a configured `browser.allowed_groups` group can manage
 service access. The console uses Astryx and the existing gateway login.
 
-Create one named token per application. Select its Google account aliases and
-exact action names. Each selected action is allowed on every selected account.
+Create one named token per application. The full-page editor groups actions by
+Google product in a table, ordered by access type, with human-readable names and
+descriptions. Check an account column on an action row to allow that exact
+tool–account pair. Selecting an account for one action never enables another.
 The secret appears once; copy it into the application's encrypted configuration.
 Googs stores only its SHA-256 digest. Lists and edits never reveal the secret.
 
-Edit a token to change its name, accounts or actions. Changes apply on its next
-request. Revocation is permanent and also applies on the next request; already
-running operations may finish. New actions are never added to existing tokens
-implicitly. Concurrent edits return a conflict and require a reload.
+Existing tokens retain precisely their previous access: their account and action
+allowlists expand into explicit pairs. The admin API accepts `permissions` as an
+array of `{ "account": "personal", "action": "gmail_search" }` entries. This
+array is authoritative; returned `accounts` and `actions` are summaries, never
+additional permissions. Legacy CLI account and action lists still create their
+Cartesian combinations. The native catalog returns exact pairs and restricts
+each tool's account schema to that tool's permitted accounts.
+
+Edit a token to change its name or individual tool–account permissions. Changes
+apply on its next request. Revocation is permanent and also applies on the next
+request; already running operations may finish. New actions are never added to
+existing tokens implicitly. Concurrent edits return a conflict and require a
+reload.
 
 The console records token creation, permission changes and revocation with the
 human subject. Native calls record the service name, token ID, action, account

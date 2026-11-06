@@ -6,6 +6,17 @@ Native Googs releases appear first; retained upstream history follows.
 
 No unreleased changes.
 
+## [2026.11.05.3] — 2026-11-05
+
+- Replace the token-permissions modal with a full-page table grouped by Google
+  product and ordered by access type, with human-readable action names,
+  descriptions, search and an account column for each action.
+- Store and enforce exact tool-account permission pairs, preserving existing
+  tokens and their secrets without widening or removing their access.
+- Scope native tool catalogs and file-transfer helpers to each permitted account.
+- Keep unsaved selections while searching and show additions and removals before
+  saving.
+
 ## [2026.11.05.2] — 2026-11-05
 
 - Expose native actions and owned file transfers under `/api` using revocable

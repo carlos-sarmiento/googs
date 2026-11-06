@@ -63,7 +63,7 @@ func TestAdminTokenLifecycleRequiresHumanAndCSRF(t *testing.T) {
 		CSRF string `json:"csrf_token"`
 	}
 	_ = json.Unmarshal(b, &session)
-	input := `{"name":"Inventory","accounts":["personal"],"actions":["drive_list"]}`
+	input := `{"name":"Inventory","permissions":[{"account":"personal","action":"drive_list"}]}`
 	if status, _ = call("POST", "/api/admin/tokens", input, "", ""); status != 403 {
 		t.Fatalf("write without CSRF: %d", status)
 	}
@@ -89,7 +89,7 @@ func TestAdminTokenLifecycleRequiresHumanAndCSRF(t *testing.T) {
 	if status, _ = call("POST", "/api/tools/drive_list", `{"account":"personal"}`, "", ""); status != 401 {
 		t.Fatalf("browser identity became service token: %d", status)
 	}
-	status, _ = call("PATCH", "/api/admin/tokens/"+created.Token.ID, `{"name":"Inventory","accounts":["personal"],"actions":["unknown"],"revision":1}`, session.CSRF, "")
+	status, _ = call("PATCH", "/api/admin/tokens/"+created.Token.ID, `{"name":"Inventory","permissions":[{"account":"personal","action":"unknown"}],"revision":1}`, session.CSRF, "")
 	if status != 400 {
 		t.Fatalf("unknown action saved: %d", status)
 	}

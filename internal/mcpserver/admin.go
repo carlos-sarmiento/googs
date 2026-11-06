@@ -29,6 +29,7 @@ func (s *Server) ui(w http.ResponseWriter, r *http.Request) {
 	}
 	s.UI.ServeHTTP(w, r)
 }
+
 func (s *Server) admin(w http.ResponseWriter, r *http.Request) {
 	if s.Browser == nil || s.Tokens == nil {
 		writeError(w, core.E("authentication_required", 401, "admin console unavailable"))
@@ -88,7 +89,7 @@ func (s *Server) admin(w http.ResponseWriter, r *http.Request) {
 			Name string `json:"name"`
 			apitokens.Permissions
 		}
-		b, err := readAPIJSON(w, r, 64<<10)
+		b, err := readAPIJSON(w, r, 2<<20)
 		if err != nil {
 			writeError(w, err)
 			return
@@ -122,7 +123,7 @@ func (s *Server) admin(w http.ResponseWriter, r *http.Request) {
 		methodNotAllowed(w, "PATCH, DELETE")
 		return
 	}
-	b, err := readAPIJSON(w, r, 64<<10)
+	b, err := readAPIJSON(w, r, 2<<20)
 	if err != nil {
 		writeError(w, err)
 		return

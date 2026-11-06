@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { Theme } from "@astryxdesign/core/theme";
 import { neutralTheme } from "@astryxdesign/theme-neutral/built";
@@ -14,7 +14,6 @@ import {
 import { Text, Heading } from "@astryxdesign/core/Text";
 import { Button } from "@astryxdesign/core/Button";
 import { TextInput } from "@astryxdesign/core/TextInput";
-import { CheckboxInput } from "@astryxdesign/core/CheckboxInput";
 import { Dialog, DialogHeader } from "@astryxdesign/core/Dialog";
 import { List, ListItem } from "@astryxdesign/core/List";
 import { useMediaQuery } from "@astryxdesign/core/hooks";
@@ -28,10 +27,12 @@ import {
 } from "@astryxdesign/core/PowerSearch";
 import { KeyRound, Layers, ShieldCheck, Mail, Search } from "lucide-react";
 import { request, change, relativeTime, type Token, type Action } from "./api";
-import { decodeFilters, tokenSearch, actionSearch } from "./filters";
+import { decodeFilters, tokenSearch } from "./filters";
+import { TokenEditor } from "./TokenEditor";
 import "@astryxdesign/core/reset.css";
 import "@astryxdesign/core/astryx.css";
 import "@astryxdesign/theme-neutral/theme.css";
+import "./permissions.css";
 
 function useFilters(key: string) {
   const [filters, set] = useState(() =>
@@ -131,6 +132,25 @@ function App() {
       setBusy(false);
     }
   }
+  if (editing !== undefined)
+    return (
+      <AppShell>
+        <TokenEditor
+          existing={editing}
+          actions={actions}
+          accounts={accounts}
+          onClose={() => setEditing(undefined)}
+          onSaved={async (value) => {
+            setEditing(undefined);
+            if (value) {
+              setSecret(value);
+              setCopied(false);
+            }
+            await load();
+          }}
+        />
+      </AppShell>
+    );
   return (
     <AppShell
       height="auto"
@@ -314,7 +334,9 @@ function App() {
                       <VStack gap={1}>
                         <Text>{t.accounts.join(", ")}</Text>
                         <Text color="secondary">
-                          {t.actions.length} allowed actions
+                          {t.permissions?.length ??
+                            t.actions.length * t.accounts.length}{" "}
+                          allowed pairs
                         </Text>
                       </VStack>
                     ),
@@ -367,22 +389,6 @@ function App() {
           </VStack>
         </VStack>
       </Section>
-      {editing !== undefined && (
-        <TokenForm
-          existing={editing}
-          actions={actions}
-          accounts={accounts}
-          onClose={() => setEditing(undefined)}
-          onSaved={async (value) => {
-            setEditing(undefined);
-            if (value) {
-              setSecret(value);
-              setCopied(false);
-            }
-            await load();
-          }}
-        />
-      )}
       <Dialog
         isOpen={!!secret}
         onOpenChange={(open) => {
@@ -484,224 +490,6 @@ function App() {
         />
       </Dialog>
     </AppShell>
-  );
-}
-function TokenForm({
-  existing,
-  actions,
-  accounts,
-  onClose,
-  onSaved,
-}: {
-  existing: Token | null;
-  actions: Action[];
-  accounts: string[];
-  onClose: () => void;
-  onSaved: (secret?: string) => Promise<void>;
-}) {
-  const [name, setName] = useState(existing?.name || ""),
-    [selectedAccounts, setAccounts] = useState(existing?.accounts || []),
-    [selected, setSelected] = useState(existing?.actions || []),
-    [busy, setBusy] = useState(false),
-    [error, setError] = useState("");
-  const [filters, setFilters] = useFilters("actions");
-  const search = useMemo(
-    () => actionSearch([...new Set(actions.map((a) => a.product))].sort()),
-    [actions],
-  );
-  const visible = search.applyFilters(filters, actions);
-  const toggle = (values: string[], value: string, on: boolean) =>
-    on ? [...new Set([...values, value])] : values.filter((v) => v !== value);
-  async function save() {
-    setBusy(true);
-    setError("");
-    try {
-      const r = await change<{ secret?: string }>(
-        "tokens" + (existing ? "/" + existing.id : ""),
-        existing ? "PATCH" : "POST",
-        {
-          name,
-          accounts: selectedAccounts,
-          actions: selected,
-          ...(existing ? { revision: existing.revision } : {}),
-        },
-      );
-      await onSaved(r.secret);
-    } catch (e) {
-      setError((e as Error).message);
-    } finally {
-      setBusy(false);
-    }
-  }
-  return (
-    <Dialog
-      isOpen
-      onOpenChange={(open) => {
-        if (!open && !busy) onClose();
-      }}
-      purpose="form"
-      width={900}
-      maxHeight="90dvh"
-    >
-      <Layout
-        height="fill"
-        header={
-          <DialogHeader
-            title={existing ? "Edit service access" : "Create service token"}
-            subtitle="Choose exactly what this application can do."
-            onOpenChange={(open) => {
-              if (!open && !busy) onClose();
-            }}
-          />
-        }
-        content={
-          <LayoutContent padding={5}>
-            <VStack gap={5}>
-              <TextInput
-                label="Service name"
-                value={name}
-                onChange={setName}
-                isRequired
-                placeholder="e.g. Inventory"
-                isDisabled={busy}
-              />
-              <VStack gap={2}>
-                <Heading level={3}>Google accounts</Heading>
-                <Text color="secondary">
-                  Selected actions are allowed on every selected account.
-                </Text>
-                <HStack gap={4} wrap="wrap">
-                  {accounts.map((a) => (
-                    <CheckboxInput
-                      key={a}
-                      label={a}
-                      value={selectedAccounts.includes(a)}
-                      isDisabled={busy}
-                      onChange={(on) =>
-                        setAccounts(toggle(selectedAccounts, a, on))
-                      }
-                    />
-                  ))}
-                </HStack>
-              </VStack>
-              <VStack gap={3}>
-                <HStack gap={4} wrap="wrap">
-                  <Heading level={3}>Allowed actions</Heading>
-                  <Badge label={`${selected.length} selected`} />
-                </HStack>
-                <PowerSearch
-                  config={searchConfig(search.config, "name")}
-                  filters={filters}
-                  onChange={setFilters}
-                  label="Find actions"
-                  placeholder="Search actions, or filter by product and effect…"
-                  resultCount={`${visible.length} actions`}
-                />
-                <HStack gap={3} wrap="wrap">
-                  <Button
-                    label={`Select ${visible.length} shown`}
-                    variant="secondary"
-                    size="sm"
-                    isDisabled={busy || !visible.length}
-                    onClick={() =>
-                      setSelected([
-                        ...new Set([
-                          ...selected,
-                          ...visible.map((a) => a.name),
-                        ]),
-                      ])
-                    }
-                  />
-                  <Button
-                    label="Clear shown"
-                    variant="secondary"
-                    size="sm"
-                    isDisabled={busy}
-                    onClick={() =>
-                      setSelected(
-                        selected.filter(
-                          (a) => !visible.some((v) => v.name === a),
-                        ),
-                      )
-                    }
-                  />
-                </HStack>
-                {!visible.length ? (
-                  <Text>
-                    No actions match. Clear the search or choose another
-                    product.
-                  </Text>
-                ) : (
-                  visible.map((a) => (
-                    <Section key={a.name} padding={3} dividers={["bottom"]}>
-                      <HStack gap={3} vAlign="center" wrap="wrap">
-                        <CheckboxInput
-                          label={a.name}
-                          value={selected.includes(a.name)}
-                          onChange={(on) =>
-                            setSelected(toggle(selected, a.name, on))
-                          }
-                          isDisabled={busy}
-                        />
-                        <Badge
-                          variant={
-                            a.effect === "read"
-                              ? "info"
-                              : a.effect === "send" || a.effect === "dynamic"
-                                ? "warning"
-                                : a.effect === "destructive"
-                                  ? "error"
-                                  : "neutral"
-                          }
-                          label={a.effect}
-                        />
-                        <Text color="secondary">{a.product}</Text>
-                      </HStack>
-                      <Text type="supporting" color="secondary">
-                        {a.description}
-                      </Text>
-                    </Section>
-                  ))
-                )}
-              </VStack>
-              {error && <Text role="alert">{error}</Text>}
-            </VStack>
-          </LayoutContent>
-        }
-        footer={
-          <LayoutFooter padding={4} hasDivider>
-            <HStack gap={3} wrap="wrap">
-              <Text color="secondary">
-                {selectedAccounts.length} accounts · {selected.length} actions
-              </Text>
-              <Button
-                label="Cancel"
-                variant="secondary"
-                isDisabled={busy}
-                onClick={onClose}
-              />
-              <Button
-                variant="primary"
-                label={
-                  busy
-                    ? "Saving…"
-                    : existing
-                      ? "Save permissions"
-                      : "Create token"
-                }
-                isDisabled={
-                  busy ||
-                  !name.trim() ||
-                  !selectedAccounts.length ||
-                  !selected.length
-                }
-                onClick={() => void save()}
-              />
-            </HStack>
-          </LayoutFooter>
-        }
-      />
-    </Dialog>
   );
 }
 createRoot(document.getElementById("root")!).render(

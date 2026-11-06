@@ -191,6 +191,17 @@ func TestAPITransfersStayWithTheirTokenAndCurrentPermissions(t *testing.T) {
 	if status, b = request(path, "", secret); status != 200 || !strings.Contains(string(b), payload) {
 		t.Fatalf("download %d %s", status, b)
 	}
+	// A helper allowed on another account cannot inspect this transfer.
+	paired := apitokens.Permissions{Rules: []apitokens.Permission{{Account: "personal", Action: "drive_list"}, {Account: "work", Action: "files_transfer_status"}, {Account: "work", Action: "files_release_transfer"}}}
+	token, err = store.Change(context.Background(), token.ID, token.Revision, token.Name, paired, false, "operator")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, helper := range []string{"files_transfer_status", "files_release_transfer"} {
+		if status, _ = request("/api/tools/"+helper, args, secret); status != 403 {
+			t.Fatalf("helper crossed accounts: %s %d", helper, status)
+		}
+	}
 	p.Actions = []string{"files_transfer_status", "files_release_transfer"}
 	_, err = store.Change(context.Background(), token.ID, token.Revision, token.Name, p, false, "operator")
 	if err != nil {
@@ -204,5 +215,81 @@ func TestAPITransfersStayWithTheirTokenAndCurrentPermissions(t *testing.T) {
 	}
 	if authority.checks.Load() != 0 {
 		t.Fatal("native transfer requested Nebartva grant")
+	}
+}
+
+func TestAPIPairPermissionsDoNotCrossAccounts(t *testing.T) {
+	reg := registry.New()
+	for _, name := range []string{"drive_list", "drive_search"} {
+		if err := registry.Add(reg, registry.Descriptor{ID: name, Name: name, Product: "drive", Effect: "read"}, func(_ context.Context, a core.Access, _ registry.AccountInput) (map[string]string, error) {
+			return map[string]string{"account": a.Account.Alias}, nil
+		}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	app, srv, _ := sharedApp(t, reg, sharedStore(t))
+	work := app.Accounts["personal"]
+	work.Alias = "work"
+	app.Accounts["work"] = work
+	store, err := apitokens.Open(filepath.Join(t.TempDir(), "pairs.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+	app.Tokens = store
+	_, secret, err := store.Create(context.Background(), "paired", apitokens.Permissions{Rules: []apitokens.Permission{{Account: "personal", Action: "drive_list"}, {Account: "work", Action: "drive_search"}}}, "operator")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, test := range []struct {
+		account, action string
+		status          int
+	}{{"personal", "drive_list", 200}, {"work", "drive_search", 200}, {"personal", "drive_search", 403}, {"work", "drive_list", 403}} {
+		req, _ := http.NewRequest("POST", srv.URL+"/api/tools/"+test.action, strings.NewReader(`{"account":"`+test.account+`"}`))
+		req.Header.Set("Authorization", "Bearer "+secret)
+		req.Header.Set("Content-Type", "application/json")
+		res, e := srv.Client().Do(req)
+		if e != nil {
+			t.Fatal(e)
+		}
+		body, _ := io.ReadAll(res.Body)
+		res.Body.Close()
+		if res.StatusCode != test.status {
+			t.Fatalf("%s/%s: %d %s", test.account, test.action, res.StatusCode, body)
+		}
+	}
+	req, _ := http.NewRequest("GET", srv.URL+"/api/tools", nil)
+	req.Header.Set("Authorization", "Bearer "+secret)
+	res, err := srv.Client().Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer res.Body.Close()
+	var catalog struct {
+		Tools       []actionInfo           `json:"tools"`
+		Permissions []apitokens.Permission `json:"permissions"`
+	}
+	if err = json.NewDecoder(res.Body).Decode(&catalog); err != nil {
+		t.Fatal(err)
+	}
+	if len(catalog.Permissions) != 2 || len(catalog.Tools) != 2 {
+		t.Fatal("incorrect scoped catalog", catalog)
+	}
+	for _, tool := range catalog.Tools {
+		var schema struct {
+			Properties map[string]struct {
+				Enum []string `json:"enum"`
+			} `json:"properties"`
+		}
+		if err = json.Unmarshal(tool.InputSchema, &schema); err != nil {
+			t.Fatal(err)
+		}
+		want := "personal"
+		if tool.Name == "drive_search" {
+			want = "work"
+		}
+		if got := schema.Properties["account"].Enum; len(got) != 1 || got[0] != want {
+			t.Fatalf("%s exposed other accounts: %v", tool.Name, got)
+		}
 	}
 }

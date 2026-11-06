@@ -23,9 +23,15 @@ import (
 	_ "modernc.org/sqlite"
 )
 
+type Permission struct {
+	Account string `json:"account"`
+	Action  string `json:"action"`
+}
+
 type Permissions struct {
-	Accounts []string `json:"accounts"`
-	Actions  []string `json:"actions"`
+	Rules    []Permission `json:"permissions,omitempty"`
+	Accounts []string     `json:"accounts"`
+	Actions  []string     `json:"actions"`
 }
 type Token struct {
 	ID     string `json:"id"`
@@ -40,8 +46,42 @@ type Token struct {
 }
 
 func (t Token) Allows(account, action string) bool {
-	return t.RevokedAt == nil && slices.Contains(t.Accounts, account) && slices.Contains(t.Actions, action)
+	if t.RevokedAt != nil {
+		return false
+	}
+	return slices.Contains(t.Pairs(), Permission{Account: account, Action: action})
 }
+
+// Pairs preserves the exact existing access of legacy Cartesian allowlists.
+// A present rules list is authoritative; summaries never grant access.
+func (p Permissions) Pairs() []Permission {
+	if p.Rules != nil {
+		return p.Rules
+	}
+	out := []Permission{}
+	for _, account := range p.Accounts {
+		for _, action := range p.Actions {
+			out = append(out, Permission{Account: account, Action: action})
+		}
+	}
+	return out
+}
+
+func (p Permissions) Canonical() Permissions {
+	out := Permissions{Rules: p.Pairs(), Accounts: []string{}, Actions: []string{}}
+	for _, rule := range out.Rules {
+		if !slices.Contains(out.Accounts, rule.Account) {
+			out.Accounts = append(out.Accounts, rule.Account)
+		}
+		if !slices.Contains(out.Actions, rule.Action) {
+			out.Actions = append(out.Actions, rule.Action)
+		}
+	}
+	slices.Sort(out.Accounts)
+	slices.Sort(out.Actions)
+	return out
+}
+
 func (t Token) Principal() core.Principal {
 	return core.Principal{ServiceID: t.ID, ServiceName: t.Name}
 }
@@ -49,10 +89,10 @@ func (t Token) Principal() core.Principal {
 type Store struct{ db *sql.DB }
 
 func Open(path string) (*Store, error) {
-	if err := os.MkdirAll(filepath.Dir(path), 0700); err != nil {
+	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
 		return nil, err
 	}
-	f, err := os.OpenFile(path, os.O_CREATE|os.O_RDWR, 0600)
+	f, err := os.OpenFile(path, os.O_CREATE|os.O_RDWR, 0o600)
 	if err != nil {
 		return nil, err
 	}
@@ -75,20 +115,26 @@ func Open(path string) (*Store, error) {
 }
 func (s *Store) Close() error { return s.db.Close() }
 func valid(name string, p Permissions) error {
-	if strings.TrimSpace(name) != name || name == "" || len(name) > 128 || strings.ContainsFunc(name, unicode.IsControl) || len(p.Accounts) == 0 || len(p.Actions) == 0 || len(p.Accounts) > 100 || len(p.Actions) > 2000 {
-		return core.E("invalid_argument", 400, "a name, accounts and actions are required")
+	if strings.TrimSpace(name) != name || name == "" || len(name) > 128 || strings.ContainsFunc(name, unicode.IsControl) {
+		return core.E("invalid_argument", 400, "a valid name is required")
 	}
-	for _, values := range [][]string{p.Accounts, p.Actions} {
-		seen := map[string]bool{}
-		for _, v := range values {
-			if v == "" || seen[v] {
-				return core.E("invalid_argument", 400, "permissions must be unique and nonempty")
-			}
-			seen[v] = true
+	if len(p.Accounts) > 100 || len(p.Actions) > 2000 {
+		return core.E("invalid_argument", 400, "too many permissions")
+	}
+	rules := p.Pairs()
+	if len(rules) == 0 || len(rules) > 200000 {
+		return core.E("invalid_argument", 400, "account and action permissions are required")
+	}
+	seen := map[Permission]bool{}
+	for _, rule := range rules {
+		if rule.Account == "" || rule.Action == "" || seen[rule] {
+			return core.E("invalid_argument", 400, "permissions must be unique and nonempty")
 		}
+		seen[rule] = true
 	}
 	return nil
 }
+
 func (s *Store) List(ctx context.Context) ([]Token, error) {
 	rows, err := s.db.QueryContext(ctx, "SELECT record FROM api_tokens ORDER BY id")
 	if err != nil {
@@ -105,14 +151,17 @@ func (s *Store) List(ctx context.Context) ([]Token, error) {
 		if err = json.Unmarshal(b, &t); err != nil {
 			return nil, err
 		}
+		t.Permissions = t.Permissions.Canonical()
 		out = append(out, t)
 	}
 	return out, rows.Err()
 }
+
 func digest(secret string) string {
 	d := sha256.Sum256([]byte(secret))
 	return hex.EncodeToString(d[:])
 }
+
 func (s *Store) Authenticate(ctx context.Context, secret string) (Token, error) {
 	denied := core.E("unauthenticated", 401, "a valid API bearer token is required")
 	if len(secret) != 47 || !strings.HasPrefix(secret, "ggs_") {
@@ -133,6 +182,7 @@ func (s *Store) Authenticate(ctx context.Context, secret string) (Token, error) 
 	if t.RevokedAt != nil {
 		return Token{}, denied
 	}
+	t.Permissions = t.Permissions.Canonical()
 	// Last use is informational; permission checks always load the current record.
 	now := time.Now().UTC()
 	if t.LastUsedAt == nil || now.Sub(*t.LastUsedAt) > time.Minute {
@@ -144,6 +194,7 @@ func (s *Store) Authenticate(ctx context.Context, secret string) (Token, error) 
 	}
 	return t, nil
 }
+
 func (s *Store) Create(ctx context.Context, name string, p Permissions, actor string) (Token, string, error) {
 	if err := valid(name, p); err != nil {
 		return Token{}, "", err
@@ -157,7 +208,7 @@ func (s *Store) Create(ctx context.Context, name string, p Permissions, actor st
 	}
 	secret := "ggs_" + base64.RawURLEncoding.EncodeToString(secretBytes)
 	now := time.Now().UTC()
-	t := Token{ID: uuid.NewString(), Name: name, Prefix: secret[:12], Permissions: p, CreatedAt: now, UpdatedAt: now, Revision: 1}
+	t := Token{ID: uuid.NewString(), Name: name, Prefix: secret[:12], Permissions: p.Canonical(), CreatedAt: now, UpdatedAt: now, Revision: 1}
 	b, err := json.Marshal(t)
 	if err != nil {
 		return Token{}, "", err
@@ -178,6 +229,7 @@ func (s *Store) Create(ctx context.Context, name string, p Permissions, actor st
 	}
 	return t, secret, nil
 }
+
 func (s *Store) Change(ctx context.Context, id string, revision int64, name string, p Permissions, revoke bool, actor string) (Token, error) {
 	if actor == "" {
 		return Token{}, core.E("unauthenticated", 401, "operator required")
@@ -212,7 +264,7 @@ func (s *Store) Change(ctx context.Context, id string, revision int64, name stri
 		op = "revoke"
 	} else {
 		t.Name = name
-		t.Permissions = p
+		t.Permissions = p.Canonical()
 	}
 	t.UpdatedAt = now
 	t.Revision++

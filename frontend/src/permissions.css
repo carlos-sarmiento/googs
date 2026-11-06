@@ -1,0 +1,27 @@
+/* The matrix scrolls horizontally on small screens; descriptions keep room to read. */
+.permissions-table {
+  table-layout: fixed;
+  min-width: 64rem;
+}
+.permissions-table .permission-action {
+  width: 19%;
+}
+.permissions-table .permission-effect {
+  width: 14%;
+}
+.permissions-table .permission-account {
+  width: 8rem;
+}
+
+.permission-savebar {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+}
+
+.permissions-table td[scope="row"] {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+  background: var(--color-background-surface);
+}
