@@ -142,13 +142,7 @@ func serveConfig(cfg serverconfig.Config) error {
 		}
 	}
 	callback := nebartva.GrantCallback(cfg.Nebartva.ValidationToken, cfg.Profile, manager.Accounts(), capabilities)
-	handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path == "/mcp/grants/validate" {
-			callback.ServeHTTP(w, r)
-			return
-		}
-		app.ServeHTTP(w, r)
-	})
+	handler := routes(callback, nebartva.RevocationCallback(cfg.Nebartva.ValidationToken), app)
 	server := newHTTPServer(cfg.Listen, handler)
 	done := make(chan error, 1)
 	go func() { done <- server.ListenAndServe() }()
@@ -166,6 +160,30 @@ func serveConfig(cfg serverconfig.Config) error {
 		}
 		return e
 	}
+}
+
+// Nebartva callback paths. The legacy validation path stays until cutover.
+const (
+	legacyValidationPath = "/mcp/grants/validate"
+	validationPath       = "/.well-known/nebartva/validate"
+	revocationPath       = "/.well-known/nebartva/revocations"
+)
+
+// routes sends the exact Nebartva callback paths to their bearer-checked
+// handlers ahead of the application, so no browser, API-token, or attestation
+// middleware applies to them. Every other path, including the rest of
+// /.well-known/, reaches the application unchanged.
+func routes(callback, revocations, app http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case legacyValidationPath, validationPath:
+			callback.ServeHTTP(w, r)
+		case revocationPath:
+			revocations.ServeHTTP(w, r)
+		default:
+			app.ServeHTTP(w, r)
+		}
+	})
 }
 
 // newHTTPServer admits a 64 KiB request head, enough for a relayed

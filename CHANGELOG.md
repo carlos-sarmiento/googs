@@ -4,7 +4,10 @@ Native Googs releases appear first; retained upstream history follows.
 
 ## Unreleased
 
-No unreleased changes.
+- Serve the Nebartva grant validation callback at
+  `/.well-known/nebartva/validate` alongside `/mcp/grants/validate`, and accept
+  bearer-authenticated grant revocation pushes at
+  `/.well-known/nebartva/revocations`.
 
 ## [2026.11.05.5] — 2026-11-05
 
