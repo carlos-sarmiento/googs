@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Section } from "@astryxdesign/core/Section";
 import { HStack, VStack } from "@astryxdesign/core/Layout";
 import { Heading, Text } from "@astryxdesign/core/Text";
@@ -13,12 +13,14 @@ import {
   TableHeader,
   TableHeaderCell,
   TableRow,
+  type ScrollWrapperRenderProps,
 } from "@astryxdesign/core/Table";
 import {
   PowerSearch,
   type PowerSearchFilter,
 } from "@astryxdesign/core/PowerSearch";
 import { Icon } from "@astryxdesign/core/Icon";
+import { ScrollableArea } from "@astryxdesign/core/ScrollableArea";
 import { useMediaQuery } from "@astryxdesign/core/hooks";
 import { Layers, Search, ShieldCheck } from "lucide-react";
 import { change, type Action, type Token } from "./api";
@@ -255,6 +257,7 @@ export function TokenEditor({
           </VStack>
         ) : (
           <Table
+            scrollWrapper={PermissionTableViewport}
             className="permissions-table"
             aria-label="Tool and account permissions"
             verticalAlign="top"
@@ -386,4 +389,30 @@ function description(a: Action) {
   if (a.description.startsWith("Native gmail."))
     return `${actionLabel(a)} in this mailbox. ${a.effect === "read" ? "Does not change messages or settings." : a.effect === "send" ? "Can send email to other people." : a.effect === "destructive" ? "Can permanently remove data." : "Can change mailbox data or settings."}`;
   return a.description;
+}
+
+// Both axes share one viewport, so column headers and pinned action names stay
+// aligned while the permission matrix scrolls. Keep this component stable across
+// edits to preserve scroll position and keyboard focus.
+function PermissionTableViewport({
+  children,
+  htmlProps,
+  xstyle,
+  beforeTable,
+  afterTable,
+}: Partial<ScrollWrapperRenderProps> & { children: ReactNode }) {
+  return (
+    <ScrollableArea
+      {...htmlProps}
+      role="group"
+      axis="both"
+      label="Tool and account permissions"
+      className="permission-viewport"
+      xstyle={xstyle}
+    >
+      {beforeTable}
+      {children}
+      {afterTable}
+    </ScrollableArea>
+  );
 }

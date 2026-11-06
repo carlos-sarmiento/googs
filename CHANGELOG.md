@@ -6,6 +6,12 @@ Native Googs releases appear first; retained upstream history follows.
 
 No unreleased changes.
 
+## [2026.11.05.4] — 2026-11-05
+
+- Keep permission-table headers visible while scrolling through actions, with
+  aligned account columns and a pinned action-name column on small screens.
+- Support keyboard scrolling in the permission matrix.
+
 ## [2026.11.05.3] — 2026-11-05
 
 - Replace the token-permissions modal with a full-page table grouped by Google

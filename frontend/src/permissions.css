@@ -25,3 +25,26 @@
   z-index: 1;
   background: var(--color-background-surface);
 }
+
+.permission-viewport {
+  max-block-size: 70dvh;
+}
+
+.permissions-table thead th {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+  background: var(--color-background-surface);
+  box-shadow: inset 0 -1px 0 var(--color-border);
+}
+
+.permissions-table thead th:first-child {
+  inset-inline-start: 0;
+  z-index: 3;
+}
+
+/* Keep fixed table columns sized against the viewport, rather than the
+   intrinsic width of long descriptions in ScrollableArea's content box. */
+.permission-viewport > div {
+  inline-size: 100%;
+}
