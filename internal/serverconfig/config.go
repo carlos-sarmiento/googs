@@ -20,11 +20,11 @@ import (
 )
 
 type Config struct {
-	Browser   browserauth.Config `yaml:"browser"`
-	Listen    string             `yaml:"listen"`
-	PublicURL string             `yaml:"public_url"`
-	Profile   string             `yaml:"profile"`
-	Nebartva  struct {
+	Browser      browserauth.Config `yaml:"browser"`
+	Listen       string             `yaml:"listen"`
+	PublicOrigin string             `yaml:"public_origin"`
+	Profile      string             `yaml:"profile"`
+	Nebartva     struct {
 		ServiceID       string `yaml:"service_id"`
 		AuthorityURL    string `yaml:"authority_url"`
 		ServiceToken    string `yaml:"service_token"`
@@ -145,9 +145,9 @@ func (c Config) Validate() error {
 			return err
 		}
 	}
-	u, e := url.Parse(c.PublicURL)
+	u, e := url.Parse(c.PublicOrigin)
 	if e != nil || u.Scheme != "https" || u.Host == "" || u.User != nil || u.RawQuery != "" || u.Fragment != "" || (u.Path != "" && u.Path != "/") {
-		return errors.New("public_url must be an HTTPS origin")
+		return errors.New("public_origin must be an HTTPS origin")
 	}
 	if c.Listen == "" || c.Profile == "" || len(c.Accounts) == 0 || c.Nebartva.AuthorityURL == "" || c.Nebartva.ServiceToken == "" || len(c.Nebartva.ValidationToken) < 32 {
 		return errors.New("listener, profile, accounts, and Nebartva credentials are required")

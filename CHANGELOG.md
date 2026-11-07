@@ -4,6 +4,9 @@ Native Googs releases appear first; retained upstream history follows.
 
 ## Unreleased
 
+- Rename the server configuration key `public_url` to `public_origin`, the
+  shared name for a service's own public origin. The old key is rejected as
+  unknown, so deploy this release with the renamed configuration.
 - Serve an OpenAPI 3.1 document for every HTTP route at
   `/.well-known/openapi.json`, without authentication.
 - Serve the Nebartva grant validation callback at

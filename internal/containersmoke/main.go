@@ -82,7 +82,7 @@ func run() error {
 	go authority.Serve(listener)
 	defer authority.Close()
 	configuration := fmt.Sprintf(`listen: :8080
-public_url: https://synthetic.invalid
+public_origin: https://synthetic.invalid
 profile: smoke
 nebartva:
   authority_url: http://%s

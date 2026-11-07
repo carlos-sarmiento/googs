@@ -7,7 +7,7 @@ import (
 	"testing"
 )
 
-const validConfig = `public_url: https://googs.example
+const validConfig = `public_origin: https://googs.example
 profile: home
 nebartva:
   authority_url: https://nebartva.example

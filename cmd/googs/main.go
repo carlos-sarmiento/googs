@@ -102,7 +102,7 @@ func serveConfig(cfg serverconfig.Config) error {
 	if e != nil {
 		return e
 	}
-	files, e := transfers.OpenForShared(filepath.Join(cfg.State.Directory, "transfers"), cfg.PublicURL, cfg.TransferLimits())
+	files, e := transfers.OpenForShared(filepath.Join(cfg.State.Directory, "transfers"), cfg.PublicOrigin, cfg.TransferLimits())
 	if e != nil {
 		return e
 	}
@@ -127,7 +127,7 @@ func serveConfig(cfg serverconfig.Config) error {
 		return e
 	}
 	defer tokens.Close()
-	browser, e := browserauth.New(cfg.Browser, cfg.PublicURL)
+	browser, e := browserauth.New(cfg.Browser, cfg.PublicOrigin)
 	if e != nil {
 		return e
 	}

@@ -1,6 +1,6 @@
 # Illustrative placeholders only; keep real credentials outside the repository.
 listen: :8080
-public_url: https://googs.example.invalid
+public_origin: https://googs.example.invalid
 profile: personal
 nebartva:
   # Native service audience; MCP assignments use googs and googsread.
