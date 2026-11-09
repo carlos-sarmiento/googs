@@ -4,6 +4,12 @@ Native Googs releases appear first; retained upstream history follows.
 
 ## Unreleased
 
+- Write server configuration durations as unit strings (one integer and one
+  unit: `ms`, `s`, `m`, `h` or `d`), in keys without a unit suffix:
+  `nebartva.timeout` (default `5s`), `operations.timeout` (`5m`),
+  `transfers.ttl`, `transfers.timeout` and `ledger.retention` (`7d`). Bare
+  numbers, fractions and compound values such as `1h30m` are rejected, and the
+  old `*_seconds` keys are rejected as unknown.
 - Rename the server configuration key `public_url` to `public_origin`, the
   shared name for a service's own public origin. The old key is rejected as
   unknown, so deploy this release with the renamed configuration.

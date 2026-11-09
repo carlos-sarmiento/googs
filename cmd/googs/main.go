@@ -98,7 +98,7 @@ func serveConfig(cfg serverconfig.Config) error {
 	if e != nil {
 		return e
 	}
-	authority, e := nebartva.New(cfg.Nebartva.AuthorityURL, cfg.Nebartva.ServiceToken, time.Duration(cfg.Nebartva.TimeoutSeconds)*time.Second)
+	authority, e := nebartva.New(cfg.Nebartva.AuthorityURL, cfg.Nebartva.ServiceToken, cfg.Nebartva.Timeout.D())
 	if e != nil {
 		return e
 	}
@@ -107,7 +107,7 @@ func serveConfig(cfg serverconfig.Config) error {
 		return e
 	}
 	defer files.Close()
-	mutations, e := ledger.Open(filepath.Join(cfg.State.Directory, "mutations.db"), time.Duration(cfg.Ledger.RetentionSeconds)*time.Second, cfg.Ledger.MaxEntries)
+	mutations, e := ledger.Open(filepath.Join(cfg.State.Directory, "mutations.db"), cfg.Ledger.Retention.D(), cfg.Ledger.MaxEntries)
 	if e != nil {
 		return e
 	}
@@ -131,7 +131,7 @@ func serveConfig(cfg serverconfig.Config) error {
 	if e != nil {
 		return e
 	}
-	app := &mcpserver.Server{Tokens: tokens, Browser: browser, UI: http.FileServer(http.Dir(cfg.Browser.Directory)), Registry: reg, Accounts: manager.Accounts(), Authority: authority, Profile: cfg.Profile, Transfers: files, Ledger: mutations, MaxRequest: cfg.MCP.MaxRequestBytes, MaxResult: cfg.MCP.MaxInlineResultBytes, Timeout: time.Duration(cfg.Operations.TimeoutSeconds) * time.Second, TransferTimeout: time.Duration(cfg.Transfers.TimeoutSeconds) * time.Second, Concurrency: cfg.Operations.MaxConcurrency, PerAccount: cfg.Operations.MaxPerAccount}
+	app := &mcpserver.Server{Tokens: tokens, Browser: browser, UI: http.FileServer(http.Dir(cfg.Browser.Directory)), Registry: reg, Accounts: manager.Accounts(), Authority: authority, Profile: cfg.Profile, Transfers: files, Ledger: mutations, MaxRequest: cfg.MCP.MaxRequestBytes, MaxResult: cfg.MCP.MaxInlineResultBytes, Timeout: cfg.Operations.Timeout.D(), TransferTimeout: cfg.Transfers.Timeout.D(), Concurrency: cfg.Operations.MaxConcurrency, PerAccount: cfg.Operations.MaxPerAccount}
 	if e = app.Init(); e != nil {
 		return e
 	}

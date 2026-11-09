@@ -5,6 +5,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 )
 
 const validConfig = `public_origin: https://googs.example
@@ -85,5 +86,83 @@ func TestServiceAudienceConfiguration(t *testing.T) {
 				t.Fatalf("audience=%q want %q", c.Nebartva.ServiceID, tc.want)
 			}
 		})
+	}
+}
+
+func TestParseDuration(t *testing.T) {
+	for value, want := range map[string]time.Duration{
+		"0s": 0, "0ms": 0, "500ms": 500 * time.Millisecond, "30s": 30 * time.Second,
+		"5m": 5 * time.Minute, "48h": 48 * time.Hour, "14d": 14 * 24 * time.Hour,
+	} {
+		got, err := ParseDuration(value)
+		if err != nil || got != want {
+			t.Fatalf("ParseDuration(%q) = %v, %v; want %v", value, got, err, want)
+		}
+	}
+	for _, value := range []string{"", "5", "05s", "1.5s", "1h30m", "5S", "5 s", " 5s", "5s ", "5s\n", "-5s", "+5s", "5w", "5sec", "ms", "1e3ms", "٥s", "1d1h", "99999999999999999999d", "106752d"} {
+		if _, err := ParseDuration(value); err == nil {
+			t.Fatalf("ParseDuration(%q) accepted", value)
+		}
+	}
+}
+
+func TestDurationKeys(t *testing.T) {
+	load := func(extra string) (Config, error) {
+		path := filepath.Join(t.TempDir(), "config.yaml")
+		if err := os.WriteFile(path, []byte(validConfig+extra), 0600); err != nil {
+			t.Fatal(err)
+		}
+		return Load(path)
+	}
+	c, err := load("")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if c.Nebartva.Timeout.D() != 5*time.Second || c.Operations.Timeout.D() != 5*time.Minute || c.Ledger.Retention.D() != 7*24*time.Hour || c.TransferLimits().TTL <= 0 || c.TransferLimits().Timeout <= 0 {
+		t.Fatalf("unexpected defaults: %+v", c)
+	}
+	c, err = load("operations:\n  timeout: 10m\ntransfers:\n  ttl: 2h\n  timeout: 20m\nledger:\n  retention: 30d\n")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if c.Operations.Timeout.D() != 10*time.Minute || c.TransferLimits().TTL != 2*time.Hour || c.TransferLimits().Timeout != 20*time.Minute || c.Ledger.Retention.D() != 30*24*time.Hour {
+		t.Fatalf("durations not parsed: %+v", c)
+	}
+	nested := strings.Replace(validConfig, "  validation_token:", "  timeout: 10s\n  validation_token:", 1)
+	path := filepath.Join(t.TempDir(), "config.yaml")
+	if err := os.WriteFile(path, []byte(nested), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if c, err = Load(path); err != nil || c.Nebartva.Timeout.D() != 10*time.Second {
+		t.Fatalf("nebartva.timeout: %v %v", c.Nebartva.Timeout.D(), err)
+	}
+	for _, extra := range []string{
+		"operations:\n  timeout: 300\n",
+		"operations:\n  timeout: \"300\"\n",
+		"operations:\n  timeout: 4m30s\n",
+		"operations:\n  timeout: 31m\n",
+		"operations:\n  timeout_seconds: 300\n",
+		"transfers:\n  ttl_seconds: 3600\n",
+		"transfers:\n  timeout_seconds: 1800\n",
+		"transfers:\n  ttl: 4m\n",
+		"ledger:\n  retention_seconds: 604800\n",
+		"ledger:\n  retention: 6d\n",
+		"ledger:\n  retention: [7d]\n",
+	} {
+		if _, err := load(extra); err == nil {
+			t.Fatalf("accepted %q", extra)
+		}
+	}
+	for _, timeout := range []string{"0s", "31s", "5", "timeout_seconds"} {
+		data := strings.Replace(validConfig, "  validation_token:", "  timeout: "+timeout+"\n  validation_token:", 1)
+		if timeout == "timeout_seconds" {
+			data = strings.Replace(validConfig, "  validation_token:", "  timeout_seconds: 5\n  validation_token:", 1)
+		}
+		if err := os.WriteFile(path, []byte(data), 0600); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := Load(path); err == nil {
+			t.Fatalf("accepted nebartva timeout %q", timeout)
+		}
 	}
 }

@@ -25,11 +25,11 @@ type Config struct {
 	PublicOrigin string             `yaml:"public_origin"`
 	Profile      string             `yaml:"profile"`
 	Nebartva     struct {
-		ServiceID       string `yaml:"service_id"`
-		AuthorityURL    string `yaml:"authority_url"`
-		ServiceToken    string `yaml:"service_token"`
-		ValidationToken string `yaml:"validation_token"`
-		TimeoutSeconds  int    `yaml:"timeout_seconds"`
+		ServiceID       string   `yaml:"service_id"`
+		AuthorityURL    string   `yaml:"authority_url"`
+		ServiceToken    string   `yaml:"service_token"`
+		ValidationToken string   `yaml:"validation_token"`
+		Timeout         Duration `yaml:"timeout"`
 	} `yaml:"nebartva"`
 	Accounts    map[string]core.Account `yaml:"accounts"`
 	Credentials struct {
@@ -45,23 +45,23 @@ type Config struct {
 		MaxInlineResultBytes int64 `yaml:"max_inline_result_bytes"`
 	} `yaml:"mcp"`
 	Operations struct {
-		TimeoutSeconds int `yaml:"timeout_seconds"`
-		MaxConcurrency int `yaml:"max_concurrency"`
-		MaxPerAccount  int `yaml:"max_per_account"`
+		Timeout        Duration `yaml:"timeout"`
+		MaxConcurrency int      `yaml:"max_concurrency"`
+		MaxPerAccount  int      `yaml:"max_per_account"`
 	} `yaml:"operations"`
 	Transfers struct {
-		MaxFileBytes      int64 `yaml:"max_file_bytes"`
-		MaxTotalBytes     int64 `yaml:"max_total_bytes"`
-		MaxOwnerBytes     int64 `yaml:"max_owner_bytes"`
-		MaxActive         int   `yaml:"max_active"`
-		MaxActivePerOwner int   `yaml:"max_active_per_owner"`
-		MaxConcurrency    int   `yaml:"max_concurrency"`
-		TTLSeconds        int   `yaml:"ttl_seconds"`
-		TimeoutSeconds    int   `yaml:"timeout_seconds"`
+		MaxFileBytes      int64    `yaml:"max_file_bytes"`
+		MaxTotalBytes     int64    `yaml:"max_total_bytes"`
+		MaxOwnerBytes     int64    `yaml:"max_owner_bytes"`
+		MaxActive         int      `yaml:"max_active"`
+		MaxActivePerOwner int      `yaml:"max_active_per_owner"`
+		MaxConcurrency    int      `yaml:"max_concurrency"`
+		TTL               Duration `yaml:"ttl"`
+		Timeout           Duration `yaml:"timeout"`
 	} `yaml:"transfers"`
 	Ledger struct {
-		RetentionSeconds int `yaml:"retention_seconds"`
-		MaxEntries       int `yaml:"max_entries"`
+		Retention  Duration `yaml:"retention"`
+		MaxEntries int      `yaml:"max_entries"`
 	} `yaml:"ledger"`
 	ProviderKeys  map[string]string               `yaml:"provider_keys"`
 	GmailTracking map[string]gmail.TrackingConfig `yaml:"gmail_tracking"`
@@ -75,10 +75,10 @@ func Defaults() Config {
 	c.State.Directory = "/var/lib/googs"
 	c.Credentials.Backend = "file"
 	c.Nebartva.ServiceID = "googs"
-	c.Nebartva.TimeoutSeconds = 5
+	c.Nebartva.Timeout = Duration(5 * time.Second)
 	c.MCP.MaxRequestBytes = 16 << 20
 	c.MCP.MaxInlineResultBytes = 1 << 20
-	c.Operations.TimeoutSeconds = 300
+	c.Operations.Timeout = Duration(5 * time.Minute)
 	c.Operations.MaxConcurrency = 8
 	c.Operations.MaxPerAccount = 4
 	l := transfers.DefaultLimits()
@@ -88,9 +88,9 @@ func Defaults() Config {
 	c.Transfers.MaxActive = l.MaxActive
 	c.Transfers.MaxActivePerOwner = l.MaxOwnerActive
 	c.Transfers.MaxConcurrency = l.Concurrency
-	c.Transfers.TTLSeconds = int(l.TTL.Seconds())
-	c.Transfers.TimeoutSeconds = int(l.Timeout.Seconds())
-	c.Ledger.RetentionSeconds = 604800
+	c.Transfers.TTL = Duration(l.TTL)
+	c.Transfers.Timeout = Duration(l.Timeout)
+	c.Ledger.Retention = Duration(7 * 24 * time.Hour)
 	c.Ledger.MaxEntries = 100000
 	return c
 }
@@ -155,7 +155,7 @@ func (c Config) Validate() error {
 	if !filepath.IsAbs(c.Credentials.Directory) || !filepath.IsAbs(c.State.Directory) || (c.Credentials.Backend != "file" && c.Credentials.Backend != "keychain") || c.Credentials.Backend == "file" && c.Credentials.KeyringPassword == "" {
 		return errors.New("absolute credential/state directories and keyring configuration required")
 	}
-	if c.Nebartva.TimeoutSeconds < 1 || c.Nebartva.TimeoutSeconds > 30 || c.Operations.TimeoutSeconds < 1 || c.Operations.TimeoutSeconds > 1800 || c.Operations.MaxConcurrency < 1 || c.Operations.MaxConcurrency > 64 || c.Operations.MaxPerAccount < 1 || c.Operations.MaxPerAccount > 16 || c.Operations.MaxPerAccount > c.Operations.MaxConcurrency {
+	if c.Nebartva.Timeout.D() <= 0 || c.Nebartva.Timeout.D() > 30*time.Second || c.Operations.Timeout.D() < time.Second || c.Operations.Timeout.D() > 30*time.Minute || c.Operations.MaxConcurrency < 1 || c.Operations.MaxConcurrency > 64 || c.Operations.MaxPerAccount < 1 || c.Operations.MaxPerAccount > 16 || c.Operations.MaxPerAccount > c.Operations.MaxConcurrency {
 		return errors.New("invalid request limits")
 	}
 	if c.MCP.MaxRequestBytes < 1 || c.MCP.MaxRequestBytes > 16<<20 || c.MCP.MaxInlineResultBytes < 1024 || c.MCP.MaxInlineResultBytes > 16<<20 {
@@ -165,11 +165,11 @@ func (c Config) Validate() error {
 	if t.MaxFile < 1 || t.MaxFile > 64<<30 || t.MaxTotal < t.MaxFile || t.MaxOwner < t.MaxFile || t.MaxOwner > t.MaxTotal || t.MaxActive < 1 || t.MaxActive > 1024 || t.MaxOwnerActive < 1 || t.MaxOwnerActive > t.MaxActive || t.Concurrency < 1 || t.Concurrency > 8 || t.TTL < 5*time.Minute || t.TTL > 24*time.Hour || t.Timeout < time.Minute || t.Timeout > time.Hour {
 		return errors.New("invalid transfer limits")
 	}
-	if c.Ledger.RetentionSeconds < 604800 || c.Ledger.MaxEntries < 1 {
+	if c.Ledger.Retention.D() < 7*24*time.Hour || c.Ledger.MaxEntries < 1 {
 		return errors.New("invalid mutation ledger limits")
 	}
 	return nil
 }
 func (c Config) TransferLimits() transfers.Limits {
-	return transfers.Limits{MaxFile: c.Transfers.MaxFileBytes, MaxTotal: c.Transfers.MaxTotalBytes, MaxOwner: c.Transfers.MaxOwnerBytes, MaxActive: c.Transfers.MaxActive, MaxOwnerActive: c.Transfers.MaxActivePerOwner, Concurrency: c.Transfers.MaxConcurrency, TTL: time.Duration(c.Transfers.TTLSeconds) * time.Second, Timeout: time.Duration(c.Transfers.TimeoutSeconds) * time.Second}
+	return transfers.Limits{MaxFile: c.Transfers.MaxFileBytes, MaxTotal: c.Transfers.MaxTotalBytes, MaxOwner: c.Transfers.MaxOwnerBytes, MaxActive: c.Transfers.MaxActive, MaxOwnerActive: c.Transfers.MaxActivePerOwner, Concurrency: c.Transfers.MaxConcurrency, TTL: c.Transfers.TTL.D(), Timeout: c.Transfers.Timeout.D()}
 }
