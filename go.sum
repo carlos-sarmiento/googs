@@ -21,8 +21,8 @@ github.com/carlos-sarmiento/nebartva v0.0.0-20261105071148-3dc9ffbfbe0b h1:afAo3
 github.com/carlos-sarmiento/nebartva v0.0.0-20261105071148-3dc9ffbfbe0b/go.mod h1:Wd41kkavJu1m9w/welJpigCv6ri05F/HpNo+C0ISIxY=
 github.com/carlos-sarmiento/nebartva v0.0.0-20261110002412-7758860ef574 h1:ZZIlA2bnEhZb7ksJjr4key/xn6LMXP1ohMYpfZVpPdQ=
 github.com/carlos-sarmiento/nebartva v0.0.0-20261110002412-7758860ef574/go.mod h1:Wd41kkavJu1m9w/welJpigCv6ri05F/HpNo+C0ISIxY=
-github.com/carlos-sarmiento/nebartva/go/nebartvaresource v0.2.0 h1:lNRUmxYQ+RHl23ro9f3PljLI4LvyUqlazZT/vqmzxYw=
-github.com/carlos-sarmiento/nebartva/go/nebartvaresource v0.2.0/go.mod h1:wtPsrNiM6aGgOG2/E8SaghIFvG9Xu6JeKxQDUCmFxKM=
+github.com/carlos-sarmiento/nebartva/go/nebartvaresource v1.1.0 h1:qNr/MInGlTcNbclkycEDkkfTOTl0oSXCdM+gerwOSho=
+github.com/carlos-sarmiento/nebartva/go/nebartvaresource v1.1.0/go.mod h1:x9JFXu+LgELPqYRk4aT41r8Z6T8RzYEYsUEZxhJVfcE=
 github.com/99designs/go-keychain v0.0.0-20191008050251-8e49817e8af4 h1:/vQbFIOMbk2FiG/kXiLl8BRyzTWDw7gX/Hz7Dd5eDMs=
 github.com/99designs/go-keychain v0.0.0-20191008050251-8e49817e8af4/go.mod h1:hN7oaIRCjzsZ2dE+yG5k+rsdt3qcwykqK6HVGcKwsw4=
 github.com/99designs/keyring v1.2.2 h1:pZd3neh/EmUzWONb35LxQfvuY7kiSXAq3HQd97+XBn0=

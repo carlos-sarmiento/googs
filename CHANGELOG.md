@@ -4,6 +4,10 @@ Native Googs releases appear first; retained upstream history follows.
 
 ## Unreleased
 
+- Move to the Nebartva resource package 1.1.0. A comma-joined
+  `Nebartva-Request` attestation is now refused as invalid headers, a
+  Nebartva denial reason that is not a short lowercase code is no longer
+  echoed, and the CI module proxy pins the 1.1.0 tag commit.
 - Update the Nebartva file-transfer module to 7758860: shared HTTP transfers
   are bound to the reservation's digest (or the buffered chunk), never to a
   digest claimed inside the attestation.
