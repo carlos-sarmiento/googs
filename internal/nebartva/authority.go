@@ -1,29 +1,41 @@
-// Package nebartva implements the native, fail-closed resource boundary.
+// Package nebartva is Googs's fail-closed resource boundary on top of the
+// shared resource package (github.com/carlos-sarmiento/nebartva/go/nebartvaresource).
+// It keeps only Googs's own policy: account-bound product capabilities, the
+// binding of buffered bodies, spooled uploads and file-transfer operations
+// (each authorized with a SHA-256 Googs computed from the bytes it received,
+// never one read from the attestation), the 32 KiB attestation cap, and the
+// grant validation policy.
 package nebartva
 
 import (
-	"bytes"
 	"context"
 	"crypto/sha256"
 	"encoding/base64"
-	"encoding/json"
-	"io"
 	"net/http"
-	"net/url"
-	"regexp"
+	"net/textproto"
 	"strings"
 	"time"
 
+	"github.com/carlos-sarmiento/nebartva/go/nebartvaresource"
+
 	"github.com/carlos-sarmiento/googs/internal/core"
-	"github.com/carlos-sarmiento/googs/internal/strictjson"
 )
 
-const AuthenticateVersion = "nebartva.request-authentication.v1"
-const AuthorizeVersion = "nebartva.request-authorization.v1"
+// Wire versions of the authority answers, for synthetic authorities in tests
+// and the container smoke test.
+const (
+	AuthenticateVersion = "nebartva.request-authentication.v1"
+	AuthorizeVersion    = "nebartva.request-authorization.v1"
+)
 
-var agentID = regexp.MustCompile(`^(?:[a-z0-9][a-z0-9_-]{0,63}|[a-z0-9][a-z0-9_-]{0,62}\.[a-z0-9-]{1,64})$`)
-var runtimeID = regexp.MustCompile(`^[a-z0-9][a-z0-9_-]{0,63}$`)
+// MaxAttestationBytes caps the Nebartva-Request header Googs accepts. The HTTP
+// server admits a 64 KiB request head, enough for a relayed attestation of
+// this size alongside ordinary headers.
+const MaxAttestationBytes = 32 << 10
 
+// Observed is the request binding the authority compares with the signed
+// request: the method, raw request target, selected headers, and the
+// unpadded base64url SHA-256 of the body bytes Googs received.
 type Observed struct {
 	Method         string            `json:"method"`
 	PathQuery      string            `json:"path_query"`
@@ -31,37 +43,41 @@ type Observed struct {
 	BodySHA256     string            `json:"body_sha256"`
 	IdempotencyKey string            `json:"idempotency_key,omitempty"`
 }
+
+// Capability is an account-bound product capability. The authority is always
+// asked by session; agent grants also cover a session ask.
 type Capability struct {
-	Type               string            `json:"type"`
-	Payload            map[string]string `json:"payload"`
-	Scope              string            `json:"scope"`
-	AllowAgentFallback bool              `json:"allow_agent_fallback"`
+	Type    string            `json:"type"`
+	Payload map[string]string `json:"payload"`
 }
 
 func ProductCapability(profile string, account core.Account, product, effect string) Capability {
-	return Capability{Type: "googs." + product + "." + effect, Payload: map[string]string{"resource": "googs", "profile": profile, "account_id": "google:" + account.Subject}, Scope: "session", AllowAgentFallback: true}
+	return Capability{Type: "googs." + product + "." + effect, Payload: map[string]string{"resource": "googs", "profile": profile, "account_id": "google:" + account.Subject}}
 }
 
 type Decision struct {
 	Principal core.Principal
+	// ExpiresAt is the grant's or identity's expiry; zero for a standing grant.
 	ExpiresAt time.Time
 }
+
+// Authority verifies one observed request: with a capability it authorizes,
+// without one it authenticates the caller (discovery, listings, and lookups
+// that must not reveal whether a transfer exists).
 type Authority interface {
 	Check(context.Context, *http.Request, Observed, *Capability) (Decision, error)
 }
+
+// Client is the Authority backed by the shared resource package.
 type Client struct {
-	URL, Token string
-	HTTP       *http.Client
-	Now        func() time.Time
+	resource *nebartvaresource.Authorizer
 }
 
-func New(authorityURL, token string, timeout time.Duration) (*Client, error) {
-	u, e := url.Parse(authorityURL)
-	if e != nil || u.Host == "" || u.User != nil || u.RawQuery != "" || u.Fragment != "" || (u.Scheme != "https" && !(u.Scheme == "http" && (u.Hostname() == "127.0.0.1" || u.Hostname() == "localhost" || u.Hostname() == "::1"))) || token == "" || timeout <= 0 {
-		return nil, core.E("invalid_argument", 400, "invalid authority configuration")
-	}
-	return &Client{URL: strings.TrimRight(authorityURL, "/"), Token: token, HTTP: &http.Client{Timeout: timeout, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}, Now: time.Now}, nil
+// New builds the authority client for a loaded nebartva block.
+func New(config *nebartvaresource.Config, options ...nebartvaresource.AuthorizerOption) *Client {
+	return &Client{resource: nebartvaresource.NewAuthorizer(config, options...)}
 }
+
 func unique(h http.Header, name string) (string, error) {
 	v := h.Values(name)
 	if len(v) == 0 {
@@ -72,6 +88,9 @@ func unique(h http.Header, name string) (string, error) {
 	}
 	return v[0], nil
 }
+
+// Observe builds the binding of r for a body whose SHA-256 Googs computed
+// from the bytes it received (a buffered body or a fully spooled upload).
 func Observe(r *http.Request, digest [32]byte) (Observed, error) {
 	if !strings.HasPrefix(r.RequestURI, "/") || strings.HasPrefix(r.RequestURI, "//") {
 		return Observed{}, core.E("invalid_argument", 400, "invalid request target")
@@ -88,116 +107,77 @@ func Observe(r *http.Request, digest [32]byte) (Observed, error) {
 	}
 	return Observed{Method: r.Method, PathQuery: r.RequestURI, Headers: h, BodySHA256: base64.RawURLEncoding.EncodeToString(digest[:]), IdempotencyKey: h["idempotency-key"]}, nil
 }
+
 func ObserveBytes(r *http.Request, body []byte) (Observed, error) {
 	return Observe(r, sha256.Sum256(body))
 }
+
+// Check verifies observed with a fresh online decision. The attestation is
+// r's Nebartva-Request header, passed through unchanged; the identity comes
+// only from the principal the authority verified.
 func (c *Client) Check(ctx context.Context, r *http.Request, observed Observed, capability *Capability) (Decision, error) {
-	token, e := unique(r.Header, "Nebartva-Request")
-	if e != nil {
-		return Decision{}, e
+	attestations := r.Header.Values(nebartvaresource.AttestationHeader)
+	if len(attestations) == 1 && len(attestations[0]) > MaxAttestationBytes {
+		return Decision{}, core.E("unauthenticated", 401, "Nebartva request attestation exceeds 32 KiB")
 	}
-	if token == "" || len(token) > 32768 {
-		return Decision{}, core.E("unauthenticated", 401, "Nebartva request attestation required")
+	if observed.BodySHA256 == "" {
+		return Decision{}, core.E("invalid_argument", 400, "request body digest required")
 	}
-	version, path := AuthenticateVersion, "/v1/request-authenticate"
-	payload := map[string]any{"version": version, "request_attestation": token, "observed_request": observed, "include_principal": true}
-	if capability != nil {
-		version, path = AuthorizeVersion, "/v1/request-authorize"
-		payload["version"] = version
-		payload["capability"] = capability
-		op := map[string]string{}
-		if observed.IdempotencyKey != "" {
-			op["operation_id"] = observed.IdempotencyKey
-		}
-		payload["operation"] = op
+	header := http.Header{}
+	for _, value := range attestations {
+		header.Add(nebartvaresource.AttestationHeader, value)
 	}
-	data, e := json.Marshal(payload)
-	if e != nil {
-		return Decision{}, unavailable()
+	for name, value := range observed.Headers {
+		header.Set(textproto.CanonicalMIMEHeaderKey(name), value)
 	}
-	req, e := http.NewRequestWithContext(ctx, http.MethodPost, c.URL+path, bytes.NewReader(data))
-	if e != nil {
-		return Decision{}, unavailable()
+	if observed.IdempotencyKey != "" && header.Get("Idempotency-Key") == "" {
+		header.Set("Idempotency-Key", observed.IdempotencyKey)
 	}
-	req.Header.Set("Authorization", "Bearer "+c.Token)
-	req.Header.Set("Content-Type", "application/json")
-	resp, e := c.HTTP.Do(req)
-	if e != nil {
-		return Decision{}, unavailable()
-	}
-	defer resp.Body.Close()
-	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-		return Decision{}, unavailable()
-	}
-	data, e = io.ReadAll(io.LimitReader(resp.Body, 65537))
-	if e != nil || len(data) > 65536 {
-		return Decision{}, unavailable()
-	}
-	// The authority owns optional decision fields. Parse their types explicitly,
-	// while rejecting duplicate keys throughout the document.
-	var raw map[string]json.RawMessage
-	if strictjson.Decode(data, &raw) != nil {
-		return Decision{}, unavailable()
-	}
-	var v string
-	var retry, allow *bool
-	if json.Unmarshal(raw["version"], &v) != nil || v != version || json.Unmarshal(raw["retry"], &retry) != nil || retry == nil || *retry {
-		return Decision{}, unavailable()
-	}
-	field := "authenticated"
-	if capability != nil {
-		field = "allowed"
-	}
-	if json.Unmarshal(raw[field], &allow) != nil || allow == nil {
-		return Decision{}, unavailable()
-	}
-	if !*allow {
-		status, code := 401, "unauthenticated"
-		if capability != nil {
-			status, code = 403, "permission_denied"
-		}
-		return Decision{}, core.E(code, status, "Nebartva denied this request")
-	}
-	var reason string
-	if value, ok := raw["reason"]; ok && string(value) != "null" {
-		if json.Unmarshal(value, &reason) != nil || reason != "" {
-			return Decision{}, unavailable()
-		}
-	}
-	expiry, ok := raw["expires_at"]
-	if !ok {
-		return Decision{}, unavailable()
-	}
-	var expires time.Time
-	if string(expiry) != "null" {
-		var seconds int64
-		if json.Unmarshal(expiry, &seconds) != nil {
-			return Decision{}, unavailable()
-		}
-		expires = time.Unix(seconds, 0)
-		if !expires.After(c.Now()) {
-			return Decision{}, unavailable()
-		}
-	} else if capability == nil {
-		return Decision{}, unavailable()
-	}
-	var p core.Principal
-	if strictjson.Decode(raw["principal"], &p) != nil || p.ServiceID != "" || p.ServiceName != "" || !agentID.MatchString(p.AgentID) || !runtimeID.MatchString(p.RuntimeID) || p.SessionFingerprint == "" || len(p.SessionFingerprint) > 128 {
-		return Decision{}, unavailable()
-	}
+	facts := nebartvaresource.RequestFacts{Method: observed.Method, Target: observed.PathQuery, Path: r.URL.Path, Header: header, BodySHA256: observed.BodySHA256}
 	if capability == nil {
-		var agent string
-		if json.Unmarshal(raw["agent_id"], &agent) != nil || agent != p.AgentID {
-			return Decision{}, unavailable()
+		authentication, err := c.resource.Authenticate(ctx, facts)
+		if err != nil {
+			return Decision{}, publicError(err)
 		}
-	} else {
-		var grant string
-		if json.Unmarshal(raw["grant_id"], &grant) != nil || grant == "" {
-			return Decision{}, unavailable()
-		}
+		return Decision{Principal: principal(authentication.Principal), ExpiresAt: authentication.ExpiresAt}, nil
 	}
-	return Decision{Principal: p, ExpiresAt: expires}, nil
+	authorization, err := c.resource.Authorize(ctx, facts, nebartvaresource.WithCapability(nebartvaresource.Capability{Type: capability.Type, Payload: capability.Payload}))
+	if err != nil {
+		return Decision{}, publicError(err)
+	}
+	decision := Decision{Principal: principal(authorization.Principal)}
+	if authorization.ExpiresAt != nil {
+		decision.ExpiresAt = *authorization.ExpiresAt
+	}
+	return decision, nil
 }
-func unavailable() *core.Error {
+
+func principal(p nebartvaresource.Principal) core.Principal {
+	return core.Principal{AgentID: p.AgentID, RuntimeID: p.RuntimeID, SessionFingerprint: p.SessionFingerprint, RelayID: p.RelayID}
+}
+
+// publicError maps a package failure to Googs's error vocabulary. Messages
+// never include attestations, tokens, or authority answers.
+func publicError(err error) *core.Error {
+	resourceErr, ok := nebartvaresource.AsError(err)
+	if !ok {
+		return core.E("internal", 500, "Nebartva request could not be checked")
+	}
+	switch resourceErr.Category {
+	case nebartvaresource.CategoryAttestationRequired:
+		return core.E("unauthenticated", 401, "Nebartva request attestation required")
+	case nebartvaresource.CategoryHeadersInvalid:
+		return core.E("unauthenticated", 401, "invalid Nebartva request headers")
+	case nebartvaresource.CategoryIdentityInvalid:
+		return core.E("unauthenticated", 401, "Nebartva denied this request")
+	case nebartvaresource.CategoryGrantRequired:
+		message := "Nebartva denied this request"
+		if resourceErr.Reason != "" {
+			message += " (" + resourceErr.Reason + ")"
+		}
+		return core.E("permission_denied", 403, message)
+	case nebartvaresource.CategoryRequestInvalid:
+		return core.E("invalid_argument", 400, "invalid request binding")
+	}
 	return core.E("authority_unavailable", 503, "Nebartva authority unavailable or invalid response")
 }

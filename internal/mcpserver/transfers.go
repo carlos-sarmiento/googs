@@ -79,7 +79,7 @@ func (s *Server) transfer(w http.ResponseWriter, r *http.Request) {
 	// and before reading a potentially large upload body. The authority still
 	// verifies the exact observed digest below; header presence is not trust.
 	tokens := r.Header.Values("Nebartva-Request")
-	if len(tokens) != 1 || tokens[0] == "" || len(tokens[0]) > 32768 || strings.TrimSpace(tokens[0]) != tokens[0] {
+	if len(tokens) != 1 || tokens[0] == "" || len(tokens[0]) > nebartva.MaxAttestationBytes || strings.TrimSpace(tokens[0]) != tokens[0] {
 		writeError(w, core.E("unauthenticated", 401, "Nebartva request attestation required"))
 		return
 	}

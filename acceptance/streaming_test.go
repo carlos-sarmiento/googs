@@ -23,6 +23,7 @@ import (
 	"github.com/carlos-sarmiento/googs/internal/nebartva"
 	"github.com/carlos-sarmiento/googs/internal/registry"
 	"github.com/carlos-sarmiento/googs/internal/transfers"
+	"github.com/carlos-sarmiento/nebartva/go/nebartvaresource"
 	ft "github.com/carlos-sarmiento/nebartva/pkg/filetransfers"
 )
 
@@ -64,14 +65,15 @@ func TestOneGiBTransferStreamsWithinMemoryBudget(t *testing.T) {
 	}))
 	defer provider.Close()
 	principal := core.Principal{AgentID: "large-test", RuntimeID: "runtime", SessionFingerprint: "session"}
-	authority := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		json.NewEncoder(w).Encode(map[string]any{"version": nebartva.AuthorizeVersion, "allowed": true, "retry": false, "grant_id": "grant", "expires_at": time.Now().Add(time.Hour).Unix(), "principal": principal})
+	authority := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		json.NewEncoder(w).Encode(map[string]any{"version": nebartva.AuthorizeVersion, "allowed": true, "retry": false, "grant_id": "grant", "scope": "session", "expires_at": time.Now().Add(time.Hour).Unix(), "principal": principal})
 	}))
 	defer authority.Close()
-	auth, e := nebartva.New(authority.URL, "synthetic", time.Second)
+	authConfig, e := nebartvaresource.LoadConfig(map[string]any{"authority_url": authority.URL, "service_id": "googs", "service_token": "synthetic-service-token-0123456789abcdef", "validation_token": "synthetic-validation-token-0123456789ab"})
 	if e != nil {
 		t.Fatal(e)
 	}
+	auth := nebartva.New(authConfig, nebartvaresource.WithTransport(authority.Client().Transport))
 	dir := t.TempDir()
 	store, e := transfers.Open(filepath.Join(dir, "staging"), "https://placeholder", transfers.DefaultLimits())
 	if e != nil {

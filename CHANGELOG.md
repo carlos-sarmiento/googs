@@ -4,6 +4,17 @@ Native Googs releases appear first; retained upstream history follows.
 
 ## Unreleased
 
+- Check Nebartva requests, grant validation and revocation callbacks with the
+  shared Go package `github.com/carlos-sarmiento/nebartva/go/nebartvaresource`.
+  Requests no longer send `allow_agent_fallback` (a session ask is also covered
+  by agent grants), an allow must name a `session` or `agent` scope, and a
+  denial message names Nebartva's reason. The `nebartva` server configuration
+  block is the shared block: `service_id` defaults to `googs` and must
+  match `[a-z0-9][a-z0-9_-]{0,63}`, the authority URL must be HTTPS, and both
+  tokens must be 32 to 4096 visible ASCII characters (`service_token_file` and
+  `validation_token_file` are also accepted). Grant validation rejects
+  malformed options (missing scope or TTL, a standing session request) with
+  `request_invalid` and an extra payload member with `capability_invalid`.
 - Write server configuration durations as unit strings (one integer and one
   unit: `ms`, `s`, `m`, `h` or `d`), in keys without a unit suffix:
   `nebartva.timeout` (default `5s`), `operations.timeout` (`5m`),

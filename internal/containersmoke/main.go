@@ -5,12 +5,20 @@ package main
 import (
 	"bytes"
 	"context"
+	"crypto/ecdsa"
+	"crypto/elliptic"
+	"crypto/rand"
 	"crypto/sha256"
+	"crypto/tls"
+	"crypto/x509"
+	"crypto/x509/pkix"
 	"encoding/base64"
 	"encoding/json"
+	"encoding/pem"
 	"errors"
 	"fmt"
 	"io"
+	"math/big"
 	"net"
 	"net/http"
 	"os"
@@ -70,23 +78,29 @@ func run() error {
 	if err != nil {
 		return err
 	}
-	authority := &http.Server{ReadHeaderTimeout: time.Second, Handler: http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	// Nebartva authorities are HTTPS only, so the synthetic authority serves
+	// TLS with a throwaway certificate the server trusts through SSL_CERT_FILE.
+	certificate, caFile, err := syntheticCertificate()
+	if err != nil {
+		return err
+	}
+	authority := &http.Server{ReadHeaderTimeout: time.Second, TLSConfig: &tls.Config{Certificates: []tls.Certificate{certificate}}, Handler: http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		principal := core.Principal{AgentID: "smoke", RuntimeID: "smoke", SessionFingerprint: "smoke-session"}
-		result := map[string]any{"version": nebartva.AuthorizeVersion, "allowed": true, "retry": false, "grant_id": "synthetic", "expires_at": time.Now().Add(time.Hour).Unix(), "principal": principal}
+		result := map[string]any{"version": nebartva.AuthorizeVersion, "allowed": true, "retry": false, "grant_id": "synthetic", "scope": "session", "expires_at": time.Now().Add(time.Hour).Unix(), "principal": principal}
 		if r.URL.Path == "/v1/request-authenticate" {
 			result = map[string]any{"version": nebartva.AuthenticateVersion, "authenticated": true, "retry": false, "agent_id": "smoke", "expires_at": time.Now().Add(time.Hour).Unix(), "principal": principal}
 		}
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(result)
 	})}
-	go authority.Serve(listener)
+	go authority.ServeTLS(listener, "", "")
 	defer authority.Close()
 	configuration := fmt.Sprintf(`listen: :8080
 public_origin: https://synthetic.invalid
 profile: smoke
 nebartva:
-  authority_url: http://%s
-  service_token: synthetic
+  authority_url: https://%s
+  service_token: synthetic-service-token-at-least-32-chars
   validation_token: synthetic-callback-token-at-least-32-chars
 accounts:
   smoke:
@@ -133,7 +147,7 @@ state:
 	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, "/app/container-entrypoint", "serve", "--config", "/config/config.yaml")
-	cmd.Env = append(os.Environ(), "KALIP_INIT_URL=http://"+kalipListener.Addr().String()+"/config.yaml", "KALIP_INIT_DESTINATION=/config/config.yaml", "KALIP_INIT_TOKEN_FILE=/config/kalip-token")
+	cmd.Env = append(os.Environ(), "SSL_CERT_FILE="+caFile, "KALIP_INIT_URL=http://"+kalipListener.Addr().String()+"/config.yaml", "KALIP_INIT_DESTINATION=/config/config.yaml", "KALIP_INIT_TOKEN_FILE=/config/kalip-token")
 	cmd.Stdout = os.Stdout
 	cmd.Stderr = os.Stderr
 	if err = cmd.Start(); err != nil {
@@ -239,4 +253,23 @@ state:
 	}
 	fmt.Println("PASS validation: arbitrary UID, Kalip mode0600, encrypted fixture credentials, SQLite, native MCP and shared staging; authority/provider dependencies are synthetic")
 	return nil
+}
+
+// syntheticCertificate creates a self-signed certificate for 127.0.0.1 and
+// writes it as the CA bundle the server under test trusts.
+func syntheticCertificate() (tls.Certificate, string, error) {
+	key, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+	if err != nil {
+		return tls.Certificate{}, "", err
+	}
+	template := &x509.Certificate{SerialNumber: big.NewInt(1), Subject: pkix.Name{CommonName: "synthetic-nebartva"}, NotBefore: time.Now().Add(-time.Minute), NotAfter: time.Now().Add(time.Hour), IPAddresses: []net.IP{net.ParseIP("127.0.0.1")}, KeyUsage: x509.KeyUsageDigitalSignature | x509.KeyUsageCertSign, ExtKeyUsage: []x509.ExtKeyUsage{x509.ExtKeyUsageServerAuth}, IsCA: true, BasicConstraintsValid: true}
+	der, err := x509.CreateCertificate(rand.Reader, template, template, &key.PublicKey, key)
+	if err != nil {
+		return tls.Certificate{}, "", err
+	}
+	path := "/config/synthetic-nebartva-ca.pem"
+	if err = os.WriteFile(path, pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: der}), 0600); err != nil {
+		return tls.Certificate{}, "", err
+	}
+	return tls.Certificate{Certificate: [][]byte{der}, PrivateKey: key}, path, nil
 }

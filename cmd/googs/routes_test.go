@@ -9,15 +9,20 @@ import (
 
 	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/carlos-sarmiento/googs/internal/nebartva"
+	"github.com/carlos-sarmiento/nebartva/go/nebartvaresource"
 )
 
 func TestNebartvaCallbackRoutes(t *testing.T) {
 	token := strings.Repeat("s", 32)
 	validation := `{"agent_id":"agent-1","session_fingerprint":"session","type":"googs.photos.read","payload":{"resource":"googs","profile":"home","account_id":"google:123"},"requested":{"scope":"session","standing":false,"ttl_seconds":300}}`
 	revocation := `{"grant_id":"grant-1","revoked_at":"2026-11-05T12:00:00Z","reason":"released"}`
-	callback := nebartva.GrantCallback(token, "home", map[string]core.Account{"personal": {Subject: "123"}}, map[string]bool{"googs.photos.read": true})
+	config, err := nebartvaresource.LoadConfig(map[string]any{"authority_url": "https://nebartva.example.test", "service_id": "googs", "service_token": strings.Repeat("t", 32), "validation_token": token})
+	if err != nil {
+		t.Fatal(err)
+	}
+	callback := nebartvaresource.ValidationHandler(config, nebartva.ValidationPolicy("home", map[string]core.Account{"personal": {Subject: "123"}}, map[string]bool{"googs.photos.read": true}))
 	app := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { w.WriteHeader(http.StatusTeapot) })
-	srv := httptest.NewServer(routes(callback, nebartva.RevocationCallback(token), app))
+	srv := httptest.NewServer(routes(callback, nebartvaresource.RevocationHandler(config, nil), app))
 	t.Cleanup(srv.Close)
 	for _, tc := range []struct {
 		name, method, path, body, auth string

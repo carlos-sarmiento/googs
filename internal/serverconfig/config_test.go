@@ -12,7 +12,7 @@ const validConfig = `public_origin: https://googs.example
 profile: home
 nebartva:
   authority_url: https://nebartva.example
-  service_token: synthetic
+  service_token: synthetic-service-token-32-characters
   validation_token: synthetic-callback-token-32-characters
 accounts:
   personal:
@@ -66,11 +66,12 @@ func TestServiceAudienceConfiguration(t *testing.T) {
 		valid             bool
 	}{
 		{"native default", "", "googs", true},
-		{"configured audience", "service_id: custom-googs.v2", "custom-googs.v2", true},
+		{"configured audience", "service_id: custom-googs-v2", "custom-googs-v2", true},
+		{"dotted audience", "service_id: custom-googs.v2", "", false},
 		{"explicit empty", "service_id: ''", "", false},
 		{"invalid characters", "service_id: invalid/audience", "", false},
 		{"uppercase", "service_id: Googs", "", false},
-		{"too long", "service_id: " + strings.Repeat("a", 129), "", false},
+		{"too long", "service_id: " + strings.Repeat("a", 65), "", false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			data := strings.Replace(validConfig, "nebartva:\n", "nebartva:\n  "+tc.field+"\n", 1)
@@ -118,7 +119,7 @@ func TestDurationKeys(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if c.Nebartva.Timeout.D() != 5*time.Second || c.Operations.Timeout.D() != 5*time.Minute || c.Ledger.Retention.D() != 7*24*time.Hour || c.TransferLimits().TTL <= 0 || c.TransferLimits().Timeout <= 0 {
+	if c.Nebartva.Timeout != 5*time.Second || c.Operations.Timeout.D() != 5*time.Minute || c.Ledger.Retention.D() != 7*24*time.Hour || c.TransferLimits().TTL <= 0 || c.TransferLimits().Timeout <= 0 {
 		t.Fatalf("unexpected defaults: %+v", c)
 	}
 	c, err = load("operations:\n  timeout: 10m\ntransfers:\n  ttl: 2h\n  timeout: 20m\nledger:\n  retention: 30d\n")
@@ -133,8 +134,8 @@ func TestDurationKeys(t *testing.T) {
 	if err := os.WriteFile(path, []byte(nested), 0600); err != nil {
 		t.Fatal(err)
 	}
-	if c, err = Load(path); err != nil || c.Nebartva.Timeout.D() != 10*time.Second {
-		t.Fatalf("nebartva.timeout: %v %v", c.Nebartva.Timeout.D(), err)
+	if c, err = Load(path); err != nil || c.Nebartva.Timeout != 10*time.Second {
+		t.Fatalf("nebartva.timeout: %v %v", c.Nebartva.Timeout, err)
 	}
 	for _, extra := range []string{
 		"operations:\n  timeout: 300\n",

@@ -8,8 +8,9 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
-	"regexp"
 	"time"
+
+	"github.com/carlos-sarmiento/nebartva/go/nebartvaresource"
 
 	"github.com/carlos-sarmiento/googs/internal/browserauth"
 	"github.com/carlos-sarmiento/googs/internal/core"
@@ -24,13 +25,8 @@ type Config struct {
 	Listen       string             `yaml:"listen"`
 	PublicOrigin string             `yaml:"public_origin"`
 	Profile      string             `yaml:"profile"`
-	Nebartva     struct {
-		ServiceID       string   `yaml:"service_id"`
-		AuthorityURL    string   `yaml:"authority_url"`
-		ServiceToken    string   `yaml:"service_token"`
-		ValidationToken string   `yaml:"validation_token"`
-		Timeout         Duration `yaml:"timeout"`
-	} `yaml:"nebartva"`
+	// Nebartva is the block, validated by nebartvaresource.
+	Nebartva    Nebartva                `yaml:"nebartva"`
 	Accounts    map[string]core.Account `yaml:"accounts"`
 	Credentials struct {
 		Directory       string `yaml:"directory"`
@@ -74,8 +70,6 @@ func Defaults() Config {
 	c.Browser.Directory = "/app/ui"
 	c.State.Directory = "/var/lib/googs"
 	c.Credentials.Backend = "file"
-	c.Nebartva.ServiceID = "googs"
-	c.Nebartva.Timeout = Duration(5 * time.Second)
 	c.MCP.MaxRequestBytes = 16 << 20
 	c.MCP.MaxInlineResultBytes = 1 << 20
 	c.Operations.Timeout = Duration(5 * time.Minute)
@@ -108,6 +102,9 @@ func Load(path string) (Config, error) {
 	d := yaml.NewDecoder(bytes.NewReader(data))
 	d.KnownFields(true)
 	if e = d.Decode(&c); e != nil {
+		if invalid, ok := nebartvaresource.AsError(e); ok {
+			return c, invalid
+		}
 		return c, errors.New("invalid or unknown Googs configuration fields")
 	}
 	var extra any
@@ -117,7 +114,32 @@ func Load(path string) (Config, error) {
 	return c, c.Validate()
 }
 
-var serviceIDPattern = regexp.MustCompile(`^[a-z0-9][a-z0-9._-]{0,127}$`)
+// DefaultServiceID is Googs's Nebartva service ID when nebartva.service_id
+// is omitted.
+const DefaultServiceID = "googs"
+
+// Nebartva is the nebartva block: authority_url, service_id (default
+// googs), service_token or service_token_file, validation_token or
+// validation_token_file, and timeout (a duration, default 5s).
+type Nebartva struct {
+	*nebartvaresource.Config
+}
+
+func (n *Nebartva) UnmarshalYAML(node *yaml.Node) error {
+	var raw map[string]any
+	if err := node.Decode(&raw); err != nil || raw == nil {
+		return errors.New("nebartva must be a mapping")
+	}
+	if _, ok := raw["service_id"]; !ok {
+		raw["service_id"] = DefaultServiceID
+	}
+	loaded, err := nebartvaresource.LoadConfig(raw)
+	if err != nil {
+		return err
+	}
+	n.Config = loaded
+	return nil
+}
 
 func (c Config) Validate() error {
 	if !filepath.IsAbs(c.Browser.Directory) {
@@ -126,8 +148,8 @@ func (c Config) Validate() error {
 	if err := c.Browser.Validate(); err != nil {
 		return err
 	}
-	if !serviceIDPattern.MatchString(c.Nebartva.ServiceID) {
-		return errors.New("nebartva.service_id must be a lowercase service audience identifier")
+	if c.Nebartva.Config == nil {
+		return errors.New("listener, profile, accounts, and Nebartva credentials are required")
 	}
 	for alias, zoom := range c.CalendarZoom {
 		if _, ok := c.Accounts[alias]; !ok {
@@ -149,13 +171,13 @@ func (c Config) Validate() error {
 	if e != nil || u.Scheme != "https" || u.Host == "" || u.User != nil || u.RawQuery != "" || u.Fragment != "" || (u.Path != "" && u.Path != "/") {
 		return errors.New("public_origin must be an HTTPS origin")
 	}
-	if c.Listen == "" || c.Profile == "" || len(c.Accounts) == 0 || c.Nebartva.AuthorityURL == "" || c.Nebartva.ServiceToken == "" || len(c.Nebartva.ValidationToken) < 32 {
+	if c.Listen == "" || c.Profile == "" || len(c.Accounts) == 0 || c.Nebartva.ServiceToken.Value() == c.Nebartva.ValidationToken.Value() {
 		return errors.New("listener, profile, accounts, and Nebartva credentials are required")
 	}
 	if !filepath.IsAbs(c.Credentials.Directory) || !filepath.IsAbs(c.State.Directory) || (c.Credentials.Backend != "file" && c.Credentials.Backend != "keychain") || c.Credentials.Backend == "file" && c.Credentials.KeyringPassword == "" {
 		return errors.New("absolute credential/state directories and keyring configuration required")
 	}
-	if c.Nebartva.Timeout.D() <= 0 || c.Nebartva.Timeout.D() > 30*time.Second || c.Operations.Timeout.D() < time.Second || c.Operations.Timeout.D() > 30*time.Minute || c.Operations.MaxConcurrency < 1 || c.Operations.MaxConcurrency > 64 || c.Operations.MaxPerAccount < 1 || c.Operations.MaxPerAccount > 16 || c.Operations.MaxPerAccount > c.Operations.MaxConcurrency {
+	if c.Operations.Timeout.D() < time.Second || c.Operations.Timeout.D() > 30*time.Minute || c.Operations.MaxConcurrency < 1 || c.Operations.MaxConcurrency > 64 || c.Operations.MaxPerAccount < 1 || c.Operations.MaxPerAccount > 16 || c.Operations.MaxPerAccount > c.Operations.MaxConcurrency {
 		return errors.New("invalid request limits")
 	}
 	if c.MCP.MaxRequestBytes < 1 || c.MCP.MaxRequestBytes > 16<<20 || c.MCP.MaxInlineResultBytes < 1024 || c.MCP.MaxInlineResultBytes > 16<<20 {

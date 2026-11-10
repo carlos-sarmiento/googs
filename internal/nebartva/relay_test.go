@@ -29,7 +29,7 @@ func relayedVector(t *testing.T) string {
 // checking the attestation arrived exactly as the caller sent it.
 func relayAuthority(t *testing.T, want string, principal any) *httptest.Server {
 	t.Helper()
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	srv := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		raw, _ := io.ReadAll(r.Body)
 		var in struct {
 			Attestation string `json:"request_attestation"`
@@ -39,7 +39,7 @@ func relayAuthority(t *testing.T, want string, principal any) *httptest.Server {
 			t.Errorf("authority received attestation %d bytes, include_principal %v", len(in.Attestation), in.Include)
 		}
 		expires := time.Now().Add(time.Hour).Unix()
-		answer := map[string]any{"version": AuthorizeVersion, "allowed": true, "retry": false, "expires_at": expires, "grant_id": "g1", "principal": principal}
+		answer := map[string]any{"version": AuthorizeVersion, "allowed": true, "retry": false, "expires_at": expires, "grant_id": "g1", "scope": "session", "principal": principal}
 		if r.URL.Path == "/v1/request-authenticate" {
 			agent := ""
 			if p, ok := principal.(core.Principal); ok {
@@ -53,12 +53,9 @@ func relayAuthority(t *testing.T, want string, principal any) *httptest.Server {
 	return srv
 }
 
-func relayCheck(t *testing.T, authority, attestation string, capability *Capability) (Decision, error) {
+func relayCheck(t *testing.T, authority *httptest.Server, attestation string, capability *Capability) (Decision, error) {
 	t.Helper()
-	client, err := New(authority, "secret", time.Second)
-	if err != nil {
-		t.Fatal(err)
-	}
+	client := testClient(t, authority)
 	r := httptest.NewRequest("POST", "/mcp", strings.NewReader("{}"))
 	r.Header.Set("Content-Type", "application/json")
 	r.Header.Set("Nebartva-Request", attestation)
@@ -81,7 +78,7 @@ func TestRelayedAttestationPassesThroughAndIdentityComesFromPrincipal(t *testing
 	} {
 		srv := relayAuthority(t, token, principal)
 		for _, c := range []*Capability{nil, &capability} {
-			d, err := relayCheck(t, srv.URL, token, c)
+			d, err := relayCheck(t, srv, token, c)
 			if err != nil || d.Principal != principal {
 				t.Fatalf("%s (capability %v): %+v %v", principal.AgentID, c != nil, d, err)
 			}
@@ -101,7 +98,7 @@ func TestMissingOrMalformedPrincipalFailsClosed(t *testing.T) {
 	} {
 		srv := relayAuthority(t, token, principal)
 		for _, c := range []*Capability{nil, &capability} {
-			if _, err := relayCheck(t, srv.URL, token, c); core.PublicError(err).Status != 503 {
+			if _, err := relayCheck(t, srv, token, c); core.PublicError(err).Status != 503 {
 				t.Fatalf("principal %+v (capability %v): %v, want 503", principal, c != nil, err)
 			}
 		}
@@ -112,10 +109,10 @@ func TestAttestationHeaderUpTo32KiB(t *testing.T) {
 	principal := core.Principal{AgentID: "relay.laptop", RuntimeID: "ilekun", SessionFingerprint: "s"}
 	large := strings.Repeat("a", 32<<10)
 	srv := relayAuthority(t, large, principal)
-	if _, err := relayCheck(t, srv.URL, large, nil); err != nil {
+	if _, err := relayCheck(t, srv, large, nil); err != nil {
 		t.Fatalf("32 KiB attestation: %v", err)
 	}
-	if _, err := relayCheck(t, srv.URL, large+"a", nil); core.PublicError(err).Status != 401 {
+	if _, err := relayCheck(t, srv, large+"a", nil); core.PublicError(err).Status != 401 {
 		t.Fatalf("oversized attestation: %v", err)
 	}
 }

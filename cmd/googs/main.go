@@ -30,6 +30,7 @@ import (
 	"github.com/carlos-sarmiento/googs/internal/serverconfig"
 	"github.com/carlos-sarmiento/googs/internal/services"
 	"github.com/carlos-sarmiento/googs/internal/transfers"
+	"github.com/carlos-sarmiento/nebartva/go/nebartvaresource"
 )
 
 func main() {
@@ -98,10 +99,7 @@ func serveConfig(cfg serverconfig.Config) error {
 	if e != nil {
 		return e
 	}
-	authority, e := nebartva.New(cfg.Nebartva.AuthorityURL, cfg.Nebartva.ServiceToken, cfg.Nebartva.Timeout.D())
-	if e != nil {
-		return e
-	}
+	authority := nebartva.New(cfg.Nebartva.Config)
 	files, e := transfers.OpenForShared(filepath.Join(cfg.State.Directory, "transfers"), cfg.PublicOrigin, cfg.TransferLimits())
 	if e != nil {
 		return e
@@ -141,8 +139,10 @@ func serveConfig(cfg serverconfig.Config) error {
 			capabilities["googs."+d.Product+"."+d.Effect] = true
 		}
 	}
-	callback := nebartva.GrantCallback(cfg.Nebartva.ValidationToken, cfg.Profile, manager.Accounts(), capabilities)
-	handler := routes(callback, nebartva.RevocationCallback(cfg.Nebartva.ValidationToken), app)
+	callback := nebartvaresource.ValidationHandler(cfg.Nebartva.Config, nebartva.ValidationPolicy(cfg.Profile, manager.Accounts(), capabilities))
+	// Googs keeps no grant cache (every request is checked online), so a
+	// well-formed revocation is acknowledged without a hook.
+	handler := routes(callback, nebartvaresource.RevocationHandler(cfg.Nebartva.Config, nil), app)
 	server := newHTTPServer(cfg.Listen, handler)
 	done := make(chan error, 1)
 	go func() { done <- server.ListenAndServe() }()
@@ -186,7 +186,8 @@ func routes(callback, revocations, app http.Handler) http.Handler {
 }
 
 // newHTTPServer admits a 64 KiB request head, enough for a relayed
-// Nebartva-Request attestation of up to 32 KiB alongside ordinary headers.
+// Nebartva-Request attestation of up to nebartva.MaxAttestationBytes (32 KiB)
+// alongside ordinary headers.
 func newHTTPServer(addr string, handler http.Handler) *http.Server {
 	return &http.Server{Addr: addr, Handler: handler, ReadHeaderTimeout: 10 * time.Second, IdleTimeout: 60 * time.Second, MaxHeaderBytes: 64 << 10}
 }
