@@ -4,6 +4,9 @@ Native Googs releases appear first; retained upstream history follows.
 
 ## Unreleased
 
+- Update the Nebartva file-transfer module to 7758860: shared HTTP transfers
+  are bound to the reservation's digest (or the buffered chunk), never to a
+  digest claimed inside the attestation.
 - Check Nebartva requests, grant validation and revocation callbacks with the
   shared Go package `github.com/carlos-sarmiento/nebartva/go/nebartvaresource`.
   Requests no longer send `allow_agent_fallback` (a session ask is also covered

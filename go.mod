@@ -37,7 +37,7 @@ require (
 	cloud.google.com/go/compute/metadata v0.10.0 // indirect
 	cloud.google.com/go/iam v1.15.0 // indirect
 	filippo.io/hpke v0.4.0 // indirect
-	github.com/carlos-sarmiento/nebartva v0.0.0-20261105071148-3dc9ffbfbe0b // indirect
+	github.com/carlos-sarmiento/nebartva v0.0.0-20261110002412-7758860ef574 // indirect
 	github.com/99designs/go-keychain v0.0.0-20191008050251-8e49817e8af4 // indirect
 	github.com/aymanbagabas/go-osc52/v2 v2.0.1 // indirect
 	github.com/bahlo/generic-list-go v0.2.0 // indirect
