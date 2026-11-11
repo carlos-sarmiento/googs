@@ -21,6 +21,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/carlos-sarmiento/googs/internal/core"
+	ft "github.com/carlos-sarmiento/nebartva/pkg/filetransfers"
 	"github.com/google/uuid"
 	_ "modernc.org/sqlite"
 )
@@ -35,8 +36,13 @@ type Limits struct {
 	TTL, Timeout                           time.Duration
 }
 
+// DefaultLimits follows the shared file-transfer defaults: 2 GiB per file,
+// 64 handles and 8 GiB per session, 256 handles and 32 GiB overall. A ready
+// download keeps its handle for 30 minutes unless the client releases it, and
+// a session often reads many results in a row.
 func DefaultLimits() Limits {
-	return Limits{2 << 30, 16 << 30, 4 << 30, 128, 32, 2, 30 * time.Minute, 30 * time.Minute}
+	shared := ft.DefaultStoreLimits()
+	return Limits{shared.MaxFileBytes, shared.MaxReservedBytes, shared.MaxSessionBytes, shared.MaxHandles, shared.MaxSessionHandles, 2, 30 * time.Minute, 30 * time.Minute}
 }
 
 type Metadata struct {

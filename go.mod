@@ -8,7 +8,7 @@ require (
 	cloud.google.com/go/pubsub/v2 v2.8.0
 	filippo.io/age v1.3.2
 	github.com/carlos-sarmiento/nebartva/go/nebartvaresource v1.3.0
-	github.com/carlos-sarmiento/nebartva/pkg/filetransfers v0.20261111.0
+	github.com/carlos-sarmiento/nebartva/pkg/filetransfers v0.20261111.1
 	github.com/99designs/keyring v1.2.2
 	github.com/alecthomas/kong v1.16.1
 	github.com/dvsekhvalnov/jose2go v1.11.0

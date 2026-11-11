@@ -43,7 +43,7 @@ func sharedDownloadFixture(t *testing.T) (*Store, core.Access) {
 }
 
 // The shared store reserves a preparing download's maximum against the
-// session's 4 GiB and runs preparations concurrently. A burst of raw Gmail
+// session's 8 GiB and runs preparations concurrently. A burst of raw Gmail
 // messages fetched in parallel reserves the Gmail bound each, not the 2 GiB
 // file limit, so it is not refused while the first ones are still running.
 func TestSharedConcurrentBoundedDownloadsFitTheSession(t *testing.T) {
@@ -66,13 +66,15 @@ func TestSharedConcurrentBoundedDownloadsFitTheSession(t *testing.T) {
 			t.Fatalf("download %d: status %q", i, m.Status)
 		}
 	}
-	// Reserving the 2 GiB file limit instead, the second such download already
-	// exceeds the session's 4 GiB (8 x 64 MiB + 2 x 2 GiB).
-	if _, err := s.PrepareDownload(a, "raw", "gmail", "u0.eml", "message/rfc822", blocked); err != nil {
-		t.Fatalf("unbounded download refused: %v", err)
+	// Reserving the 2 GiB file limit instead, the fourth such download already
+	// exceeds the session's 8 GiB (8 x 64 MiB + 4 x 2 GiB).
+	for i := range 3 {
+		if _, err := s.PrepareDownload(a, "raw", "gmail", fmt.Sprintf("u%d.eml", i), "message/rfc822", blocked); err != nil {
+			t.Fatalf("unbounded download %d refused: %v", i, err)
+		}
 	}
-	if _, err := s.PrepareDownload(a, "raw", "gmail", "u1.eml", "message/rfc822", blocked); !isQuota(err) {
-		t.Fatalf("a second unbounded download should exhaust the session bytes, got %v", err)
+	if _, err := s.PrepareDownload(a, "raw", "gmail", "u3.eml", "message/rfc822", blocked); !isQuota(err) {
+		t.Fatalf("a fourth unbounded download should exhaust the session bytes, got %v", err)
 	}
 }
 
@@ -83,7 +85,7 @@ func isQuota(err error) bool {
 // Ready downloads hold a handle until released or expired (30 minutes), and
 // clients rarely release them, so a session that fetches results in a row
 // needs more than a handful of handles.
-func TestSharedSessionKeepsThirtyTwoReadyDownloads(t *testing.T) {
+func TestSharedSessionKeepsSixtyFourReadyDownloads(t *testing.T) {
 	s, a := sharedDownloadFixture(t)
 	data := []byte("result")
 	produce := func(context.Context) (io.ReadCloser, error) { return io.NopCloser(bytes.NewReader(data)), nil }
@@ -92,7 +94,7 @@ func TestSharedSessionKeepsThirtyTwoReadyDownloads(t *testing.T) {
 			t.Fatalf("download %d refused: %v", i, err)
 		}
 	}
-	if DefaultLimits().MaxOwnerActive < 32 {
+	if DefaultLimits().MaxOwnerActive < 64 {
 		t.Fatalf("per-session handles %d are too few for a burst of results", DefaultLimits().MaxOwnerActive)
 	}
 	if _, err := s.PrepareDownloadSized(a, "raw", "gmail", "over.json", "application/json", int64(len(data)), produce); !isQuota(err) {

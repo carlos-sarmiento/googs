@@ -4,6 +4,11 @@ Native Googs releases appear first; retained upstream history follows.
 
 ## Unreleased
 
+- Move to the file-transfer module v0.20261111.1 and follow its defaults:
+  transfers now allow 64 handles and 8 GiB per session and 256 handles and
+  32 GiB overall (were 32, 4 GiB, 128 and 16 GiB), still 2 GiB per file.
+  `nebartva-http download` now releases each transfer after verifying it, and
+  the usage text says so.
 - Size shared download reservations to the operation. The file-transfer
   store holds a preparing download's maximum against the session's 4 GiB
   and now prepares downloads in parallel, so every unsized download used to
