@@ -131,3 +131,80 @@ func TestPreparationContextSchemaUsesFullNativeContract(t *testing.T) {
 		}
 	}
 }
+
+// Every upload operation's preparation schema is self-contained: the shared
+// transfer library refuses references and identifiers, so local definitions
+// are inlined.
+func TestPreparationSchemasAreSelfContained(t *testing.T) {
+	r := registry.New()
+	if err := services.Register(r, nil, nil); err != nil {
+		t.Fatal(err)
+	}
+	inlined := 0
+	for _, d := range r.List() {
+		if !d.AcceptsUpload {
+			continue
+		}
+		schema, err := transferbinding.PreparationSchema(d)
+		if err != nil {
+			t.Fatalf("%s: %v", d.ID, err)
+		}
+		for _, keyword := range []string{`"$ref"`, `"$defs"`, `"$id"`, `"$anchor"`, `"$dynamicRef"`, `"$dynamicAnchor"`} {
+			if strings.Contains(string(schema), keyword) {
+				t.Fatalf("%s: preparation schema keeps %s", d.ID, keyword)
+			}
+		}
+		if strings.Contains(string(d.InputSchema), `"$ref"`) {
+			inlined++
+		}
+	}
+	if inlined == 0 {
+		t.Fatal("no upload operation uses a definition reference; the inlining is untested")
+	}
+}
+
+// A reference beside other keywords keeps them and applies the definition
+// through allOf; a recursive or non-local reference is refused.
+func TestPreparationSchemaInlinesDefinitions(t *testing.T) {
+	build := func(schema string) registry.Descriptor {
+		return registry.Descriptor{ID: "test.upload", AcceptsUpload: true, InputSchema: json.RawMessage(schema)}
+	}
+	schema, err := transferbinding.PreparationSchema(build(`{"type":"object","properties":{"account":{"type":"string"},"upload_id":{"type":"string"},"name":{"$ref":"#/$defs/name","description":"file name"}},"$defs":{"name":{"type":"string","maxLength":8}}}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var out struct {
+		Properties struct {
+			Arguments struct {
+				Properties map[string]map[string]any `json:"properties"`
+			} `json:"arguments"`
+		} `json:"properties"`
+	}
+	if err := json.Unmarshal(schema, &out); err != nil {
+		t.Fatal(err)
+	}
+	name := out.Properties.Arguments.Properties["name"]
+	if name["description"] != "file name" || len(name["allOf"].([]any)) != 1 || name["$ref"] != nil {
+		t.Fatalf("reference with siblings not inlined through allOf: %v", name)
+	}
+	var resolved jsonschema.Schema
+	if err := json.Unmarshal(schema, &resolved); err != nil {
+		t.Fatal(err)
+	}
+	checked, err := resolved.Resolve(nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if checked.Validate(map[string]any{"arguments": map[string]any{"account": "a", "upload_id": nil, "name": "much-too-long"}, "slot": "/upload_id"}) == nil {
+		t.Fatal("inlined definition lost its constraint")
+	}
+	for _, bad := range []string{
+		`{"type":"object","properties":{"upload_id":{"type":"string"},"node":{"$ref":"#/$defs/node"}},"$defs":{"node":{"type":"object","properties":{"child":{"$ref":"#/$defs/node"}}}}}`,
+		`{"type":"object","properties":{"upload_id":{"type":"string"},"name":{"$ref":"https://example.com/name.json"}}}`,
+		`{"type":"object","properties":{"upload_id":{"type":"string"},"name":{"$anchor":"name","type":"string"}}}`,
+	} {
+		if _, err := transferbinding.PreparationSchema(build(bad)); err == nil {
+			t.Fatalf("accepted a schema that cannot be self-contained: %s", bad)
+		}
+	}
+}

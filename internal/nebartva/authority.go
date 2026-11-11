@@ -170,6 +170,8 @@ func publicError(err error) *core.Error {
 		return core.E("unauthenticated", 401, "invalid Nebartva request headers")
 	case nebartvaresource.CategoryIdentityInvalid:
 		return core.E("unauthenticated", 401, "Nebartva denied this request")
+	case nebartvaresource.CategoryReplayDetected:
+		return core.E("unauthenticated", 401, "Nebartva request attestation already used; sign a fresh request")
 	case nebartvaresource.CategoryGrantRequired:
 		message := "Nebartva denied this request"
 		if resourceErr.Reason != "" {

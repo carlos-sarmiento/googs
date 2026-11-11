@@ -98,6 +98,36 @@ func TestDuplicateSemanticHeaders(t *testing.T) {
 	}
 }
 
+// A replayed attestation, answered as a repeated allow (retry true) on a
+// grant check or as replay_detected on an identity check, is an
+// unauthenticated 401, not an outage: only a freshly signed request can
+// succeed.
+func TestReplayIsUnauthenticated(t *testing.T) {
+	cap := ProductCapability("prod", core.Account{Subject: "123"}, "photos", "read")
+	principal := core.Principal{AgentID: "agent", RuntimeID: "test", SessionFingerprint: "session"}
+	for _, tc := range []struct {
+		name   string
+		answer map[string]any
+		cap    *Capability
+	}{
+		{"replayed allow", map[string]any{"version": AuthorizeVersion, "allowed": true, "retry": true, "expires_at": time.Now().Add(time.Hour).Unix(), "grant_id": "g1", "scope": "agent", "principal": principal}, &cap},
+		{"replayed authentication", map[string]any{"version": AuthenticateVersion, "authenticated": false, "reason": "replay_detected", "retry": false}, nil},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			srv := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { json.NewEncoder(w).Encode(tc.answer) }))
+			defer srv.Close()
+			r := httptest.NewRequest("POST", "/mcp", nil)
+			r.Header.Set("Nebartva-Request", "token")
+			obs, _ := ObserveBytes(r, nil)
+			_, err := testClient(t, srv).Check(context.Background(), r, obs, tc.cap)
+			public := core.PublicError(err)
+			if public.Status != 401 || public.Code != "unauthenticated" || public.Retryable || !strings.Contains(public.Message, "already used") {
+				t.Fatalf("got %+v, want a non-retryable 401 unauthenticated replay (%v)", public, err)
+			}
+		})
+	}
+}
+
 // A denial maps to permission_denied (403) with the authority's reason, and
 // an outage or a non-200 answer to authority_unavailable (503).
 func TestDenialAndOutageStatuses(t *testing.T) {

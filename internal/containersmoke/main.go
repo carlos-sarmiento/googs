@@ -79,7 +79,8 @@ func run() error {
 		return err
 	}
 	// Nebartva authorities are HTTPS only, so the synthetic authority serves
-	// TLS with a throwaway certificate the server trusts through SSL_CERT_FILE.
+	// TLS with a throwaway certificate the server trusts through nebartva.ca_file
+	// (the resource package ignores SSL_CERT_FILE and the system store).
 	certificate, caFile, err := syntheticCertificate()
 	if err != nil {
 		return err
@@ -102,6 +103,7 @@ nebartva:
   authority_url: https://%s
   service_token: synthetic-service-token-at-least-32-chars
   validation_token: synthetic-callback-token-at-least-32-chars
+  ca_file: %s
 accounts:
   smoke:
     client: default
@@ -113,7 +115,7 @@ credentials:
   keyring_password: synthetic-keyring-password
 state:
   directory: /var/lib/googs
-`, listener.Addr().String())
+`, listener.Addr().String(), caFile)
 	// Exercise the published image entrypoint, including its real Kalip helper.
 	fetched := make(chan struct{}, 1)
 	kalipListener, err := net.Listen("tcp", "127.0.0.1:0")
@@ -147,7 +149,7 @@ state:
 	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, "/app/container-entrypoint", "serve", "--config", "/config/config.yaml")
-	cmd.Env = append(os.Environ(), "SSL_CERT_FILE="+caFile, "KALIP_INIT_URL=http://"+kalipListener.Addr().String()+"/config.yaml", "KALIP_INIT_DESTINATION=/config/config.yaml", "KALIP_INIT_TOKEN_FILE=/config/kalip-token")
+	cmd.Env = append(os.Environ(), "KALIP_INIT_URL=http://"+kalipListener.Addr().String()+"/config.yaml", "KALIP_INIT_DESTINATION=/config/config.yaml", "KALIP_INIT_TOKEN_FILE=/config/kalip-token")
 	cmd.Stdout = os.Stdout
 	cmd.Stderr = os.Stderr
 	if err = cmd.Start(); err != nil {

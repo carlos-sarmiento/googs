@@ -4,6 +4,18 @@ Native Googs releases appear first; retained upstream history follows.
 
 ## Unreleased
 
+- Move to the Nebartva resource package 1.3.0 and the file-transfer module
+  v0.20261111.0. A replayed `Nebartva-Request` attestation is now refused as
+  a non-retryable 401 `unauthenticated` asking for a freshly signed request,
+  instead of a retryable 503. The authority is trusted only through the
+  package's pinned Mozilla roots plus `nebartva.ca_file`; the container smoke
+  test's throwaway authority CA moved from `SSL_CERT_FILE` to `ca_file`.
+  Upload preparation schemas now inline their local definitions, because the
+  file-transfer module refuses context schemas with `$ref`. Download
+  preparations now run concurrently, bounded only by the handle and byte
+  limits, so `transfers.max_concurrency` no longer limits shared transfers.
+  The root Nebartva module is no longer required, and the CI module proxy pins
+  the resource and file-transfer tag commits.
 - Move to the Nebartva resource package 1.1.0. A comma-joined
   `Nebartva-Request` attestation is now refused as invalid headers, a
   Nebartva denial reason that is not a short lowercase code is no longer

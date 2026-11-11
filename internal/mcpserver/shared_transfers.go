@@ -9,7 +9,6 @@ import (
 
 	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/carlos-sarmiento/googs/internal/nebartva"
-	"github.com/carlos-sarmiento/nebartva/client"
 	ft "github.com/carlos-sarmiento/nebartva/pkg/filetransfers"
 )
 
@@ -40,7 +39,7 @@ func (s *Server) sharedCapability(binding *ft.OperationBinding, product string, 
 	return &cap, nil
 }
 func (s *Server) sharedHTTP(w http.ResponseWriter, r *http.Request) {
-	handler := ft.HTTPHandler{Store: s.Transfers.Shared(), Access: "read_write", Authorize: func(ctx context.Context, attestation string, binding client.RequestBinding, requirement *ft.OperationBinding) (ft.Access, error) {
+	handler := ft.HTTPHandler{Store: s.Transfers.Shared(), Access: "read_write", Authorize: func(ctx context.Context, attestation string, binding ft.RequestBinding, requirement *ft.OperationBinding) (ft.Access, error) {
 		cap, capErr := s.sharedCapability(requirement, "", false)
 		if capErr != nil {
 			cap = nil

@@ -72,9 +72,17 @@ func PreparationSchema(d registry.Descriptor) (json.RawMessage, error) {
 		}
 	}
 	rewrite(input)
-	defs := input["$defs"]
+	defs, _ := input["$defs"].(map[string]any)
 	delete(input, "$defs")
 	delete(input, "$schema")
+	// The shared transfer library refuses context schemas with references or
+	// identifiers, so local definitions are inlined and the result is
+	// self-contained.
+	inlined, err := inlineDefinitions(input, defs, nil)
+	if err != nil {
+		return nil, fmt.Errorf("operation %s: %w", d.ID, err)
+	}
+	input = inlined.(map[string]any)
 	patterns := []string{}
 	for _, slot := range slots {
 		patterns = append(patterns, strings.ReplaceAll(regexp.QuoteMeta(slot), `\*`, `(?:0|[1-9][0-9]*)`))
@@ -99,10 +107,74 @@ func PreparationSchema(d registry.Descriptor) (json.RawMessage, error) {
 			map[string]any{"required": []string{"embedded"}, "properties": map[string]any{"slot": map[string]any{"type": "string", "pattern": embeddedSlot}}},
 		}
 	}
-	if defs != nil {
-		out["$defs"] = defs
-	}
 	return json.Marshal(out)
+}
+
+// scopeKeywords are the JSON Schema keywords that refer elsewhere or change
+// resolution scope; none may remain in a context schema.
+var scopeKeywords = []string{"$ref", "$dynamicRef", "$id", "$dynamicAnchor", "$anchor", "$recursiveRef", "$recursiveAnchor"}
+
+// inlineDefinitions returns a copy of node with every local "#/$defs/<name>"
+// reference replaced by its definition. A reference with sibling keywords
+// keeps them and applies the definition through allOf, which is what $ref
+// means beside other keywords in Draft 2020-12. Recursive definitions, other
+// references and identifiers cannot be made self-contained and are errors.
+func inlineDefinitions(node any, defs map[string]any, stack []string) (any, error) {
+	switch value := node.(type) {
+	case map[string]any:
+		for _, keyword := range scopeKeywords[1:] {
+			if _, found := value[keyword]; found {
+				return nil, fmt.Errorf("schema keyword %s is not supported in a transfer context", keyword)
+			}
+		}
+		out := make(map[string]any, len(value))
+		for key, child := range value {
+			if key == "$ref" {
+				continue
+			}
+			copied, err := inlineDefinitions(child, defs, stack)
+			if err != nil {
+				return nil, err
+			}
+			out[key] = copied
+		}
+		raw, isRef := value["$ref"]
+		if !isRef {
+			return out, nil
+		}
+		ref, _ := raw.(string)
+		name, local := strings.CutPrefix(ref, "#/$defs/")
+		target, found := defs[name].(map[string]any)
+		if !local || !found {
+			return nil, fmt.Errorf("unresolvable schema reference %q", ref)
+		}
+		for _, seen := range stack {
+			if seen == name {
+				return nil, fmt.Errorf("recursive schema reference %q", ref)
+			}
+		}
+		expanded, err := inlineDefinitions(target, defs, append(append([]string{}, stack...), name))
+		if err != nil {
+			return nil, err
+		}
+		if len(out) == 0 {
+			return expanded, nil
+		}
+		all, _ := out["allOf"].([]any)
+		out["allOf"] = append(append([]any{}, all...), expanded)
+		return out, nil
+	case []any:
+		out := make([]any, len(value))
+		for i, child := range value {
+			copied, err := inlineDefinitions(child, defs, stack)
+			if err != nil {
+				return nil, err
+			}
+			out[i] = copied
+		}
+		return out, nil
+	}
+	return node, nil
 }
 
 // ValidatePreparationContext checks the same structural schema advertised to

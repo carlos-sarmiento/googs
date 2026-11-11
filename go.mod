@@ -7,7 +7,8 @@ toolchain go1.27.3
 require (
 	cloud.google.com/go/pubsub/v2 v2.8.0
 	filippo.io/age v1.3.2
-	github.com/carlos-sarmiento/nebartva/go/nebartvaresource v1.1.0
+	github.com/carlos-sarmiento/nebartva/go/nebartvaresource v1.3.0
+	github.com/carlos-sarmiento/nebartva/pkg/filetransfers v0.20261111.0
 	github.com/99designs/keyring v1.2.2
 	github.com/alecthomas/kong v1.16.1
 	github.com/dvsekhvalnov/jose2go v1.11.0
@@ -37,7 +38,6 @@ require (
 	cloud.google.com/go/compute/metadata v0.10.0 // indirect
 	cloud.google.com/go/iam v1.15.0 // indirect
 	filippo.io/hpke v0.4.0 // indirect
-	github.com/carlos-sarmiento/nebartva v0.0.0-20261110002412-7758860ef574 // indirect
 	github.com/99designs/go-keychain v0.0.0-20191008050251-8e49817e8af4 // indirect
 	github.com/aymanbagabas/go-osc52/v2 v2.0.1 // indirect
 	github.com/bahlo/generic-list-go v0.2.0 // indirect

@@ -133,7 +133,7 @@ func (s *Store) EnableShared(reg *registry.Registry, accounts map[string]core.Ac
 	if s.shared != nil {
 		return errors.New("shared transfers already initialized")
 	}
-	engine, err := ft.NewStore(ft.StoreOptions{Directory: filepath.Join(s.dir, "shared-v1"), Origin: s.publicURL, ServiceID: serviceID, Limits: ft.StoreLimits{MaxFileBytes: s.limits.MaxFile, MaxReservedBytes: s.limits.MaxTotal, MaxSessionBytes: s.limits.MaxOwner, MaxHandles: s.limits.MaxActive, MaxSessionHandles: s.limits.MaxOwnerActive, Producers: s.limits.Concurrency}})
+	engine, err := ft.NewStore(ft.StoreOptions{Directory: filepath.Join(s.dir, "shared-v1"), Origin: s.publicURL, ServiceID: serviceID, Limits: ft.StoreLimits{MaxFileBytes: s.limits.MaxFile, MaxReservedBytes: s.limits.MaxTotal, MaxSessionBytes: s.limits.MaxOwner, MaxHandles: s.limits.MaxActive, MaxSessionHandles: s.limits.MaxOwnerActive}})
 	if err != nil {
 		return err
 	}
