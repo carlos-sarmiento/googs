@@ -44,7 +44,7 @@ func (s *Service) ExportFilters(ctx context.Context, a core.Access, in ExportFil
 	if format == "json" {
 		mime = "application/json"
 	}
-	return s.Transfers.PrepareDownload(a, "gmail.settings.filters.export", "gmail", "gmail-filters."+format, mime, func(job context.Context) (io.ReadCloser, error) {
+	return s.Transfers.PrepareDownloadBounded(a, "gmail.settings.filters.export", "gmail", "gmail-filters."+format, mime, transfers.SmallDocumentMaxBytes, func(job context.Context) (io.ReadCloser, error) {
 		p, e := c.Users.Settings.Filters.List("me").Context(job).Do()
 		if e != nil {
 			return nil, e

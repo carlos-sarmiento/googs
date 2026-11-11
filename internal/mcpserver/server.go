@@ -575,7 +575,7 @@ func (s *Server) execute(ctx context.Context, a core.Access, desc registry.Descr
 		return toolError(e)
 	}
 	if int64(len(encoded)) > s.MaxResult {
-		meta, e := s.Transfers.PrepareDownload(a, desc.ID, desc.Product, "result.json", "application/json", func(context.Context) (io.ReadCloser, error) { return io.NopCloser(bytes.NewReader(encoded)), nil })
+		meta, e := s.Transfers.PrepareDownloadSized(a, desc.ID, desc.Product, "result.json", "application/json", int64(len(encoded)), func(context.Context) (io.ReadCloser, error) { return io.NopCloser(bytes.NewReader(encoded)), nil })
 		if e != nil {
 			return toolError(e)
 		}

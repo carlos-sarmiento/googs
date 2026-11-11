@@ -36,7 +36,7 @@ type Limits struct {
 }
 
 func DefaultLimits() Limits {
-	return Limits{2 << 30, 16 << 30, 4 << 30, 32, 8, 2, 30 * time.Minute, 30 * time.Minute}
+	return Limits{2 << 30, 16 << 30, 4 << 30, 128, 32, 2, 30 * time.Minute, 30 * time.Minute}
 }
 
 type Metadata struct {
@@ -642,7 +642,7 @@ func (s *Store) OpenDownload(id string, a core.Access) (*os.File, Metadata, erro
 }
 func (s *Store) PrepareDownload(a core.Access, op, product, name, typ string, fetch func(context.Context) (io.ReadCloser, error)) (Metadata, error) {
 	if s.shared != nil {
-		return s.sharedDownload(a, op, product, name, typ, nil, fetch)
+		return s.sharedDownload(a, op, product, name, typ, nil, nil, fetch)
 	}
 	return s.prepareDownload(a, op, product, name, typ, nil, fetch)
 }
@@ -651,10 +651,38 @@ func (s *Store) PrepareDownload(a core.Access, op, product, name, typ string, fe
 // that count before making the file available. A zero size is known, not absent.
 func (s *Store) PrepareDownloadSized(a core.Access, op, product, name, typ string, expectedSize int64, fetch func(context.Context) (io.ReadCloser, error)) (Metadata, error) {
 	if s.shared != nil {
-		return s.sharedDownload(a, op, product, name, typ, &expectedSize, fetch)
+		return s.sharedDownload(a, op, product, name, typ, &expectedSize, nil, fetch)
 	}
 	return s.prepareDownload(a, op, product, name, typ, &expectedSize, fetch)
 }
+
+// PrepareDownloadBounded is PrepareDownload for an operation whose provider
+// caps the result below the store's file limit (for example Drive exports at
+// 10 MB). The shared store reserves only that bound while the producer runs
+// and refuses a larger result as too_large.
+func (s *Store) PrepareDownloadBounded(a core.Access, op, product, name, typ string, bound int64, fetch func(context.Context) (io.ReadCloser, error)) (Metadata, error) {
+	if s.shared != nil {
+		return s.sharedDownload(a, op, product, name, typ, nil, &bound, fetch)
+	}
+	return s.prepareDownload(a, op, product, name, typ, nil, fetch)
+}
+
+// Provider bounds for downloads whose size is not known in advance.
+const (
+	// ExportMaxBytes is Drive's limit on exported Workspace content (10 MB).
+	ExportMaxBytes int64 = 10 << 20
+	// GmailMessageMaxBytes covers Gmail's largest message (50 MB including
+	// encoding), raw or decoded.
+	GmailMessageMaxBytes int64 = 64 << 20
+	// GmailJSONMaxBytes covers a message rendered as API JSON, whose raw
+	// format is base64url and pretty output adds indentation.
+	GmailJSONMaxBytes int64 = 128 << 20
+	// SmallDocumentMaxBytes covers generated settings files and slide
+	// thumbnails.
+	SmallDocumentMaxBytes int64 = 16 << 20
+	// PhotoMaxBytes covers Google Photos' largest still image (200 MB).
+	PhotoMaxBytes int64 = 256 << 20
+)
 
 func (s *Store) prepareDownload(a core.Access, op, product, name, typ string, expectedSize *int64, fetch func(context.Context) (io.ReadCloser, error)) (Metadata, error) {
 	reserved := s.limits.MaxFile

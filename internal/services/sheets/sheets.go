@@ -629,7 +629,7 @@ func (s *Service) Export(ctx context.Context, a core.Access, in ExportInput) (tr
 	if e != nil {
 		return transfers.Metadata{}, e
 	}
-	return s.Transfers.PrepareDownload(a, "sheets.export", "sheets", "spreadsheet."+format, exportTypes[format], func(job context.Context) (io.ReadCloser, error) {
+	return s.Transfers.PrepareDownloadBounded(a, "sheets.export", "sheets", "spreadsheet."+format, exportTypes[format], transfers.ExportMaxBytes, func(job context.Context) (io.ReadCloser, error) {
 		resp, e := c.Files.Export(in.SpreadsheetID, exportTypes[format]).Context(job).Download()
 		if e != nil {
 			return nil, e

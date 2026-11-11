@@ -33,7 +33,7 @@ func (s *Service) Raw(ctx context.Context, a core.Access, in RawInput) (transfer
 	if format == "" {
 		format = "full"
 	}
-	return s.Transfers.PrepareDownload(a, "gmail.raw", "gmail", "message.json", "application/json", func(job context.Context) (io.ReadCloser, error) {
+	return s.Transfers.PrepareDownloadBounded(a, "gmail.raw", "gmail", "message.json", "application/json", transfers.GmailJSONMaxBytes, func(job context.Context) (io.ReadCloser, error) {
 		m, e := c.Users.Messages.Get("me", in.MessageID).Format(format).MetadataHeaders(in.Headers...).Context(job).Do()
 		if e != nil {
 			return nil, e

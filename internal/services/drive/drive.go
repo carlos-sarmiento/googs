@@ -360,6 +360,9 @@ func (s *Service) Download(ctx context.Context, a core.Access, in DownloadInput)
 	if !strings.HasPrefix(meta.MimeType, "application/vnd.google-apps.") && meta.Size > 0 {
 		return s.Transfers.PrepareDownloadSized(a, "drive.download", "drive", name, typ, meta.Size, fetch)
 	}
+	if strings.HasPrefix(meta.MimeType, "application/vnd.google-apps.") {
+		return s.Transfers.PrepareDownloadBounded(a, "drive.download", "drive", name, typ, transfers.ExportMaxBytes, fetch)
+	}
 	return s.Transfers.PrepareDownload(a, "drive.download", "drive", name, typ, fetch)
 }
 func (s *Service) MakeDir(ctx context.Context, a core.Access, in MakeDirInput) (*drive.File, error) {

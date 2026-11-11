@@ -287,7 +287,7 @@ func (s *Service) GetDraft(ctx context.Context, a core.Access, in DraftInput) (D
 		return draftMetadata(in.DraftID, raw)
 	}
 	if in.Format == "raw" {
-		m, e := s.Transfers.PrepareDownload(a, "gmail.drafts.get", "gmail", in.DraftID+".eml", "message/rfc822", func(job context.Context) (io.ReadCloser, error) {
+		m, e := s.Transfers.PrepareDownloadBounded(a, "gmail.drafts.get", "gmail", in.DraftID+".eml", "message/rfc822", transfers.GmailMessageMaxBytes, func(job context.Context) (io.ReadCloser, error) {
 			raw, _, e := draftRaw(job, c, in.DraftID)
 			if e != nil {
 				return nil, e

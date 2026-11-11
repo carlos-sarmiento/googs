@@ -436,7 +436,7 @@ func sameCanonicalJSON(a, b json.RawMessage) bool {
 	return err == nil && bytes.Equal(first, second)
 }
 
-func (s *Store) sharedDownload(a core.Access, op, product, name, mime string, expected *int64, fetch func(context.Context) (io.ReadCloser, error)) (Metadata, error) {
+func (s *Store) sharedDownload(a core.Access, op, product, name, mime string, expected, bound *int64, fetch func(context.Context) (io.ReadCloser, error)) (Metadata, error) {
 	if a.TransferOperation == "" || len(a.TransferArguments) == 0 {
 		return Metadata{}, errors.New("verified download arguments required")
 	}
@@ -457,12 +457,21 @@ func (s *Store) sharedDownload(a core.Access, op, product, name, mime string, ex
 	if err != nil {
 		return Metadata{}, err
 	}
+	// The shared store reserves the binding's maximum against the session
+	// and global byte limits while the producer runs, and preparations run
+	// concurrently, so the reservation is the known size or the operation's
+	// own bound, never the store-wide file limit when a smaller one applies.
 	maximum := s.limits.MaxFile
 	if expected != nil {
 		if *expected < 0 || *expected > maximum {
 			return Metadata{}, errors.New("invalid download size")
 		}
 		maximum = *expected
+	} else if bound != nil {
+		if *bound < 0 {
+			return Metadata{}, errors.New("invalid download bound")
+		}
+		maximum = min(maximum, *bound)
 	}
 	b := ft.OperationBinding{Operation: "googs.download." + desc.ID, Context: raw, Authorization: auth, MaxFileBytes: maximum}
 	ctx := a.TransferContext

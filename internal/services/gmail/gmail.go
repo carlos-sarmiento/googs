@@ -347,7 +347,7 @@ func (s *Service) Get(ctx context.Context, a core.Access, in MessageInput) (Mess
 		return MessageResult{}, e
 	}
 	if format == "raw" {
-		meta, e := s.Transfers.PrepareDownload(a, "gmail.get", "gmail", in.MessageID+".eml", "message/rfc822", func(job context.Context) (io.ReadCloser, error) {
+		meta, e := s.Transfers.PrepareDownloadBounded(a, "gmail.get", "gmail", in.MessageID+".eml", "message/rfc822", transfers.GmailMessageMaxBytes, func(job context.Context) (io.ReadCloser, error) {
 			fresh, e := c.Users.Messages.Get("me", in.MessageID).Format("raw").Context(job).Do()
 			if e != nil {
 				return nil, e

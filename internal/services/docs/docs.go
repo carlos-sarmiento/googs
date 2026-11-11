@@ -455,7 +455,7 @@ func (s *Service) Cat(ctx context.Context, a core.Access, in CatInput) (ReadResu
 		if s.Transfers == nil {
 			return out, core.E("transfer_unavailable", 503, "large document text requires the HTTP transfer service")
 		}
-		m, e := s.Transfers.PrepareDownload(a, "docs.cat", "docs", "document.txt", "text/plain", func(context.Context) (io.ReadCloser, error) { return io.NopCloser(strings.NewReader(content)), nil })
+		m, e := s.Transfers.PrepareDownloadSized(a, "docs.cat", "docs", "document.txt", "text/plain", int64(len(content)), func(context.Context) (io.ReadCloser, error) { return io.NopCloser(strings.NewReader(content)), nil })
 		if e != nil {
 			return out, e
 		}
@@ -791,7 +791,7 @@ func (s *Service) Export(ctx context.Context, a core.Access, in ExportInput) (tr
 	if e != nil {
 		return transfers.Metadata{}, e
 	}
-	return s.Transfers.PrepareDownload(a, "docs.export", "docs", "document."+format, exportTypes[format], func(job context.Context) (io.ReadCloser, error) {
+	return s.Transfers.PrepareDownloadBounded(a, "docs.export", "docs", "document."+format, exportTypes[format], transfers.ExportMaxBytes, func(job context.Context) (io.ReadCloser, error) {
 		resp, e := c.Files.Export(in.DocumentID, exportTypes[format]).Context(job).Download()
 		if e != nil {
 			return nil, e

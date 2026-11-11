@@ -4,6 +4,18 @@ Native Googs releases appear first; retained upstream history follows.
 
 ## Unreleased
 
+- Size shared download reservations to the operation. The file-transfer
+  store holds a preparing download's maximum against the session's 4 GiB
+  and now prepares downloads in parallel, so every unsized download used to
+  reserve the whole 2 GiB file limit and a third parallel raw email, export
+  or large result was refused with `quota_exceeded`. Large tool results and
+  `docs_cat` text now reserve their exact size; Workspace exports (Drive's
+  10 MB export limit), raw Gmail messages (64 MiB), Gmail JSON (128 MiB),
+  filter exports and slide thumbnails (16 MiB) and still photos (256 MiB)
+  reserve their provider bound; videos and tab exports keep the file limit.
+  The default handle limits rise from 8 per session and 32 overall to 32 and
+  128, because a ready download keeps its handle for 30 minutes unless the
+  client releases it.
 - Move to the Nebartva resource package 1.3.0 and the file-transfer module
   v0.20261111.0. A replayed `Nebartva-Request` attestation is now refused as
   a non-retryable 401 `unauthenticated` asking for a freshly signed request,

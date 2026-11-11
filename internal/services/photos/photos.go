@@ -5,6 +5,7 @@ import (
 	"context"
 	"errors"
 	"io"
+	"math"
 	"net/http"
 	"strings"
 	"time"
@@ -255,6 +256,17 @@ func safeName(name string) string {
 	}
 	return name
 }
+
+// mediaBound is the download reservation for a media item: a still image is
+// at most Google Photos' 200 MB, anything else (video) may need the store's
+// whole file limit.
+func mediaBound(mimeType string, video bool) int64 {
+	if !video && strings.HasPrefix(mimeType, "image/") {
+		return transfers.PhotoMaxBytes
+	}
+	return math.MaxInt64
+}
+
 func (s *Service) Download(ctx context.Context, a core.Access, in DownloadInput) (transfers.Metadata, error) {
 	c, e := s.picker(a.Account)
 	if e != nil {
@@ -271,7 +283,7 @@ func (s *Service) Download(ctx context.Context, a core.Access, in DownloadInput)
 	if typ == "" {
 		typ = "application/octet-stream"
 	}
-	return s.Transfers.PrepareDownload(a, "photos.picker.download", "photos", safeName(item.MediaFile.Filename), typ, func(job context.Context) (io.ReadCloser, error) {
+	return s.Transfers.PrepareDownloadBounded(a, "photos.picker.download", "photos", safeName(item.MediaFile.Filename), typ, mediaBound(typ, false), func(job context.Context) (io.ReadCloser, error) {
 		for attempt := 0; attempt < 2; attempt++ {
 			current, e := c.FindMediaItem(job, in.SessionID, in.MediaItemID)
 			if e != nil {
@@ -319,7 +331,7 @@ func (s *Service) LibraryDownload(ctx context.Context, a core.Access, in Library
 	if typ == "" {
 		typ = "application/octet-stream"
 	}
-	return s.Transfers.PrepareDownload(a, "photos.download", "photos", safeName(item.Filename), typ, func(job context.Context) (io.ReadCloser, error) {
+	return s.Transfers.PrepareDownloadBounded(a, "photos.download", "photos", safeName(item.Filename), typ, mediaBound(typ, in.Video), func(job context.Context) (io.ReadCloser, error) {
 		current, e := c.GetMediaItem(job, in.MediaItemID)
 		if e != nil {
 			return nil, e

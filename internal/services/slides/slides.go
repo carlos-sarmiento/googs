@@ -650,7 +650,7 @@ func (s *Service) Export(ctx context.Context, a core.Access, in ExportInput) (tr
 	if e != nil {
 		return transfers.Metadata{}, e
 	}
-	return s.Transfers.PrepareDownload(a, "slides.export", "slides", "presentation."+format, exportTypes[format], func(job context.Context) (io.ReadCloser, error) {
+	return s.Transfers.PrepareDownloadBounded(a, "slides.export", "slides", "presentation."+format, exportTypes[format], transfers.ExportMaxBytes, func(job context.Context) (io.ReadCloser, error) {
 		resp, e := c.Files.Export(in.PresentationID, exportTypes[format]).Context(job).Download()
 		if e != nil {
 			return nil, e
@@ -674,7 +674,7 @@ func (s *Service) Thumbnail(ctx context.Context, a core.Access, in ThumbnailInpu
 	if strings.EqualFold(in.Format, "jpeg") {
 		filename, mimeType = "thumbnail.jpeg", "image/jpeg"
 	}
-	return s.Transfers.PrepareDownload(a, "slides.thumbnail", "slides", filename, mimeType, func(job context.Context) (io.ReadCloser, error) {
+	return s.Transfers.PrepareDownloadBounded(a, "slides.thumbnail", "slides", filename, mimeType, transfers.SmallDocumentMaxBytes, func(job context.Context) (io.ReadCloser, error) {
 		q := c.Presentations.Pages.GetThumbnail(in.PresentationID, in.SlideID).ThumbnailPropertiesMimeType("PNG").Context(job)
 		if in.Size != "" {
 			q = q.ThumbnailPropertiesThumbnailSize(strings.ToUpper(in.Size))
