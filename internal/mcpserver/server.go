@@ -4,6 +4,8 @@ package mcpserver
 import (
 	"bytes"
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"io"
@@ -440,7 +442,13 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	handler.ServeHTTP(w, r)
 }
 
-const skill = `# Googs
+// skill is the googs SKILL.md. Its front matter must equal skillEntry's:
+// clients compare the two and reject the skill otherwise.
+const skill = `---
+name: googs
+description: Native Google operations and out-of-band file transfers
+---
+# Googs
 
 Native Google operations require service googs and an account-bound product grant.
 Use scope session, standing false, and ttl_seconds 86400 (300 through 259200).
@@ -484,7 +492,19 @@ An outcome_unknown error means inspect the Google resource before trying again.
 
 const skillsExtension = "io.modelcontextprotocol/skills"
 
-var skillEntry = map[string]any{"uri": "skill://googs/SKILL.md", "frontmatter": map[string]string{"name": "googs", "description": "Native Google operations and out-of-band file transfers"}}
+// skillEntry is the SEP-2640 skills/list entry. Clients require resources
+// (each file with its sha256 digest and byte size) to copy the skill; an
+// entry without them made the client reject the whole skills/list through the gateway.
+var skillEntry = func() map[string]any {
+	sum := sha256.Sum256([]byte(skill))
+	return map[string]any{
+		"uri":         "skill://googs/SKILL.md",
+		"frontmatter": map[string]string{"name": "googs", "description": "Native Google operations and out-of-band file transfers"},
+		"resources": []any{map[string]any{
+			"uri": "skill://googs/SKILL.md", "digest": "sha256:" + hex.EncodeToString(sum[:]), "size": len(skill),
+		}},
+	}
+}()
 
 func (s *Server) extension(w http.ResponseWriter, r rpc) bool {
 	var result any

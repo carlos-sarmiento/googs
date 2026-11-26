@@ -4,6 +4,8 @@ import (
 	"bufio"
 	"bytes"
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -259,11 +261,50 @@ func TestVerifiedCallerListsWithoutGrantInBothEras(t *testing.T) {
 				if got := c.result("skills/get", map[string]any{"uri": "skill://googs/SKILL.md"}); !bytes.Contains(got["skill"], []byte("skill://googs/SKILL.md")) {
 					t.Errorf("%s skills/get: %v", path, got)
 				}
+				checkSkillsList(t, path, c.result("skills/list", nil)["skills"], skill["contents"])
 			}
 		}
 	}
 	if checked := auth.capabilities(); len(checked) != 0 {
 		t.Fatalf("listing asked Nebartva for capabilities %v", checked)
+	}
+}
+
+// checkSkillsList asserts the SEP-2640 entry clients copy from: every
+// resource has a digest and size matching what resources/read returns, and
+// SKILL.md's front matter equals the advertised one (the client rejects the whole
+// list over a single entry without resources).
+func checkSkillsList(t *testing.T, path string, rawSkills, rawContents json.RawMessage) {
+	t.Helper()
+	var skills []struct {
+		URI         string            `json:"uri"`
+		Frontmatter map[string]string `json:"frontmatter"`
+		Resources   []struct {
+			URI    string `json:"uri"`
+			Digest string `json:"digest"`
+			Size   int    `json:"size"`
+		} `json:"resources"`
+	}
+	var contents []struct {
+		Text string `json:"text"`
+	}
+	if err := json.Unmarshal(rawSkills, &skills); err != nil || len(skills) != 1 {
+		t.Fatalf("%s skills/list: %s (%v)", path, rawSkills, err)
+	}
+	if err := json.Unmarshal(rawContents, &contents); err != nil || len(contents) != 1 {
+		t.Fatalf("%s resources/read: %s (%v)", path, rawContents, err)
+	}
+	s, text := skills[0], contents[0].Text
+	if len(s.Resources) != 1 || s.Resources[0].URI != s.URI {
+		t.Fatalf("%s skills/list resources = %+v", path, s.Resources)
+	}
+	sum := sha256.Sum256([]byte(text))
+	if r := s.Resources[0]; r.Digest != "sha256:"+hex.EncodeToString(sum[:]) || r.Size != len(text) {
+		t.Fatalf("%s resource %+v does not match the %d bytes served", path, r, len(text))
+	}
+	want := "---\nname: " + s.Frontmatter["name"] + "\ndescription: " + s.Frontmatter["description"] + "\n---\n"
+	if !strings.HasPrefix(text, want) {
+		t.Fatalf("%s SKILL.md front matter differs from skills/list: %q", path, text[:min(len(text), 120)])
 	}
 }
 

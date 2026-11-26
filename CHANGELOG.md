@@ -4,6 +4,12 @@ Native Googs releases appear first; retained upstream history follows.
 
 ## Unreleased
 
+- MCP: the `skills/list` entry for the googs skill now lists its resources
+  (SKILL.md with its sha256 digest and size), and SKILL.md carries the same
+  name and description front matter. Without `resources`, the client rejected the
+  whole skills/list it received through Ilekun (`skills.N.resources: Invalid
+  input`) and dropped every MCP-served skill for agents with googs.
+
 - Move to the file-transfer module v0.20261111.1 and follow its defaults:
   transfers now allow 64 handles and 8 GiB per session and 256 handles and
   32 GiB overall (were 32, 4 GiB, 128 and 16 GiB), still 2 GiB per file.
