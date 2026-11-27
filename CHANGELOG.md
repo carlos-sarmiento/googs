@@ -4,6 +4,8 @@ Native Googs releases appear first; retained upstream history follows.
 
 ## Unreleased
 
+## [2026.11.27] — 2026-11-27
+
 - MCP: the `skills/list` entry for the googs skill now lists its resources
   (SKILL.md with its sha256 digest and size), and SKILL.md carries the same
   name and description front matter. Without `resources`, the client rejected the
