@@ -214,6 +214,13 @@ Read tools:
 | `sheets_read_range` | Read values from a Sheets range.                                   |
 | `calendar_events`   | List Calendar events.                                              |
 
+`gmail_get_message` and `gmail_search` (with `include_body`) take
+`body_format`: `text` (default), `html`, or `markdown`. Markdown converts the
+HTML body for reading: hidden preheaders, tracking pixels, images (replaced by
+alt text) and layout tables are removed, and data tables such as receipt line
+items stay Markdown tables. Link targets are kept only with
+`sanitize_content: false`.
+
 Write tools, hidden unless `--allow-write`:
 
 | Tool                                   | Purpose                                                       |

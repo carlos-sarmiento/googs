@@ -4,6 +4,19 @@ Native Googs releases appear first; retained upstream history follows.
 
 ## Unreleased
 
+- Gmail: `gmail_get_message` and `gmail_search` accept `body_format`
+  `markdown`, which returns the HTML body as compact Markdown
+  (`body_mime_type` `text/markdown`) so agents can read marketing and store
+  email without the markup. Before conversion with html-to-markdown it removes
+  what Gmail never shows: scripts, styles, comments, inline-hidden preheaders
+  (including text sized `font-size:0`), tracking pixels and zero-width
+  padding. Images become their alt text. Layout
+  tables are flattened into blocks, while tables that hold data, such as a
+  receipt's line items, stay Markdown tables. Link targets are kept only when
+  `sanitize_content` is false; the default sanitized output keeps the text and
+  line structure but drops URLs. A message without HTML, or whose HTML is too
+  large or deeply nested to convert, returns its plain text with line breaks
+  kept, labelled `text/plain`.
 - Gmail: `gmail_get_message` accepts `body_format` (`text` or `html`), like
   `gmail_search`. With `html` the message body is the HTML alternative,
   falling back to plain text when there is none. The default display body

@@ -88,7 +88,7 @@ func TestGetMessageBodyFormatPrefersRequestedAlternative(t *testing.T) {
 	if m := get(MessageInput{MessageID: "m", Format: "full", BodyFormat: "text", SanitizeContent: &no}); m.Body != "Shipped Items" || m.BodyMIMEType != "text/plain" {
 		t.Fatal(m.Body, m.BodyMIMEType)
 	}
-	for _, in := range []MessageInput{{MessageID: "m", BodyFormat: "markdown"}, {MessageID: "m", Format: "raw", BodyFormat: "html"}, {MessageID: "m", Format: "metadata", BodyFormat: "text"}} {
+	for _, in := range []MessageInput{{MessageID: "m", BodyFormat: "pdf"}, {MessageID: "m", Format: "raw", BodyFormat: "markdown"}, {MessageID: "m", Format: "raw", BodyFormat: "html"}, {MessageID: "m", Format: "metadata", BodyFormat: "text"}} {
 		if in.Validate() == nil {
 			t.Fatal("invalid body_format input accepted", in)
 		}
@@ -98,6 +98,53 @@ func TestGetMessageBodyFormatPrefersRequestedAlternative(t *testing.T) {
 	}
 	if (RawInput{MessageInput: MessageInput{MessageID: "m"}}).Validate() != nil {
 		t.Fatal("raw export rejected a plain request")
+	}
+}
+
+func TestGetMessageMarkdownBodyConvertsHTMLAlternative(t *testing.T) {
+	const page = `<table role="presentation"><tr><td><div style="display:none;max-height:0;overflow:hidden">preview &zwnj;&nbsp;</div>
+<h2>Shipped</h2><p>Tracking #: <a href="https://t.example/track?id=4PX0000000000CN">4PX0000000000CN</a></p>
+<img src="https://open.example/o.gif" width="1" height="1"></td></tr></table>`
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(&api.Message{Id: "m", ThreadId: "t", Payload: &api.MessagePart{MimeType: "multipart/alternative", Parts: []*api.MessagePart{
+			{MimeType: "text/plain", Body: &api.MessagePartBody{Data: base64.RawURLEncoding.EncodeToString([]byte("Shipped Items"))}},
+			{MimeType: "text/html", Body: &api.MessagePartBody{Data: base64.RawURLEncoding.EncodeToString([]byte(page))}},
+		}}})
+	}))
+	defer srv.Close()
+	s := Service{Accounts: testProvider{client: srv.Client()}, Endpoint: srv.URL + "/"}
+	no := false
+	result, e := s.Get(context.Background(), access(), MessageInput{MessageID: "m", BodyFormat: "markdown", SanitizeContent: &no})
+	if e != nil {
+		t.Fatal(e)
+	}
+	if m := result.Message; m.BodyMIMEType != "text/markdown" || m.Body != "## Shipped\n\nTracking #: [4PX0000000000CN](https://t.example/track?id=4PX0000000000CN)" {
+		t.Fatalf("%q %q", m.Body, m.BodyMIMEType)
+	}
+	// Sanitized (the default) keeps Markdown structure but drops link targets.
+	result, e = s.Get(context.Background(), access(), MessageInput{MessageID: "m", BodyFormat: "markdown"})
+	if e != nil {
+		t.Fatal(e)
+	}
+	if m := result.Message; m.BodyMIMEType != "text/markdown" || m.Body != "## Shipped\n\nTracking #: 4PX0000000000CN" {
+		t.Fatalf("%q %q", m.Body, m.BodyMIMEType)
+	}
+}
+
+func TestGetMessageMarkdownBodyFallsBackToPlainText(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(&api.Message{Id: "m", ThreadId: "t", Payload: &api.MessagePart{MimeType: "text/plain", Body: &api.MessagePartBody{Data: base64.RawURLEncoding.EncodeToString([]byte("Order 10456\r\n\r\n\r\nTrack: https://t.example/x  \nThanks"))}}})
+	}))
+	defer srv.Close()
+	s := Service{Accounts: testProvider{client: srv.Client()}, Endpoint: srv.URL + "/"}
+	result, e := s.Get(context.Background(), access(), MessageInput{MessageID: "m", BodyFormat: "markdown"})
+	if e != nil {
+		t.Fatal(e)
+	}
+	if m := result.Message; m.BodyMIMEType != "text/plain" || m.Body != "Order 10456\n\nTrack: [url removed]\nThanks" {
+		t.Fatalf("plain fallback must keep lines and mask URLs: %q %q", m.Body, m.BodyMIMEType)
 	}
 }
 

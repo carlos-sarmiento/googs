@@ -10,6 +10,7 @@ require (
 	github.com/carlos-sarmiento/nebartva/go/nebartvaresource v1.3.0
 	github.com/carlos-sarmiento/nebartva/pkg/filetransfers v0.20261111.1
 	github.com/99designs/keyring v1.2.2
+	github.com/JohannesKaufmann/html-to-markdown/v2 v2.5.2
 	github.com/alecthomas/kong v1.16.1
 	github.com/dvsekhvalnov/jose2go v1.11.0
 	github.com/google/jsonschema-go v0.4.3
@@ -39,6 +40,7 @@ require (
 	cloud.google.com/go/iam v1.15.0 // indirect
 	filippo.io/hpke v0.4.0 // indirect
 	github.com/99designs/go-keychain v0.0.0-20191008050251-8e49817e8af4 // indirect
+	github.com/JohannesKaufmann/dom v0.3.1 // indirect
 	github.com/aymanbagabas/go-osc52/v2 v2.0.1 // indirect
 	github.com/bahlo/generic-list-go v0.2.0 // indirect
 	github.com/buger/jsonparser v1.1.1 // indirect

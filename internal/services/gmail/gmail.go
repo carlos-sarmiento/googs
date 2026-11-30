@@ -119,7 +119,7 @@ func (in ListInput) Validate() error { _, e := pageSize(in.Max); return e }
 type SearchInput struct {
 	Count                   bool   `json:"count,omitempty"`
 	Full                    bool   `json:"full,omitempty"`
-	BodyFormat              string `json:"body_format,omitempty"`
+	BodyFormat              string `json:"body_format,omitempty" jsonschema:"Body to return with include_body: text (default, prefers text/plain), html (prefers text/html) or markdown (the HTML body converted to compact Markdown for reading, with layout and tracking markup removed)"`
 	Timezone                string `json:"timezone,omitempty"`
 	Local                   bool   `json:"local,omitempty"`
 	UseIndexedAttachmentIDs bool   `json:"use_indexed_attachment_ids,omitempty"`
@@ -137,8 +137,8 @@ func (in SearchInput) Validate() error {
 	if _, e := searchLocation(in.Timezone, in.Local); e != nil {
 		return e
 	}
-	if in.BodyFormat != "" && in.BodyFormat != "text" && in.BodyFormat != "html" {
-		return invalid("body_format must be text or html")
+	if e := validBodyFormat(in.BodyFormat); e != nil {
+		return e
 	}
 	if e := in.ListInput.Validate(); e != nil {
 		return e
@@ -162,7 +162,7 @@ type MessageInput struct {
 	registry.AccountInput
 	MessageID       string   `json:"message_id"`
 	Format          string   `json:"format,omitempty"`
-	BodyFormat      string   `json:"body_format,omitempty"`
+	BodyFormat      string   `json:"body_format,omitempty" jsonschema:"Body to return with format full: text (default, prefers text/plain), html (prefers text/html) or markdown (the HTML body converted to compact Markdown for reading, with layout and tracking markup removed; link targets are kept only when sanitize_content is false)"`
 	Headers         []string `json:"headers,omitempty"`
 	SanitizeContent *bool    `json:"sanitize_content,omitempty"`
 }
@@ -171,8 +171,8 @@ func (in MessageInput) Validate() error {
 	if e := required(in.MessageID); e != nil {
 		return e
 	}
-	if in.BodyFormat != "" && in.BodyFormat != "text" && in.BodyFormat != "html" {
-		return invalid("body_format must be text or html")
+	if e := validBodyFormat(in.BodyFormat); e != nil {
+		return e
 	}
 	if in.BodyFormat != "" && in.Format != "" && in.Format != "full" {
 		return invalid("body_format requires format full")
@@ -341,11 +341,24 @@ func view(m *api.Message, body, clean bool, headers []string) Message {
 }
 func cleanEnabled(v *bool) bool { return v == nil || *v }
 
+func validBodyFormat(v string) error {
+	switch v {
+	case "", "text", "html", "markdown":
+		return nil
+	}
+	return invalid("body_format must be text, html or markdown")
+}
+
 // preferBody replaces the default display body with the requested MIME
 // alternative ("html" or "text"), falling back to the other one when the
 // message lacks it. Without a preference, view keeps text/plain first, which
 // loses content when a sender's plain part is only a stub of its HTML part.
+// "markdown" converts the HTML alternative; see markdownBody.
 func preferBody(v *Message, payload *api.MessagePart, bodyFormat string, clean bool) {
+	if bodyFormat == "markdown" {
+		markdownBody(v, payload, clean)
+		return
+	}
 	isHTML := false
 	if bodyFormat == "html" {
 		v.Body = gmailcontent.FindPartBody(payload, "text/html")
@@ -368,6 +381,37 @@ func preferBody(v *Message, payload *api.MessagePart, bodyFormat string, clean b
 		v.BodyMIMEType = "text/html"
 	}
 }
+
+// markdownBody sets the body to the HTML alternative converted to Markdown.
+// With clean, link targets are dropped and URLs in text are masked, matching
+// sanitize_content elsewhere, but line structure is kept. A message without
+// HTML, or whose HTML cannot be converted, gets its plain text instead,
+// labelled text/plain.
+func markdownBody(v *Message, payload *api.MessagePart, clean bool) {
+	htmlBody := gmailcontent.FindPartBody(payload, "text/html")
+	if htmlBody != "" {
+		if md, ok := gmailcontent.HTMLToMarkdown(htmlBody, !clean); ok {
+			if clean {
+				md = urlPattern.ReplaceAllString(md, "[url removed]")
+			}
+			v.Body, v.BodyMIMEType = md, "text/markdown"
+			return
+		}
+	}
+	plain := gmailcontent.FindPartBody(payload, "text/plain")
+	switch {
+	case plain != "":
+		plain = gmailcontent.TidyPlainText(plain)
+		if clean {
+			plain = urlPattern.ReplaceAllString(plain, "[url removed]")
+		}
+		v.Body = plain
+	default:
+		v.Body = sanitize(htmlBody, true)
+	}
+	v.BodyMIMEType = "text/plain"
+}
+
 func (s *Service) Get(ctx context.Context, a core.Access, in MessageInput) (MessageResult, error) {
 	c, e := s.client(ctx, a.Account, api.GmailReadonlyScope)
 	if e != nil {
