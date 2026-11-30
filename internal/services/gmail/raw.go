@@ -16,6 +16,15 @@ type RawInput struct {
 	Pretty bool `json:"pretty,omitempty"`
 }
 
+// Validate rejects body_format: the raw export is Gmail's native JSON with
+// every MIME part, so there is no single body to choose.
+func (in RawInput) Validate() error {
+	if in.BodyFormat != "" {
+		return invalid("body_format is not supported by the raw message export")
+	}
+	return in.MessageInput.Validate()
+}
+
 // Raw preserves Gmail's native API response as an owned JSON download. Embedded
 // RFC822/attachment fields never travel as base64 bytes in the MCP response.
 func (s *Service) Raw(ctx context.Context, a core.Access, in RawInput) (transfers.Metadata, error) {

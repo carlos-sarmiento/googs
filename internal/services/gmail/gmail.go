@@ -162,6 +162,7 @@ type MessageInput struct {
 	registry.AccountInput
 	MessageID       string   `json:"message_id"`
 	Format          string   `json:"format,omitempty"`
+	BodyFormat      string   `json:"body_format,omitempty"`
 	Headers         []string `json:"headers,omitempty"`
 	SanitizeContent *bool    `json:"sanitize_content,omitempty"`
 }
@@ -169,6 +170,12 @@ type MessageInput struct {
 func (in MessageInput) Validate() error {
 	if e := required(in.MessageID); e != nil {
 		return e
+	}
+	if in.BodyFormat != "" && in.BodyFormat != "text" && in.BodyFormat != "html" {
+		return invalid("body_format must be text or html")
+	}
+	if in.BodyFormat != "" && in.Format != "" && in.Format != "full" {
+		return invalid("body_format requires format full")
 	}
 	switch in.Format {
 	case "", "full", "metadata", "minimal", "raw":
@@ -333,6 +340,34 @@ func view(m *api.Message, body, clean bool, headers []string) Message {
 	return out
 }
 func cleanEnabled(v *bool) bool { return v == nil || *v }
+
+// preferBody replaces the default display body with the requested MIME
+// alternative ("html" or "text"), falling back to the other one when the
+// message lacks it. Without a preference, view keeps text/plain first, which
+// loses content when a sender's plain part is only a stub of its HTML part.
+func preferBody(v *Message, payload *api.MessagePart, bodyFormat string, clean bool) {
+	isHTML := false
+	if bodyFormat == "html" {
+		v.Body = gmailcontent.FindPartBody(payload, "text/html")
+		isHTML = v.Body != ""
+		if v.Body == "" {
+			v.Body = gmailcontent.FindPartBody(payload, "text/plain")
+		}
+	} else {
+		v.Body = gmailcontent.FindPartBody(payload, "text/plain")
+		if v.Body == "" {
+			v.Body = gmailcontent.FindPartBody(payload, "text/html")
+			isHTML = v.Body != ""
+		}
+	}
+	if clean {
+		v.Body = sanitize(v.Body, isHTML)
+	}
+	v.BodyMIMEType = "text/plain"
+	if isHTML && !clean {
+		v.BodyMIMEType = "text/html"
+	}
+}
 func (s *Service) Get(ctx context.Context, a core.Access, in MessageInput) (MessageResult, error) {
 	c, e := s.client(ctx, a.Account, api.GmailReadonlyScope)
 	if e != nil {
@@ -361,6 +396,9 @@ func (s *Service) Get(ctx context.Context, a core.Access, in MessageInput) (Mess
 		return MessageResult{Transfer: &meta}, e
 	}
 	result := view(m, format == "full", cleanEnabled(in.SanitizeContent), in.Headers)
+	if format == "full" && in.BodyFormat != "" {
+		preferBody(&result, m.Payload, in.BodyFormat, cleanEnabled(in.SanitizeContent))
+	}
 	if in.UseIndexedAttachmentIDs {
 		for i := range result.Attachments {
 			result.Attachments[i].ID = strconv.Itoa(i)
@@ -405,23 +443,7 @@ func (s *Service) Search(ctx context.Context, a core.Access, in SearchInput) (Se
 				v.Date = time.UnixMilli(m.InternalDate).In(location).Format(time.RFC3339)
 			}
 			if in.IncludeBody && in.BodyFormat != "" {
-				isHTML := false
-				if in.BodyFormat == "html" {
-					v.Body = gmailcontent.FindPartBody(m.Payload, "text/html")
-					isHTML = v.Body != ""
-					if v.Body == "" {
-						v.Body = gmailcontent.FindPartBody(m.Payload, "text/plain")
-					}
-				} else {
-					v.Body = gmailcontent.FindPartBody(m.Payload, "text/plain")
-					if v.Body == "" {
-						v.Body = gmailcontent.FindPartBody(m.Payload, "text/html")
-						isHTML = true
-					}
-				}
-				if cleanEnabled(in.SanitizeContent) {
-					v.Body = sanitize(v.Body, isHTML)
-				}
+				preferBody(&v, m.Payload, in.BodyFormat, cleanEnabled(in.SanitizeContent))
 			}
 			if in.UseIndexedAttachmentIDs {
 				for i := range v.Attachments {

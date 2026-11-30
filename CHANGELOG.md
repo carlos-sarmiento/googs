@@ -4,6 +4,15 @@ Native Googs releases appear first; retained upstream history follows.
 
 ## Unreleased
 
+- Gmail: `gmail_get_message` accepts `body_format` (`text` or `html`), like
+  `gmail_search`. With `html` the message body is the HTML alternative,
+  falling back to plain text when there is none. The default display body
+  still prefers `text/plain`, which loses content when a sender's plain part
+  is only a stub: an AthomTech (Wix) shipping notice's plain part said
+  "Shipped Items" with nothing under it, while its HTML listed the items,
+  total and tracking number. `body_format` needs `format` full (the
+  default).
+
 ## [2026.11.27] — 2026-11-27
 
 - MCP: the `skills/list` entry for the googs skill now lists its resources

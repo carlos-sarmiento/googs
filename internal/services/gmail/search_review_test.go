@@ -52,6 +52,69 @@ func TestMessageSearchBodyPreferenceCountTimezoneAndIndexedAttachments(t *testin
 		t.Fatal(item, e)
 	}
 }
+func TestGetMessageBodyFormatPrefersRequestedAlternative(t *testing.T) {
+	// A store notification whose text/plain part is a stub of the HTML part:
+	// the items and tracking number exist only in the HTML alternative.
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		if r.URL.Query().Get("format") != "full" {
+			t.Error("body_format must read the full message", r.URL)
+		}
+		json.NewEncoder(w).Encode(&api.Message{Id: "m", ThreadId: "t", Payload: &api.MessagePart{MimeType: "multipart/alternative", Parts: []*api.MessagePart{
+			{MimeType: "text/plain", Body: &api.MessagePartBody{Data: base64.RawURLEncoding.EncodeToString([]byte("Shipped Items"))}},
+			{MimeType: "text/html", Body: &api.MessagePartBody{Data: base64.RawURLEncoding.EncodeToString([]byte("<p>Shipped Items</p><p>Tracking #: 4PX0000000000CN</p>"))}},
+		}}})
+	}))
+	defer srv.Close()
+	s := Service{Accounts: testProvider{client: srv.Client()}, Endpoint: srv.URL + "/"}
+	no := false
+	get := func(in MessageInput) Message {
+		t.Helper()
+		result, e := s.Get(context.Background(), access(), in)
+		if e != nil || result.Message == nil {
+			t.Fatal(result, e)
+		}
+		return *result.Message
+	}
+	if m := get(MessageInput{MessageID: "m", SanitizeContent: &no}); m.Body != "Shipped Items" || m.BodyMIMEType != "text/plain" {
+		t.Fatal("default display body must stay text/plain first", m.Body, m.BodyMIMEType)
+	}
+	if m := get(MessageInput{MessageID: "m", BodyFormat: "html", SanitizeContent: &no}); !strings.Contains(m.Body, "4PX0000000000CN") || m.BodyMIMEType != "text/html" {
+		t.Fatal("html preference must return the HTML alternative", m.Body, m.BodyMIMEType)
+	}
+	if m := get(MessageInput{MessageID: "m", BodyFormat: "html"}); !strings.Contains(m.Body, "4PX0000000000CN") || strings.Contains(m.Body, "<p>") || m.BodyMIMEType != "text/plain" {
+		t.Fatal("sanitized html preference must return sanitized text", m.Body, m.BodyMIMEType)
+	}
+	if m := get(MessageInput{MessageID: "m", Format: "full", BodyFormat: "text", SanitizeContent: &no}); m.Body != "Shipped Items" || m.BodyMIMEType != "text/plain" {
+		t.Fatal(m.Body, m.BodyMIMEType)
+	}
+	for _, in := range []MessageInput{{MessageID: "m", BodyFormat: "markdown"}, {MessageID: "m", Format: "raw", BodyFormat: "html"}, {MessageID: "m", Format: "metadata", BodyFormat: "text"}} {
+		if in.Validate() == nil {
+			t.Fatal("invalid body_format input accepted", in)
+		}
+	}
+	if (RawInput{MessageInput: MessageInput{MessageID: "m", BodyFormat: "html"}}).Validate() == nil {
+		t.Fatal("raw export accepted a body_format it cannot honour")
+	}
+	if (RawInput{MessageInput: MessageInput{MessageID: "m"}}).Validate() != nil {
+		t.Fatal("raw export rejected a plain request")
+	}
+}
+
+func TestGetMessageBodyFormatFallsBackToOnlyAlternative(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(&api.Message{Id: "m", ThreadId: "t", Payload: &api.MessagePart{MimeType: "text/plain", Body: &api.MessagePartBody{Data: base64.RawURLEncoding.EncodeToString([]byte("Tracking number: 123456789029"))}}})
+	}))
+	defer srv.Close()
+	s := Service{Accounts: testProvider{client: srv.Client()}, Endpoint: srv.URL + "/"}
+	no := false
+	result, e := s.Get(context.Background(), access(), MessageInput{MessageID: "m", BodyFormat: "html", SanitizeContent: &no})
+	if e != nil || result.Message.Body != "Tracking number: 123456789029" || result.Message.BodyMIMEType != "text/plain" {
+		t.Fatal(result, e)
+	}
+}
+
 func TestThreadSearchContactExpansionOldestAndWholeCount(t *testing.T) {
 	contacts, gmailLists := 0, 0
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
