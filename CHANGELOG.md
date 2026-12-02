@@ -4,6 +4,20 @@ Native Googs releases appear first; retained upstream history follows.
 
 ## Unreleased
 
+- Server: the gateway login and MCP surfaces no longer reject a request over its
+  `Host` header. Both are reachable only through the proxy, whose exact socket
+  peer in `browser.trusted_proxy_ips` is the trust boundary, so the Host
+  comparison only added failures for proxy aliases, internal names and ports.
+  The peer check still uses the real connection address and ignores
+  `X-Forwarded-For`, and now also guards MCP: a request under `/mcp` from any
+  other peer is refused with 403 `proxy_required` before Nebartva. MCP requests
+  still need a verified Nebartva attestation, and a request that carries an
+  `Origin` header must now present exactly `public_origin`, byte-for-byte, or
+  it is refused with 403 before authentication. `public_origin` is validated
+  against the spelling a browser sends, so an uppercase host, a `:443` port or
+  a percent-escaped host is refused at startup with the exact spelling to use
+  instead, and a host no browser would send (forbidden characters such as `<`,
+  an oversized numeric label, an IPv6 zone ID) is refused without a guess.
 - Gmail: `gmail_get_message` and `gmail_search` accept `body_format`
   `markdown`, which returns the HTML body as compact Markdown
   (`body_mime_type` `text/markdown`) so agents can read marketing and store

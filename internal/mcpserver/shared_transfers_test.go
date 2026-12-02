@@ -53,7 +53,7 @@ func sharedApp(t *testing.T, r *registry.Registry, store *transfers.Store) (*Ser
 	}
 	t.Cleanup(func() { l.Close() })
 	authority := &sharedValidationAuthority{}
-	app := &Server{Registry: r, Accounts: accounts, Authority: authority, Profile: "validation", Transfers: store, Ledger: l, MaxResult: 64, Concurrency: 1, PerAccount: 1}
+	app := &Server{Registry: r, Accounts: accounts, Authority: authority, Profile: "validation", PublicOrigin: "https://googs.example", TrustedProxyIPs: []string{"127.0.0.1"}, Transfers: store, Ledger: l, MaxResult: 64, Concurrency: 1, PerAccount: 1}
 	if err := app.Init(); err != nil {
 		t.Fatal(err)
 	}

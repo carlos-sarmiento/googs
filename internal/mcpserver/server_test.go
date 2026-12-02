@@ -9,6 +9,7 @@ import (
 	"net/http/httptest"
 	"path/filepath"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -20,9 +21,27 @@ import (
 	"github.com/carlos-sarmiento/googs/internal/transfers"
 )
 
-type testAuthority struct{ denied atomic.Bool }
+// testAuthority counts every authorization it is asked about and records the
+// last observed request binding, so a test can prove a rejected request never
+// reached MCP authentication, and that a signed POST /mcp is attested against the
+// raw request target rather than a URL rebuilt from Host.
+type testAuthority struct {
+	denied   atomic.Bool
+	checks   atomic.Int64
+	mu       sync.Mutex
+	observed nebartva.Observed
+}
 
-func (a *testAuthority) Check(_ context.Context, r *http.Request, _ nebartva.Observed, cap *nebartva.Capability) (nebartva.Decision, error) {
+func (a *testAuthority) last() nebartva.Observed {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	return a.observed
+}
+func (a *testAuthority) Check(_ context.Context, r *http.Request, observed nebartva.Observed, cap *nebartva.Capability) (nebartva.Decision, error) {
+	a.checks.Add(1)
+	a.mu.Lock()
+	a.observed = observed
+	a.mu.Unlock()
 	if a.denied.Load() {
 		return nebartva.Decision{}, core.E("permission_denied", 403, "denied")
 	}
@@ -45,7 +64,7 @@ func testServer(t *testing.T, r *registry.Registry) (*httptest.Server, *testAuth
 	}
 	t.Cleanup(func() { mutations.Close() })
 	auth := &testAuthority{}
-	app := &Server{Registry: r, Accounts: map[string]core.Account{"personal": {Alias: "personal", Subject: "123"}}, Authority: auth, Profile: "test", Transfers: store, Ledger: mutations}
+	app := &Server{Registry: r, Accounts: map[string]core.Account{"personal": {Alias: "personal", Subject: "123"}}, Authority: auth, Profile: "test", PublicOrigin: "https://googs.example", TrustedProxyIPs: []string{"127.0.0.1"}, Transfers: store, Ledger: mutations}
 	if e = app.Init(); e != nil {
 		t.Fatal(e)
 	}

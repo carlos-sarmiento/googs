@@ -50,7 +50,9 @@ func TestTransferRoutesAuthenticateBeforeExistenceAndLifecycle(t *testing.T) {
 	defer store.Close()
 	access := core.Access{Principal: core.Principal{AgentID: "agent", SessionFingerprint: "owner"}, Account: core.Account{Alias: "personal", Subject: "123"}}
 	auth := &transferTestAuthority{principal: access.Principal}
-	app := &Server{Transfers: store, Authority: auth, Profile: "test", Accounts: map[string]core.Account{"personal": access.Account}}
+	// httptest.NewRequest sets the socket peer to the 192.0.2.1:1234 TEST-NET
+	// address, so that is the proxy peer this handler actually sees on /mcp/transfers.
+	app := &Server{Transfers: store, Authority: auth, Profile: "test", PublicOrigin: "https://googs.example", TrustedProxyIPs: []string{"192.0.2.1"}, Accounts: map[string]core.Account{"personal": access.Account}}
 	sum := sha256.Sum256([]byte("abc"))
 	create := func() transfers.Metadata {
 		t.Helper()

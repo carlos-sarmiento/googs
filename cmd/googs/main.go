@@ -129,7 +129,7 @@ func serveConfig(cfg serverconfig.Config) error {
 	if e != nil {
 		return e
 	}
-	app := &mcpserver.Server{Tokens: tokens, Browser: browser, UI: http.FileServer(http.Dir(cfg.Browser.Directory)), Registry: reg, Accounts: manager.Accounts(), Authority: authority, Profile: cfg.Profile, Transfers: files, Ledger: mutations, MaxRequest: cfg.MCP.MaxRequestBytes, MaxResult: cfg.MCP.MaxInlineResultBytes, Timeout: cfg.Operations.Timeout.D(), TransferTimeout: cfg.Transfers.Timeout.D(), Concurrency: cfg.Operations.MaxConcurrency, PerAccount: cfg.Operations.MaxPerAccount}
+	app := &mcpserver.Server{Tokens: tokens, Browser: browser, UI: http.FileServer(http.Dir(cfg.Browser.Directory)), Registry: reg, Accounts: manager.Accounts(), Authority: authority, Profile: cfg.Profile, PublicOrigin: cfg.PublicOrigin, TrustedProxyIPs: cfg.Browser.TrustedProxyIPs, Transfers: files, Ledger: mutations, MaxRequest: cfg.MCP.MaxRequestBytes, MaxResult: cfg.MCP.MaxInlineResultBytes, Timeout: cfg.Operations.Timeout.D(), TransferTimeout: cfg.Transfers.Timeout.D(), Concurrency: cfg.Operations.MaxConcurrency, PerAccount: cfg.Operations.MaxPerAccount}
 	if e = app.Init(); e != nil {
 		return e
 	}

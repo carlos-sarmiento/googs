@@ -115,6 +115,12 @@ credentials:
   keyring_password: synthetic-keyring-password
 state:
   directory: /var/lib/googs
+browser:
+  issuer: https://synthetic.invalid
+  # The MCP surface admits only a configured proxy socket peer. This smoke
+  # calls the listener over loopback, so loopback stands in for the reverse proxy.
+  trusted_proxy_ips: ["127.0.0.1"]
+  allowed_groups: ["admins"]
 `, listener.Addr().String(), caFile)
 	// Exercise the published image entrypoint, including its real Kalip helper.
 	fetched := make(chan struct{}, 1)

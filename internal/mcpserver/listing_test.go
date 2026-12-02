@@ -87,7 +87,7 @@ func listingServer(t *testing.T) (*httptest.Server, *ungrantedAuthority, int, in
 	}
 	t.Cleanup(func() { mutations.Close() })
 	auth := &ungrantedAuthority{}
-	app := &Server{Registry: r, Accounts: map[string]core.Account{"personal": {Alias: "personal", Subject: "123"}}, Authority: auth, Profile: "test", Transfers: store, Ledger: mutations}
+	app := &Server{Registry: r, Accounts: map[string]core.Account{"personal": {Alias: "personal", Subject: "123"}}, Authority: auth, Profile: "test", PublicOrigin: "https://googs.example", TrustedProxyIPs: []string{"127.0.0.1"}, Transfers: store, Ledger: mutations}
 	if err = app.Init(); err != nil {
 		t.Fatal(err)
 	}

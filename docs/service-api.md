@@ -93,9 +93,35 @@ browser:
 
 Use the actual trusted reverse proxy socket address for `trusted_proxy_ips`. Attach
 `forward-auth-middleware` to the service router. The
-backend verifies peer address, Host, issuer, identity kind, groups and session
-on every console request. Writes also require same-origin, session-bound CSRF.
-An omitted browser authorization configuration admits nobody.
+backend verifies the proxy socket peer, issuer, identity kind, groups and
+session on every console request; the request `Host` header is not checked.
+Writes also require same-origin, session-bound CSRF. An omitted browser
+authorization configuration admits nobody.
+
+Trust is the exact proxy socket peer, so the listener must keep it: put no
+proxy-fix or real-IP middleware on it and never accept `X-Forwarded-For` or
+`Forwarded` as the peer. Because `Host` is not compared anywhere on the login or
+MCP paths, a proxy alias, an internal name or a port all work.
+
+`public_origin` must be spelled the way a browser sends an `Origin` header:
+lowercase scheme and host, no default `:443`, and no path, so no trailing slash
+beyond an optional one in the configuration. A percent-escaped host is refused
+at startup with the exact spelling to use instead.
+
+Every request under `/mcp` must come from a socket peer listed in
+`browser.trusted_proxy_ips` (IPv4-mapped addresses compared unmapped) or it is
+refused with 403 `proxy_required` before the Origin check and before Nebartva:
+an attestation proves the caller, not that the request came through the reverse proxy.
+An empty list admits nobody. `browser.trusted_proxy_ips` alone, without
+`issuer` and `allowed_groups`, is a valid MCP-only configuration: MCP is
+served from the proxy peer and every console request is denied with 401.
+MCP requests then stay authorized by the verified
+Nebartva attestation. A request that carries an `Origin` header must present
+exactly `public_origin`, byte-for-byte, or it is refused with 403 before
+authentication; a request with no `Origin` header, which is what native MCP
+clients send, proceeds normally. A signed `POST /mcp` is served directly:
+there is no trailing-slash or other Host-built redirect, so a client never has
+to sign a second attestation for a URL it did not request.
 
 Persistent state includes `api-tokens.db` and its SQLite WAL alongside mutation
 receipts and transfers. Include the state directory in existing backups.

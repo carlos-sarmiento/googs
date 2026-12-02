@@ -96,7 +96,7 @@ func TestOneGiBTransferStreamsWithinMemoryBudget(t *testing.T) {
 	if e = store.EnableShared(reg, map[string]core.Account{"personal": account}, "test", "googs"); e != nil {
 		t.Fatal(e)
 	}
-	app := &mcpserver.Server{Registry: reg, Accounts: map[string]core.Account{"personal": account}, Authority: auth, Profile: "test", Transfers: store, Ledger: led}
+	app := &mcpserver.Server{Registry: reg, Accounts: map[string]core.Account{"personal": account}, Authority: auth, Profile: "test", PublicOrigin: "https://googs.example", TrustedProxyIPs: []string{"127.0.0.1"}, Transfers: store, Ledger: led}
 	if e = app.Init(); e != nil {
 		t.Fatal(e)
 	}

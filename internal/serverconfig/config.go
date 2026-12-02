@@ -5,7 +5,6 @@ import (
 	"bytes"
 	"errors"
 	"io"
-	"net/url"
 	"os"
 	"path/filepath"
 	"time"
@@ -167,9 +166,11 @@ func (c Config) Validate() error {
 			return err
 		}
 	}
-	u, e := url.Parse(c.PublicOrigin)
-	if e != nil || u.Scheme != "https" || u.Host == "" || u.User != nil || u.RawQuery != "" || u.Fragment != "" || (u.Path != "" && u.Path != "/") {
-		return errors.New("public_origin must be an HTTPS origin")
+	// The same check the browser CSRF and MCP Origin guards compare against, so
+	// startup validation and those comparators agree on one exact spelling, and an
+	// escaped or miscased origin is refused with the spelling to configure instead.
+	if _, e := browserauth.CanonicalOrigin(c.PublicOrigin); e != nil {
+		return e
 	}
 	if c.Listen == "" || c.Profile == "" || len(c.Accounts) == 0 || c.Nebartva.ServiceToken.Value() == c.Nebartva.ValidationToken.Value() {
 		return errors.New("listener, profile, accounts, and Nebartva credentials are required")

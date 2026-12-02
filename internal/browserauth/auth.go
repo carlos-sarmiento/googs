@@ -30,20 +30,36 @@ type Config struct {
 	Directory       string   `yaml:"directory"`
 }
 
+// LoginEnabled reports whether human console login is configured. A
+// proxy-only configuration (trusted_proxy_ips without issuer and groups) serves
+// MCP from the proxy peer and denies every console request.
+func (c Config) LoginEnabled() bool {
+	return c.Issuer != "" && len(c.TrustedProxyIPs) > 0 && len(c.AllowedGroups) > 0
+}
+
 var groupName = regexp.MustCompile(`^[A-Za-z0-9._:-]{1,64}$`)
 
 func (c Config) Validate() error {
-	if c.Issuer == "" && len(c.TrustedProxyIPs) == 0 && len(c.AllowedGroups) == 0 {
-		return nil
-	}
-	u, e := url.Parse(c.Issuer)
-	if e != nil || u.Scheme != "https" || u.Host == "" || u.User != nil || u.RawQuery != "" || u.Fragment != "" {
-		return errors.New("browser.issuer must be an HTTPS issuer")
-	}
-	if len(c.TrustedProxyIPs) == 0 || len(c.AllowedGroups) == 0 {
-		return errors.New("browser requires trusted_proxy_ips and allowed_groups")
+	// trusted_proxy_ips alone is a valid proxy-only configuration: it admits the
+	// reverse proxy peer on MCP while human login stays off. Login needs all three of
+	// issuer, trusted_proxy_ips and allowed_groups.
+	if c.Issuer != "" || len(c.AllowedGroups) > 0 {
+		u, e := url.Parse(c.Issuer)
+		if e != nil || u.Scheme != "https" || u.Host == "" || u.User != nil || u.RawQuery != "" || u.Fragment != "" {
+			return errors.New("browser.issuer must be an HTTPS issuer")
+		}
+		if len(c.TrustedProxyIPs) == 0 || len(c.AllowedGroups) == 0 {
+			return errors.New("browser login requires trusted_proxy_ips and allowed_groups")
+		}
 	}
 	for _, v := range c.TrustedProxyIPs {
+		// Reject an IPv6 zone ID before parsing: netip.ParseAddr keeps the zone
+		// and the Unmap used for comparison would hide it, so a configured
+		// fe80::1%eth0 could silently stop ever matching a peer. A zone is
+		// meaningless for a socket peer the service reaches across a network.
+		if strings.Contains(v, "%") {
+			return errors.New("browser proxy must be an IP address without an IPv6 zone ID")
+		}
 		if _, e := netip.ParseAddr(v); e != nil {
 			return errors.New("browser proxy must be an IP address")
 		}
@@ -56,10 +72,19 @@ func (c Config) Validate() error {
 	return nil
 }
 
+// Auth validates the gateway identity contract. Trust is the exact proxy
+// socket peer in Config.TrustedProxyIPs, compared against the real connection
+// address in RemoteAddr: nothing here reads X-Forwarded-For or Forwarded, and
+// the listener must not rewrite the client address from them either. The
+// request Host is never compared, because the service is reachable only through
+// the proxy and a Host check adds aliases, internal names and ports as failure
+// modes without adding trust.
 type Auth struct {
-	Config       Config
-	Origin, Host string
-	key          [32]byte
+	Config Config
+	// Origin is the canonical public origin (see CanonicalOrigin) that browser
+	// write requests must present for CSRF.
+	Origin string
+	key    [32]byte
 }
 type Human struct {
 	Subject string `json:"subject"`
@@ -67,18 +92,22 @@ type Human struct {
 	Session string `json:"-"`
 }
 
+// New fails closed on a malformed browser configuration or a public origin
+// that has no canonical HTTPS serialization, so no request can ever be judged
+// against an Origin string that no browser could send.
 func New(c Config, origin string) (*Auth, error) {
 	if e := c.Validate(); e != nil {
 		return nil, e
 	}
-	u, e := url.Parse(origin)
+	canonical, e := CanonicalOrigin(origin)
 	if e != nil {
 		return nil, e
 	}
-	a := &Auth{Config: c, Origin: strings.TrimRight(origin, "/"), Host: u.Host}
+	a := &Auth{Config: c, Origin: canonical}
 	_, e = rand.Read(a.key[:])
 	return a, e
 }
+
 func Single(h http.Header, name string) string {
 	v := h.Values(name)
 	if len(v) != 1 || v[0] == "" || len(v[0]) > 8192 || strings.ContainsFunc(v[0], func(r rune) bool { return r < 33 || r > 126 }) {
@@ -86,8 +115,16 @@ func Single(h http.Header, name string) string {
 	}
 	return v[0]
 }
+
+// Verify admits a gateway-authenticated human only when the real socket peer is
+// a configured proxy. r.RemoteAddr is the connection address as the listener
+// saw it; X-Forwarded-For and Forwarded are deliberately ignored, so a client
+// cannot claim a trusted peer by setting them.
 func (a *Auth) Verify(r *http.Request) (Human, error) {
 	deny := core.E("authentication_required", 401, "sign in through the authentication gateway")
+	if !a.Config.LoginEnabled() {
+		return Human{}, deny
+	}
 	if len(r.Header.Values("Proxy-Authorization")) > 0 || len(r.Header.Values("Authorization")) > 0 || len(r.Header.Values("Nebartva-Request")) > 0 || len(r.Header.Values("Agent-Session")) > 0 {
 		return Human{}, deny
 	}
@@ -100,7 +137,7 @@ func (a *Auth) Verify(r *http.Request) (Human, error) {
 		ip, _ := netip.ParseAddr(raw)
 		trusted = trusted || ip.Unmap() == peer.Addr().Unmap()
 	}
-	if !trusted || !strings.EqualFold(r.Host, a.Host) || Single(r.Header, "Remote-Kind") != "human" || Single(r.Header, "Remote-Issuer") != a.Config.Issuer {
+	if !trusted || Single(r.Header, "Remote-Kind") != "human" || Single(r.Header, "Remote-Issuer") != a.Config.Issuer {
 		return Human{}, deny
 	}
 	h := Human{Subject: Single(r.Header, "Remote-User"), Session: Single(r.Header, "Remote-Session")}
@@ -138,16 +175,19 @@ func (a *Auth) Verify(r *http.Request) (Human, error) {
 	}
 	return h, nil
 }
+
 func (a *Auth) csrf(h Human, expiry string) string {
 	mac := hmac.New(sha256.New, a.key[:])
 	b, _ := json.Marshal([]string{a.Origin, a.Config.Issuer, h.Subject, h.Session, expiry})
 	mac.Write(b)
 	return base64.RawURLEncoding.EncodeToString(mac.Sum(nil))
 }
+
 func (a *Auth) CSRF(h Human) string {
 	expiry := strconv.FormatInt(time.Now().Add(30*time.Minute).Unix(), 10)
 	return expiry + "." + a.csrf(h, expiry)
 }
+
 func (a *Auth) CheckCSRF(r *http.Request, h Human) error {
 	deny := core.E("csrf_rejected", 403, "refresh the page and submit this change again")
 	if len(r.Header.Values("Origin")) != 1 || r.Header.Get("Origin") != a.Origin {

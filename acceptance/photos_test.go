@@ -122,7 +122,7 @@ func TestPhotosPickerEndToEnd(t *testing.T) {
 	if e = mcpserver.RegisterTransfers(reg, store); e != nil {
 		t.Fatal(e)
 	}
-	app := &mcpserver.Server{Registry: reg, Accounts: map[string]core.Account{"personal": {Alias: "personal", Selector: "synthetic@example.invalid", Subject: "123"}}, Authority: auth, Profile: "test", Transfers: store, Ledger: led}
+	app := &mcpserver.Server{Registry: reg, Accounts: map[string]core.Account{"personal": {Alias: "personal", Selector: "synthetic@example.invalid", Subject: "123"}}, Authority: auth, Profile: "test", PublicOrigin: "https://googs.example", TrustedProxyIPs: []string{"127.0.0.1"}, Transfers: store, Ledger: led}
 	if e = app.Init(); e != nil {
 		t.Fatal(e)
 	}

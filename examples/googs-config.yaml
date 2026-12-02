@@ -36,6 +36,11 @@ state:
 #     account_id: replace-with-zoom-account-id
 #     client_id: replace-with-zoom-client-id
 #     client_secret: replace-with-zoom-client-secret
+# MCP is admitted only from the proxy socket peer. For an MCP-only install,
+# set just the reverse proxy address; human console login then stays off:
+# browser:
+#   trusted_proxy_ips: [192.0.2.10]
+#
 # Optional browser console, behind the shared browser/API gateway middleware.
 # browser:
 #   issuer: https://id.example.com

@@ -39,7 +39,7 @@ func openAPITestServer(t *testing.T) (*Server, *httptest.Server) {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { mutations.Close() })
-	app := &Server{Registry: r, Accounts: map[string]core.Account{"personal": {Alias: "personal", Subject: "123"}}, Authority: &testAuthority{}, Profile: "test", Transfers: store, Ledger: mutations}
+	app := &Server{Registry: r, Accounts: map[string]core.Account{"personal": {Alias: "personal", Subject: "123"}}, Authority: &testAuthority{}, Profile: "test", PublicOrigin: "https://googs.example", TrustedProxyIPs: []string{"127.0.0.1"}, Transfers: store, Ledger: mutations}
 	if err = app.Init(); err != nil {
 		t.Fatal(err)
 	}

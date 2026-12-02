@@ -78,7 +78,7 @@ func TestMCPPartialSendReceiptRequiresFreshAuthAndUsesOwnedDownload(t *testing.T
 			}
 			auth := &testAuthority{}
 			start := func() *httptest.Server {
-				app := &Server{Registry: reg, Accounts: map[string]core.Account{"personal": {Alias: "personal", Subject: "123"}}, Authority: auth, Profile: "test", Transfers: files, Ledger: log, MaxResult: 1024}
+				app := &Server{Registry: reg, Accounts: map[string]core.Account{"personal": {Alias: "personal", Subject: "123"}}, Authority: auth, Profile: "test", PublicOrigin: "https://googs.example", TrustedProxyIPs: []string{"127.0.0.1"}, Transfers: files, Ledger: log, MaxResult: 1024}
 				if e := app.Init(); e != nil {
 					t.Fatal(e)
 				}
