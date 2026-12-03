@@ -103,6 +103,10 @@ func TestSuggestedOriginLoads(t *testing.T) {
 		{"https://café.example:8443", "https://xn--caf-dma.example:8443"},
 		{"https://café.example:08443", "https://xn--caf-dma.example:8443"},
 		{"https://CAFÉ.example/", "https://xn--caf-dma.example"},
+		// U+0130 must reach IDNA as written: lowercasing first would yield ASCII
+		// "i" and the different host istanbul.example.
+		{"https://İstanbul.example", "https://xn--istanbul-o0e.example"},
+		{"https://%C4%B0stanbul.example", "https://xn--istanbul-o0e.example"},
 		{"https://0x7f000001:443", "https://127.0.0.1"},
 		{"https://googs.example:443", "https://googs.example"},
 	} {

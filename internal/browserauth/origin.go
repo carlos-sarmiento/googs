@@ -56,9 +56,18 @@ func CanonicalOrigin(raw string) (string, error) {
 	if port != "" && (len(port) < 2 || len(port) > 6 || strings.Trim(port[1:], "0123456789") != "") {
 		return "", errors.New(bad)
 	}
-	host, e := url.PathUnescape(strings.ToLower(hostPart))
+	// Percent-decode before any case mapping. Go's strings.ToLower maps
+	// U+0130 (İ) to ASCII "i", so lowering first would turn İstanbul.example
+	// into a different host from the one IDNA (and a browser) derive from the
+	// original characters. Only an all-ASCII host is lowercased here; a
+	// non-ASCII one goes to IDNA as written.
+	host, e := url.PathUnescape(hostPart)
 	if e != nil {
 		return "", errors.New(bad)
+	}
+
+	if isASCII(host) {
+		host = strings.ToLower(host)
 	}
 	// A bracketed IPv6 host that still carries a percent after decoding holds a
 	// zone ID (for example https://[fe80::1%25eth0]). A browser never sends a

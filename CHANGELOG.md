@@ -4,6 +4,13 @@ Native Googs releases appear first; retained upstream history follows.
 
 ## Unreleased
 
+- Server: a `public_origin` with a non-ASCII host now gets the right Punycode
+  suggestion when the host holds U+0130 (İ). The host was lowercased before
+  IDNA, and Go maps İ to ASCII `i`, so `https://İstanbul.example` suggested
+  `https://istanbul.example`, a different host from the browser's
+  `https://xn--istanbul-o0e.example`. The host is now percent-decoded and
+  handed to IDNA as written; only an all-ASCII host is lowercased. (#6,
+  )
 - Server: the gateway login and MCP surfaces no longer reject a request over its
   `Host` header. Both are reachable only through the proxy, whose exact socket
   peer in `browser.trusted_proxy_ips` is the trust boundary, so the Host
