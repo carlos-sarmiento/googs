@@ -43,6 +43,16 @@ func (a *sharedValidationAuthority) Check(_ context.Context, r *http.Request, _ 
 }
 func sharedApp(t *testing.T, r *registry.Registry, store *transfers.Store) (*Server, *httptest.Server, *sharedValidationAuthority) {
 	t.Helper()
+	authority := &sharedValidationAuthority{}
+	app, srv := sharedAppWithAuthority(t, r, store, authority)
+	return app, srv, authority
+}
+
+// sharedAppWithAuthority builds the same server as sharedApp and installs
+// authority, so a test can play the verifier itself, including as the real
+// resource package client.
+func sharedAppWithAuthority(t *testing.T, r *registry.Registry, store *transfers.Store, authority nebartva.Authority) (*Server, *httptest.Server) {
+	t.Helper()
 	accounts := map[string]core.Account{"personal": {Alias: "personal", Subject: "123"}}
 	if err := store.EnableShared(r, accounts, "validation", "googs"); err != nil {
 		t.Fatal(err)
@@ -52,14 +62,13 @@ func sharedApp(t *testing.T, r *registry.Registry, store *transfers.Store) (*Ser
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { l.Close() })
-	authority := &sharedValidationAuthority{}
 	app := &Server{Registry: r, Accounts: accounts, Authority: authority, Profile: "validation", PublicOrigin: "https://googs.example", TrustedProxyIPs: []string{"127.0.0.1"}, Transfers: store, Ledger: l, MaxResult: 64, Concurrency: 1, PerAccount: 1}
 	if err := app.Init(); err != nil {
 		t.Fatal(err)
 	}
 	srv := httptest.NewServer(app)
 	t.Cleanup(srv.Close)
-	return app, srv, authority
+	return app, srv
 }
 func sharedStore(t *testing.T) *transfers.Store {
 	t.Helper()

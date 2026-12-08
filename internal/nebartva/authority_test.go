@@ -170,3 +170,72 @@ func TestDenialAndOutageStatuses(t *testing.T) {
 		t.Fatalf("missing attestation: %v", err)
 	}
 }
+
+// Service identities are refused on every MCP route, not only the default
+// /mcp: Googs also serves /mcp/read and the per-product endpoints, and it
+// asks the authority by hand, so Check must name the request's own route in
+// the discovery options. The file-transfer routes under /mcp/transfers/ are
+// the HTTP API rather than MCP, so a service identity still uses them.
+func TestServiceIdentityRefusedOnEveryMCPRoute(t *testing.T) {
+	service := core.Principal{AgentID: "service.scheduler", RuntimeID: "test", SessionFingerprint: "session"}
+	capability := ProductCapability("prod", core.Account{Subject: "123"}, "photos", "read")
+	authority := func(w http.ResponseWriter, req *http.Request, principal core.Principal, authorize bool) {
+		if authorize && req.URL.Path != "/v1/request-authorize" || !authorize && req.URL.Path != "/v1/request-authenticate" {
+			t.Errorf("unexpected authority call %s", req.URL.Path)
+		}
+		if authorize {
+			json.NewEncoder(w).Encode(map[string]any{"version": AuthorizeVersion, "allowed": true, "retry": false, "expires_at": time.Now().Add(time.Hour).Unix(), "grant_id": "g1", "scope": "session", "principal": principal})
+			return
+		}
+		json.NewEncoder(w).Encode(map[string]any{"version": AuthenticateVersion, "authenticated": true, "agent_id": principal.AgentID, "expires_at": time.Now().Add(time.Hour).Unix(), "retry": false, "principal": principal})
+	}
+	check := func(t *testing.T, path string, capability *Capability, principal core.Principal) (*core.Error, error) {
+		t.Helper()
+		srv := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+			authority(w, req, principal, capability != nil)
+		}))
+		defer srv.Close()
+		r := httptest.NewRequest("POST", path, nil)
+		r.RequestURI = path
+		r.Header.Set("Nebartva-Request", "token")
+		observed, err := ObserveBytes(r, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		_, err = testClient(t, srv).Check(context.Background(), r, observed, capability)
+		return core.PublicError(err), err
+	}
+	for _, path := range []string{"/mcp", "/mcp/read", "/mcp/products/photos", "/mcp/products/photos/read"} {
+		for _, asked := range []struct {
+			name       string
+			capability *Capability
+		}{{"identity only", nil}, {"with a capability", &capability}} {
+			t.Run(path+" "+asked.name, func(t *testing.T) {
+				public, err := check(t, path, asked.capability, service)
+				if err == nil || public.Status != 403 || public.Code != "service_identity_http_only" || public.Retryable {
+					t.Fatalf("want a non-retryable 403 service_identity_http_only, got %+v (%v)", public, err)
+				}
+			})
+		}
+	}
+	// The file-transfer API is not MCP, so a service identity keeps using it.
+	if public, err := check(t, "/mcp/transfers/upload/abc", &capability, service); err != nil {
+		t.Fatalf("service identity denied on the file-transfer API: %+v (%v)", public, err)
+	}
+	// An ordinary agent is unaffected on the same non-default routes.
+	agent := core.Principal{AgentID: "agent-1", RuntimeID: "test", SessionFingerprint: "session"}
+	for _, path := range []string{"/mcp", "/mcp/read", "/mcp/products/photos/read"} {
+		if public, err := check(t, path, &capability, agent); err != nil {
+			t.Fatalf("%s: agent denied: %+v (%v)", path, public, err)
+		}
+	}
+	for path, want := range map[string]string{
+		"/mcp": "/mcp", "/mcp/read": "/mcp/read", "/mcp/products/photos": "/mcp/products/photos",
+		"/mcp/products/photos/read": "/mcp/products/photos/read", "/mcp/transfers/upload/abc": "",
+		"/mcp/transfers": "", "/mcp/products/": "", "/mcp/products/photos/write": "", "/api/files": "", "/mcpp": "",
+	} {
+		if got := mcpRoute(path); got != want {
+			t.Errorf("mcpRoute(%q) = %q, want %q", path, got, want)
+		}
+	}
+}

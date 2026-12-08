@@ -4,6 +4,20 @@ Native Googs releases appear first; retained upstream history follows.
 
 ## Unreleased
 
+- Move to the Nebartva resource package 1.4.0. Once Nebartva would let a
+  Nebartva service identity (an agent ID beginning `service.`) through, the MCP
+  endpoints now refuse it with a non-retryable 403
+  `service_identity_http_only`, on every route rather than only `/mcp`: Googs
+  also serves `/mcp/read`, `/mcp/products/<product>` and their read variants, so
+  each check now names the request's own route to the package, which previously
+  only knew the default paths. The refusal carries no grant to request, because
+  no grant makes MCP right for a service identity, and the shared file tools
+  answer it with that status too rather than a failed tool result. A service
+  identity that holds no grant still gets the ordinary "no matching grant"
+  denial, since Nebartva answers before the refusal is reached; that ordering is
+  1.4.0's own and is kept as it is. A service identity keeps using the
+  file-transfer routes under `/mcp/transfers/`, which are the HTTP API rather
+  than MCP.
 - Server: a `public_origin` with a non-ASCII host now gets the right Punycode
   suggestion when the host holds U+0130 (İ). The host was lowercased before
   IDNA, and Go maps İ to ASCII `i`, so `https://İstanbul.example` suggested

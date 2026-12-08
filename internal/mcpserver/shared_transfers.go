@@ -70,6 +70,11 @@ func (s *Server) sharedFilesCall(w http.ResponseWriter, r *http.Request, id json
 	}
 	readonly := strings.HasSuffix(r.URL.Path, "/read")
 	var attempted *nebartva.Capability
+	// refused keeps a verifier refusal that the MCP endpoint must answer as an
+	// HTTP status rather than as a failed tool result. The package's refusal of
+	// a Nebartva service identity is one: a service identity is not allowed to
+	// call MCP at all, and an isError result would hide that behind a 200.
+	var refused *core.Error
 	registration := s.Transfers.SharedRegistration(func(ctx context.Context, _ any, binding *ft.OperationBinding) (ft.Access, error) {
 		cap, capErr := s.sharedCapability(binding, product, readonly)
 		if capErr != nil {
@@ -78,6 +83,9 @@ func (s *Server) sharedFilesCall(w http.ResponseWriter, r *http.Request, id json
 		attempted = cap
 		decision, err := s.Authority.Check(ctx, r, observed, cap)
 		if err != nil {
+			if public := core.PublicError(err); public.Code == "service_identity_http_only" {
+				refused = public
+			}
 			return ft.Access{}, asTransferError(err)
 		}
 		if capErr != nil {
@@ -87,6 +95,10 @@ func (s *Server) sharedFilesCall(w http.ResponseWriter, r *http.Request, id json
 	}, product, readonly)
 	value, err := registration.Call(r.Context(), r, name, args)
 	if err != nil {
+		if refused != nil {
+			writeError(w, refused)
+			return
+		}
 		var failure *ft.StoreError
 		if errors.As(err, &failure) && failure.Code == "permission_denied" && attempted != nil {
 			writeJSON(w, 403, map[string]any{"error": failure.TransferError, "grant_request": map[string]any{"service": "googs", "type": attempted.Type, "payload": attempted.Payload, "scope": "session", "standing": false, "ttl_seconds": 86400}})

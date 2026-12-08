@@ -503,7 +503,11 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	decision, e := s.Authority.Check(r.Context(), r, observed, cap)
 	if e != nil {
 		public := core.PublicError(e)
-		if cap != nil && public.Status == 403 {
+		// Only a grant denial names the grant to request. The refusal of a
+		// Nebartva service identity is 403 too, and no grant fixes it: MCP is
+		// for agents, and a service identity calls the file-transfer and /api
+		// surfaces.
+		if cap != nil && public.Status == 403 && public.Code == "permission_denied" {
 			writeJSON(w, 403, map[string]any{"error": public, "grant_request": map[string]any{"service": "googs", "type": cap.Type, "payload": cap.Payload, "scope": "session", "standing": false, "ttl_seconds": 86400}})
 		} else {
 			writeError(w, e)

@@ -134,22 +134,59 @@ func (c *Client) Check(ctx context.Context, r *http.Request, observed Observed, 
 		header.Set("Idempotency-Key", observed.IdempotencyKey)
 	}
 	facts := nebartvaresource.RequestFacts{Method: observed.Method, Target: observed.PathQuery, Path: r.URL.Path, Header: header, BodySHA256: observed.BodySHA256}
-	if capability == nil {
-		authentication, err := c.resource.Authenticate(ctx, facts)
-		if err != nil {
-			return Decision{}, publicError(err)
-		}
-		return Decision{Principal: principal(authentication.Principal), ExpiresAt: authentication.ExpiresAt}, nil
+	// Googs asks by hand rather than through the package's middleware, and it
+	// serves MCP on paths the package does not know. Verify with the request's
+	// own MCP route named in DiscoveryOptions is what makes the package's
+	// refusal of a service identity (403 service_identity_http_only) apply
+	// there too; Authorize and Authenticate always use the default paths. The
+	// mode is set explicitly, so classification is never consulted and the
+	// digest Googs computed keeps deciding nothing: a capability authorizes,
+	// its absence authenticates, exactly as before.
+	options := []nebartvaresource.Option{nebartvaresource.WithDiscoveryMode(nebartvaresource.DiscoveryAuthenticate)}
+	if capability != nil {
+		options[0] = nebartvaresource.WithDiscoveryMode(nebartvaresource.DiscoveryAuthorize)
+		options = append(options, nebartvaresource.WithCapability(nebartvaresource.Capability{Type: capability.Type, Payload: capability.Payload}))
 	}
-	authorization, err := c.resource.Authorize(ctx, facts, nebartvaresource.WithCapability(nebartvaresource.Capability{Type: capability.Type, Payload: capability.Payload}))
+	if path := mcpRoute(r.URL.Path); path != "" {
+		options = append(options, nebartvaresource.WithDiscoveryOptions(nebartvaresource.DiscoveryOptions{Paths: []string{path}}))
+	}
+	verified, err := c.resource.Verify(ctx, facts, options...)
 	if err != nil {
 		return Decision{}, publicError(err)
 	}
-	decision := Decision{Principal: principal(authorization.Principal)}
-	if authorization.ExpiresAt != nil {
-		decision.ExpiresAt = *authorization.ExpiresAt
+	if verified.Kind == nebartvaresource.KindAuthentication {
+		return Decision{Principal: principal(verified.Authentication.Principal), ExpiresAt: verified.Authentication.ExpiresAt}, nil
+	}
+	decision := Decision{Principal: principal(verified.Authorization.Principal)}
+	if verified.Authorization.ExpiresAt != nil {
+		decision.ExpiresAt = *verified.Authorization.ExpiresAt
 	}
 	return decision, nil
+}
+
+// mcpRoute reports whether path is one of the MCP JSON-RPC endpoints Googs
+// serves, and returns it unchanged when it is. Besides the package's default
+// /mcp, Googs serves per-product and read-only variants: /mcp/read,
+// /mcp/products/<product>, and /mcp/products/<product>/read. Anything under
+// /mcp/transfers/ is the file-transfer HTTP API rather than MCP, so it is not
+// an MCP route and a service identity is not refused there. An empty answer
+// means the path is not served as MCP.
+func mcpRoute(path string) string {
+	if !strings.HasPrefix(path, "/mcp") || strings.HasPrefix(path, "/mcp/transfers/") {
+		return ""
+	}
+	if path == "/mcp" || path == "/mcp/read" {
+		return path
+	}
+	rest, ok := strings.CutPrefix(path, "/mcp/products/")
+	if !ok {
+		return ""
+	}
+	product, tail, hasTail := strings.Cut(rest, "/")
+	if product == "" || (hasTail && tail != "read") {
+		return ""
+	}
+	return path
 }
 
 func principal(p nebartvaresource.Principal) core.Principal {
@@ -180,6 +217,11 @@ func publicError(err error) *core.Error {
 		return core.E("permission_denied", 403, message)
 	case nebartvaresource.CategoryRequestInvalid:
 		return core.E("invalid_argument", 400, "invalid request binding")
+	case nebartvaresource.CategoryServiceIdentityHTTPOnly:
+		// Its own code, not permission_denied: no grant makes MCP right for a
+		// service identity, and the MCP endpoint must not answer this with a
+		// grant to request.
+		return core.E("service_identity_http_only", 403, "a Nebartva service identity calls Googs's HTTP API, not MCP")
 	}
 	return core.E("authority_unavailable", 503, "Nebartva authority unavailable or invalid response")
 }
