@@ -16,7 +16,7 @@ require (
 	github.com/google/jsonschema-go v0.4.3
 	github.com/google/uuid v1.6.0
 	github.com/invopop/jsonschema v0.13.0
-	github.com/mark3labs/mcp-go v1.3.0
+	github.com/mark3labs/mcp-go v1.6.0
 	github.com/mtibben/percent v0.2.1
 	github.com/muesli/termenv v0.16.0
 	github.com/stretchr/testify v1.12.1
