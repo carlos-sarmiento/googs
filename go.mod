@@ -2,7 +2,7 @@ module github.com/carlos-sarmiento/googs
 
 go 1.26.0
 
-toolchain go1.27.3
+toolchain go1.27.5
 
 require (
 	cloud.google.com/go/pubsub/v2 v2.8.0
