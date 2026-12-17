@@ -1,0 +1,43 @@
+{
+  "docs.sed": {
+    "rationale": "Native parsed programs cover substitution/backreferences/flags, addressed and paragraph commands, transliteration, table/cell/row/column/merge operations, table creation/population, images and populated footnotes, plus brace text/paragraph/structural formatting. Native person/date/file chips and Drive comments replace upstream silent no-ops. TOC is an explicit heading-link snapshot. Google API limitations remain explicit warnings: place/chart use links, dropdown options use text, checklists cannot set checked state, and opacity/kerning/effects are unavailable. No unsupported chip kind is reported as native insertion.",
+    "fields": {
+      "argument:docId": {
+        "target": "document_id",
+        "rationale": "Native Docs/Drive resource ID; every document mutation uses source or acknowledged revision protection."
+      },
+      "argument:expression": {
+        "target": "expression",
+        "rationale": "Positional expression is parsed first. Native DSL includes regex/backreferences/nth/global, addressed commands, positional anchors, tables/cells/dimensions/merges, images, footnotes, brace styles and structural controls. Unsupported Google API primitives produce explicit fallback warnings rather than silent success."
+      },
+      "flag:expressions": {
+        "target": "expressions",
+        "rationale": "Ordered additional expressions follow the positional expression and precede staged script lines. Each expression reloads current indices and uses a revision guard; a failure after any effect retains mutation/upload ambiguity."
+      },
+      "flag:file": {
+        "target": "upload_id",
+        "rationale": "Owned operation-bound HTTP UTF-8 script replaces CLI filesystem/stdin. Blank and # comment lines are skipped. Successful execution consumes the script; proven no-effect failures restore it; ambiguous or partial writes retain the claim. Scripts are capped at16MiB and100 parsed expressions. Image file references use owned upload: handles, never server-local paths."
+      },
+      "flag:tab": {
+        "target": "tab",
+        "rationale": "Exact IDs and unique nested titles resolve to selected-tab locations. UTF16 offsets, native chip locations, image/table/footnote requests and text/style ranges stay on that tab."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/docs/sed_native_test.go#TestSedStructuralNativeWireAndStagedLifecycle",
+      "internal/services/docs/sed_native_test.go#TestSedBraceUTF16AndZeroFormatting",
+      "internal/services/docs/sed_native_test.go#TestSedNativeChipsTOCCommentsAndFallbackVisibility",
+      "internal/services/docs/sed_native_test.go#TestSedCommentPreflightAndNoTextPartialEffect",
+      "internal/services/docs/sed_native_test.go#TestSedMatchesAcrossAdjacentStyledRuns",
+      "internal/services/docs/sed_composites_test.go#TestSedCompositeTablePopulationExactIndicesAndHeaders",
+      "internal/services/docs/sed_composites_test.go#TestSedCompositeFootnotesReverseOrderAndPartialFailure",
+      "internal/services/docs/sed_composites_test.go#TestSedCompositeOwnedImageSeparatedEffectsAndClaims",
+      "internal/services/docs/sed_composites_test.go#TestSedCompositeImageReferencesDeleteTextAndPositionedReplacement",
+      "internal/services/docs/sed_composites_test.go#TestSedCompositePositionalAndAppendFullDispatch"
+    ],
+    "policy_tests": [
+      "internal/services/docs/sed_native_test.go#TestSedPolicyRejectsLocalPathsAndReadPreviews",
+      "internal/services/docs/sed_native_test.go#TestSedCommentPreflightAndNoTextPartialEffect"
+    ]
+  }
+}

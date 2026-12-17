@@ -1,0 +1,1717 @@
+{
+  "slides.element.alt-text": {
+    "disposition": "supported",
+    "fields": {
+      "argument:presentationId": {
+        "target": "presentation_id",
+        "rationale": "Selects the presentation for a single native Google Slides batchUpdate request."
+      },
+      "argument:objectId": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.objectId. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      },
+      "flag:batch": {
+        "target": "plan_only",
+        "rationale": "plan_only=true resolves to slides.read, requires no mutation UUID, and returns portable requests/applied:false/revision metadata without provider writes. The caller persists/combines these typed plans and submits one slides.batch-update with required_revision_id and UUID; commit requires destructive authorization. This preserves deferred atomic batching without server-local CLI batch files."
+      },
+      "flag:description": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.description. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      },
+      "flag:title": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.title. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/slides/typed_test.go#TestTypedOperationPlansAndProviderRequests",
+      "internal/services/slides/workflows_test.go#TestTypedPlanAndAtomicBatchPreservesZeroValues"
+    ],
+    "policy_tests": [
+      "internal/services/slides/typed_test.go#TestTypedOperationPlansAndProviderRequests",
+      "internal/services/slides/slides_test.go#TestBatchAndTextValidation"
+    ]
+  },
+  "slides.element.create-line": {
+    "disposition": "supported",
+    "fields": {
+      "argument:presentationId": {
+        "target": "presentation_id",
+        "rationale": "Selects the presentation for a single native Google Slides batchUpdate request."
+      },
+      "argument:slideId": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.elementProperties.pageObjectId. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      },
+      "flag:batch": {
+        "target": "plan_only",
+        "rationale": "plan_only=true resolves to slides.read, requires no mutation UUID, and returns portable requests/applied:false/revision metadata without provider writes. The caller persists/combines these typed plans and submits one slides.batch-update with required_revision_id and UUID; commit requires destructive authorization. This preserves deferred atomic batching without server-local CLI batch files."
+      },
+      "flag:category": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.category. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      },
+      "flag:height": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.elementProperties.size.height.magnitude. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      },
+      "flag:object-id": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.objectId. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      },
+      "flag:unit": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.elementProperties.size.{width,height}.unit and elementProperties.transform.unit. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      },
+      "flag:width": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.elementProperties.size.width.magnitude. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      },
+      "flag:x": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.elementProperties.transform.translateX. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      },
+      "flag:y": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.elementProperties.transform.translateY. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/slides/typed_test.go#TestTypedOperationPlansAndProviderRequests",
+      "internal/services/slides/workflows_test.go#TestTypedPlanAndAtomicBatchPreservesZeroValues"
+    ],
+    "policy_tests": [
+      "internal/services/slides/typed_test.go#TestTypedOperationPlansAndProviderRequests",
+      "internal/services/slides/slides_test.go#TestBatchAndTextValidation"
+    ]
+  },
+  "slides.element.create-shape": {
+    "disposition": "supported",
+    "fields": {
+      "argument:presentationId": {
+        "target": "presentation_id",
+        "rationale": "Selects the presentation for a single native Google Slides batchUpdate request."
+      },
+      "argument:slideId": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.elementProperties.pageObjectId. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      },
+      "flag:batch": {
+        "target": "plan_only",
+        "rationale": "plan_only=true resolves to slides.read, requires no mutation UUID, and returns portable requests/applied:false/revision metadata without provider writes. The caller persists/combines these typed plans and submits one slides.batch-update with required_revision_id and UUID; commit requires destructive authorization. This preserves deferred atomic batching without server-local CLI batch files."
+      },
+      "flag:height": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.elementProperties.size.height.magnitude. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      },
+      "flag:object-id": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.objectId. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      },
+      "flag:type": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.shapeType. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      },
+      "flag:unit": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.elementProperties.size.{width,height}.unit and elementProperties.transform.unit. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      },
+      "flag:width": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.elementProperties.size.width.magnitude. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      },
+      "flag:x": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.elementProperties.transform.translateX. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      },
+      "flag:y": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.elementProperties.transform.translateY. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/slides/typed_test.go#TestTypedOperationPlansAndProviderRequests",
+      "internal/services/slides/workflows_test.go#TestTypedPlanAndAtomicBatchPreservesZeroValues"
+    ],
+    "policy_tests": [
+      "internal/services/slides/typed_test.go#TestTypedOperationPlansAndProviderRequests",
+      "internal/services/slides/slides_test.go#TestBatchAndTextValidation"
+    ]
+  },
+  "slides.element.group": {
+    "disposition": "supported",
+    "fields": {
+      "argument:presentationId": {
+        "target": "presentation_id",
+        "rationale": "Selects the presentation for a single native Google Slides batchUpdate request."
+      },
+      "argument:objectId": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.childrenObjectIds[]. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      },
+      "flag:batch": {
+        "target": "plan_only",
+        "rationale": "plan_only=true resolves to slides.read, requires no mutation UUID, and returns portable requests/applied:false/revision metadata without provider writes. The caller persists/combines these typed plans and submits one slides.batch-update with required_revision_id and UUID; commit requires destructive authorization. This preserves deferred atomic batching without server-local CLI batch files."
+      },
+      "flag:group-id": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.groupObjectId. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/slides/typed_test.go#TestTypedOperationPlansAndProviderRequests",
+      "internal/services/slides/workflows_test.go#TestTypedPlanAndAtomicBatchPreservesZeroValues"
+    ],
+    "policy_tests": [
+      "internal/services/slides/typed_test.go#TestTypedOperationPlansAndProviderRequests",
+      "internal/services/slides/slides_test.go#TestBatchAndTextValidation"
+    ]
+  },
+  "slides.element.transform": {
+    "disposition": "supported",
+    "fields": {
+      "argument:presentationId": {
+        "target": "presentation_id",
+        "rationale": "Selects the presentation for a single native Google Slides batchUpdate request."
+      },
+      "argument:objectId": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.objectId. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      },
+      "flag:apply-mode": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.applyMode. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      },
+      "flag:batch": {
+        "target": "plan_only",
+        "rationale": "plan_only=true resolves to slides.read, requires no mutation UUID, and returns portable requests/applied:false/revision metadata without provider writes. The caller persists/combines these typed plans and submits one slides.batch-update with required_revision_id and UUID; commit requires destructive authorization. This preserves deferred atomic batching without server-local CLI batch files."
+      },
+      "flag:rotate": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.transform.{scaleX,scaleY,shearX,shearY}: encode rotation as cos(theta),cos(theta),-sin(theta),sin(theta), composed with the requested scales/shears. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      },
+      "flag:scale-x": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.transform.scaleX. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      },
+      "flag:scale-y": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.transform.scaleY. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      },
+      "flag:shear-x": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.transform.shearX. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      },
+      "flag:shear-y": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.transform.shearY. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      },
+      "flag:translate-x": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.transform.translateX. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      },
+      "flag:translate-y": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.transform.translateY. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      },
+      "flag:unit": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.transform.unit. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/slides/typed_test.go#TestTypedOperationPlansAndProviderRequests",
+      "internal/services/slides/workflows_test.go#TestTypedPlanAndAtomicBatchPreservesZeroValues"
+    ],
+    "policy_tests": [
+      "internal/services/slides/typed_test.go#TestTypedOperationPlansAndProviderRequests",
+      "internal/services/slides/slides_test.go#TestBatchAndTextValidation"
+    ]
+  },
+  "slides.element.ungroup": {
+    "disposition": "supported",
+    "fields": {
+      "argument:presentationId": {
+        "target": "presentation_id",
+        "rationale": "Selects the presentation for a single native Google Slides batchUpdate request."
+      },
+      "argument:groupId": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.objectIds[]. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      },
+      "flag:batch": {
+        "target": "plan_only",
+        "rationale": "plan_only=true resolves to slides.read, requires no mutation UUID, and returns portable requests/applied:false/revision metadata without provider writes. The caller persists/combines these typed plans and submits one slides.batch-update with required_revision_id and UUID; commit requires destructive authorization. This preserves deferred atomic batching without server-local CLI batch files."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/slides/typed_test.go#TestTypedOperationPlansAndProviderRequests",
+      "internal/services/slides/workflows_test.go#TestTypedPlanAndAtomicBatchPreservesZeroValues"
+    ],
+    "policy_tests": [
+      "internal/services/slides/typed_test.go#TestTypedOperationPlansAndProviderRequests",
+      "internal/services/slides/slides_test.go#TestBatchAndTextValidation"
+    ]
+  },
+  "slides.element.z-order": {
+    "disposition": "supported",
+    "fields": {
+      "argument:presentationId": {
+        "target": "presentation_id",
+        "rationale": "Selects the presentation for a single native Google Slides batchUpdate request."
+      },
+      "argument:objectId": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.pageElementObjectIds[]. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      },
+      "flag:batch": {
+        "target": "plan_only",
+        "rationale": "plan_only=true resolves to slides.read, requires no mutation UUID, and returns portable requests/applied:false/revision metadata without provider writes. The caller persists/combines these typed plans and submits one slides.batch-update with required_revision_id and UUID; commit requires destructive authorization. This preserves deferred atomic batching without server-local CLI batch files."
+      },
+      "flag:operation": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.operation. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/slides/typed_test.go#TestTypedOperationPlansAndProviderRequests",
+      "internal/services/slides/workflows_test.go#TestTypedPlanAndAtomicBatchPreservesZeroValues"
+    ],
+    "policy_tests": [
+      "internal/services/slides/typed_test.go#TestTypedOperationPlansAndProviderRequests",
+      "internal/services/slides/slides_test.go#TestBatchAndTextValidation"
+    ]
+  },
+  "slides.link": {
+    "disposition": "supported",
+    "fields": {
+      "argument:presentationId": {
+        "target": "presentation_id",
+        "rationale": "Selects the presentation for a single native Google Slides batchUpdate request."
+      },
+      "argument:objectId": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.objectId. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      },
+      "flag:batch": {
+        "target": "plan_only",
+        "rationale": "plan_only=true resolves to slides.read, requires no mutation UUID, and returns portable requests/applied:false/revision metadata without provider writes. The caller persists/combines these typed plans and submits one slides.batch-update with required_revision_id and UUID; commit requires destructive authorization. This preserves deferred atomic batching without server-local CLI batch files."
+      },
+      "flag:clear": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.style.link=null with fields=link. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      },
+      "flag:range": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.textRange. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      },
+      "flag:url": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.style.link.url. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/slides/typed_test.go#TestTypedOperationPlansAndProviderRequests",
+      "internal/services/slides/workflows_test.go#TestTypedPlanAndAtomicBatchPreservesZeroValues"
+    ],
+    "policy_tests": [
+      "internal/services/slides/typed_test.go#TestTypedOperationPlansAndProviderRequests",
+      "internal/services/slides/slides_test.go#TestBatchAndTextValidation"
+    ]
+  },
+  "slides.new-slide": {
+    "disposition": "supported",
+    "fields": {
+      "argument:presentationId": {
+        "target": "presentation_id",
+        "rationale": "Selects the presentation for a single native Google Slides batchUpdate request."
+      },
+      "flag:batch": {
+        "target": "plan_only",
+        "rationale": "plan_only=true resolves to slides.read, requires no mutation UUID, and returns portable requests/applied:false/revision metadata without provider writes. The caller persists/combines these typed plans and submits one slides.batch-update with required_revision_id and UUID; commit requires destructive authorization. This preserves deferred atomic batching without server-local CLI batch files."
+      },
+      "flag:index": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.insertionIndex. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      },
+      "flag:layout": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.slideLayoutReference.predefinedLayout. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      },
+      "flag:layout-id": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.slideLayoutReference.layoutId. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/slides/typed_test.go#TestTypedOperationPlansAndProviderRequests",
+      "internal/services/slides/workflows_test.go#TestTypedPlanAndAtomicBatchPreservesZeroValues"
+    ],
+    "policy_tests": [
+      "internal/services/slides/typed_test.go#TestTypedOperationPlansAndProviderRequests",
+      "internal/services/slides/slides_test.go#TestBatchAndTextValidation"
+    ]
+  },
+  "slides.paragraph-style": {
+    "disposition": "supported",
+    "fields": {
+      "argument:presentationId": {
+        "target": "presentation_id",
+        "rationale": "Selects the presentation for a single native Google Slides batchUpdate request."
+      },
+      "argument:objectId": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.objectId. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      },
+      "flag:align": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.style.alignment. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      },
+      "flag:batch": {
+        "target": "plan_only",
+        "rationale": "plan_only=true resolves to slides.read, requires no mutation UUID, and returns portable requests/applied:false/revision metadata without provider writes. The caller persists/combines these typed plans and submits one slides.batch-update with required_revision_id and UUID; commit requires destructive authorization. This preserves deferred atomic batching without server-local CLI batch files."
+      },
+      "flag:col": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.cellLocation.columnIndex. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      },
+      "flag:direction": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.style.direction. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      },
+      "flag:indent-end": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.style.indentEnd. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      },
+      "flag:indent-first-line": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.style.indentFirstLine. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      },
+      "flag:indent-start": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.style.indentStart. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      },
+      "flag:line-spacing": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.style.lineSpacing. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      },
+      "flag:range": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.textRange. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      },
+      "flag:row": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.cellLocation.rowIndex. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      },
+      "flag:space-above": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.style.spaceAbove. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      },
+      "flag:space-below": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.style.spaceBelow. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/slides/typed_test.go#TestTypedOperationPlansAndProviderRequests",
+      "internal/services/slides/workflows_test.go#TestTypedPlanAndAtomicBatchPreservesZeroValues"
+    ],
+    "policy_tests": [
+      "internal/services/slides/typed_test.go#TestTypedOperationPlansAndProviderRequests",
+      "internal/services/slides/slides_test.go#TestBatchAndTextValidation"
+    ]
+  },
+  "slides.style-text": {
+    "disposition": "supported",
+    "fields": {
+      "argument:presentationId": {
+        "target": "presentation_id",
+        "rationale": "Selects the presentation for a single native Google Slides batchUpdate request."
+      },
+      "argument:objectId": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.objectId. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      },
+      "flag:batch": {
+        "target": "plan_only",
+        "rationale": "plan_only=true resolves to slides.read, requires no mutation UUID, and returns portable requests/applied:false/revision metadata without provider writes. The caller persists/combines these typed plans and submits one slides.batch-update with required_revision_id and UUID; commit requires destructive authorization. This preserves deferred atomic batching without server-local CLI batch files."
+      },
+      "flag:bold": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.style.bold=true. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      },
+      "flag:font": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.style.fontFamily. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      },
+      "flag:italic": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.style.italic=true. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      },
+      "flag:no-bold": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.style.bold=false. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      },
+      "flag:no-italic": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.style.italic=false. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      },
+      "flag:no-underline": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.style.underline=false. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      },
+      "flag:range": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.textRange.type=FIXED_RANGE with startIndex/endIndex in UTF-16 code units, or ALL. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      },
+      "flag:size": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.style.fontSize.magnitude with unit PT. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      },
+      "flag:text-color": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.style.foregroundColor.opaqueColor.rgbColor with normalized red/green/blue floats. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      },
+      "flag:underline": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.style.underline=true. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/slides/typed_test.go#TestTypedOperationPlansAndProviderRequests",
+      "internal/services/slides/workflows_test.go#TestTypedPlanAndAtomicBatchPreservesZeroValues"
+    ],
+    "policy_tests": [
+      "internal/services/slides/typed_test.go#TestTypedOperationPlansAndProviderRequests",
+      "internal/services/slides/slides_test.go#TestBatchAndTextValidation"
+    ]
+  },
+  "slides.table.border.style": {
+    "disposition": "supported",
+    "fields": {
+      "argument:presentationId": {
+        "target": "presentation_id",
+        "rationale": "Selects the presentation for a single native Google Slides batchUpdate request."
+      },
+      "argument:tableObjectId": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.objectId. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      },
+      "flag:batch": {
+        "target": "plan_only",
+        "rationale": "plan_only=true resolves to slides.read, requires no mutation UUID, and returns portable requests/applied:false/revision metadata without provider writes. The caller persists/combines these typed plans and submits one slides.batch-update with required_revision_id and UUID; commit requires destructive authorization. This preserves deferred atomic batching without server-local CLI batch files."
+      },
+      "flag:border-color": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.tableBorderProperties.tableBorderFill.solidFill.color.rgbColor. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      },
+      "flag:col": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.tableRange.location.columnIndex. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      },
+      "flag:col-span": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.tableRange.columnSpan. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      },
+      "flag:dash": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.tableBorderProperties.dashStyle. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      },
+      "flag:position": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.borderPosition. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      },
+      "flag:row": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.tableRange.location.rowIndex. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      },
+      "flag:row-span": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.tableRange.rowSpan. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      },
+      "flag:transparent": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.tableBorderProperties.tableBorderFill.solidFill.alpha=0. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      },
+      "flag:weight": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.tableBorderProperties.weight.magnitude with unit PT. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/slides/typed_test.go#TestTypedOperationPlansAndProviderRequests",
+      "internal/services/slides/workflows_test.go#TestTypedPlanAndAtomicBatchPreservesZeroValues"
+    ],
+    "policy_tests": [
+      "internal/services/slides/typed_test.go#TestTypedOperationPlansAndProviderRequests",
+      "internal/services/slides/slides_test.go#TestBatchAndTextValidation"
+    ]
+  },
+  "slides.table.column.delete": {
+    "disposition": "supported",
+    "fields": {
+      "argument:presentationId": {
+        "target": "presentation_id",
+        "rationale": "Selects the presentation for a single native Google Slides batchUpdate request."
+      },
+      "argument:tableObjectId": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.tableObjectId. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      },
+      "flag:batch": {
+        "target": "plan_only",
+        "rationale": "plan_only=true resolves to slides.read, requires no mutation UUID, and returns portable requests/applied:false/revision metadata without provider writes. The caller persists/combines these typed plans and submits one slides.batch-update with required_revision_id and UUID; commit requires destructive authorization. This preserves deferred atomic batching without server-local CLI batch files."
+      },
+      "flag:col": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.cellLocation.columnIndex. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/slides/typed_test.go#TestTypedOperationPlansAndProviderRequests",
+      "internal/services/slides/workflows_test.go#TestTypedPlanAndAtomicBatchPreservesZeroValues"
+    ],
+    "policy_tests": [
+      "internal/services/slides/typed_test.go#TestTypedOperationPlansAndProviderRequests",
+      "internal/services/slides/slides_test.go#TestBatchAndTextValidation"
+    ]
+  },
+  "slides.table.column.insert": {
+    "disposition": "supported",
+    "fields": {
+      "argument:presentationId": {
+        "target": "presentation_id",
+        "rationale": "Selects the presentation for a single native Google Slides batchUpdate request."
+      },
+      "argument:tableObjectId": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.tableObjectId. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      },
+      "flag:batch": {
+        "target": "plan_only",
+        "rationale": "plan_only=true resolves to slides.read, requires no mutation UUID, and returns portable requests/applied:false/revision metadata without provider writes. The caller persists/combines these typed plans and submits one slides.batch-update with required_revision_id and UUID; commit requires destructive authorization. This preserves deferred atomic batching without server-local CLI batch files."
+      },
+      "flag:col": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.cellLocation.columnIndex. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      },
+      "flag:count": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.number. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      },
+      "flag:right": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.insertRight. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/slides/typed_test.go#TestTypedOperationPlansAndProviderRequests",
+      "internal/services/slides/workflows_test.go#TestTypedPlanAndAtomicBatchPreservesZeroValues"
+    ],
+    "policy_tests": [
+      "internal/services/slides/typed_test.go#TestTypedOperationPlansAndProviderRequests",
+      "internal/services/slides/slides_test.go#TestBatchAndTextValidation"
+    ]
+  },
+  "slides.table.column.size": {
+    "disposition": "supported",
+    "fields": {
+      "argument:presentationId": {
+        "target": "presentation_id",
+        "rationale": "Selects the presentation for a single native Google Slides batchUpdate request."
+      },
+      "argument:tableObjectId": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.objectId. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      },
+      "flag:batch": {
+        "target": "plan_only",
+        "rationale": "plan_only=true resolves to slides.read, requires no mutation UUID, and returns portable requests/applied:false/revision metadata without provider writes. The caller persists/combines these typed plans and submits one slides.batch-update with required_revision_id and UUID; commit requires destructive authorization. This preserves deferred atomic batching without server-local CLI batch files."
+      },
+      "flag:col": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.columnIndices[]. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      },
+      "flag:width": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.tableColumnProperties.columnWidth.magnitude with unit PT. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/slides/typed_test.go#TestTypedOperationPlansAndProviderRequests",
+      "internal/services/slides/workflows_test.go#TestTypedPlanAndAtomicBatchPreservesZeroValues"
+    ],
+    "policy_tests": [
+      "internal/services/slides/typed_test.go#TestTypedOperationPlansAndProviderRequests",
+      "internal/services/slides/slides_test.go#TestBatchAndTextValidation"
+    ]
+  },
+  "slides.table.create": {
+    "disposition": "supported",
+    "fields": {
+      "argument:presentationId": {
+        "target": "presentation_id",
+        "rationale": "Selects the presentation for a single native Google Slides batchUpdate request."
+      },
+      "argument:slideId": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.elementProperties.pageObjectId. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      },
+      "flag:batch": {
+        "target": "plan_only",
+        "rationale": "plan_only=true resolves to slides.read, requires no mutation UUID, and returns portable requests/applied:false/revision metadata without provider writes. The caller persists/combines these typed plans and submits one slides.batch-update with required_revision_id and UUID; commit requires destructive authorization. This preserves deferred atomic batching without server-local CLI batch files."
+      },
+      "flag:cols": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.columns. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      },
+      "flag:object-id": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.objectId. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      },
+      "flag:rows": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.rows. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/slides/typed_test.go#TestTypedOperationPlansAndProviderRequests",
+      "internal/services/slides/workflows_test.go#TestTypedPlanAndAtomicBatchPreservesZeroValues"
+    ],
+    "policy_tests": [
+      "internal/services/slides/typed_test.go#TestTypedOperationPlansAndProviderRequests",
+      "internal/services/slides/slides_test.go#TestBatchAndTextValidation"
+    ]
+  },
+  "slides.table.merge": {
+    "disposition": "supported",
+    "fields": {
+      "argument:presentationId": {
+        "target": "presentation_id",
+        "rationale": "Selects the presentation for a single native Google Slides batchUpdate request."
+      },
+      "argument:tableObjectId": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.objectId. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      },
+      "flag:batch": {
+        "target": "plan_only",
+        "rationale": "plan_only=true resolves to slides.read, requires no mutation UUID, and returns portable requests/applied:false/revision metadata without provider writes. The caller persists/combines these typed plans and submits one slides.batch-update with required_revision_id and UUID; commit requires destructive authorization. This preserves deferred atomic batching without server-local CLI batch files."
+      },
+      "flag:col": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.tableRange.location.columnIndex. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      },
+      "flag:col-span": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.tableRange.columnSpan. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      },
+      "flag:row": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.tableRange.location.rowIndex. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      },
+      "flag:row-span": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.tableRange.rowSpan. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/slides/typed_test.go#TestTypedOperationPlansAndProviderRequests",
+      "internal/services/slides/workflows_test.go#TestTypedPlanAndAtomicBatchPreservesZeroValues"
+    ],
+    "policy_tests": [
+      "internal/services/slides/typed_test.go#TestTypedOperationPlansAndProviderRequests",
+      "internal/services/slides/slides_test.go#TestBatchAndTextValidation"
+    ]
+  },
+  "slides.table.row.delete": {
+    "disposition": "supported",
+    "fields": {
+      "argument:presentationId": {
+        "target": "presentation_id",
+        "rationale": "Selects the presentation for a single native Google Slides batchUpdate request."
+      },
+      "argument:tableObjectId": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.tableObjectId. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      },
+      "flag:batch": {
+        "target": "plan_only",
+        "rationale": "plan_only=true resolves to slides.read, requires no mutation UUID, and returns portable requests/applied:false/revision metadata without provider writes. The caller persists/combines these typed plans and submits one slides.batch-update with required_revision_id and UUID; commit requires destructive authorization. This preserves deferred atomic batching without server-local CLI batch files."
+      },
+      "flag:row": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.cellLocation.rowIndex. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/slides/typed_test.go#TestTypedOperationPlansAndProviderRequests",
+      "internal/services/slides/workflows_test.go#TestTypedPlanAndAtomicBatchPreservesZeroValues"
+    ],
+    "policy_tests": [
+      "internal/services/slides/typed_test.go#TestTypedOperationPlansAndProviderRequests",
+      "internal/services/slides/slides_test.go#TestBatchAndTextValidation"
+    ]
+  },
+  "slides.table.row.insert": {
+    "disposition": "supported",
+    "fields": {
+      "argument:presentationId": {
+        "target": "presentation_id",
+        "rationale": "Selects the presentation for a single native Google Slides batchUpdate request."
+      },
+      "argument:tableObjectId": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.tableObjectId. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      },
+      "flag:batch": {
+        "target": "plan_only",
+        "rationale": "plan_only=true resolves to slides.read, requires no mutation UUID, and returns portable requests/applied:false/revision metadata without provider writes. The caller persists/combines these typed plans and submits one slides.batch-update with required_revision_id and UUID; commit requires destructive authorization. This preserves deferred atomic batching without server-local CLI batch files."
+      },
+      "flag:below": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.insertBelow. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      },
+      "flag:count": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.number. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      },
+      "flag:row": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.cellLocation.rowIndex. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/slides/typed_test.go#TestTypedOperationPlansAndProviderRequests",
+      "internal/services/slides/workflows_test.go#TestTypedPlanAndAtomicBatchPreservesZeroValues"
+    ],
+    "policy_tests": [
+      "internal/services/slides/typed_test.go#TestTypedOperationPlansAndProviderRequests",
+      "internal/services/slides/slides_test.go#TestBatchAndTextValidation"
+    ]
+  },
+  "slides.table.row.size": {
+    "disposition": "supported",
+    "fields": {
+      "argument:presentationId": {
+        "target": "presentation_id",
+        "rationale": "Selects the presentation for a single native Google Slides batchUpdate request."
+      },
+      "argument:tableObjectId": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.objectId. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      },
+      "flag:batch": {
+        "target": "plan_only",
+        "rationale": "plan_only=true resolves to slides.read, requires no mutation UUID, and returns portable requests/applied:false/revision metadata without provider writes. The caller persists/combines these typed plans and submits one slides.batch-update with required_revision_id and UUID; commit requires destructive authorization. This preserves deferred atomic batching without server-local CLI batch files."
+      },
+      "flag:height": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.tableRowProperties.minRowHeight.magnitude with unit PT. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      },
+      "flag:row": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.rowIndices[]. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/slides/typed_test.go#TestTypedOperationPlansAndProviderRequests",
+      "internal/services/slides/workflows_test.go#TestTypedPlanAndAtomicBatchPreservesZeroValues"
+    ],
+    "policy_tests": [
+      "internal/services/slides/typed_test.go#TestTypedOperationPlansAndProviderRequests",
+      "internal/services/slides/slides_test.go#TestBatchAndTextValidation"
+    ]
+  },
+  "slides.table.unmerge": {
+    "disposition": "supported",
+    "fields": {
+      "argument:presentationId": {
+        "target": "presentation_id",
+        "rationale": "Selects the presentation for a single native Google Slides batchUpdate request."
+      },
+      "argument:tableObjectId": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.objectId. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      },
+      "flag:batch": {
+        "target": "plan_only",
+        "rationale": "plan_only=true resolves to slides.read, requires no mutation UUID, and returns portable requests/applied:false/revision metadata without provider writes. The caller persists/combines these typed plans and submits one slides.batch-update with required_revision_id and UUID; commit requires destructive authorization. This preserves deferred atomic batching without server-local CLI batch files."
+      },
+      "flag:col": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.tableRange.location.columnIndex. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      },
+      "flag:col-span": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.tableRange.columnSpan. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      },
+      "flag:row": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.tableRange.location.rowIndex. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      },
+      "flag:row-span": {
+        "target": "request",
+        "rationale": "Exact native equivalent is request.tableRange.rowSpan. SDK zero/false/empty/null values are preserved. Property updates use the corresponding explicit request.fields mask; geometry units and UTF-16 ranges stay typed rather than parsed from CLI strings."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/slides/typed_test.go#TestTypedOperationPlansAndProviderRequests",
+      "internal/services/slides/workflows_test.go#TestTypedPlanAndAtomicBatchPreservesZeroValues"
+    ],
+    "policy_tests": [
+      "internal/services/slides/typed_test.go#TestTypedOperationPlansAndProviderRequests",
+      "internal/services/slides/slides_test.go#TestBatchAndTextValidation"
+    ]
+  },
+  "slides.add-slide": {
+    "disposition": "supported",
+    "fields": {
+      "argument:presentationId": {
+        "rationale": "Typed native field preserves the source semantic value and selects the equivalent Google API resource or request option.",
+        "target": "presentation_id"
+      },
+      "argument:image": {
+        "rationale": "The local image is staged through HTTP and referenced by upload_id; an operation-bound short-lived provider fetch URL is issued only to Google, revoked after the attempt, and the handle is consumed only on confirmed success.",
+        "target": "upload_id"
+      },
+      "flag:before": {
+        "rationale": "Typed native field preserves the source semantic value and selects the equivalent Google API resource or request option.",
+        "target": "before"
+      },
+      "flag:notes": {
+        "rationale": "An explicit notes string replaces speaker notes; the empty string clears them. Image replacement preserves notes when omitted. Native request is guarded by the current presentation revision.",
+        "target": "notes"
+      },
+      "flag:notes-file": {
+        "rationale": "Owned upload handle replaces a server-local text path. HTTP staging carries bounded UTF-8 bytes; success consumes the handle, pre-effect validation releases it, and ambiguous provider failures retain it.",
+        "target": "notes_upload_id"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/slides/workflows_test.go#TestImageSlidesPreserveOmittedNotesAndClearExplicitNotes",
+      "internal/services/slides/slides_test.go#TestOwnedImageClaimFetchAndRevoke"
+    ],
+    "policy_tests": [
+      "internal/services/slides/workflows_test.go#TestSimpleSlidesMutationsAndPolicy",
+      "internal/services/slides/slides_test.go#TestBatchAndTextValidation"
+    ]
+  },
+  "slides.create": {
+    "disposition": "supported",
+    "fields": {
+      "argument:title": {
+        "rationale": "Typed native field preserves the source semantic value and selects the equivalent Google API resource or request option.",
+        "target": "title"
+      },
+      "flag:parent": {
+        "rationale": "Typed native field preserves the source semantic value and selects the equivalent Google API resource or request option.",
+        "target": "parent"
+      },
+      "flag:template": {
+        "rationale": "Typed native field preserves the source semantic value and selects the equivalent Google API resource or request option.",
+        "target": "template"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/slides/workflows_test.go#TestCreateParentAndTemplateWorkflows"
+    ],
+    "policy_tests": [
+      "internal/services/slides/workflows_test.go#TestSimpleSlidesMutationsAndPolicy",
+      "internal/services/slides/slides_test.go#TestBatchAndTextValidation"
+    ]
+  },
+  "slides.create-from-markdown": {
+    "disposition": "supported",
+    "fields": {
+      "argument:title": {
+        "rationale": "Typed native field preserves the source semantic value and selects the equivalent Google API resource or request option.",
+        "target": "title"
+      },
+      "flag:content": {
+        "rationale": "Typed native field preserves the source semantic value and selects the equivalent Google API resource or request option.",
+        "target": "content"
+      },
+      "flag:content-file": {
+        "rationale": "Owned upload handle replaces a server-local text path. HTTP staging carries bounded UTF-8 bytes; success consumes the handle, pre-effect validation releases it, and ambiguous provider failures retain it.",
+        "target": "content_upload_id"
+      },
+      "flag:debug": {
+        "rationale": "CLI debug logging is operator observability rather than a presentation operation; no debug/stdout stream is returned inside MCP."
+      },
+      "flag:fa-style": {
+        "rationale": "fa_style chooses solid/regular/brands while parsing Font Awesome references; assets use matching kind=icon, name, style, and image handle/URL.",
+        "target": "fa_style"
+      },
+      "flag:keep-temp-images": {
+        "rationale": "Temporary public Drive uploads are eliminated. Owned staged assets persist according to transfer lifecycle and delegated provider URLs are always revoked; there is no public temporary Drive object to retain."
+      },
+      "flag:mmdc": {
+        "rationale": "Server-local renderer executable paths are replaced by explicit prepared diagram image assets. assets entries have kind=diagram, name=block-N (deterministic encounter order), and upload_id or HTTPS URL. Native handlers never spawn Mermaid or another executable.",
+        "target": "assets"
+      },
+      "flag:no-notes": {
+        "rationale": "Typed native field preserves the source semantic value and selects the equivalent Google API resource or request option.",
+        "target": "no_notes"
+      },
+      "flag:parent": {
+        "rationale": "Typed native field preserves the source semantic value and selects the equivalent Google API resource or request option.",
+        "target": "parent"
+      },
+      "flag:strict": {
+        "rationale": "Missing icon/diagram assets always fail before creating a presentation, preventing silently incomplete decks. Callers supply each asset explicitly; the server does not offer a mode that silently drops requested content.",
+        "target": "assets"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/slides/workflows_test.go#TestStagedMarkdownNativeSlidesAndNotes",
+      "internal/services/slides/slides_test.go#TestMarkdownRendererUsesNativeRequests",
+      "internal/services/slides/workflows_test.go#TestMarkdownPreparedDiagramProviderFetch"
+    ],
+    "policy_tests": [
+      "internal/services/slides/workflows_test.go#TestSimpleSlidesMutationsAndPolicy",
+      "internal/services/slides/slides_test.go#TestBatchAndTextValidation"
+    ]
+  },
+  "slides.create-from-template": {
+    "disposition": "supported",
+    "fields": {
+      "argument:templateId": {
+        "rationale": "Typed native field preserves the source semantic value and selects the equivalent Google API resource or request option.",
+        "target": "template_id"
+      },
+      "argument:title": {
+        "rationale": "Typed native field preserves the source semantic value and selects the equivalent Google API resource or request option.",
+        "target": "title"
+      },
+      "flag:exact": {
+        "rationale": "Typed native field preserves the source semantic value and selects the equivalent Google API resource or request option.",
+        "target": "exact"
+      },
+      "flag:parent": {
+        "rationale": "Typed native field preserves the source semantic value and selects the equivalent Google API resource or request option.",
+        "target": "parent"
+      },
+      "flag:replace": {
+        "rationale": "Repeatable key=value arguments become entries in the replacements JSON map; exact=false wraps keys in {{...}}, exact=true preserves literal keys.",
+        "target": "replacements"
+      },
+      "flag:replacements": {
+        "rationale": "A typed JSON map replaces the CLI JSON file; each key/value maps to replaceAllText in the copied presentation, with deterministic request ordering.",
+        "target": "replacements"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/slides/workflows_test.go#TestTemplateReplacementsAndPartialFailure"
+    ],
+    "policy_tests": [
+      "internal/services/slides/workflows_test.go#TestSimpleSlidesMutationsAndPolicy",
+      "internal/services/slides/slides_test.go#TestBatchAndTextValidation"
+    ]
+  },
+  "slides.delete-slide": {
+    "disposition": "supported",
+    "fields": {
+      "argument:presentationId": {
+        "rationale": "Typed native field preserves the source semantic value and selects the equivalent Google API resource or request option.",
+        "target": "presentation_id"
+      },
+      "argument:slideId": {
+        "rationale": "Typed native field preserves the source semantic value and selects the equivalent Google API resource or request option.",
+        "target": "slide_id"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/slides/workflows_test.go#TestSimpleSlidesMutationsAndPolicy"
+    ],
+    "policy_tests": [
+      "internal/services/slides/workflows_test.go#TestSimpleSlidesMutationsAndPolicy",
+      "internal/services/slides/slides_test.go#TestBatchAndTextValidation"
+    ]
+  },
+  "slides.export": {
+    "disposition": "supported",
+    "fields": {
+      "argument:presentationId": {
+        "rationale": "Typed native field preserves the source semantic value and selects the equivalent Google API resource or request option.",
+        "target": "presentation_id"
+      },
+      "flag:format": {
+        "rationale": "Typed native field preserves the source semantic value and selects the equivalent Google API resource or request option.",
+        "target": "format"
+      },
+      "flag:out": {
+        "rationale": "Local output path/overwrite are client-side choices when saving the authenticated HTTP transfer. MCP returns an owned download handle and metadata, never binary bytes or server-local output paths."
+      },
+      "flag:overwrite": {
+        "rationale": "Local output path/overwrite are client-side choices when saving the authenticated HTTP transfer. MCP returns an owned download handle and metadata, never binary bytes or server-local output paths."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/slides/workflows_test.go#TestExportAndJPEGThumbnailOutsideMCP"
+    ],
+    "policy_tests": [
+      "internal/services/slides/workflows_test.go#TestSimpleSlidesMutationsAndPolicy",
+      "internal/services/slides/slides_test.go#TestBatchAndTextValidation"
+    ]
+  },
+  "slides.info": {
+    "disposition": "supported",
+    "fields": {
+      "argument:presentationId": {
+        "rationale": "Typed native field preserves the source semantic value and selects the equivalent Google API resource or request option.",
+        "target": "presentation_id"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/slides/workflows_test.go#TestSlideMetadataOrderingAndUTF16Locate"
+    ],
+    "policy_tests": [
+      "internal/services/slides/workflows_test.go#TestSimpleSlidesMutationsAndPolicy",
+      "internal/services/slides/slides_test.go#TestBatchAndTextValidation"
+    ]
+  },
+  "slides.list-slides": {
+    "disposition": "supported",
+    "fields": {
+      "argument:presentationId": {
+        "rationale": "Typed native field preserves the source semantic value and selects the equivalent Google API resource or request option.",
+        "target": "presentation_id"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/slides/workflows_test.go#TestSlideMetadataOrderingAndUTF16Locate"
+    ],
+    "policy_tests": [
+      "internal/services/slides/workflows_test.go#TestSimpleSlidesMutationsAndPolicy",
+      "internal/services/slides/slides_test.go#TestBatchAndTextValidation"
+    ]
+  },
+  "slides.locate": {
+    "disposition": "supported",
+    "fields": {
+      "argument:presentationId": {
+        "rationale": "Typed native field preserves the source semantic value and selects the equivalent Google API resource or request option.",
+        "target": "presentation_id"
+      },
+      "argument:text": {
+        "rationale": "Typed native field preserves the source semantic value and selects the equivalent Google API resource or request option.",
+        "target": "text"
+      },
+      "flag:all": {
+        "rationale": "Typed native field preserves the source semantic value and selects the equivalent Google API resource or request option.",
+        "target": "all"
+      },
+      "flag:fail-empty": {
+        "rationale": "CLI process exit status is replaced by an explicit empty matches array in the structured MCP result."
+      },
+      "flag:match-case": {
+        "rationale": "Typed native field preserves the source semantic value and selects the equivalent Google API resource or request option.",
+        "target": "match_case"
+      },
+      "flag:occurrence": {
+        "rationale": "Typed native field preserves the source semantic value and selects the equivalent Google API resource or request option.",
+        "target": "occurrence"
+      },
+      "flag:page": {
+        "rationale": "Typed native field preserves the source semantic value and selects the equivalent Google API resource or request option.",
+        "target": "page"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/slides/workflows_test.go#TestSlideMetadataOrderingAndUTF16Locate"
+    ],
+    "policy_tests": [
+      "internal/services/slides/workflows_test.go#TestSimpleSlidesMutationsAndPolicy",
+      "internal/services/slides/slides_test.go#TestBatchAndTextValidation"
+    ]
+  },
+  "slides.move-slide": {
+    "disposition": "supported",
+    "fields": {
+      "argument:presentationId": {
+        "rationale": "Typed native field preserves the source semantic value and selects the equivalent Google API resource or request option.",
+        "target": "presentation_id"
+      },
+      "argument:slideId": {
+        "rationale": "Typed native field preserves the source semantic value and selects the equivalent Google API resource or request option.",
+        "target": "slide_id"
+      },
+      "flag:to-index": {
+        "rationale": "Typed native field preserves the source semantic value and selects the equivalent Google API resource or request option.",
+        "target": "to_index"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/slides/workflows_test.go#TestSimpleSlidesMutationsAndPolicy"
+    ],
+    "policy_tests": [
+      "internal/services/slides/workflows_test.go#TestSimpleSlidesMutationsAndPolicy",
+      "internal/services/slides/slides_test.go#TestBatchAndTextValidation"
+    ]
+  },
+  "slides.read-slide": {
+    "disposition": "supported",
+    "fields": {
+      "argument:presentationId": {
+        "rationale": "Typed native field preserves the source semantic value and selects the equivalent Google API resource or request option.",
+        "target": "presentation_id"
+      },
+      "argument:slideId": {
+        "rationale": "Typed native field preserves the source semantic value and selects the equivalent Google API resource or request option.",
+        "target": "slide_id"
+      },
+      "flag:detail": {
+        "rationale": "detail=true includes the complete native Page, preserving element geometry with explicit PT/EMU units, text runs/styles, paragraph markers, and table cells alongside extracted summaries.",
+        "target": "detail"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/slides/workflows_test.go#TestSlideMetadataOrderingAndUTF16Locate"
+    ],
+    "policy_tests": [
+      "internal/services/slides/workflows_test.go#TestSimpleSlidesMutationsAndPolicy",
+      "internal/services/slides/slides_test.go#TestBatchAndTextValidation"
+    ]
+  },
+  "slides.replace-slide": {
+    "disposition": "supported",
+    "fields": {
+      "argument:presentationId": {
+        "rationale": "Typed native field preserves the source semantic value and selects the equivalent Google API resource or request option.",
+        "target": "presentation_id"
+      },
+      "argument:slideId": {
+        "rationale": "Typed native field preserves the source semantic value and selects the equivalent Google API resource or request option.",
+        "target": "slide_id"
+      },
+      "argument:image": {
+        "rationale": "The local image is staged through HTTP and referenced by upload_id; an operation-bound short-lived provider fetch URL is issued only to Google, revoked after the attempt, and the handle is consumed only on confirmed success.",
+        "target": "upload_id"
+      },
+      "flag:notes": {
+        "rationale": "An explicit notes string replaces speaker notes; the empty string clears them. Image replacement preserves notes when omitted. Native request is guarded by the current presentation revision.",
+        "target": "notes"
+      },
+      "flag:notes-file": {
+        "rationale": "Owned upload handle replaces a server-local text path. HTTP staging carries bounded UTF-8 bytes; success consumes the handle, pre-effect validation releases it, and ambiguous provider failures retain it.",
+        "target": "notes_upload_id"
+      },
+      "flag:url": {
+        "rationale": "Typed native field preserves the source semantic value and selects the equivalent Google API resource or request option.",
+        "target": "url"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/slides/workflows_test.go#TestImageSlidesPreserveOmittedNotesAndClearExplicitNotes",
+      "internal/services/slides/slides_test.go#TestOwnedImageClaimFetchAndRevoke"
+    ],
+    "policy_tests": [
+      "internal/services/slides/workflows_test.go#TestSimpleSlidesMutationsAndPolicy",
+      "internal/services/slides/slides_test.go#TestBatchAndTextValidation"
+    ]
+  },
+  "slides.skip-slide": {
+    "disposition": "supported",
+    "fields": {
+      "argument:presentationId": {
+        "rationale": "Typed native field preserves the source semantic value and selects the equivalent Google API resource or request option.",
+        "target": "presentation_id"
+      },
+      "argument:slideId": {
+        "rationale": "Typed native field preserves the source semantic value and selects the equivalent Google API resource or request option.",
+        "target": "slide_id"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/slides/workflows_test.go#TestSimpleSlidesMutationsAndPolicy"
+    ],
+    "policy_tests": [
+      "internal/services/slides/workflows_test.go#TestSimpleSlidesMutationsAndPolicy",
+      "internal/services/slides/slides_test.go#TestBatchAndTextValidation"
+    ]
+  },
+  "slides.thumbnail": {
+    "disposition": "supported",
+    "fields": {
+      "argument:presentationId": {
+        "rationale": "Typed native field preserves the source semantic value and selects the equivalent Google API resource or request option.",
+        "target": "presentation_id"
+      },
+      "argument:slideId": {
+        "rationale": "Typed native field preserves the source semantic value and selects the equivalent Google API resource or request option.",
+        "target": "slide_id"
+      },
+      "flag:format": {
+        "rationale": "Typed native field preserves the source semantic value and selects the equivalent Google API resource or request option.",
+        "target": "format"
+      },
+      "flag:out": {
+        "rationale": "Local output path/overwrite are client-side choices when saving the authenticated HTTP transfer. MCP returns an owned download handle and metadata, never binary bytes or server-local output paths."
+      },
+      "flag:overwrite": {
+        "rationale": "Local output path/overwrite are client-side choices when saving the authenticated HTTP transfer. MCP returns an owned download handle and metadata, never binary bytes or server-local output paths."
+      },
+      "flag:size": {
+        "rationale": "Typed native field preserves the source semantic value and selects the equivalent Google API resource or request option.",
+        "target": "size"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/slides/workflows_test.go#TestExportAndJPEGThumbnailOutsideMCP"
+    ],
+    "policy_tests": [
+      "internal/services/slides/workflows_test.go#TestSimpleSlidesMutationsAndPolicy",
+      "internal/services/slides/slides_test.go#TestBatchAndTextValidation"
+    ]
+  },
+  "slides.unskip-slide": {
+    "disposition": "supported",
+    "fields": {
+      "argument:presentationId": {
+        "rationale": "Typed native field preserves the source semantic value and selects the equivalent Google API resource or request option.",
+        "target": "presentation_id"
+      },
+      "argument:slideId": {
+        "rationale": "Typed native field preserves the source semantic value and selects the equivalent Google API resource or request option.",
+        "target": "slide_id"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/slides/workflows_test.go#TestSimpleSlidesMutationsAndPolicy"
+    ],
+    "policy_tests": [
+      "internal/services/slides/workflows_test.go#TestSimpleSlidesMutationsAndPolicy",
+      "internal/services/slides/slides_test.go#TestBatchAndTextValidation"
+    ]
+  },
+  "slides.update-notes": {
+    "disposition": "supported",
+    "fields": {
+      "argument:presentationId": {
+        "rationale": "Typed native field preserves the source semantic value and selects the equivalent Google API resource or request option.",
+        "target": "presentation_id"
+      },
+      "argument:slideId": {
+        "rationale": "Typed native field preserves the source semantic value and selects the equivalent Google API resource or request option.",
+        "target": "slide_id"
+      },
+      "flag:notes": {
+        "rationale": "An explicit notes string replaces speaker notes; the empty string clears them. Image replacement preserves notes when omitted. Native request is guarded by the current presentation revision.",
+        "target": "notes"
+      },
+      "flag:notes-file": {
+        "rationale": "Owned upload handle replaces a server-local text path. HTTP staging carries bounded UTF-8 bytes; success consumes the handle, pre-effect validation releases it, and ambiguous provider failures retain it.",
+        "target": "notes_upload_id"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/slides/workflows_test.go#TestStagedNotesAndExplicitClear"
+    ],
+    "policy_tests": [
+      "internal/services/slides/workflows_test.go#TestSimpleSlidesMutationsAndPolicy",
+      "internal/services/slides/slides_test.go#TestBatchAndTextValidation"
+    ]
+  },
+  "slides.bullets": {
+    "disposition": "supported",
+    "fields": {
+      "argument:presentationId": {
+        "rationale": "Typed native field preserves the source semantic value and selects the corresponding Google API resource or request parameter.",
+        "target": "presentation_id"
+      },
+      "argument:objectId": {
+        "rationale": "Typed native field preserves the source semantic value and selects the corresponding Google API resource or request parameter.",
+        "target": "object_id"
+      },
+      "flag:batch": {
+        "rationale": "plan_only=true resolves slides.read, omits mutation UUID, and returns portable requests/applied:false/revision metadata without provider mutations. Callers persist/combine plans and apply through one revision-guarded slides.batch-update using a UUID and destructive authorization.",
+        "target": "plan_only"
+      },
+      "flag:off": {
+        "rationale": "Typed native field preserves the source semantic value and selects the corresponding Google API resource or request parameter.",
+        "target": "off"
+      },
+      "flag:on": {
+        "rationale": "off=false enables bullets; preset selects the requested provider bullet preset. off=true removes bullets.",
+        "target": "off"
+      },
+      "flag:preset": {
+        "rationale": "Typed native field preserves the source semantic value and selects the corresponding Google API resource or request parameter.",
+        "target": "preset"
+      },
+      "flag:range": {
+        "rationale": "Typed native field preserves the source semantic value and selects the corresponding Google API resource or request parameter.",
+        "target": "range"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/slides/workflows_test.go#TestCompositeTypedEditsAndConveniencePlans"
+    ],
+    "policy_tests": [
+      "internal/services/slides/workflows_test.go#TestSimpleSlidesMutationsAndPolicy",
+      "internal/services/slides/slides_test.go#TestBatchAndTextValidation"
+    ]
+  },
+  "slides.copy": {
+    "disposition": "supported",
+    "fields": {
+      "argument:presentationId": {
+        "rationale": "Typed native field preserves the source semantic value and selects the corresponding Google API resource or request parameter.",
+        "target": "presentation_id"
+      },
+      "argument:title": {
+        "rationale": "Typed native field preserves the source semantic value and selects the corresponding Google API resource or request parameter.",
+        "target": "title"
+      },
+      "flag:parent": {
+        "rationale": "Typed native field preserves the source semantic value and selects the corresponding Google API resource or request parameter.",
+        "target": "parent"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/slides/workflows_test.go#TestCopyPresentationParent"
+    ],
+    "policy_tests": [
+      "internal/services/slides/workflows_test.go#TestSimpleSlidesMutationsAndPolicy",
+      "internal/services/slides/slides_test.go#TestBatchAndTextValidation"
+    ]
+  },
+  "slides.duplicate-slide": {
+    "disposition": "supported",
+    "fields": {
+      "argument:presentationId": {
+        "rationale": "Typed native field preserves the source semantic value and selects the corresponding Google API resource or request parameter.",
+        "target": "presentation_id"
+      },
+      "argument:slideId": {
+        "rationale": "Exact typed native mapping: request.objectId. Property and text styles include the relevant explicit fields masks; false/zero/null clears survive SDK decoding.",
+        "target": "request"
+      },
+      "flag:to-index": {
+        "rationale": "Exact typed native mapping: request.toIndex: duplicateObject and updateSlidesPosition are submitted in the same batch using the generated/mapped duplicate object ID. Property and text styles include the relevant explicit fields masks; false/zero/null clears survive SDK decoding.",
+        "target": "request"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/slides/workflows_test.go#TestCompositeTypedEditsAndConveniencePlans"
+    ],
+    "policy_tests": [
+      "internal/services/slides/workflows_test.go#TestSimpleSlidesMutationsAndPolicy",
+      "internal/services/slides/slides_test.go#TestBatchAndTextValidation"
+    ]
+  },
+  "slides.element.delete": {
+    "disposition": "supported",
+    "fields": {
+      "argument:presentationId": {
+        "rationale": "Typed native field preserves the source semantic value and selects the corresponding Google API resource or request parameter.",
+        "target": "presentation_id"
+      },
+      "argument:objectId": {
+        "rationale": "Exact typed native mapping: request.objectIds[]: all selected IDs generate deleteObject requests in a single atomic destructive batch. Property and text styles include the relevant explicit fields masks; false/zero/null clears survive SDK decoding.",
+        "target": "request"
+      },
+      "flag:batch": {
+        "rationale": "plan_only=true resolves slides.read, omits mutation UUID, and returns portable requests/applied:false/revision metadata without provider mutations. Callers persist/combine plans and apply through one revision-guarded slides.batch-update using a UUID and destructive authorization.",
+        "target": "plan_only"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/slides/workflows_test.go#TestCompositeTypedEditsAndConveniencePlans"
+    ],
+    "policy_tests": [
+      "internal/services/slides/workflows_test.go#TestSimpleSlidesMutationsAndPolicy",
+      "internal/services/slides/slides_test.go#TestBatchAndTextValidation"
+    ]
+  },
+  "slides.element.style": {
+    "disposition": "supported",
+    "fields": {
+      "argument:presentationId": {
+        "rationale": "Typed native field preserves the source semantic value and selects the corresponding Google API resource or request parameter.",
+        "target": "presentation_id"
+      },
+      "argument:objectId": {
+        "rationale": "Exact page element ID.",
+        "target": "object_id"
+      },
+      "flag:batch": {
+        "rationale": "plan_only=true resolves slides.read, omits mutation UUID, and returns portable requests/applied:false/revision metadata without provider mutations. Callers persist/combine plans and apply through one revision-guarded slides.batch-update using a UUID and destructive authorization.",
+        "target": "plan_only"
+      },
+      "flag:fill-color": {
+        "rationale": "shape.shapeBackgroundFill.solidFill.color.rgbColor, with fields=shapeBackgroundFill.",
+        "target": "shape"
+      },
+      "flag:fill-transparent": {
+        "rationale": "shape.shapeBackgroundFill.propertyState=NOT_RENDERED, with the matching fields mask.",
+        "target": "shape"
+      },
+      "flag:kind": {
+        "rationale": "Presence of exactly one shape, line, or image object selects the native update-properties request.",
+        "target": "shape"
+      },
+      "flag:outline-color": {
+        "rationale": "shape.outline.outlineFill.solidFill.color.rgbColor, or line.lineFill.solidFill.color.rgbColor; fields selects the updated property.",
+        "target": "shape"
+      },
+      "flag:outline-dash": {
+        "rationale": "shape.outline.dashStyle or line.dashStyle and the corresponding fields mask.",
+        "target": "shape"
+      },
+      "flag:outline-transparent": {
+        "rationale": "shape.outline.propertyState=NOT_RENDERED, or line.lineFill.solidFill.alpha=0; fields selects the updated property.",
+        "target": "shape"
+      },
+      "flag:outline-weight": {
+        "rationale": "shape.outline.weight or line.weight, typed magnitude with unit PT and explicit fields mask.",
+        "target": "shape"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/slides/workflows_test.go#TestCompositeTypedEditsAndConveniencePlans"
+    ],
+    "policy_tests": [
+      "internal/services/slides/workflows_test.go#TestSimpleSlidesMutationsAndPolicy",
+      "internal/services/slides/slides_test.go#TestBatchAndTextValidation"
+    ]
+  },
+  "slides.insert-image": {
+    "disposition": "supported",
+    "fields": {
+      "argument:presentationId": {
+        "rationale": "Typed native field preserves the source semantic value and selects the corresponding Google API resource or request parameter.",
+        "target": "presentation_id"
+      },
+      "argument:slideId": {
+        "rationale": "Typed native field preserves the source semantic value and selects the corresponding Google API resource or request parameter.",
+        "target": "slide_id"
+      },
+      "argument:image": {
+        "rationale": "Owned staged upload_id replaces a local image filename; bytes reach Google through a short-lived operation-bound provider fetch delegation, revoked after the attempt.",
+        "target": "upload_id"
+      },
+      "flag:height": {
+        "rationale": "Both dimensions specify typed image size. If only one is supplied, the image is inserted at intrinsic size, then its provider-reported dimensions determine uniform scale in a second explicit transform request; ambiguous failure is retained for reconciliation rather than retried.",
+        "target": "height"
+      },
+      "flag:unit": {
+        "rationale": "Typed native field preserves the source semantic value and selects the corresponding Google API resource or request parameter.",
+        "target": "unit"
+      },
+      "flag:url": {
+        "rationale": "Typed native field preserves the source semantic value and selects the corresponding Google API resource or request parameter.",
+        "target": "url"
+      },
+      "flag:width": {
+        "rationale": "Both dimensions specify typed image size. If only one is supplied, the image is inserted at intrinsic size, then its provider-reported dimensions determine uniform scale in a second explicit transform request; ambiguous failure is retained for reconciliation rather than retried.",
+        "target": "width"
+      },
+      "flag:x": {
+        "rationale": "Typed native field preserves the source semantic value and selects the corresponding Google API resource or request parameter.",
+        "target": "x"
+      },
+      "flag:y": {
+        "rationale": "Typed native field preserves the source semantic value and selects the corresponding Google API resource or request parameter.",
+        "target": "y"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/slides/workflows_test.go#TestImageSingleDimensionUsesProviderAspectAndRawIsLossless",
+      "internal/services/slides/slides_test.go#TestOwnedImageClaimFetchAndRevoke"
+    ],
+    "policy_tests": [
+      "internal/services/slides/workflows_test.go#TestSimpleSlidesMutationsAndPolicy",
+      "internal/services/slides/slides_test.go#TestBatchAndTextValidation"
+    ]
+  },
+  "slides.insert-text": {
+    "disposition": "supported",
+    "fields": {
+      "argument:presentationId": {
+        "rationale": "Typed native field preserves the source semantic value and selects the corresponding Google API resource or request parameter.",
+        "target": "presentation_id"
+      },
+      "argument:objectId": {
+        "rationale": "Typed native field preserves the source semantic value and selects the corresponding Google API resource or request parameter.",
+        "target": "object_id"
+      },
+      "argument:text": {
+        "rationale": "JSON text directly replaces CLI literal/stdin input; no local stdin or subprocess is involved.",
+        "target": "text"
+      },
+      "flag:batch": {
+        "rationale": "plan_only=true resolves slides.read, omits mutation UUID, and returns portable requests/applied:false/revision metadata without provider mutations. Callers persist/combine plans and apply through one revision-guarded slides.batch-update using a UUID and destructive authorization.",
+        "target": "plan_only"
+      },
+      "flag:col": {
+        "rationale": "Typed native field preserves the source semantic value and selects the corresponding Google API resource or request parameter.",
+        "target": "col"
+      },
+      "flag:insertion-index": {
+        "rationale": "Typed native field preserves the source semantic value and selects the corresponding Google API resource or request parameter.",
+        "target": "insertion_index"
+      },
+      "flag:replace": {
+        "rationale": "replace=true reads the target and current revision, inserts normalized text before deleting the old suffix using UTF-16 offsets so the leading style is inherited, then applies one revision-guarded batch. Empty replacement clears only existing text.",
+        "target": "replace"
+      },
+      "flag:row": {
+        "rationale": "Typed native field preserves the source semantic value and selects the corresponding Google API resource or request parameter.",
+        "target": "row"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/slides/workflows_test.go#TestReplacementTextInheritsLeadingStyleWithRevision",
+      "internal/services/slides/workflows_test.go#TestCompositeTypedEditsAndConveniencePlans"
+    ],
+    "policy_tests": [
+      "internal/services/slides/workflows_test.go#TestSimpleSlidesMutationsAndPolicy",
+      "internal/services/slides/slides_test.go#TestBatchAndTextValidation"
+    ]
+  },
+  "slides.raw": {
+    "disposition": "supported",
+    "fields": {
+      "argument:presentationId": {
+        "rationale": "Typed native field preserves the source semantic value and selects the corresponding Google API resource or request parameter.",
+        "target": "presentation_id"
+      },
+      "flag:pretty": {
+        "rationale": "JSON whitespace formatting is client presentation only; raw returns lossless provider JSON, preserving unknown fields, exact large integers, false/zero/null values."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/slides/workflows_test.go#TestImageSingleDimensionUsesProviderAspectAndRawIsLossless"
+    ],
+    "policy_tests": [
+      "internal/services/slides/workflows_test.go#TestSimpleSlidesMutationsAndPolicy",
+      "internal/services/slides/slides_test.go#TestBatchAndTextValidation"
+    ]
+  },
+  "slides.replace-text": {
+    "disposition": "supported",
+    "fields": {
+      "argument:presentationId": {
+        "rationale": "Typed native field preserves the source semantic value and selects the corresponding Google API resource or request parameter.",
+        "target": "presentation_id"
+      },
+      "argument:find": {
+        "rationale": "Typed native field preserves the source semantic value and selects the corresponding Google API resource or request parameter.",
+        "target": "find"
+      },
+      "argument:replacement": {
+        "rationale": "Typed native field preserves the source semantic value and selects the corresponding Google API resource or request parameter.",
+        "target": "replacement"
+      },
+      "flag:all": {
+        "rationale": "Exactly one explicit object_id, page/pages, or all scope is mandatory. pages preserves all requested slide IDs. Object-scoped replacement builds reverse UTF-16 edit requests from a presentation snapshot and uses its revision guard.",
+        "target": "all"
+      },
+      "flag:match-case": {
+        "rationale": "Typed native field preserves the source semantic value and selects the corresponding Google API resource or request parameter.",
+        "target": "match_case"
+      },
+      "flag:object": {
+        "rationale": "Exactly one explicit object_id, page/pages, or all scope is mandatory. pages preserves all requested slide IDs. Object-scoped replacement builds reverse UTF-16 edit requests from a presentation snapshot and uses its revision guard.",
+        "target": "object_id"
+      },
+      "flag:page": {
+        "rationale": "Exactly one explicit object_id, page/pages, or all scope is mandatory. pages preserves all requested slide IDs. Object-scoped replacement builds reverse UTF-16 edit requests from a presentation snapshot and uses its revision guard.",
+        "target": "pages"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/slides/workflows_test.go#TestReplaceTextExplicitScopesAndReverseUTF16Edits"
+    ],
+    "policy_tests": [
+      "internal/services/slides/workflows_test.go#TestSimpleSlidesMutationsAndPolicy",
+      "internal/services/slides/slides_test.go#TestBatchAndTextValidation"
+    ]
+  },
+  "slides.table.cell.style": {
+    "disposition": "supported",
+    "fields": {
+      "argument:presentationId": {
+        "rationale": "Typed native field preserves the source semantic value and selects the corresponding Google API resource or request parameter.",
+        "target": "presentation_id"
+      },
+      "argument:tableObjectId": {
+        "rationale": "Exact typed native mapping: request.properties.objectId and request.text.objectId. Property and text styles include the relevant explicit fields masks; false/zero/null clears survive SDK decoding.",
+        "target": "request"
+      },
+      "flag:batch": {
+        "rationale": "plan_only=true resolves slides.read, omits mutation UUID, and returns portable requests/applied:false/revision metadata without provider mutations. Callers persist/combine plans and apply through one revision-guarded slides.batch-update using a UUID and destructive authorization.",
+        "target": "plan_only"
+      },
+      "flag:bold": {
+        "rationale": "Exact typed native mapping: request.text.style.bold=true. Property and text styles include the relevant explicit fields masks; false/zero/null clears survive SDK decoding.",
+        "target": "request"
+      },
+      "flag:col": {
+        "rationale": "Exact typed native mapping: request.properties.tableRange.location.columnIndex and request.text.cellLocation.columnIndex. Property and text styles include the relevant explicit fields masks; false/zero/null clears survive SDK decoding.",
+        "target": "request"
+      },
+      "flag:content-align": {
+        "rationale": "Exact typed native mapping: request.properties.tableCellProperties.contentAlignment. Property and text styles include the relevant explicit fields masks; false/zero/null clears survive SDK decoding.",
+        "target": "request"
+      },
+      "flag:fill-color": {
+        "rationale": "Exact typed native mapping: request.properties.tableCellProperties.tableCellBackgroundFill.solidFill.color.rgbColor. Property and text styles include the relevant explicit fields masks; false/zero/null clears survive SDK decoding.",
+        "target": "request"
+      },
+      "flag:fill-transparent": {
+        "rationale": "Exact typed native mapping: request.properties.tableCellProperties.tableCellBackgroundFill.propertyState=NOT_RENDERED. Property and text styles include the relevant explicit fields masks; false/zero/null clears survive SDK decoding.",
+        "target": "request"
+      },
+      "flag:font": {
+        "rationale": "Exact typed native mapping: request.text.style.fontFamily. Property and text styles include the relevant explicit fields masks; false/zero/null clears survive SDK decoding.",
+        "target": "request"
+      },
+      "flag:italic": {
+        "rationale": "Exact typed native mapping: request.text.style.italic=true. Property and text styles include the relevant explicit fields masks; false/zero/null clears survive SDK decoding.",
+        "target": "request"
+      },
+      "flag:no-bold": {
+        "rationale": "Exact typed native mapping: request.text.style.bold=false. Property and text styles include the relevant explicit fields masks; false/zero/null clears survive SDK decoding.",
+        "target": "request"
+      },
+      "flag:no-italic": {
+        "rationale": "Exact typed native mapping: request.text.style.italic=false. Property and text styles include the relevant explicit fields masks; false/zero/null clears survive SDK decoding.",
+        "target": "request"
+      },
+      "flag:no-underline": {
+        "rationale": "Exact typed native mapping: request.text.style.underline=false. Property and text styles include the relevant explicit fields masks; false/zero/null clears survive SDK decoding.",
+        "target": "request"
+      },
+      "flag:range": {
+        "rationale": "Exact typed native mapping: request.text.textRange: typed UTF-16 ALL or FIXED_RANGE with startIndex/endIndex. Property and text styles include the relevant explicit fields masks; false/zero/null clears survive SDK decoding.",
+        "target": "request"
+      },
+      "flag:row": {
+        "rationale": "Exact typed native mapping: request.properties.tableRange.location.rowIndex and request.text.cellLocation.rowIndex. Property and text styles include the relevant explicit fields masks; false/zero/null clears survive SDK decoding.",
+        "target": "request"
+      },
+      "flag:size": {
+        "rationale": "Exact typed native mapping: request.text.style.fontSize.magnitude with unit PT. Property and text styles include the relevant explicit fields masks; false/zero/null clears survive SDK decoding.",
+        "target": "request"
+      },
+      "flag:text-color": {
+        "rationale": "Exact typed native mapping: request.text.style.foregroundColor.opaqueColor.rgbColor. Property and text styles include the relevant explicit fields masks; false/zero/null clears survive SDK decoding.",
+        "target": "request"
+      },
+      "flag:underline": {
+        "rationale": "Exact typed native mapping: request.text.style.underline=true. Property and text styles include the relevant explicit fields masks; false/zero/null clears survive SDK decoding.",
+        "target": "request"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/slides/workflows_test.go#TestCompositeTypedEditsAndConveniencePlans"
+    ],
+    "policy_tests": [
+      "internal/services/slides/workflows_test.go#TestSimpleSlidesMutationsAndPolicy",
+      "internal/services/slides/slides_test.go#TestBatchAndTextValidation"
+    ]
+  }
+}

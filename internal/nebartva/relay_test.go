@@ -14,7 +14,7 @@ import (
 	"github.com/carlos-sarmiento/googs/internal/core"
 )
 
-// relayedVector is the relayed-attestation token from Nebartva's
+// relayedVector is the synthetic relayed-attestation vector from Nebartva's
 // pkg/nebartvamint/testdata/vectors.json.
 func relayedVector(t *testing.T) string {
 	t.Helper()
@@ -92,7 +92,7 @@ func TestMissingOrMalformedPrincipalFailsClosed(t *testing.T) {
 	for _, principal := range []any{
 		nil,
 		map[string]string{"agent_id": "agent-1", "runtime_id": "runtime-1"},
-		core.Principal{AgentID: "agent-1", RuntimeID: "runtime-1", SessionFingerprint: "s"},
+		core.Principal{AgentID: "Agent-1", RuntimeID: "runtime-1", SessionFingerprint: "s"},
 		core.Principal{AgentID: strings.Repeat("a", 64) + "." + strings.Repeat("b", 64), RuntimeID: "ilekun", SessionFingerprint: "s"},
 		core.Principal{AgentID: "relay.gateway.extra", RuntimeID: "ilekun", SessionFingerprint: "s"},
 	} {

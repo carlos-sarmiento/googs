@@ -101,9 +101,9 @@ func TestMCPBoundaryIsTheProxyPeer(t *testing.T) {
 }
 
 // TestProxyOnlyConfigurationServesMCPAndDeniesConsole pins the MCP-only
-// deployment: browser.trusted_proxy_ips set with no issuer or groups passes the
+// deployment: browser.trusted_proxy_ips set with no allowed groups passes the
 // real config validation, serves signed MCP from the reverse proxy peer, and denies
-// every console request, even one carrying a complete gateway identity.
+// every console request, even one carrying complete identity headers.
 func TestProxyOnlyConfigurationServesMCPAndDeniesConsole(t *testing.T) {
 	cfg := browserauth.Config{TrustedProxyIPs: []string{"192.0.2.10"}, Directory: t.TempDir()}
 	if e := cfg.Validate(); e != nil {
@@ -123,7 +123,7 @@ func TestProxyOnlyConfigurationServesMCPAndDeniesConsole(t *testing.T) {
 	for _, path := range []string{"/", "/api/admin/session"} {
 		req := httptest.NewRequest(http.MethodGet, path, nil)
 		req.RemoteAddr = "192.0.2.10:41000"
-		for k, v := range map[string]string{"Remote-Kind": "human", "Remote-Issuer": "", "Remote-User": "123", "Remote-Session": "login", "Remote-Groups": ""} {
+		for k, v := range map[string]string{"Remote-User": "123", "Remote-Groups": "admins"} {
 			req.Header.Set(k, v)
 		}
 		w := httptest.NewRecorder()

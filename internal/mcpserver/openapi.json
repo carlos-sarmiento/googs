@@ -1225,8 +1225,8 @@
       "browserSession": {
         "type": "apiKey",
         "in": "header",
-        "name": "Remote-Kind",
-        "description": "Human browser session established by the auth gateway; mutating requests also need the X-CSRF-Token header from /api/admin/session."
+        "name": "Remote-User",
+        "description": "User identity set by the forward-auth reverse proxy (header names are configurable); mutating requests also need the X-CSRF-Token header from /api/admin/session."
       },
       "nebartvaCallback": {
         "type": "http",

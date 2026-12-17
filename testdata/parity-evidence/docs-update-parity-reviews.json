@@ -1,0 +1,112 @@
+{
+  "docs.table-row.insert": {
+    "disposition": "supported",
+    "fields": {
+      "argument:docId": {
+        "target": "document_id",
+        "rationale": "Explicit document identity for native Docs calls."
+      },
+      "flag:at": {
+        "target": "at",
+        "rationale": "Defaults to end; accepts end or nonzero one-based/negative row positions through shared native docstable planner."
+      },
+      "flag:tab": {
+        "target": "tab",
+        "rationale": "Exact ID or unique title selects the document tab and propagates its ID through row and cell requests."
+      },
+      "flag:table": {
+        "target": "table",
+        "rationale": "Supports positive/negative index, wildcard, exact first-cell text and text: escaping for numeric/syntax-looking text. Ambiguous names and numeric overflow reject; wildcard mutations use descending structural indices."
+      },
+      "flag:values-json": {
+        "target": "values",
+        "rationale": "Typed string array replaces CLI JSON text. Preflight requires one table, exact column count and no vertical merge crossing. Fresh returned revision, exact table start and row count identify new cells; populate plain strings in descending index order; post-insert failures are partial effects, never retryable pre-effects."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/docs/update_row_test.go#TestRowInsertSelectorsAndReverseMultiTableBatch",
+      "internal/services/docs/update_row_test.go#TestRowInsertPopulatesFreshIndicesAndNeverRetriesPartial",
+      "internal/services/docs/update_row_test.go#TestRowInsertPreflightsAllTargetsValuesAndMergedBoundary"
+    ],
+    "policy_tests": [
+      "internal/services/docs/update_row_test.go#TestRowInsertSelectorsAndReverseMultiTableBatch",
+      "internal/services/docs/update_row_test.go#TestRowInsertPopulatesFreshIndicesAndNeverRetriesPartial",
+      "internal/services/docs/update_row_test.go#TestRowInsertPreflightsAllTargetsValuesAndMergedBoundary"
+    ]
+  },
+  "docs.update": {
+    "disposition": "supported",
+    "fields": {
+      "argument:docId": {
+        "target": "document_id",
+        "rationale": "Explicit document identity for native Docs calls."
+      },
+      "flag:at": {
+        "target": "at",
+        "rationale": "Literal UTF-16 anchored replacement across text runs; ambiguous anchors require an occurrence; snapshot revision guards delete plus insert."
+      },
+      "flag:batch": {
+        "target": "plan_only",
+        "rationale": "Return native plain-text requests and required revision without mutation; caller persists and combines plans through docs.batch-update. Source disallows Markdown/pageless batch mode and native validation preserves that contract."
+      },
+      "flag:file": {
+        "target": "upload_id",
+        "rationale": "Owned UTF-8 HTTP staging replaces filesystem/stdin. Planning releases the claim back to ready; successful writes consume; ambiguous provider or composite failures retain ownership."
+      },
+      "flag:index": {
+        "target": "index",
+        "rationale": "Optional UTF-16 index distinguishes omitted append placement from explicit zero in a segment."
+      },
+      "flag:markdown": {
+        "target": "markdown",
+        "rationale": "Native rich renderer preserves styles, nested lists, table creation/cell population, and HTTPS or owned staged images. Explicit heading anchors are stripped and fragment links resolve against fresh provider heading IDs only inside inserted content, with revision-guarded follow-ups."
+      },
+      "flag:match-case": {
+        "target": "match_case",
+        "rationale": "Case-sensitive literal anchor matching when true; otherwise source case-insensitive matching."
+      },
+      "flag:occurrence": {
+        "target": "occurrence",
+        "rationale": "One-based match selection rejects absent/out-of-range occurrences before any provider mutation."
+      },
+      "flag:pageless": {
+        "target": "pageless",
+        "rationale": "Set PAGELESS using native updateDocumentStyle in the same guarded initial batch as text insertion; validation prevents incompatible planning mode."
+      },
+      "flag:replace-range": {
+        "target": "replace_range",
+        "rationale": "START:END UTF-16 range is validated against target content; cannot combine with index or anchor."
+      },
+      "flag:segment": {
+        "target": "segment",
+        "rationale": "Exact header/footer/footnote content is selected within the chosen tab; permits index zero and attaches segmentId to insert/delete ranges. Markdown is rejected as in source."
+      },
+      "flag:tab": {
+        "target": "tab",
+        "rationale": "Exact ID or unique title selects a tab before placement resolution."
+      },
+      "flag:tab-id": {
+        "target": "tab_id",
+        "rationale": "Deprecated source alias is retained as typed tab_id; conflicting selectors reject before provider writes."
+      },
+      "flag:text": {
+        "target": "text",
+        "rationale": "Nonempty inline UTF-8 text is mutually exclusive with staged text; empty resolved text is rejected as in source."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/docs/update_row_test.go#TestUpdateSegmentPlanAndAtomicPageless",
+      "internal/services/docs/update_row_test.go#TestUpdateStagedPlanOwnershipAndApply",
+      "internal/services/docs/update_row_test.go#TestUpdateMarkdownResolvesHeadingAnchorsInsideInsertedRange",
+      "internal/services/docs/update_rich_test.go#TestUpdateMarkdownTableAndImageMultiPassRevisions",
+      "internal/services/docs/update_rich_test.go#TestUpdateStagedMarkdownImageLifecycleAndSplitRuns"
+    ],
+    "policy_tests": [
+      "internal/services/docs/update_row_test.go#TestUpdateSegmentPlanAndAtomicPageless",
+      "internal/services/docs/update_row_test.go#TestUpdateStagedPlanOwnershipAndApply",
+      "internal/services/docs/update_row_test.go#TestUpdateMarkdownResolvesHeadingAnchorsInsideInsertedRange",
+      "internal/services/docs/update_rich_test.go#TestUpdateMarkdownTableAndImageMultiPassRevisions",
+      "internal/services/docs/update_rich_test.go#TestUpdateStagedMarkdownImageLifecycleAndSplitRuns"
+    ]
+  }
+}

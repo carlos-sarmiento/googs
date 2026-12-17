@@ -23,7 +23,7 @@ func TestAdminTokenLifecycleRequiresHumanAndCSRF(t *testing.T) {
 		t.Fatal(err)
 	}
 	app, srv, _ := sharedApp(t, reg, sharedStore(t))
-	auth, err := browserauth.New(browserauth.Config{Issuer: "https://id.example", TrustedProxyIPs: []string{"127.0.0.1"}, AllowedGroups: []string{"admins"}}, "https://googs.example")
+	auth, err := browserauth.New(browserauth.Config{TrustedProxyIPs: []string{"127.0.0.1"}, AllowedGroups: []string{"admins"}}, "https://googs.example")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -38,7 +38,7 @@ func TestAdminTokenLifecycleRequiresHumanAndCSRF(t *testing.T) {
 		t.Helper()
 		r, _ := http.NewRequest(method, srv.URL+path, strings.NewReader(body))
 		r.Host = "googs.example"
-		for k, v := range map[string]string{"Remote-Kind": "human", "Remote-Issuer": "https://id.example", "Remote-User": "operator", "Remote-Session": "login", "Remote-Groups": "admins", "Origin": "https://googs.example", "Content-Type": "application/json"} {
+		for k, v := range map[string]string{"Remote-User": "operator", "Remote-Groups": "admins", "Origin": "https://googs.example", "Content-Type": "application/json"} {
 			r.Header.Set(k, v)
 		}
 		if csrf != "" {

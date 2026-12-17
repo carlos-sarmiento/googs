@@ -100,13 +100,13 @@ func TestTableStyleWidthAndSectionWireContracts(t *testing.T) {
 	}
 }
 func TestTableParityReviewsMatchSchema(t *testing.T) {
-	b, e := os.ReadFile("../../../docs/plans/evidence/docs-table-parity-reviews.json")
+	b, e := os.ReadFile("../../../testdata/parity-evidence/docs-table-parity-reviews.json")
 	if e != nil {
 		t.Fatal(e)
 	}
 	var reviews map[string]parity.Review
 	json.Unmarshal(b, &reviews)
-	b, e = os.ReadFile("../../../docs/plans/evidence/operation-inventory.json")
+	b, e = os.ReadFile("../../../testdata/parity-evidence/operation-inventory.json")
 	if e != nil {
 		t.Fatal(e)
 	}

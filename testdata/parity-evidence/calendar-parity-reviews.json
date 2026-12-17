@@ -1,0 +1,938 @@
+{
+  "calendar.event": {
+    "fields": {
+      "argument:calendarId": {
+        "target": "calendar_id",
+        "rationale": "Explicit calendar selector; native resolver accepts exact IDs, primary, persisted account-bound aliases and unique names; ambiguous names fail before writes."
+      },
+      "argument:eventId": {
+        "target": "event_id",
+        "rationale": "Exact Google event ID is passed to the selected calendar Events endpoint."
+      },
+      "flag:timezone": {
+        "target": "timezone",
+        "rationale": "Validated IANA timezone is sent as Events.Get timeZone; fixture checks exact query and returned event metadata."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/calendar/review_test.go#TestEventTimezoneAndColorsWorkflow",
+      "internal/services/calendar/calendar_test.go#TestContextCancellationReachesProvider"
+    ],
+    "policy_tests": [
+      "internal/services/calendar/review_test.go#TestReviewedCalendarOperationPolicy",
+      "internal/mcpserver/server_test.go#TestDynamicPreviewAndAuthorizedMutationLedger"
+    ]
+  },
+  "calendar.colors": {
+    "fields": {},
+    "workflow_tests": [
+      "internal/services/calendar/review_test.go#TestEventTimezoneAndColorsWorkflow"
+    ],
+    "policy_tests": [
+      "internal/services/calendar/review_test.go#TestReviewedCalendarOperationPolicy",
+      "internal/mcpserver/server_test.go#TestDynamicPreviewAndAuthorizedMutationLedger"
+    ]
+  },
+  "calendar.move": {
+    "fields": {
+      "argument:calendarId": {
+        "target": "calendar_id",
+        "rationale": "Explicit calendar selector; native resolver accepts exact IDs, primary, persisted account-bound aliases and unique names; ambiguous names fail before writes."
+      },
+      "argument:eventId": {
+        "target": "event_id",
+        "rationale": "Exact Google event ID is passed to the selected calendar Events endpoint."
+      },
+      "argument:destinationCalendarId": {
+        "target": "destination_calendar_id",
+        "rationale": "Destination resolves using the same calendar selector rules; identical resolved source/destination is rejected before POST."
+      },
+      "flag:send-updates": {
+        "target": "send_updates",
+        "rationale": "Preserves all/externalOnly/none notification modes as the Google sendUpdates query; omission retains provider default."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/calendar/review_test.go#TestMoveExactIDsAndNotificationMode",
+      "internal/services/calendar/review_test.go#TestIgnoredMoveScopeRejectedBeforeProvider"
+    ],
+    "policy_tests": [
+      "internal/services/calendar/review_test.go#TestReviewedCalendarOperationPolicy",
+      "internal/mcpserver/server_test.go#TestDynamicPreviewAndAuthorizedMutationLedger"
+    ]
+  },
+  "calendar.respond": {
+    "fields": {
+      "argument:calendarId": {
+        "target": "calendar_id",
+        "rationale": "Explicit calendar selector; native resolver accepts exact IDs, primary, persisted account-bound aliases and unique names; ambiguous names fail before writes."
+      },
+      "argument:eventId": {
+        "target": "event_id",
+        "rationale": "Exact Google event ID is passed to the selected calendar Events endpoint."
+      },
+      "flag:status": {
+        "target": "status",
+        "rationale": "Validated accepted/declined/tentative/needsAction updates only the authenticated self attendee under If-Match."
+      },
+      "flag:comment": {
+        "target": "comment",
+        "rationale": "Comment is sent on the self attendee, including an explicit empty string to clear; other attendee metadata is retained."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/calendar/calendar_test.go#TestRespondUsesSelfAttendeeAndETag",
+      "internal/services/calendar/review_test.go#TestRespondRejectsIncompleteAttendees"
+    ],
+    "policy_tests": [
+      "internal/services/calendar/review_test.go#TestReviewedCalendarOperationPolicy",
+      "internal/mcpserver/server_test.go#TestDynamicPreviewAndAuthorizedMutationLedger"
+    ]
+  },
+  "calendar.alias.list": {
+    "fields": {},
+    "workflow_tests": [
+      "internal/services/calendar/advanced_test.go#TestAliasesPersistAndRemainAccountBound"
+    ],
+    "policy_tests": [
+      "internal/services/calendar/review_test.go#TestReviewedCalendarOperationPolicy",
+      "internal/mcpserver/server_test.go#TestDynamicPreviewAndAuthorizedMutationLedger",
+      "internal/services/calendar/advanced_test.go#TestAliasesPersistAndRemainAccountBound",
+      "internal/services/calendar/review_test.go#TestAliasUnsetPersistsAndProtectsOtherAccount"
+    ]
+  },
+  "calendar.alias.set": {
+    "fields": {
+      "argument:alias": {
+        "target": "alias",
+        "rationale": "Validated alias key is persisted atomically per Google account subject rather than in global CLI configuration."
+      },
+      "argument:calendarId": {
+        "target": "calendar_id",
+        "rationale": "Selector is resolved and verified with Calendars.Get before the account-bound alias is persisted."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/calendar/advanced_test.go#TestAliasesPersistAndRemainAccountBound"
+    ],
+    "policy_tests": [
+      "internal/services/calendar/review_test.go#TestReviewedCalendarOperationPolicy",
+      "internal/mcpserver/server_test.go#TestDynamicPreviewAndAuthorizedMutationLedger",
+      "internal/services/calendar/advanced_test.go#TestAliasesPersistAndRemainAccountBound",
+      "internal/services/calendar/review_test.go#TestAliasUnsetPersistsAndProtectsOtherAccount"
+    ]
+  },
+  "calendar.alias.unset": {
+    "fields": {
+      "argument:alias": {
+        "target": "alias",
+        "rationale": "Remove only this validated key from the selected account subject store; repeated removal is idempotent and changes no Google resource."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/calendar/review_test.go#TestAliasUnsetPersistsAndProtectsOtherAccount"
+    ],
+    "policy_tests": [
+      "internal/services/calendar/review_test.go#TestReviewedCalendarOperationPolicy",
+      "internal/mcpserver/server_test.go#TestDynamicPreviewAndAuthorizedMutationLedger",
+      "internal/services/calendar/advanced_test.go#TestAliasesPersistAndRemainAccountBound",
+      "internal/services/calendar/review_test.go#TestAliasUnsetPersistsAndProtectsOtherAccount"
+    ]
+  },
+  "calendar.raw": {
+    "fields": {
+      "argument:calendarId": {
+        "target": "calendar_id",
+        "rationale": "Explicit calendar selector; native resolver accepts exact IDs, primary, persisted account-bound aliases and unique names; ambiguous names fail before writes."
+      },
+      "argument:eventId": {
+        "target": "event_id",
+        "rationale": "Exact Google event ID is passed to the selected calendar Events endpoint."
+      },
+      "flag:pretty": {
+        "rationale": "Terminal whitespace formatting has no semantic MCP equivalent. The native structured object preserves unknown fields, nulls and exact JSON numbers; the caller chooses display formatting."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/calendar/gaps_test.go#TestRawPreservesUnknownFieldsAndExactNumbers"
+    ],
+    "policy_tests": [
+      "internal/services/calendar/review_test.go#TestReviewedCalendarOperationPolicy",
+      "internal/mcpserver/server_test.go#TestDynamicPreviewAndAuthorizedMutationLedger"
+    ]
+  },
+  "calendar.freebusy": {
+    "fields": {
+      "argument:calendarIds": {
+        "target": "calendar_ids",
+        "rationale": "Comma-separated positional selectors become a typed array; exact IDs, primary, account aliases and unique calendar names share the native resolver."
+      },
+      "flag:cal": {
+        "target": "cal",
+        "rationale": "Repeated selectors are a typed array, combined with calendar_ids and deduplicated after resolution."
+      },
+      "flag:all": {
+        "target": "all_calendars",
+        "rationale": "Enumerates all calendar-list pages, then batches at most 50 calendars per Google read request. Cannot combine with explicit selectors."
+      },
+      "flag:from": {
+        "target": "from",
+        "rationale": "RFC3339, date and relative expressions resolve in the primary calendar timezone unless timezone is supplied; DST transitions retained."
+      },
+      "flag:to": {
+        "target": "to",
+        "rationale": "Exclusive end is parsed with the same timezone as from and must follow it."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/calendar/gaps_test.go#TestFreeBusyAllPagesBatchesAndRelativeRange",
+      "internal/services/calendar/gaps_test.go#TestFreeBusyExplicitSelectorsAndMissingCalendar"
+    ],
+    "policy_tests": [
+      "internal/services/calendar/review_test.go#TestReviewedCalendarOperationPolicy",
+      "internal/mcpserver/server_test.go#TestDynamicPreviewAndAuthorizedMutationLedger"
+    ]
+  },
+  "calendar.update-calendar": {
+    "fields": {
+      "argument:calendarId": {
+        "target": "calendar_id",
+        "rationale": "Explicit calendar selector; native resolver accepts exact IDs, primary, persisted account-bound aliases and unique names; ambiguous names fail before writes."
+      },
+      "flag:check": {
+        "target": "check",
+        "rationale": "Read-only comparison obtains both Calendars.Get and CalendarList.Get and returns their timezone equality. Dynamic authorization selects calendar.read, needs no mutation UUID, and rejects mixed setting changes."
+      },
+      "flag:summary": {
+        "target": "summary",
+        "rationale": "Pointer string distinguishes omitted setting from explicit empty clear in Calendars.Patch."
+      },
+      "flag:description": {
+        "target": "description",
+        "rationale": "Pointer string preserves explicit clear without changing omitted settings."
+      },
+      "flag:location": {
+        "target": "location",
+        "rationale": "Pointer string preserves explicit clear without changing omitted settings."
+      },
+      "flag:timezone": {
+        "target": "timezone",
+        "rationale": "Validated IANA timezone patches calendar timeZone only; subscription timezone remains observable through check."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/calendar/gaps_test.go#TestSettingsCheckDynamicPolicyAndNoMutation",
+      "internal/services/calendar/gaps_test.go#TestSettingsPatchPreservesExplicitClears"
+    ],
+    "policy_tests": [
+      "internal/mcpserver/calendar_test.go#TestCalendarSettingsCheckUsesReadPolicyAndWritesUseLedger",
+      "internal/services/calendar/gaps_test.go#TestSettingsCheckDynamicPolicyAndNoMutation"
+    ]
+  },
+  "calendar.changed": {
+    "fields": {
+      "argument:calendarId": {
+        "target": "calendar_id",
+        "rationale": "Explicit calendar selector; native resolver accepts exact IDs, primary, persisted account-bound aliases and unique names; ambiguous names fail before writes."
+      },
+      "flag:all": {
+        "target": "all_calendars",
+        "rationale": "Enumerates all subscribed calendar pages and merges all changed-event pages before selecting newest results."
+      },
+      "flag:cal": {
+        "target": "calendar_ids",
+        "rationale": "Repeated CLI selectors become one typed array with resolver deduplication."
+      },
+      "flag:calendars": {
+        "target": "calendar_ids",
+        "rationale": "Comma-separated CLI selectors become the same typed selector array; callers combine repeated and CSV inputs into this array."
+      },
+      "flag:fail-empty": {
+        "target": "fail_empty",
+        "rationale": "An empty merged result returns structured not_found instead of CLI exit code 3."
+      },
+      "flag:location": {
+        "rationale": "Terminal column switch is unnecessary: each structured event includes its provider location without opt-in."
+      },
+      "flag:max": {
+        "target": "max",
+        "rationale": "Newest N events across all pages and calendars; default 10. Bounded at 100000 rather than unbounded remote memory consumption."
+      },
+      "flag:since": {
+        "target": "since",
+        "rationale": "RFC3339, date or duration lower bound; omitted defaults to 720h. Sends updatedMin and showDeleted, retains recurring master records."
+      },
+      "flag:weekday": {
+        "rationale": "Weekday and local-time metadata are always returned alongside each structured event, using explicit display timezone or event/calendar timezone."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/calendar/gaps_test.go#TestChangedReturnsLatestAcrossAllPages",
+      "internal/services/calendar/gaps_test.go#TestChangedMergesSelectedCalendarsAndFailEmpty",
+      "internal/services/calendar/gaps_test.go#TestEventSortingTimezoneMetadataAndFailEmpty"
+    ],
+    "policy_tests": [
+      "internal/services/calendar/review_test.go#TestReviewedCalendarOperationPolicy",
+      "internal/mcpserver/server_test.go#TestDynamicPreviewAndAuthorizedMutationLedger"
+    ]
+  },
+  "calendar.acl": {
+    "fields": {
+      "argument:calendarId": {
+        "target": "calendar_id",
+        "rationale": "Typed field retains the source selector/value; provider and range fixtures exercise the corresponding native workflow."
+      },
+      "flag:all": {
+        "target": "all_pages",
+        "rationale": "Explicit all-calendar selection or complete page traversal preserves source semantics, with completeness and continuation metadata."
+      },
+      "flag:fail-empty": {
+        "target": "fail_empty",
+        "rationale": "Typed field retains the source selector/value; provider and range fixtures exercise the corresponding native workflow."
+      },
+      "flag:max": {
+        "target": "max",
+        "rationale": "Preserves source default 100; explicitly supplied page size and continuation tokens remain available."
+      },
+      "flag:page": {
+        "target": "page",
+        "rationale": "Typed field retains the source selector/value; provider and range fixtures exercise the corresponding native workflow."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/calendar/parity_test.go#TestCalendarListSelectorsPaginationAndEmpty"
+    ],
+    "policy_tests": [
+      "internal/services/calendar/review_test.go#TestReviewedCalendarOperationPolicy",
+      "internal/services/calendar/advanced_test.go#TestSpecialCalendarToolsRequireWrite"
+    ]
+  },
+  "calendar.calendars": {
+    "fields": {
+      "flag:all": {
+        "target": "all_pages",
+        "rationale": "Explicit all-calendar selection or complete page traversal preserves source semantics, with completeness and continuation metadata."
+      },
+      "flag:fail-empty": {
+        "target": "fail_empty",
+        "rationale": "Typed field retains the source selector/value; provider and range fixtures exercise the corresponding native workflow."
+      },
+      "flag:include-hidden": {
+        "target": "include_hidden",
+        "rationale": "Typed field retains the source selector/value; provider and range fixtures exercise the corresponding native workflow."
+      },
+      "flag:max": {
+        "target": "max",
+        "rationale": "Preserves source default 100; explicitly supplied page size and continuation tokens remain available."
+      },
+      "flag:page": {
+        "target": "page",
+        "rationale": "Typed field retains the source selector/value; provider and range fixtures exercise the corresponding native workflow."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/calendar/parity_test.go#TestCalendarListSelectorsPaginationAndEmpty"
+    ],
+    "policy_tests": [
+      "internal/services/calendar/review_test.go#TestReviewedCalendarOperationPolicy",
+      "internal/services/calendar/advanced_test.go#TestSpecialCalendarToolsRequireWrite"
+    ]
+  },
+  "calendar.conflicts": {
+    "fields": {
+      "flag:all": {
+        "target": "all_calendars",
+        "rationale": "Explicit all-calendar selection or complete page traversal preserves source semantics, with completeness and continuation metadata."
+      },
+      "flag:cal": {
+        "target": "calendar_ids",
+        "rationale": "Repeated/comma-separated CLI calendar selectors become a typed calendar_ids array; all selected calendars are queried."
+      },
+      "flag:calendars": {
+        "target": "calendar_ids",
+        "rationale": "Repeated/comma-separated CLI calendar selectors become a typed calendar_ids array; all selected calendars are queried."
+      },
+      "flag:days": {
+        "target": "days",
+        "rationale": "Typed field retains the source selector/value; provider and range fixtures exercise the corresponding native workflow."
+      },
+      "flag:from": {
+        "target": "from",
+        "rationale": "Typed field retains the source selector/value; provider and range fixtures exercise the corresponding native workflow."
+      },
+      "flag:to": {
+        "target": "to",
+        "rationale": "Typed field retains the source selector/value; provider and range fixtures exercise the corresponding native workflow."
+      },
+      "flag:today": {
+        "target": "today",
+        "rationale": "Typed field retains the source selector/value; provider and range fixtures exercise the corresponding native workflow."
+      },
+      "flag:week": {
+        "target": "week",
+        "rationale": "Typed field retains the source selector/value; provider and range fixtures exercise the corresponding native workflow."
+      },
+      "flag:week-start": {
+        "target": "week_start",
+        "rationale": "Typed field retains the source selector/value; provider and range fixtures exercise the corresponding native workflow."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/calendar/parity_test.go#TestCalendarTimeSearchAndConflictWindows",
+      "internal/services/calendar/gaps_test.go#TestFreeBusyAllPagesBatchesAndRelativeRange"
+    ],
+    "policy_tests": [
+      "internal/services/calendar/review_test.go#TestReviewedCalendarOperationPolicy",
+      "internal/services/calendar/advanced_test.go#TestSpecialCalendarToolsRequireWrite"
+    ]
+  },
+  "calendar.create-calendar": {
+    "fields": {
+      "argument:summary": {
+        "target": "summary",
+        "rationale": "Typed field retains the source selector/value; provider and range fixtures exercise the corresponding native workflow."
+      },
+      "flag:description": {
+        "target": "description",
+        "rationale": "Typed field retains the source selector/value; provider and range fixtures exercise the corresponding native workflow."
+      },
+      "flag:location": {
+        "target": "location",
+        "rationale": "Typed field retains the source selector/value; provider and range fixtures exercise the corresponding native workflow."
+      },
+      "flag:timezone": {
+        "target": "timezone",
+        "rationale": "Typed field retains the source selector/value; provider and range fixtures exercise the corresponding native workflow."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/calendar/parity_test.go#TestCalendarContainerAndSubscriptionFields"
+    ],
+    "policy_tests": [
+      "internal/services/calendar/review_test.go#TestReviewedCalendarOperationPolicy",
+      "internal/services/calendar/advanced_test.go#TestSpecialCalendarToolsRequireWrite"
+    ]
+  },
+  "calendar.delete": {
+    "fields": {
+      "argument:calendarId": {
+        "target": "calendar_id",
+        "rationale": "Typed field retains the source selector/value; provider and range fixtures exercise the corresponding native workflow."
+      },
+      "argument:eventId": {
+        "target": "event_id",
+        "rationale": "Typed field retains the source selector/value; provider and range fixtures exercise the corresponding native workflow."
+      },
+      "flag:original-start": {
+        "target": "original_start",
+        "rationale": "Typed field retains the source selector/value; provider and range fixtures exercise the corresponding native workflow."
+      },
+      "flag:scope": {
+        "target": "scope",
+        "rationale": "Omitted scope defaults to all; single resolves original-start exceptions and future truncates the series under ETag protection."
+      },
+      "flag:send-updates": {
+        "target": "send_updates",
+        "rationale": "Typed field retains the source selector/value; provider and range fixtures exercise the corresponding native workflow."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/calendar/parity_test.go#TestCalendarDeleteDefaultsToSeriesAndHonorsNotifications",
+      "internal/services/calendar/advanced_test.go#TestFutureDeleteOnlyTruncatesParentWithETag",
+      "internal/services/calendar/advanced_test.go#TestSingleScopeFindsMovedInstanceByOriginalStart"
+    ],
+    "policy_tests": [
+      "internal/services/calendar/review_test.go#TestReviewedCalendarOperationPolicy",
+      "internal/services/calendar/advanced_test.go#TestSpecialCalendarToolsRequireWrite"
+    ]
+  },
+  "calendar.delete-calendar": {
+    "fields": {
+      "argument:calendarId": {
+        "target": "calendar_id",
+        "rationale": "Typed field retains the source selector/value; provider and range fixtures exercise the corresponding native workflow."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/calendar/parity_test.go#TestCalendarContainerAndSubscriptionFields"
+    ],
+    "policy_tests": [
+      "internal/services/calendar/review_test.go#TestReviewedCalendarOperationPolicy",
+      "internal/services/calendar/advanced_test.go#TestSpecialCalendarToolsRequireWrite"
+    ]
+  },
+  "calendar.events": {
+    "fields": {
+      "argument:calendarId": {
+        "target": "calendar_id",
+        "rationale": "Typed field retains the source selector/value; provider and range fixtures exercise the corresponding native workflow."
+      },
+      "flag:all": {
+        "target": "all_calendars",
+        "rationale": "Explicit all-calendar selection or complete page traversal preserves source semantics, with completeness and continuation metadata."
+      },
+      "flag:all-pages": {
+        "target": "all_pages",
+        "rationale": "Typed field retains the source selector/value; provider and range fixtures exercise the corresponding native workflow."
+      },
+      "flag:cal": {
+        "target": "calendar_ids",
+        "rationale": "Repeated/comma-separated CLI calendar selectors become a typed calendar_ids array; all selected calendars are queried."
+      },
+      "flag:calendars": {
+        "target": "calendar_ids",
+        "rationale": "Repeated/comma-separated CLI calendar selectors become a typed calendar_ids array; all selected calendars are queried."
+      },
+      "flag:days": {
+        "target": "days",
+        "rationale": "Typed field retains the source selector/value; provider and range fixtures exercise the corresponding native workflow."
+      },
+      "flag:event-types": {
+        "target": "event_types",
+        "rationale": "Typed field retains the source selector/value; provider and range fixtures exercise the corresponding native workflow."
+      },
+      "flag:fail-empty": {
+        "target": "fail_empty",
+        "rationale": "Typed field retains the source selector/value; provider and range fixtures exercise the corresponding native workflow."
+      },
+      "flag:fields": {
+        "target": "fields",
+        "rationale": "Typed field retains the source selector/value; provider and range fixtures exercise the corresponding native workflow."
+      },
+      "flag:from": {
+        "target": "from",
+        "rationale": "Typed field retains the source selector/value; provider and range fixtures exercise the corresponding native workflow."
+      },
+      "flag:location": {
+        "target": "",
+        "rationale": "Terminal column switch is replaced by always-present structured location and weekday metadata."
+      },
+      "flag:max": {
+        "target": "max",
+        "rationale": "Preserves source default 10; explicitly supplied page size and continuation tokens remain available."
+      },
+      "flag:order": {
+        "target": "order",
+        "rationale": "Typed field retains the source selector/value; provider and range fixtures exercise the corresponding native workflow."
+      },
+      "flag:page": {
+        "target": "page",
+        "rationale": "Typed field retains the source selector/value; provider and range fixtures exercise the corresponding native workflow."
+      },
+      "flag:private-prop-filter": {
+        "target": "private_property_filter",
+        "rationale": "Typed field retains the source selector/value; provider and range fixtures exercise the corresponding native workflow."
+      },
+      "flag:query": {
+        "target": "query",
+        "rationale": "Typed field retains the source selector/value; provider and range fixtures exercise the corresponding native workflow."
+      },
+      "flag:shared-prop-filter": {
+        "target": "shared_property_filter",
+        "rationale": "Typed field retains the source selector/value; provider and range fixtures exercise the corresponding native workflow."
+      },
+      "flag:sort": {
+        "target": "sort",
+        "rationale": "Typed field retains the source selector/value; provider and range fixtures exercise the corresponding native workflow."
+      },
+      "flag:timezone": {
+        "target": "timezone",
+        "rationale": "Typed field retains the source selector/value; provider and range fixtures exercise the corresponding native workflow."
+      },
+      "flag:to": {
+        "target": "to",
+        "rationale": "Typed field retains the source selector/value; provider and range fixtures exercise the corresponding native workflow."
+      },
+      "flag:today": {
+        "target": "today",
+        "rationale": "Typed field retains the source selector/value; provider and range fixtures exercise the corresponding native workflow."
+      },
+      "flag:tomorrow": {
+        "target": "tomorrow",
+        "rationale": "Typed field retains the source selector/value; provider and range fixtures exercise the corresponding native workflow."
+      },
+      "flag:week": {
+        "target": "week",
+        "rationale": "Typed field retains the source selector/value; provider and range fixtures exercise the corresponding native workflow."
+      },
+      "flag:week-start": {
+        "target": "week_start",
+        "rationale": "Typed field retains the source selector/value; provider and range fixtures exercise the corresponding native workflow."
+      },
+      "flag:weekday": {
+        "target": "",
+        "rationale": "Terminal column switch is replaced by always-present structured location and weekday metadata."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/calendar/calendar_test.go#TestEventsPaginationAndTimezoneRange",
+      "internal/services/calendar/gaps_test.go#TestEventSortingTimezoneMetadataAndFailEmpty",
+      "internal/services/calendar/gaps_test.go#TestEventProviderFiltersRetainPageTokenWithProjection",
+      "internal/services/calendar/gaps_test.go#TestChangedMergesSelectedCalendarsAndFailEmpty",
+      "internal/services/calendar/parity_test.go#TestCalendarTimeSearchAndConflictWindows"
+    ],
+    "policy_tests": [
+      "internal/services/calendar/review_test.go#TestReviewedCalendarOperationPolicy",
+      "internal/services/calendar/advanced_test.go#TestSpecialCalendarToolsRequireWrite"
+    ]
+  },
+  "calendar.focus-time": {
+    "fields": {
+      "argument:calendarId": {
+        "target": "calendar_id",
+        "rationale": "Typed field retains the source selector/value; provider and range fixtures exercise the corresponding native workflow."
+      },
+      "flag:auto-decline": {
+        "target": "auto_decline",
+        "rationale": "Typed field retains the source selector/value; provider and range fixtures exercise the corresponding native workflow."
+      },
+      "flag:chat-status": {
+        "target": "chat_status",
+        "rationale": "Typed field retains the source selector/value; provider and range fixtures exercise the corresponding native workflow."
+      },
+      "flag:decline-message": {
+        "target": "decline_message",
+        "rationale": "Typed field retains the source selector/value; provider and range fixtures exercise the corresponding native workflow."
+      },
+      "flag:from": {
+        "target": "from",
+        "rationale": "Typed field retains the source selector/value; provider and range fixtures exercise the corresponding native workflow."
+      },
+      "flag:rrule": {
+        "target": "recurrence",
+        "rationale": "Typed field retains the source selector/value; provider and range fixtures exercise the corresponding native workflow."
+      },
+      "flag:summary": {
+        "target": "summary",
+        "rationale": "Typed field retains the source selector/value; provider and range fixtures exercise the corresponding native workflow."
+      },
+      "flag:to": {
+        "target": "to",
+        "rationale": "Typed field retains the source selector/value; provider and range fixtures exercise the corresponding native workflow."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/calendar/parity_test.go#TestCalendarSpecialFieldsAndProviderRestrictions"
+    ],
+    "policy_tests": [
+      "internal/services/calendar/review_test.go#TestReviewedCalendarOperationPolicy",
+      "internal/services/calendar/advanced_test.go#TestSpecialCalendarToolsRequireWrite"
+    ]
+  },
+  "calendar.out-of-office": {
+    "fields": {
+      "argument:calendarId": {
+        "target": "calendar_id",
+        "rationale": "Typed field retains the source selector/value; provider and range fixtures exercise the corresponding native workflow."
+      },
+      "flag:all-day": {
+        "target": "all_day",
+        "rationale": "Rejected before provider mutation, matching source and Google rejection of all-day out-of-office events."
+      },
+      "flag:auto-decline": {
+        "target": "auto_decline",
+        "rationale": "Typed field retains the source selector/value; provider and range fixtures exercise the corresponding native workflow."
+      },
+      "flag:decline-message": {
+        "target": "decline_message",
+        "rationale": "Typed field retains the source selector/value; provider and range fixtures exercise the corresponding native workflow."
+      },
+      "flag:from": {
+        "target": "from",
+        "rationale": "Typed field retains the source selector/value; provider and range fixtures exercise the corresponding native workflow."
+      },
+      "flag:summary": {
+        "target": "summary",
+        "rationale": "Typed field retains the source selector/value; provider and range fixtures exercise the corresponding native workflow."
+      },
+      "flag:to": {
+        "target": "to",
+        "rationale": "Typed field retains the source selector/value; provider and range fixtures exercise the corresponding native workflow."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/calendar/parity_test.go#TestCalendarSpecialFieldsAndProviderRestrictions"
+    ],
+    "policy_tests": [
+      "internal/services/calendar/review_test.go#TestReviewedCalendarOperationPolicy",
+      "internal/services/calendar/advanced_test.go#TestSpecialCalendarToolsRequireWrite"
+    ]
+  },
+  "calendar.propose-time": {
+    "fields": {
+      "argument:calendarId": {
+        "target": "calendar_id",
+        "rationale": "Typed field retains the source selector/value; provider and range fixtures exercise the corresponding native workflow."
+      },
+      "argument:eventId": {
+        "target": "event_id",
+        "rationale": "Typed field retains the source selector/value; provider and range fixtures exercise the corresponding native workflow."
+      },
+      "flag:comment": {
+        "target": "comment",
+        "rationale": "Typed field retains the source selector/value; provider and range fixtures exercise the corresponding native workflow."
+      },
+      "flag:decline": {
+        "target": "decline",
+        "rationale": "Typed field retains the source selector/value; provider and range fixtures exercise the corresponding native workflow."
+      },
+      "flag:open": {
+        "target": "",
+        "rationale": "Caller opens the returned proposal URL in its own browser; the server never launches a browser."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/calendar/parity_test.go#TestCalendarProposalDynamicReadAndDecline"
+    ],
+    "policy_tests": [
+      "internal/services/calendar/review_test.go#TestReviewedCalendarOperationPolicy",
+      "internal/services/calendar/advanced_test.go#TestSpecialCalendarToolsRequireWrite"
+    ]
+  },
+  "calendar.search": {
+    "fields": {
+      "argument:query": {
+        "target": "query",
+        "rationale": "Typed field retains the source selector/value; provider and range fixtures exercise the corresponding native workflow."
+      },
+      "flag:calendar": {
+        "target": "calendar_id",
+        "rationale": "Typed field retains the source selector/value; provider and range fixtures exercise the corresponding native workflow."
+      },
+      "flag:days": {
+        "target": "days",
+        "rationale": "Typed field retains the source selector/value; provider and range fixtures exercise the corresponding native workflow."
+      },
+      "flag:from": {
+        "target": "from",
+        "rationale": "Typed field retains the source selector/value; provider and range fixtures exercise the corresponding native workflow."
+      },
+      "flag:max": {
+        "target": "max",
+        "rationale": "Preserves source default 25; explicitly supplied page size and continuation tokens remain available."
+      },
+      "flag:to": {
+        "target": "to",
+        "rationale": "Typed field retains the source selector/value; provider and range fixtures exercise the corresponding native workflow."
+      },
+      "flag:today": {
+        "target": "today",
+        "rationale": "Typed field retains the source selector/value; provider and range fixtures exercise the corresponding native workflow."
+      },
+      "flag:tomorrow": {
+        "target": "tomorrow",
+        "rationale": "Typed field retains the source selector/value; provider and range fixtures exercise the corresponding native workflow."
+      },
+      "flag:week": {
+        "target": "week",
+        "rationale": "Typed field retains the source selector/value; provider and range fixtures exercise the corresponding native workflow."
+      },
+      "flag:week-start": {
+        "target": "week_start",
+        "rationale": "Typed field retains the source selector/value; provider and range fixtures exercise the corresponding native workflow."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/calendar/parity_test.go#TestCalendarTimeSearchAndConflictWindows",
+      "internal/services/calendar/calendar_test.go#TestEventsPaginationAndTimezoneRange"
+    ],
+    "policy_tests": [
+      "internal/services/calendar/review_test.go#TestReviewedCalendarOperationPolicy",
+      "internal/services/calendar/advanced_test.go#TestSpecialCalendarToolsRequireWrite"
+    ]
+  },
+  "calendar.subscribe": {
+    "fields": {
+      "argument:calendarId": {
+        "target": "calendar_id",
+        "rationale": "Typed field retains the source selector/value; provider and range fixtures exercise the corresponding native workflow."
+      },
+      "flag:color-id": {
+        "target": "color_id",
+        "rationale": "Typed field retains the source selector/value; provider and range fixtures exercise the corresponding native workflow."
+      },
+      "flag:hidden": {
+        "target": "hidden",
+        "rationale": "Typed field retains the source selector/value; provider and range fixtures exercise the corresponding native workflow."
+      },
+      "flag:selected": {
+        "target": "selected",
+        "rationale": "Typed field retains the source selector/value; provider and range fixtures exercise the corresponding native workflow."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/calendar/parity_test.go#TestCalendarContainerAndSubscriptionFields"
+    ],
+    "policy_tests": [
+      "internal/services/calendar/review_test.go#TestReviewedCalendarOperationPolicy",
+      "internal/services/calendar/advanced_test.go#TestSpecialCalendarToolsRequireWrite"
+    ]
+  },
+  "calendar.time": {
+    "fields": {
+      "flag:calendar": {
+        "target": "calendar_id",
+        "rationale": "Typed field retains the source selector/value; provider and range fixtures exercise the corresponding native workflow."
+      },
+      "flag:timezone": {
+        "target": "timezone",
+        "rationale": "Typed field retains the source selector/value; provider and range fixtures exercise the corresponding native workflow."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/calendar/parity_test.go#TestCalendarTimeSearchAndConflictWindows"
+    ],
+    "policy_tests": [
+      "internal/services/calendar/review_test.go#TestReviewedCalendarOperationPolicy",
+      "internal/services/calendar/advanced_test.go#TestSpecialCalendarToolsRequireWrite"
+    ]
+  },
+  "calendar.unsubscribe": {
+    "fields": {
+      "argument:calendarId": {
+        "target": "calendar_id",
+        "rationale": "Typed field retains the source selector/value; provider and range fixtures exercise the corresponding native workflow."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/calendar/parity_test.go#TestCalendarContainerAndSubscriptionFields"
+    ],
+    "policy_tests": [
+      "internal/services/calendar/review_test.go#TestReviewedCalendarOperationPolicy",
+      "internal/services/calendar/advanced_test.go#TestSpecialCalendarToolsRequireWrite"
+    ]
+  },
+  "calendar.users": {
+    "fields": {
+      "flag:all": {
+        "target": "all_pages",
+        "rationale": "Explicit all-calendar selection or complete page traversal preserves source semantics, with completeness and continuation metadata."
+      },
+      "flag:fail-empty": {
+        "target": "fail_empty",
+        "rationale": "Typed field retains the source selector/value; provider and range fixtures exercise the corresponding native workflow."
+      },
+      "flag:max": {
+        "target": "max",
+        "rationale": "Preserves source default 100; explicitly supplied page size and continuation tokens remain available."
+      },
+      "flag:page": {
+        "target": "page",
+        "rationale": "Typed field retains the source selector/value; provider and range fixtures exercise the corresponding native workflow."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/calendar/parity_test.go#TestCalendarListSelectorsPaginationAndEmpty"
+    ],
+    "policy_tests": [
+      "internal/services/calendar/review_test.go#TestReviewedCalendarOperationPolicy",
+      "internal/services/calendar/advanced_test.go#TestSpecialCalendarToolsRequireWrite"
+    ]
+  },
+  "calendar.working-location": {
+    "fields": {
+      "argument:calendarId": {
+        "target": "calendar_id",
+        "rationale": "Typed field retains the source selector/value; provider and range fixtures exercise the corresponding native workflow."
+      },
+      "flag:building-id": {
+        "target": "building_id",
+        "rationale": "Typed field retains the source selector/value; provider and range fixtures exercise the corresponding native workflow."
+      },
+      "flag:custom-label": {
+        "target": "custom_label",
+        "rationale": "Typed field retains the source selector/value; provider and range fixtures exercise the corresponding native workflow."
+      },
+      "flag:desk-id": {
+        "target": "desk_id",
+        "rationale": "Typed field retains the source selector/value; provider and range fixtures exercise the corresponding native workflow."
+      },
+      "flag:floor-id": {
+        "target": "floor_id",
+        "rationale": "Typed field retains the source selector/value; provider and range fixtures exercise the corresponding native workflow."
+      },
+      "flag:from": {
+        "target": "from",
+        "rationale": "Typed field retains the source selector/value; provider and range fixtures exercise the corresponding native workflow."
+      },
+      "flag:office-label": {
+        "target": "office_label",
+        "rationale": "Typed field retains the source selector/value; provider and range fixtures exercise the corresponding native workflow."
+      },
+      "flag:to": {
+        "target": "to",
+        "rationale": "Typed field retains the source selector/value; provider and range fixtures exercise the corresponding native workflow."
+      },
+      "flag:type": {
+        "target": "type",
+        "rationale": "Typed field retains the source selector/value; provider and range fixtures exercise the corresponding native workflow."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/calendar/parity_test.go#TestCalendarSpecialFieldsAndProviderRestrictions"
+    ],
+    "policy_tests": [
+      "internal/services/calendar/review_test.go#TestReviewedCalendarOperationPolicy",
+      "internal/services/calendar/advanced_test.go#TestSpecialCalendarToolsRequireWrite"
+    ]
+  },
+  "calendar.team": {
+    "fields": {
+      "argument:group-email": {
+        "target": "group_email",
+        "rationale": "Typed group/range/query controls preserve source behavior; nested membership, default max100, dedup/no_dedup and freebusy are exercised by provider fixtures."
+      },
+      "flag:days": {
+        "target": "days",
+        "rationale": "Typed group/range/query controls preserve source behavior; nested membership, default max100, dedup/no_dedup and freebusy are exercised by provider fixtures."
+      },
+      "flag:freebusy": {
+        "target": "freebusy",
+        "rationale": "Typed group/range/query controls preserve source behavior; nested membership, default max100, dedup/no_dedup and freebusy are exercised by provider fixtures."
+      },
+      "flag:from": {
+        "target": "from",
+        "rationale": "Typed group/range/query controls preserve source behavior; nested membership, default max100, dedup/no_dedup and freebusy are exercised by provider fixtures."
+      },
+      "flag:max": {
+        "target": "max",
+        "rationale": "Typed group/range/query controls preserve source behavior; nested membership, default max100, dedup/no_dedup and freebusy are exercised by provider fixtures."
+      },
+      "flag:no-dedup": {
+        "target": "no_dedup",
+        "rationale": "Typed group/range/query controls preserve source behavior; nested membership, default max100, dedup/no_dedup and freebusy are exercised by provider fixtures."
+      },
+      "flag:query": {
+        "target": "query",
+        "rationale": "Typed group/range/query controls preserve source behavior; nested membership, default max100, dedup/no_dedup and freebusy are exercised by provider fixtures."
+      },
+      "flag:to": {
+        "target": "to",
+        "rationale": "Typed group/range/query controls preserve source behavior; nested membership, default max100, dedup/no_dedup and freebusy are exercised by provider fixtures."
+      },
+      "flag:today": {
+        "target": "today",
+        "rationale": "Typed group/range/query controls preserve source behavior; nested membership, default max100, dedup/no_dedup and freebusy are exercised by provider fixtures."
+      },
+      "flag:tomorrow": {
+        "target": "tomorrow",
+        "rationale": "Typed group/range/query controls preserve source behavior; nested membership, default max100, dedup/no_dedup and freebusy are exercised by provider fixtures."
+      },
+      "flag:week": {
+        "target": "week",
+        "rationale": "Typed group/range/query controls preserve source behavior; nested membership, default max100, dedup/no_dedup and freebusy are exercised by provider fixtures."
+      },
+      "flag:week-start": {
+        "target": "week_start",
+        "rationale": "Typed group/range/query controls preserve source behavior; nested membership, default max100, dedup/no_dedup and freebusy are exercised by provider fixtures."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/calendar/advanced_test.go#TestTeamExpandsNestedGroupCyclesAndDeduplicatesEvents",
+      "internal/services/calendar/parity_test.go#TestCalendarTimeSearchAndConflictWindows"
+    ],
+    "policy_tests": [
+      "internal/services/calendar/review_test.go#TestReviewedCalendarOperationPolicy"
+    ]
+  }
+}

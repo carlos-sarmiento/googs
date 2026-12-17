@@ -218,11 +218,11 @@ func TestCreateNamedSheetsAndParentSuccess(t *testing.T) {
 }
 
 func TestSheetsFieldReviewsMatchSchemas(t *testing.T) {
-	inventoryBytes, e := os.ReadFile("../../../docs/plans/evidence/operation-inventory.json")
+	inventoryBytes, e := os.ReadFile("../../../testdata/parity-evidence/operation-inventory.json")
 	if e != nil {
 		t.Fatal(e)
 	}
-	reviewBytes, e := os.ReadFile("../../../docs/plans/evidence/sheets-parity-reviews.json")
+	reviewBytes, e := os.ReadFile("../../../testdata/parity-evidence/sheets-parity-reviews.json")
 	if e != nil {
 		t.Fatal(e)
 	}

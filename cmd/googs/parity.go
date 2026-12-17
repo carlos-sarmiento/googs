@@ -14,8 +14,8 @@ import (
 
 func coverage(args []string) error {
 	f := flag.NewFlagSet("coverage", flag.ContinueOnError)
-	inventory := f.String("inventory", "docs/plans/evidence/operation-inventory.json", "captured upstream operation inventory")
-	reviewPath := f.String("reviews", "docs/plans/evidence/parity-reviews.json", "reviewed field mappings and test evidence")
+	inventory := f.String("inventory", "testdata/parity-evidence/operation-inventory.json", "captured upstream operation inventory")
+	reviewPath := f.String("reviews", "testdata/parity-evidence/parity-reviews.json", "reviewed field mappings and test evidence")
 	check := f.Bool("check", false, "fail unless every source operation is qualified")
 	if err := f.Parse(args); err != nil {
 		return err

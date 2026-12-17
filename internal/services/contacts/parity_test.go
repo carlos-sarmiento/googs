@@ -240,7 +240,7 @@ func TestContactsRemainingReadAndDeleteWireContracts(t *testing.T) {
 
 func TestContactsFieldReviewsMatchNativeSchemas(t *testing.T) {
 	root := filepath.Join("..", "..", "..")
-	b, err := os.ReadFile(filepath.Join(root, "docs/plans/evidence/operation-inventory.json"))
+	b, err := os.ReadFile(filepath.Join(root, "testdata/parity-evidence/operation-inventory.json"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -248,7 +248,7 @@ func TestContactsFieldReviewsMatchNativeSchemas(t *testing.T) {
 	if err = json.Unmarshal(b, &inv); err != nil {
 		t.Fatal(err)
 	}
-	b, err = os.ReadFile(filepath.Join(root, "docs/plans/evidence/contacts-parity-reviews.json"))
+	b, err = os.ReadFile(filepath.Join(root, "testdata/parity-evidence/contacts-parity-reviews.json"))
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -9,7 +9,7 @@ import (
 )
 
 func TestDocsMediaFieldReviewsMatchSchemas(t *testing.T) {
-	b, e := os.ReadFile("../../../docs/plans/evidence/operation-inventory.json")
+	b, e := os.ReadFile("../../../testdata/parity-evidence/operation-inventory.json")
 	if e != nil {
 		t.Fatal(e)
 	}
@@ -17,7 +17,7 @@ func TestDocsMediaFieldReviewsMatchSchemas(t *testing.T) {
 	if e = json.Unmarshal(b, &inv); e != nil {
 		t.Fatal(e)
 	}
-	b, e = os.ReadFile("../../../docs/plans/evidence/docs-media-parity-reviews.json")
+	b, e = os.ReadFile("../../../testdata/parity-evidence/docs-media-parity-reviews.json")
 	if e != nil {
 		t.Fatal(e)
 	}

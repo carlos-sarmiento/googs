@@ -200,7 +200,7 @@ func TestLabelsActivityAndAuditProviderOptions(t *testing.T) {
 }
 
 func TestDriveFieldReviewsMatchSchemas(t *testing.T) {
-	b, e := os.ReadFile("../../../docs/plans/evidence/operation-inventory.json")
+	b, e := os.ReadFile("../../../testdata/parity-evidence/operation-inventory.json")
 	if e != nil {
 		t.Fatal(e)
 	}
@@ -208,7 +208,7 @@ func TestDriveFieldReviewsMatchSchemas(t *testing.T) {
 	if e = json.Unmarshal(b, &inv); e != nil {
 		t.Fatal(e)
 	}
-	b, e = os.ReadFile("../../../docs/plans/evidence/drive-parity-reviews.json")
+	b, e = os.ReadFile("../../../testdata/parity-evidence/drive-parity-reviews.json")
 	if e != nil {
 		t.Fatal(e)
 	}

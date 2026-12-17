@@ -300,7 +300,7 @@ func TestSedMatchesAcrossAdjacentStyledRuns(t *testing.T) {
 }
 
 func TestSedParityReviewMatchesSchema(t *testing.T) {
-	b, e := os.ReadFile("../../../docs/plans/evidence/docs-sed-parity-reviews.json")
+	b, e := os.ReadFile("../../../testdata/parity-evidence/docs-sed-parity-reviews.json")
 	if e != nil {
 		t.Fatal(e)
 	}
@@ -308,7 +308,7 @@ func TestSedParityReviewMatchesSchema(t *testing.T) {
 	if e = json.Unmarshal(b, &reviews); e != nil {
 		t.Fatal(e)
 	}
-	b, e = os.ReadFile("../../../docs/plans/evidence/operation-inventory.json")
+	b, e = os.ReadFile("../../../testdata/parity-evidence/operation-inventory.json")
 	if e != nil {
 		t.Fatal(e)
 	}

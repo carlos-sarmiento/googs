@@ -1,0 +1,108 @@
+{
+  "docs.insert-image": {
+    "fields": {
+      "argument:docId": {
+        "target": "document_id",
+        "rationale": "Selected Google Doc ID is read before effects and updated with the exact observed revision guard."
+      },
+      "flag:after": {
+        "target": "after",
+        "rationale": "Typed native selection is validated before effects; provider-wire fixtures verify the selected tab, literal image anchors, replacement object and image sizing."
+      },
+      "flag:at": {
+        "target": "at",
+        "rationale": "Typed native selection is validated before effects; provider-wire fixtures verify the selected tab, literal image anchors, replacement object and image sizing."
+      },
+      "flag:before": {
+        "target": "before",
+        "rationale": "Typed native selection is validated before effects; provider-wire fixtures verify the selected tab, literal image anchors, replacement object and image sizing."
+      },
+      "flag:file": {
+        "target": "upload_id",
+        "rationale": "Local file input becomes an exact-operation, owner-bound HTTP upload. Validated PNG/JPEG/GIF bytes are persisted privately in Drive and fetched by Docs through a bounded provider URL; successful workflows consume the handle and revoke the provider URL, while ambiguous effects retain the claim."
+      },
+      "flag:height": {
+        "target": "height",
+        "rationale": "Typed native selection is validated before effects; provider-wire fixtures verify the selected tab, literal image anchors, replacement object and image sizing."
+      },
+      "flag:name": {
+        "target": "name",
+        "rationale": "The staged file is persisted through native Drive multipart upload with filename override and parent folder ID, supportsAllDrives, and exact original bytes. Returned metadata identifies the durable copy."
+      },
+      "flag:on-restricted": {
+        "target": "on_restricted",
+        "rationale": "Native private persistence eliminates the legacy temporary anyone-reader ACL step: error and link are accepted compatibility policies, and both still insert the actual image using the bounded provider URL even when public Drive sharing is unavailable. No public ACL or fallback link is required or created; URL-only inputs reject link policy."
+      },
+      "flag:parent": {
+        "target": "parent",
+        "rationale": "The staged file is persisted through native Drive multipart upload with filename override and parent folder ID, supportsAllDrives, and exact original bytes. Returned metadata identifies the durable copy."
+      },
+      "flag:tab": {
+        "target": "tab",
+        "rationale": "Typed native selection is validated before effects; provider-wire fixtures verify the selected tab, literal image anchors, replacement object and image sizing."
+      },
+      "flag:url": {
+        "target": "url",
+        "rationale": "Explicit credential-free HTTPS images use Docs directly and never create a Drive copy; file-only controls are rejected."
+      },
+      "flag:width": {
+        "target": "width",
+        "rationale": "Width defaults to468 points; explicit zero retains natural width and width-only requests let Google preserve aspect ratio."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/docs/images_persistence_test.go#TestImagePrivateDrivePersistenceAndProviderFetchLifecycle",
+      "internal/services/docs/images_persistence_test.go#TestImageNaturalSizeLiteralAnchorsAndPositionedSelection",
+      "internal/services/docs/media_review_test.go#TestImagePlacementPlaceholderAndAspectRatio",
+      "internal/services/docs/media_review_test.go#TestReplaceImageMatchesAltSubstringAndPreservesBounds"
+    ],
+    "policy_tests": [
+      "internal/services/docs/images_persistence_test.go#TestImagePreflightOwnershipAndInvalidBytesNeverWriteDrive"
+    ]
+  },
+  "docs.replace-image": {
+    "fields": {
+      "argument:docId": {
+        "target": "document_id",
+        "rationale": "Selected Google Doc ID is read before effects and updated with the exact observed revision guard."
+      },
+      "flag:file": {
+        "target": "upload_id",
+        "rationale": "Local file input becomes an exact-operation, owner-bound HTTP upload. Validated PNG/JPEG/GIF bytes are persisted privately in Drive and fetched by Docs through a bounded provider URL; successful workflows consume the handle and revoke the provider URL, while ambiguous effects retain the claim."
+      },
+      "flag:match-alt": {
+        "target": "match_alt",
+        "rationale": "Case-insensitive substring selection covers inline and positioned images; ambiguous selections fail before uploads. Omitted selectors choose the sole image; exact object IDs are validated against the selected tab."
+      },
+      "flag:name": {
+        "target": "name",
+        "rationale": "The staged file is persisted through native Drive multipart upload with filename override and parent folder ID, supportsAllDrives, and exact original bytes. Returned metadata identifies the durable copy."
+      },
+      "flag:object-id": {
+        "target": "object_id",
+        "rationale": "Typed native selection is validated before effects; provider-wire fixtures verify the selected tab, literal image anchors, replacement object and image sizing."
+      },
+      "flag:parent": {
+        "target": "parent",
+        "rationale": "The staged file is persisted through native Drive multipart upload with filename override and parent folder ID, supportsAllDrives, and exact original bytes. Returned metadata identifies the durable copy."
+      },
+      "flag:tab": {
+        "target": "tab",
+        "rationale": "Typed native selection is validated before effects; provider-wire fixtures verify the selected tab, literal image anchors, replacement object and image sizing."
+      },
+      "flag:url": {
+        "target": "url",
+        "rationale": "Explicit credential-free HTTPS images use Docs directly and never create a Drive copy; file-only controls are rejected."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/docs/images_persistence_test.go#TestImagePrivateDrivePersistenceAndProviderFetchLifecycle",
+      "internal/services/docs/images_persistence_test.go#TestImageNaturalSizeLiteralAnchorsAndPositionedSelection",
+      "internal/services/docs/media_review_test.go#TestImagePlacementPlaceholderAndAspectRatio",
+      "internal/services/docs/media_review_test.go#TestReplaceImageMatchesAltSubstringAndPreservesBounds"
+    ],
+    "policy_tests": [
+      "internal/services/docs/images_persistence_test.go#TestImagePreflightOwnershipAndInvalidBytesNeverWriteDrive"
+    ]
+  }
+}

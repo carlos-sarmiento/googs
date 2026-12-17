@@ -145,7 +145,7 @@ func TestBatchAndTextValidation(t *testing.T) {
 }
 
 func TestRegistersCapturedSourcePaths(t *testing.T) {
-	data, e := os.ReadFile("../../../docs/plans/evidence/operation-inventory.json")
+	data, e := os.ReadFile("../../../testdata/parity-evidence/operation-inventory.json")
 	if e != nil {
 		t.Fatal(e)
 	}

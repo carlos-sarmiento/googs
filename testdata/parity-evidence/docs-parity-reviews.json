@@ -1,0 +1,1134 @@
+{
+  "docs.list-tabs": {
+    "fields": {
+      "argument:docId": {
+        "target": "document_id",
+        "rationale": "Exact Google document ID is sent to native Docs or Drive API endpoints."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/docs/parity_test.go#TestTabListingAndParagraphStyleFilter"
+    ],
+    "policy_tests": [
+      "internal/services/docs/parity_test.go#TestReviewedDocsReadPolicies"
+    ]
+  },
+  "docs.tabs.list": {
+    "fields": {
+      "argument:docId": {
+        "target": "document_id",
+        "rationale": "Exact Google document ID is sent to native Docs or Drive API endpoints."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/docs/parity_test.go#TestTabListingAndParagraphStyleFilter"
+    ],
+    "policy_tests": [
+      "internal/services/docs/parity_test.go#TestReviewedDocsReadPolicies"
+    ]
+  },
+  "docs.paragraphs.list": {
+    "fields": {
+      "argument:docId": {
+        "target": "document_id",
+        "rationale": "Exact Google document ID is sent to native Docs or Drive API endpoints."
+      },
+      "flag:tab": {
+        "target": "tab",
+        "rationale": "Exact IDs take priority; unique titles resolve recursively and ambiguous titles fail."
+      },
+      "flag:style": {
+        "target": "style",
+        "rationale": "Named paragraph style filters native projected paragraphs without dropping indices."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/docs/parity_test.go#TestTabListingAndParagraphStyleFilter",
+      "internal/services/docs/docs_test.go#TestInspectionVisitsNestedTabsOnce"
+    ],
+    "policy_tests": [
+      "internal/services/docs/parity_test.go#TestReviewedDocsReadPolicies"
+    ]
+  },
+  "docs.export": {
+    "fields": {
+      "argument:docId": {
+        "target": "document_id",
+        "rationale": "Exact Google document ID is sent to native Docs or Drive API endpoints."
+      },
+      "flag:format": {
+        "target": "format",
+        "rationale": "All captured formats are supported; defaults to PDF. Whole-document export uses Drive MIME selection; selected-tab Markdown uses the markdown query selector."
+      },
+      "flag:tab": {
+        "target": "tab",
+        "rationale": "Selects an exact tab ID or unique nested tab title before scheduling the HTTP export."
+      },
+      "flag:out": {
+        "rationale": "Local output paths are replaced by owned transfer metadata. The caller chooses its local save path while streaming bytes outside MCP."
+      },
+      "flag:overwrite": {
+        "rationale": "The server creates a fresh owned transfer artifact; overwriting a caller-local file belongs to the HTTP download client, never a server filesystem path."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/docs/parity_test.go#TestWholeDocumentExportUsesDriveAndOwnedTransfer",
+      "internal/services/docs/parity_test.go#TestTabExportTransfersOnlySelectedTab"
+    ],
+    "policy_tests": [
+      "internal/services/docs/parity_test.go#TestReviewedDocsReadPolicies",
+      "internal/services/docs/parity_test.go#TestWholeDocumentExportUsesDriveAndOwnedTransfer"
+    ]
+  },
+  "docs.tabs.add": {
+    "fields": {
+      "argument:docId": {
+        "target": "document_id",
+        "rationale": "Exact document ID selects the native documents.batchUpdate endpoint."
+      },
+      "flag:icon-emoji": {
+        "target": "request",
+        "rationale": "Native mapping: request.tabProperties.iconEmoji. Typed native request preserves the provider field without CLI parsing; the fixture verifies its exact wire representation."
+      },
+      "flag:index": {
+        "target": "request",
+        "rationale": "Native mapping: request.tabProperties.index. Typed native request preserves the provider field without CLI parsing; the fixture verifies its exact wire representation."
+      },
+      "flag:parent-tab": {
+        "target": "request",
+        "rationale": "Native mapping: request.tabProperties.parentTabId. Use the exact tab ID from docs_list_tabs; native provider location preserves selected-tab scope without guessing title matches."
+      },
+      "flag:title": {
+        "target": "request",
+        "rationale": "Native mapping: request.tabProperties.title. Typed native request preserves the provider field without CLI parsing; the fixture verifies its exact wire representation."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/docs/typed_review_test.go#TestReviewedTypedOperationsPreserveNativeFields"
+    ],
+    "policy_tests": [
+      "internal/services/docs/typed_review_test.go#TestReviewedTypedOperationsPreserveNativeFields"
+    ]
+  },
+  "docs.tabs.delete": {
+    "fields": {
+      "argument:docId": {
+        "target": "document_id",
+        "rationale": "Exact document ID selects the native documents.batchUpdate endpoint."
+      },
+      "flag:tab": {
+        "target": "request",
+        "rationale": "Native mapping: request.tabId. Use the exact tab ID from docs_list_tabs; native provider location preserves selected-tab scope without guessing title matches."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/docs/typed_review_test.go#TestReviewedTypedOperationsPreserveNativeFields"
+    ],
+    "policy_tests": [
+      "internal/services/docs/typed_review_test.go#TestReviewedTypedOperationsPreserveNativeFields"
+    ]
+  },
+  "docs.tabs.rename": {
+    "fields": {
+      "argument:docId": {
+        "target": "document_id",
+        "rationale": "Exact document ID selects the native documents.batchUpdate endpoint."
+      },
+      "flag:tab": {
+        "target": "request",
+        "rationale": "Native mapping: request.tabProperties.tabId. Use the exact tab ID from docs_list_tabs; native provider location preserves selected-tab scope without guessing title matches."
+      },
+      "flag:title": {
+        "target": "request",
+        "rationale": "Native mapping: request.tabProperties.title + request.fields=title. Typed native request preserves the provider field without CLI parsing; the fixture verifies its exact wire representation."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/docs/typed_review_test.go#TestReviewedTypedOperationsPreserveNativeFields"
+    ],
+    "policy_tests": [
+      "internal/services/docs/typed_review_test.go#TestReviewedTypedOperationsPreserveNativeFields"
+    ]
+  },
+  "docs.header.delete": {
+    "fields": {
+      "argument:docId": {
+        "target": "document_id",
+        "rationale": "Exact document ID selects the native documents.batchUpdate endpoint."
+      },
+      "argument:headerId": {
+        "target": "request",
+        "rationale": "Native mapping: request.headerId. Typed native request preserves the provider field without CLI parsing; the fixture verifies its exact wire representation."
+      },
+      "flag:tab": {
+        "target": "request",
+        "rationale": "Native mapping: request.tabId. Use the exact tab ID from docs_list_tabs; native provider location preserves selected-tab scope without guessing title matches."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/docs/typed_review_test.go#TestReviewedTypedOperationsPreserveNativeFields"
+    ],
+    "policy_tests": [
+      "internal/services/docs/typed_review_test.go#TestReviewedTypedOperationsPreserveNativeFields"
+    ]
+  },
+  "docs.footer.delete": {
+    "fields": {
+      "argument:docId": {
+        "target": "document_id",
+        "rationale": "Exact document ID selects the native documents.batchUpdate endpoint."
+      },
+      "argument:footerId": {
+        "target": "request",
+        "rationale": "Native mapping: request.footerId. Typed native request preserves the provider field without CLI parsing; the fixture verifies its exact wire representation."
+      },
+      "flag:tab": {
+        "target": "request",
+        "rationale": "Native mapping: request.tabId. Use the exact tab ID from docs_list_tabs; native provider location preserves selected-tab scope without guessing title matches."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/docs/typed_review_test.go#TestReviewedTypedOperationsPreserveNativeFields"
+    ],
+    "policy_tests": [
+      "internal/services/docs/typed_review_test.go#TestReviewedTypedOperationsPreserveNativeFields"
+    ]
+  },
+  "docs.table-column.insert": {
+    "fields": {
+      "argument:docId": {
+        "target": "document_id",
+        "rationale": "Exact document ID selects the native documents.batchUpdate endpoint."
+      },
+      "flag:at": {
+        "target": "request",
+        "rationale": "Native mapping: request.tableCellLocation.columnIndex + request.insertRight. Use zero-based native row/column indices and explicit spans/side selection; this preserves the selected table operation without CLI coordinate syntax."
+      },
+      "flag:tab": {
+        "target": "request",
+        "rationale": "Native mapping: request.tableCellLocation.tableStartLocation.tabId. Use the exact tab ID from docs_list_tabs; native provider location preserves selected-tab scope without guessing title matches."
+      },
+      "flag:table": {
+        "target": "request",
+        "rationale": "Native mapping: request.tableCellLocation.tableStartLocation.index. Use the selected table start index returned by docs_tables_list/structure; native typed location replaces the ordinal CLI table selector."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/docs/typed_review_test.go#TestReviewedTypedOperationsPreserveNativeFields"
+    ],
+    "policy_tests": [
+      "internal/services/docs/typed_review_test.go#TestReviewedTypedOperationsPreserveNativeFields"
+    ]
+  },
+  "docs.table-column.delete": {
+    "fields": {
+      "argument:docId": {
+        "target": "document_id",
+        "rationale": "Exact document ID selects the native documents.batchUpdate endpoint."
+      },
+      "flag:col": {
+        "target": "request",
+        "rationale": "Native mapping: request.tableCellLocation.columnIndex. Use zero-based native row/column indices and explicit spans/side selection; this preserves the selected table operation without CLI coordinate syntax."
+      },
+      "flag:tab": {
+        "target": "request",
+        "rationale": "Native mapping: request.tableCellLocation.tableStartLocation.tabId. Use the exact tab ID from docs_list_tabs; native provider location preserves selected-tab scope without guessing title matches."
+      },
+      "flag:table": {
+        "target": "request",
+        "rationale": "Native mapping: request.tableCellLocation.tableStartLocation.index. Use the selected table start index returned by docs_tables_list/structure; native typed location replaces the ordinal CLI table selector."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/docs/typed_review_test.go#TestReviewedTypedOperationsPreserveNativeFields"
+    ],
+    "policy_tests": [
+      "internal/services/docs/typed_review_test.go#TestReviewedTypedOperationsPreserveNativeFields"
+    ]
+  },
+  "docs.table-row.delete": {
+    "fields": {
+      "argument:docId": {
+        "target": "document_id",
+        "rationale": "Exact document ID selects the native documents.batchUpdate endpoint."
+      },
+      "flag:row": {
+        "target": "request",
+        "rationale": "Native mapping: request.tableCellLocation.rowIndex. Use zero-based native row/column indices and explicit spans/side selection; this preserves the selected table operation without CLI coordinate syntax."
+      },
+      "flag:tab": {
+        "target": "request",
+        "rationale": "Native mapping: request.tableCellLocation.tableStartLocation.tabId. Use the exact tab ID from docs_list_tabs; native provider location preserves selected-tab scope without guessing title matches."
+      },
+      "flag:table": {
+        "target": "request",
+        "rationale": "Native mapping: request.tableCellLocation.tableStartLocation.index. Use the selected table start index returned by docs_tables_list/structure; native typed location replaces the ordinal CLI table selector."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/docs/typed_review_test.go#TestReviewedTypedOperationsPreserveNativeFields"
+    ],
+    "policy_tests": [
+      "internal/services/docs/typed_review_test.go#TestReviewedTypedOperationsPreserveNativeFields"
+    ]
+  },
+  "docs.table-row.pin-header": {
+    "fields": {
+      "argument:docId": {
+        "target": "document_id",
+        "rationale": "Exact document ID selects the native documents.batchUpdate endpoint."
+      },
+      "flag:rows": {
+        "target": "request",
+        "rationale": "Native mapping: request.pinnedHeaderRowsCount. Typed native request preserves the provider field without CLI parsing; the fixture verifies its exact wire representation."
+      },
+      "flag:tab": {
+        "target": "request",
+        "rationale": "Native mapping: request.tableStartLocation.tabId. Use the exact tab ID from docs_list_tabs; native provider location preserves selected-tab scope without guessing title matches."
+      },
+      "flag:table": {
+        "target": "request",
+        "rationale": "Native mapping: request.tableStartLocation.index. Use the selected table start index returned by docs_tables_list/structure; native typed location replaces the ordinal CLI table selector."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/docs/typed_review_test.go#TestReviewedTypedOperationsPreserveNativeFields"
+    ],
+    "policy_tests": [
+      "internal/services/docs/typed_review_test.go#TestReviewedTypedOperationsPreserveNativeFields"
+    ]
+  },
+  "docs.table-row.style": {
+    "fields": {
+      "argument:docId": {
+        "target": "document_id",
+        "rationale": "Exact document ID selects the native documents.batchUpdate endpoint."
+      },
+      "flag:min-height": {
+        "target": "request",
+        "rationale": "Native mapping: request.tableRowStyle.minRowHeight + request.fields. Typed native request preserves the provider field without CLI parsing; the fixture verifies its exact wire representation."
+      },
+      "flag:prevent-overflow": {
+        "target": "request",
+        "rationale": "Native mapping: request.tableRowStyle.preventOverflow + request.fields. Set preventOverflow and include it in fields; omission of false under the selected field mask resets to false per Google update semantics."
+      },
+      "flag:row": {
+        "target": "request",
+        "rationale": "Native mapping: request.rowIndices. Use zero-based native row/column indices and explicit spans/side selection; this preserves the selected table operation without CLI coordinate syntax."
+      },
+      "flag:tab": {
+        "target": "request",
+        "rationale": "Native mapping: request.tableStartLocation.tabId. Use the exact tab ID from docs_list_tabs; native provider location preserves selected-tab scope without guessing title matches."
+      },
+      "flag:table": {
+        "target": "request",
+        "rationale": "Native mapping: request.tableStartLocation.index. Use the selected table start index returned by docs_tables_list/structure; native typed location replaces the ordinal CLI table selector."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/docs/typed_review_test.go#TestReviewedTypedOperationsPreserveNativeFields"
+    ],
+    "policy_tests": [
+      "internal/services/docs/typed_review_test.go#TestReviewedTypedOperationsPreserveNativeFields"
+    ]
+  },
+  "docs.table-merge": {
+    "fields": {
+      "argument:docId": {
+        "target": "document_id",
+        "rationale": "Exact document ID selects the native documents.batchUpdate endpoint."
+      },
+      "flag:range": {
+        "target": "request",
+        "rationale": "Native mapping: request.tableRange.tableCellLocation + request.tableRange.rowSpan + request.tableRange.columnSpan. Use zero-based native row/column indices and explicit spans/side selection; this preserves the selected table operation without CLI coordinate syntax."
+      },
+      "flag:tab": {
+        "target": "request",
+        "rationale": "Native mapping: request.tableRange.tableCellLocation.tableStartLocation.tabId. Use the exact tab ID from docs_list_tabs; native provider location preserves selected-tab scope without guessing title matches."
+      },
+      "flag:table": {
+        "target": "request",
+        "rationale": "Native mapping: request.tableRange.tableCellLocation.tableStartLocation.index. Use the selected table start index returned by docs_tables_list/structure; native typed location replaces the ordinal CLI table selector."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/docs/typed_review_test.go#TestReviewedTypedOperationsPreserveNativeFields"
+    ],
+    "policy_tests": [
+      "internal/services/docs/typed_review_test.go#TestReviewedTypedOperationsPreserveNativeFields"
+    ]
+  },
+  "docs.table-unmerge": {
+    "fields": {
+      "argument:docId": {
+        "target": "document_id",
+        "rationale": "Exact document ID selects the native documents.batchUpdate endpoint."
+      },
+      "flag:cell": {
+        "target": "request",
+        "rationale": "Native mapping: request.tableRange.tableCellLocation + request.tableRange.rowSpan=1 + request.tableRange.columnSpan=1. Use zero-based native row/column indices and explicit spans/side selection; this preserves the selected table operation without CLI coordinate syntax."
+      },
+      "flag:tab": {
+        "target": "request",
+        "rationale": "Native mapping: request.tableRange.tableCellLocation.tableStartLocation.tabId. Use the exact tab ID from docs_list_tabs; native provider location preserves selected-tab scope without guessing title matches."
+      },
+      "flag:table": {
+        "target": "request",
+        "rationale": "Native mapping: request.tableRange.tableCellLocation.tableStartLocation.index. Use the selected table start index returned by docs_tables_list/structure; native typed location replaces the ordinal CLI table selector."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/docs/typed_review_test.go#TestReviewedTypedOperationsPreserveNativeFields"
+    ],
+    "policy_tests": [
+      "internal/services/docs/typed_review_test.go#TestReviewedTypedOperationsPreserveNativeFields"
+    ]
+  },
+  "docs.named-range.delete": {
+    "fields": {
+      "argument:docId": {
+        "target": "document_id",
+        "rationale": "Exact document ID selects the native documents.batchUpdate endpoint."
+      },
+      "argument:nameOrId": {
+        "target": "request",
+        "rationale": "Native mapping: request.name or request.namedRangeId. Typed native request preserves the provider field without CLI parsing; the fixture verifies its exact wire representation."
+      },
+      "flag:tab": {
+        "target": "request",
+        "rationale": "Native mapping: request.tabsCriteria.tabIds. Use the exact tab ID from docs_list_tabs; native provider location preserves selected-tab scope without guessing title matches."
+      },
+      "flag:tab-id": {
+        "target": "request",
+        "rationale": "Native mapping: request.tabsCriteria.tabIds. Use the exact tab ID from docs_list_tabs; native provider location preserves selected-tab scope without guessing title matches."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/docs/typed_review_test.go#TestReviewedTypedOperationsPreserveNativeFields"
+    ],
+    "policy_tests": [
+      "internal/services/docs/typed_review_test.go#TestReviewedTypedOperationsPreserveNativeFields"
+    ]
+  },
+  "docs.add-tab": {
+    "fields": {
+      "argument:docId": {
+        "target": "document_id",
+        "rationale": "Exact document ID selects the native documents.batchUpdate endpoint."
+      },
+      "flag:icon-emoji": {
+        "target": "request",
+        "rationale": "Native mapping: request.tabProperties.iconEmoji. Typed native request preserves the provider field without CLI parsing; the fixture verifies its exact wire representation."
+      },
+      "flag:index": {
+        "target": "request",
+        "rationale": "Native mapping: request.tabProperties.index. Typed native request preserves the provider field without CLI parsing; the fixture verifies its exact wire representation."
+      },
+      "flag:parent-tab": {
+        "target": "request",
+        "rationale": "Native mapping: request.tabProperties.parentTabId. Use the exact tab ID from docs_list_tabs; native provider location preserves selected-tab scope without guessing title matches."
+      },
+      "flag:title": {
+        "target": "request",
+        "rationale": "Native mapping: request.tabProperties.title. Typed native request preserves the provider field without CLI parsing; the fixture verifies its exact wire representation."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/docs/typed_review_test.go#TestReviewedTypedOperationsPreserveNativeFields"
+    ],
+    "policy_tests": [
+      "internal/services/docs/typed_review_test.go#TestReviewedTypedOperationsPreserveNativeFields"
+    ]
+  },
+  "docs.delete-tab": {
+    "fields": {
+      "argument:docId": {
+        "target": "document_id",
+        "rationale": "Exact document ID selects the native documents.batchUpdate endpoint."
+      },
+      "flag:tab": {
+        "target": "request",
+        "rationale": "Native mapping: request.tabId. Use the exact tab ID from docs_list_tabs; native provider location preserves selected-tab scope without guessing title matches."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/docs/typed_review_test.go#TestReviewedTypedOperationsPreserveNativeFields"
+    ],
+    "policy_tests": [
+      "internal/services/docs/typed_review_test.go#TestReviewedTypedOperationsPreserveNativeFields"
+    ]
+  },
+  "docs.rename-tab": {
+    "fields": {
+      "argument:docId": {
+        "target": "document_id",
+        "rationale": "Exact document ID selects the native documents.batchUpdate endpoint."
+      },
+      "flag:tab": {
+        "target": "request",
+        "rationale": "Native mapping: request.tabProperties.tabId. Use the exact tab ID from docs_list_tabs; native provider location preserves selected-tab scope without guessing title matches."
+      },
+      "flag:title": {
+        "target": "request",
+        "rationale": "Native mapping: request.tabProperties.title + request.fields=title. Typed native request preserves the provider field without CLI parsing; the fixture verifies its exact wire representation."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/docs/typed_review_test.go#TestReviewedTypedOperationsPreserveNativeFields"
+    ],
+    "policy_tests": [
+      "internal/services/docs/typed_review_test.go#TestReviewedTypedOperationsPreserveNativeFields"
+    ]
+  },
+  "docs.create": {
+    "fields": {
+      "argument:title": {
+        "target": "title",
+        "rationale": "Creates a Google document with the requested title."
+      },
+      "flag:parent": {
+        "target": "parent",
+        "rationale": "Drive native Google-document creation includes parent and supportsAllDrives before native Docs rendering."
+      },
+      "flag:pageless": {
+        "target": "pageless",
+        "rationale": "Native updateDocumentStyle sets documentFormat.documentMode=PAGELESS; later failures retain the created document ID."
+      },
+      "flag:file": {
+        "target": "upload_id",
+        "rationale": "Owned UTF-8 staged Markdown replaces caller-local paths. Native rendering supports tables, HTTPS images and staged upload:ID images bound to docs.create; partial import never recreates the document automatically."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/docs/parity_test.go#TestCreateParentAndPageless",
+      "internal/services/docs/parity_test.go#TestCreateStagedMarkdownLifecycle",
+      "internal/services/docs/rich_markdown_test.go#TestMarkdownTableAndImageMultiPassRevisions"
+    ],
+    "policy_tests": [
+      "internal/services/docs/parity_test.go#TestCreateStagedMarkdownLifecycle",
+      "internal/services/docs/rich_markdown_test.go#TestStagedMarkdownImageLifecycleAndSplitRuns"
+    ]
+  },
+  "docs.cat": {
+    "fields": {
+      "argument:docId": {
+        "rationale": "Exact document ID selects the native Docs or Drive resource.",
+        "target": "document_id"
+      },
+      "flag:all-tabs": {
+        "rationale": "Native all_tabs input preserves the captured control and is exercised against provider request/response fixtures.",
+        "target": "all_tabs"
+      },
+      "flag:chips": {
+        "rationale": "Render person/date/file smart chips and text links.",
+        "target": "chips"
+      },
+      "flag:max-bytes": {
+        "rationale": "Caps inline UTF-8 output; larger bodies use owned authenticated HTTP downloads.",
+        "target": "max_bytes"
+      },
+      "flag:numbered": {
+        "rationale": "Render numbered paragraphs and table summaries.",
+        "target": "numbered"
+      },
+      "flag:raw": {
+        "rationale": "Return raw document JSON rather than rendered paragraph text.",
+        "target": "raw"
+      },
+      "flag:tab": {
+        "rationale": "Resolve exact tab ID or unique nested title; the deprecated tab-id alias uses the same selector.",
+        "target": "tab"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/docs/additional_review_test.go#TestCatNumberedSmartChipsAndRaw",
+      "internal/services/docs/docs_test.go#TestReadNestedTabsAndRevisionGuardedWrite",
+      "internal/services/docs/additional_review_test.go#TestCatLargeTextUsesOwnedHTTPDownload"
+    ],
+    "policy_tests": [
+      "internal/services/docs/additional_review_test.go#TestAdditionalDocsPolicyDescriptors"
+    ]
+  },
+  "docs.cell-update": {
+    "fields": {
+      "argument:docId": {
+        "rationale": "Exact document ID selects the native Docs or Drive resource.",
+        "target": "document_id"
+      },
+      "flag:append": {
+        "rationale": "Preserve existing cell text, append Markdown with a paragraph separator, and revision-guard the atomic write.",
+        "target": "append"
+      },
+      "flag:col": {
+        "rationale": "Native col input preserves the captured control and is exercised against provider request/response fixtures.",
+        "target": "col"
+      },
+      "flag:content": {
+        "rationale": "Native content input preserves the captured control and is exercised against provider request/response fixtures.",
+        "target": "content"
+      },
+      "flag:content-file": {
+        "rationale": "Owned HTTP text upload is claimed with exact docs.cell-update operation binding, consumed on success, restored on proven pre-effect errors, and retained on ambiguous effects.",
+        "target": "upload_id"
+      },
+      "flag:format": {
+        "rationale": "Accept plain or Markdown cell text; formatting spans stay within inserted UTF-16 text.",
+        "target": "format"
+      },
+      "flag:row": {
+        "rationale": "Native row input preserves the captured control and is exercised against provider request/response fixtures.",
+        "target": "row"
+      },
+      "flag:tab": {
+        "rationale": "Resolve exact tab ID or unique nested title; the deprecated tab-id alias uses the same selector.",
+        "target": "tab"
+      },
+      "flag:tab-id": {
+        "rationale": "Resolve exact tab ID or unique nested title; the deprecated tab-id alias uses the same selector.",
+        "target": "tab"
+      },
+      "flag:table-index": {
+        "rationale": "Native table_index input preserves the captured control and is exercised against provider request/response fixtures.",
+        "target": "table_index"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/docs/comments_review_test.go#TestCellAppendMarkdownTargetsExistingCell",
+      "internal/services/docs/parity_test.go#TestStagedUpdateAndCellInputs"
+    ],
+    "policy_tests": [
+      "internal/services/docs/additional_review_test.go#TestAdditionalDocsPolicyDescriptors"
+    ]
+  },
+  "docs.clear": {
+    "fields": {
+      "argument:docId": {
+        "rationale": "Exact document ID selects the native Docs or Drive resource.",
+        "target": "document_id"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/docs/additional_review_test.go#TestClearAndCopyAndEditWireSemantics"
+    ],
+    "policy_tests": [
+      "internal/services/docs/additional_review_test.go#TestAdditionalDocsPolicyDescriptors"
+    ]
+  },
+  "docs.comments.add": {
+    "fields": {
+      "argument:docId": {
+        "rationale": "Exact document ID selects the native Docs or Drive resource.",
+        "target": "document_id"
+      },
+      "argument:content": {
+        "rationale": "Native content input preserves the captured control and is exercised against provider request/response fixtures.",
+        "target": "content"
+      },
+      "flag:anchor": {
+        "rationale": "Native anchor input preserves the captured control and is exercised against provider request/response fixtures.",
+        "target": "anchor"
+      },
+      "flag:quoted": {
+        "rationale": "Native quoted input preserves the captured control and is exercised against provider request/response fixtures.",
+        "target": "quoted"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/docs/comments_review_test.go#TestCommentNativePayloadsPaginationLocateAndActions",
+      "internal/services/docs/docs_test.go#TestCommentPaginationAndResolution"
+    ],
+    "policy_tests": [
+      "internal/services/docs/additional_review_test.go#TestAdditionalDocsPolicyDescriptors"
+    ]
+  },
+  "docs.comments.delete": {
+    "fields": {
+      "argument:docId": {
+        "rationale": "Exact document ID selects the native Docs or Drive resource.",
+        "target": "document_id"
+      },
+      "argument:commentId": {
+        "rationale": "Exact comment ID selects the native Drive comment resource.",
+        "target": "comment_id"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/docs/comments_review_test.go#TestCommentNativePayloadsPaginationLocateAndActions",
+      "internal/services/docs/docs_test.go#TestCommentPaginationAndResolution"
+    ],
+    "policy_tests": [
+      "internal/services/docs/additional_review_test.go#TestAdditionalDocsPolicyDescriptors"
+    ]
+  },
+  "docs.comments.get": {
+    "fields": {
+      "argument:docId": {
+        "rationale": "Exact document ID selects the native Docs or Drive resource.",
+        "target": "document_id"
+      },
+      "argument:commentId": {
+        "rationale": "Exact comment ID selects the native Drive comment resource.",
+        "target": "comment_id"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/docs/comments_review_test.go#TestCommentNativePayloadsPaginationLocateAndActions",
+      "internal/services/docs/docs_test.go#TestCommentPaginationAndResolution"
+    ],
+    "policy_tests": [
+      "internal/services/docs/additional_review_test.go#TestAdditionalDocsPolicyDescriptors"
+    ]
+  },
+  "docs.comments.list": {
+    "fields": {
+      "argument:docId": {
+        "rationale": "Exact document ID selects the native Docs or Drive resource.",
+        "target": "document_id"
+      },
+      "flag:all": {
+        "rationale": "Follow all requested pages or return all matching ranges, respecting explicit pagination/match semantics.",
+        "target": "all"
+      },
+      "flag:fail-empty": {
+        "rationale": "Return not_found when matching/filtering leaves no results.",
+        "target": "fail_empty"
+      },
+      "flag:include-resolved": {
+        "rationale": "Native include_resolved input preserves the captured control and is exercised against provider request/response fixtures.",
+        "target": "include_resolved"
+      },
+      "flag:locate": {
+        "rationale": "Locate quoted comment text in the selected tab and include ranges alongside the original comments.",
+        "target": "locate"
+      },
+      "flag:max": {
+        "rationale": "Native max input preserves the captured control and is exercised against provider request/response fixtures.",
+        "target": "max"
+      },
+      "flag:page": {
+        "rationale": "Native page input preserves the captured control and is exercised against provider request/response fixtures.",
+        "target": "page"
+      },
+      "flag:since": {
+        "rationale": "Native since input preserves the captured control and is exercised against provider request/response fixtures.",
+        "target": "since"
+      },
+      "flag:tab": {
+        "rationale": "Scopes optional quoted-text location lookup to the selected tab; Drive comments themselves remain document-scoped.",
+        "target": "tab"
+      },
+      "flag:tab-id": {
+        "rationale": "Scopes optional quoted-text location lookup to the selected tab; Drive comments themselves remain document-scoped.",
+        "target": "tab"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/docs/comments_review_test.go#TestCommentNativePayloadsPaginationLocateAndActions",
+      "internal/services/docs/docs_test.go#TestCommentPaginationAndResolution"
+    ],
+    "policy_tests": [
+      "internal/services/docs/additional_review_test.go#TestAdditionalDocsPolicyDescriptors"
+    ]
+  },
+  "docs.comments.locate": {
+    "fields": {
+      "argument:docId": {
+        "rationale": "Exact document ID selects the native Docs or Drive resource.",
+        "target": "document_id"
+      },
+      "argument:commentId": {
+        "rationale": "Exact comment ID selects the native Drive comment resource.",
+        "target": "comment_id"
+      },
+      "flag:match-case": {
+        "rationale": "Native match_case input preserves the captured control and is exercised against provider request/response fixtures.",
+        "target": "match_case"
+      },
+      "flag:normalize-whitespace": {
+        "rationale": "Match normalized whitespace while retaining original UTF-16 offsets.",
+        "target": "normalize_whitespace"
+      },
+      "flag:tab": {
+        "rationale": "Resolve exact tab ID or unique nested title; the deprecated tab-id alias uses the same selector.",
+        "target": "tab"
+      },
+      "flag:tab-id": {
+        "rationale": "Resolve exact tab ID or unique nested title; the deprecated tab-id alias uses the same selector.",
+        "target": "tab"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/docs/comments_review_test.go#TestCommentNativePayloadsPaginationLocateAndActions",
+      "internal/services/docs/docs_test.go#TestCommentPaginationAndResolution"
+    ],
+    "policy_tests": [
+      "internal/services/docs/additional_review_test.go#TestAdditionalDocsPolicyDescriptors"
+    ]
+  },
+  "docs.comments.reopen": {
+    "fields": {
+      "argument:docId": {
+        "rationale": "Exact document ID selects the native Docs or Drive resource.",
+        "target": "document_id"
+      },
+      "argument:commentId": {
+        "rationale": "Exact comment ID selects the native Drive comment resource.",
+        "target": "comment_id"
+      },
+      "flag:message": {
+        "rationale": "Native message input preserves the captured control and is exercised against provider request/response fixtures.",
+        "target": "message"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/docs/comments_review_test.go#TestCommentNativePayloadsPaginationLocateAndActions",
+      "internal/services/docs/docs_test.go#TestCommentPaginationAndResolution"
+    ],
+    "policy_tests": [
+      "internal/services/docs/additional_review_test.go#TestAdditionalDocsPolicyDescriptors"
+    ]
+  },
+  "docs.comments.reply": {
+    "fields": {
+      "argument:docId": {
+        "rationale": "Exact document ID selects the native Docs or Drive resource.",
+        "target": "document_id"
+      },
+      "argument:commentId": {
+        "rationale": "Exact comment ID selects the native Drive comment resource.",
+        "target": "comment_id"
+      },
+      "argument:content": {
+        "rationale": "Native content input preserves the captured control and is exercised against provider request/response fixtures.",
+        "target": "content"
+      },
+      "flag:action": {
+        "rationale": "Native action input preserves the captured control and is exercised against provider request/response fixtures.",
+        "target": "action"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/docs/comments_review_test.go#TestCommentNativePayloadsPaginationLocateAndActions",
+      "internal/services/docs/docs_test.go#TestCommentPaginationAndResolution"
+    ],
+    "policy_tests": [
+      "internal/services/docs/additional_review_test.go#TestAdditionalDocsPolicyDescriptors"
+    ]
+  },
+  "docs.comments.resolve": {
+    "fields": {
+      "argument:docId": {
+        "rationale": "Exact document ID selects the native Docs or Drive resource.",
+        "target": "document_id"
+      },
+      "argument:commentId": {
+        "rationale": "Exact comment ID selects the native Drive comment resource.",
+        "target": "comment_id"
+      },
+      "flag:message": {
+        "rationale": "Native message input preserves the captured control and is exercised against provider request/response fixtures.",
+        "target": "message"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/docs/comments_review_test.go#TestCommentNativePayloadsPaginationLocateAndActions",
+      "internal/services/docs/docs_test.go#TestCommentPaginationAndResolution"
+    ],
+    "policy_tests": [
+      "internal/services/docs/additional_review_test.go#TestAdditionalDocsPolicyDescriptors"
+    ]
+  },
+  "docs.copy": {
+    "fields": {
+      "argument:docId": {
+        "rationale": "Exact document ID selects the native Docs or Drive resource.",
+        "target": "document_id"
+      },
+      "argument:title": {
+        "rationale": "Native title input preserves the captured control and is exercised against provider request/response fixtures.",
+        "target": "title"
+      },
+      "flag:parent": {
+        "rationale": "Native Drive copy sets the requested parent folder ID.",
+        "target": "parent"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/docs/additional_review_test.go#TestClearAndCopyAndEditWireSemantics"
+    ],
+    "policy_tests": [
+      "internal/services/docs/additional_review_test.go#TestAdditionalDocsPolicyDescriptors"
+    ]
+  },
+  "docs.edit": {
+    "fields": {
+      "argument:docId": {
+        "rationale": "Exact document ID selects the native Docs or Drive resource.",
+        "target": "document_id"
+      },
+      "argument:find": {
+        "rationale": "Native find input preserves the captured control and is exercised against provider request/response fixtures.",
+        "target": "find"
+      },
+      "argument:replace": {
+        "rationale": "Native replace input preserves the captured control and is exercised against provider request/response fixtures.",
+        "target": "replace"
+      },
+      "flag:match-case": {
+        "rationale": "Native match_case input preserves the captured control and is exercised against provider request/response fixtures.",
+        "target": "match_case"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/docs/additional_review_test.go#TestClearAndCopyAndEditWireSemantics"
+    ],
+    "policy_tests": [
+      "internal/services/docs/additional_review_test.go#TestAdditionalDocsPolicyDescriptors"
+    ]
+  },
+  "docs.find-range": {
+    "fields": {
+      "argument:docId": {
+        "rationale": "Exact document ID selects the native Docs or Drive resource.",
+        "target": "document_id"
+      },
+      "argument:text": {
+        "rationale": "Native text input preserves the captured control and is exercised against provider request/response fixtures.",
+        "target": "text"
+      },
+      "flag:all": {
+        "rationale": "Follow all requested pages or return all matching ranges, respecting explicit pagination/match semantics.",
+        "target": "all"
+      },
+      "flag:fail-empty": {
+        "rationale": "Return not_found when matching/filtering leaves no results.",
+        "target": "fail_empty"
+      },
+      "flag:match-case": {
+        "rationale": "Native match_case input preserves the captured control and is exercised against provider request/response fixtures.",
+        "target": "match_case"
+      },
+      "flag:normalize-whitespace": {
+        "rationale": "Match normalized whitespace while retaining original UTF-16 offsets.",
+        "target": "normalize_whitespace"
+      },
+      "flag:occurrence": {
+        "rationale": "Native occurrence input preserves the captured control and is exercised against provider request/response fixtures.",
+        "target": "occurrence"
+      },
+      "flag:segment": {
+        "rationale": "Search the exact header, footer, or footnote segment ID and retain it with UTF-16 matches.",
+        "target": "segment"
+      },
+      "flag:tab": {
+        "rationale": "Resolve exact tab ID or unique nested title; the deprecated tab-id alias uses the same selector.",
+        "target": "tab"
+      },
+      "flag:tab-id": {
+        "rationale": "Resolve exact tab ID or unique nested title; the deprecated tab-id alias uses the same selector.",
+        "target": "tab"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/docs/additional_review_test.go#TestReadInspectionsAndSegmentSearchPreserveSelectedTab"
+    ],
+    "policy_tests": [
+      "internal/services/docs/additional_review_test.go#TestAdditionalDocsPolicyDescriptors"
+    ]
+  },
+  "docs.footer.list": {
+    "fields": {
+      "argument:docId": {
+        "rationale": "Exact document ID selects the native Docs or Drive resource.",
+        "target": "document_id"
+      },
+      "flag:tab": {
+        "rationale": "Resolve exact tab ID or unique nested title; the deprecated tab-id alias uses the same selector.",
+        "target": "tab"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/docs/additional_review_test.go#TestReadInspectionsAndSegmentSearchPreserveSelectedTab"
+    ],
+    "policy_tests": [
+      "internal/services/docs/additional_review_test.go#TestAdditionalDocsPolicyDescriptors"
+    ]
+  },
+  "docs.header.list": {
+    "fields": {
+      "argument:docId": {
+        "rationale": "Exact document ID selects the native Docs or Drive resource.",
+        "target": "document_id"
+      },
+      "flag:tab": {
+        "rationale": "Resolve exact tab ID or unique nested title; the deprecated tab-id alias uses the same selector.",
+        "target": "tab"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/docs/additional_review_test.go#TestReadInspectionsAndSegmentSearchPreserveSelectedTab"
+    ],
+    "policy_tests": [
+      "internal/services/docs/additional_review_test.go#TestAdditionalDocsPolicyDescriptors"
+    ]
+  },
+  "docs.headings.list": {
+    "fields": {
+      "argument:docId": {
+        "rationale": "Exact document ID selects the native Docs or Drive resource.",
+        "target": "document_id"
+      },
+      "flag:level": {
+        "rationale": "Native level input preserves the captured control and is exercised against provider request/response fixtures.",
+        "target": "level"
+      },
+      "flag:tab": {
+        "rationale": "Resolve exact tab ID or unique nested title; the deprecated tab-id alias uses the same selector.",
+        "target": "tab"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/docs/additional_review_test.go#TestReadInspectionsAndSegmentSearchPreserveSelectedTab"
+    ],
+    "policy_tests": [
+      "internal/services/docs/additional_review_test.go#TestAdditionalDocsPolicyDescriptors"
+    ]
+  },
+  "docs.images.list": {
+    "fields": {
+      "argument:docId": {
+        "rationale": "Exact document ID selects the native Docs or Drive resource.",
+        "target": "document_id"
+      },
+      "flag:tab": {
+        "rationale": "Resolve exact tab ID or unique nested title; the deprecated tab-id alias uses the same selector.",
+        "target": "tab"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/docs/additional_review_test.go#TestReadInspectionsAndSegmentSearchPreserveSelectedTab"
+    ],
+    "policy_tests": [
+      "internal/services/docs/additional_review_test.go#TestAdditionalDocsPolicyDescriptors"
+    ]
+  },
+  "docs.info": {
+    "fields": {
+      "argument:docId": {
+        "rationale": "Exact document ID selects the native Docs or Drive resource.",
+        "target": "document_id"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/docs/additional_review_test.go#TestReadInspectionsAndSegmentSearchPreserveSelectedTab"
+    ],
+    "policy_tests": [
+      "internal/services/docs/additional_review_test.go#TestAdditionalDocsPolicyDescriptors"
+    ]
+  },
+  "docs.named-range.list": {
+    "fields": {
+      "argument:docId": {
+        "rationale": "Exact document ID selects the native Docs or Drive resource.",
+        "target": "document_id"
+      },
+      "flag:name": {
+        "rationale": "Native name input preserves the captured control and is exercised against provider request/response fixtures.",
+        "target": "name"
+      },
+      "flag:tab": {
+        "rationale": "Resolve exact tab ID or unique nested title; the deprecated tab-id alias uses the same selector.",
+        "target": "tab"
+      },
+      "flag:tab-id": {
+        "rationale": "Resolve exact tab ID or unique nested title; the deprecated tab-id alias uses the same selector.",
+        "target": "tab"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/docs/additional_review_test.go#TestReadInspectionsAndSegmentSearchPreserveSelectedTab"
+    ],
+    "policy_tests": [
+      "internal/services/docs/additional_review_test.go#TestAdditionalDocsPolicyDescriptors"
+    ]
+  },
+  "docs.raw": {
+    "fields": {
+      "argument:docId": {
+        "rationale": "Exact document ID selects the native Docs or Drive resource.",
+        "target": "document_id"
+      },
+      "flag:all-tabs": {
+        "rationale": "Native all_tabs input preserves the captured control and is exercised against provider request/response fixtures.",
+        "target": "all_tabs"
+      },
+      "flag:pretty": {
+        "rationale": "CLI JSON indentation is client presentation; MCP returns structured lossless JSON and the caller selects formatting."
+      },
+      "flag:tab": {
+        "rationale": "Resolve exact tab ID or unique nested title; the deprecated tab-id alias uses the same selector.",
+        "target": "tab"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/docs/additional_review_test.go#TestRawJSONPreservesUnknownValuesAndNestedTabProjection"
+    ],
+    "policy_tests": [
+      "internal/services/docs/additional_review_test.go#TestAdditionalDocsPolicyDescriptors"
+    ]
+  },
+  "docs.structure": {
+    "fields": {
+      "argument:docId": {
+        "rationale": "Exact document ID selects the native Docs or Drive resource.",
+        "target": "document_id"
+      },
+      "flag:tab": {
+        "rationale": "Resolve exact tab ID or unique nested title; the deprecated tab-id alias uses the same selector.",
+        "target": "tab"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/docs/additional_review_test.go#TestReadInspectionsAndSegmentSearchPreserveSelectedTab"
+    ],
+    "policy_tests": [
+      "internal/services/docs/additional_review_test.go#TestAdditionalDocsPolicyDescriptors"
+    ]
+  },
+  "docs.suggestions.list": {
+    "fields": {
+      "argument:docId": {
+        "rationale": "Exact document ID selects the native Docs or Drive resource.",
+        "target": "document_id"
+      },
+      "flag:tab": {
+        "rationale": "Resolve exact tab ID or unique nested title; the deprecated tab-id alias uses the same selector.",
+        "target": "tab"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/docs/additional_review_test.go#TestReadInspectionsAndSegmentSearchPreserveSelectedTab"
+    ],
+    "policy_tests": [
+      "internal/services/docs/additional_review_test.go#TestAdditionalDocsPolicyDescriptors"
+    ]
+  },
+  "docs.tables.list": {
+    "fields": {
+      "argument:docId": {
+        "rationale": "Exact document ID selects the native Docs or Drive resource.",
+        "target": "document_id"
+      },
+      "flag:tab": {
+        "rationale": "Resolve exact tab ID or unique nested title; the deprecated tab-id alias uses the same selector.",
+        "target": "tab"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/docs/additional_review_test.go#TestReadInspectionsAndSegmentSearchPreserveSelectedTab"
+    ],
+    "policy_tests": [
+      "internal/services/docs/additional_review_test.go#TestAdditionalDocsPolicyDescriptors"
+    ]
+  }
+}

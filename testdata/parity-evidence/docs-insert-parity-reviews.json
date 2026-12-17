@@ -1,0 +1,253 @@
+{
+  "docs.footer.create": {
+    "disposition": "supported",
+    "fields": {
+      "argument:docId": {
+        "target": "document_id",
+        "rationale": "Native typed input preserves source placement, tab selection, text, or formatting semantics."
+      },
+      "flag:at": {
+        "target": "at",
+        "rationale": "Native typed input preserves source placement, tab selection, text, or formatting semantics."
+      },
+      "flag:at-end": {
+        "target": "at_end",
+        "rationale": "Native typed input preserves source placement, tab selection, text, or formatting semantics."
+      },
+      "flag:file": {
+        "target": "upload_id",
+        "rationale": "Owned HTTP upload handle supplies bounded UTF-8 text without server paths; claims survive ambiguous partial writes."
+      },
+      "flag:index": {
+        "target": "index",
+        "rationale": "Native typed input preserves source placement, tab selection, text, or formatting semantics."
+      },
+      "flag:match-case": {
+        "target": "match_case",
+        "rationale": "Native typed input preserves source placement, tab selection, text, or formatting semantics."
+      },
+      "flag:occurrence": {
+        "target": "occurrence",
+        "rationale": "Native typed input preserves source placement, tab selection, text, or formatting semantics."
+      },
+      "flag:tab": {
+        "target": "tab",
+        "rationale": "Native typed input preserves source placement, tab selection, text, or formatting semantics."
+      },
+      "flag:text": {
+        "target": "text",
+        "rationale": "Native typed input preserves source placement, tab selection, text, or formatting semantics."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/docs/composite_insert_test.go#TestCompositeSegmentCreationAndPartialFailure",
+      "internal/services/docs/composite_insert_test.go#TestCompositeStagedTextPlanAndPartialOwnership"
+    ],
+    "policy_tests": [
+      "internal/services/docs/composite_insert_test.go#TestCompositeSegmentCreationAndPartialFailure",
+      "internal/services/docs/composite_insert_test.go#TestCompositeStagedTextPlanAndPartialOwnership"
+    ]
+  },
+  "docs.header.create": {
+    "disposition": "supported",
+    "fields": {
+      "argument:docId": {
+        "target": "document_id",
+        "rationale": "Native typed input preserves source placement, tab selection, text, or formatting semantics."
+      },
+      "flag:at": {
+        "target": "at",
+        "rationale": "Native typed input preserves source placement, tab selection, text, or formatting semantics."
+      },
+      "flag:at-end": {
+        "target": "at_end",
+        "rationale": "Native typed input preserves source placement, tab selection, text, or formatting semantics."
+      },
+      "flag:file": {
+        "target": "upload_id",
+        "rationale": "Owned HTTP upload handle supplies bounded UTF-8 text without server paths; claims survive ambiguous partial writes."
+      },
+      "flag:index": {
+        "target": "index",
+        "rationale": "Native typed input preserves source placement, tab selection, text, or formatting semantics."
+      },
+      "flag:match-case": {
+        "target": "match_case",
+        "rationale": "Native typed input preserves source placement, tab selection, text, or formatting semantics."
+      },
+      "flag:occurrence": {
+        "target": "occurrence",
+        "rationale": "Native typed input preserves source placement, tab selection, text, or formatting semantics."
+      },
+      "flag:tab": {
+        "target": "tab",
+        "rationale": "Native typed input preserves source placement, tab selection, text, or formatting semantics."
+      },
+      "flag:text": {
+        "target": "text",
+        "rationale": "Native typed input preserves source placement, tab selection, text, or formatting semantics."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/docs/composite_insert_test.go#TestCompositeSegmentCreationAndPartialFailure",
+      "internal/services/docs/composite_insert_test.go#TestCompositeStagedTextPlanAndPartialOwnership"
+    ],
+    "policy_tests": [
+      "internal/services/docs/composite_insert_test.go#TestCompositeSegmentCreationAndPartialFailure",
+      "internal/services/docs/composite_insert_test.go#TestCompositeStagedTextPlanAndPartialOwnership"
+    ]
+  },
+  "docs.insert": {
+    "disposition": "supported",
+    "fields": {
+      "argument:docId": {
+        "target": "document_id",
+        "rationale": "Native typed input preserves source placement, tab selection, text, or formatting semantics."
+      },
+      "argument:content": {
+        "target": "content",
+        "rationale": "Native typed input preserves source placement, tab selection, text, or formatting semantics."
+      },
+      "flag:at": {
+        "target": "at",
+        "rationale": "Native typed input preserves source placement, tab selection, text, or formatting semantics."
+      },
+      "flag:batch": {
+        "target": "plan_only",
+        "rationale": "Read-only portable native request plan is caller-persisted and submitted atomically using docs.batch-update with its revision guard."
+      },
+      "flag:file": {
+        "target": "upload_id",
+        "rationale": "Owned HTTP upload handle supplies bounded UTF-8 text without server paths; claims survive ambiguous partial writes."
+      },
+      "flag:index": {
+        "target": "index",
+        "rationale": "Native typed input preserves source placement, tab selection, text, or formatting semantics."
+      },
+      "flag:markdown": {
+        "target": "markdown",
+        "rationale": "Native typed input preserves source placement, tab selection, text, or formatting semantics."
+      },
+      "flag:match-case": {
+        "target": "match_case",
+        "rationale": "Native typed input preserves source placement, tab selection, text, or formatting semantics."
+      },
+      "flag:occurrence": {
+        "target": "occurrence",
+        "rationale": "Native typed input preserves source placement, tab selection, text, or formatting semantics."
+      },
+      "flag:segment": {
+        "target": "segment",
+        "rationale": "Native typed input preserves source placement, tab selection, text, or formatting semantics."
+      },
+      "flag:tab": {
+        "target": "tab",
+        "rationale": "Native typed input preserves source placement, tab selection, text, or formatting semantics."
+      },
+      "flag:tab-id": {
+        "target": "tab_id",
+        "rationale": "Native typed input preserves source placement, tab selection, text, or formatting semantics."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/docs/composite_insert_test.go#TestCompositeInsertPlansAnchorsAndSegments",
+      "internal/services/docs/composite_insert_test.go#TestCompositeStagedTextPlanAndPartialOwnership"
+    ],
+    "policy_tests": [
+      "internal/services/docs/composite_insert_test.go#TestCompositeInsertPlansAnchorsAndSegments",
+      "internal/services/docs/composite_insert_test.go#TestCompositeStagedTextPlanAndPartialOwnership"
+    ]
+  },
+  "docs.insert-footnote": {
+    "disposition": "supported",
+    "fields": {
+      "argument:docId": {
+        "target": "document_id",
+        "rationale": "Native typed input preserves source placement, tab selection, text, or formatting semantics."
+      },
+      "flag:at": {
+        "target": "at",
+        "rationale": "Native typed input preserves source placement, tab selection, text, or formatting semantics."
+      },
+      "flag:at-end": {
+        "target": "at_end",
+        "rationale": "Native typed input preserves source placement, tab selection, text, or formatting semantics."
+      },
+      "flag:file": {
+        "target": "upload_id",
+        "rationale": "Owned HTTP upload handle supplies bounded UTF-8 text without server paths; claims survive ambiguous partial writes."
+      },
+      "flag:index": {
+        "target": "index",
+        "rationale": "Native typed input preserves source placement, tab selection, text, or formatting semantics."
+      },
+      "flag:match-case": {
+        "target": "match_case",
+        "rationale": "Native typed input preserves source placement, tab selection, text, or formatting semantics."
+      },
+      "flag:occurrence": {
+        "target": "occurrence",
+        "rationale": "Native typed input preserves source placement, tab selection, text, or formatting semantics."
+      },
+      "flag:tab": {
+        "target": "tab",
+        "rationale": "Native typed input preserves source placement, tab selection, text, or formatting semantics."
+      },
+      "flag:text": {
+        "target": "text",
+        "rationale": "Native typed input preserves source placement, tab selection, text, or formatting semantics."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/docs/composite_insert_test.go#TestCompositeSegmentCreationAndPartialFailure",
+      "internal/services/docs/composite_insert_test.go#TestCompositeStagedTextPlanAndPartialOwnership"
+    ],
+    "policy_tests": [
+      "internal/services/docs/composite_insert_test.go#TestCompositeSegmentCreationAndPartialFailure",
+      "internal/services/docs/composite_insert_test.go#TestCompositeStagedTextPlanAndPartialOwnership"
+    ]
+  },
+  "docs.insert-table": {
+    "disposition": "supported",
+    "fields": {
+      "argument:docId": {
+        "target": "document_id",
+        "rationale": "Native typed input preserves source placement, tab selection, text, or formatting semantics."
+      },
+      "flag:at-end": {
+        "target": "at_end",
+        "rationale": "Native typed input preserves source placement, tab selection, text, or formatting semantics."
+      },
+      "flag:cols": {
+        "target": "cols",
+        "rationale": "Native typed input preserves source placement, tab selection, text, or formatting semantics."
+      },
+      "flag:index": {
+        "target": "index",
+        "rationale": "Native typed input preserves source placement, tab selection, text, or formatting semantics."
+      },
+      "flag:rows": {
+        "target": "rows",
+        "rationale": "Native typed input preserves source placement, tab selection, text, or formatting semantics."
+      },
+      "flag:tab": {
+        "target": "tab",
+        "rationale": "Native typed input preserves source placement, tab selection, text, or formatting semantics."
+      },
+      "flag:tab-id": {
+        "target": "tab_id",
+        "rationale": "Native typed input preserves source placement, tab selection, text, or formatting semantics."
+      },
+      "flag:values-json": {
+        "target": "values",
+        "rationale": "Typed rectangular cell strings replace CLI JSON parsing; fresh exact table indices and reverse cell insertion preserve placement."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/docs/composite_insert_test.go#TestCompositeTableValuesUseFreshReverseIndices"
+    ],
+    "policy_tests": [
+      "internal/services/docs/composite_insert_test.go#TestCompositeTableValuesUseFreshReverseIndices"
+    ]
+  }
+}

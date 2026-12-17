@@ -1,0 +1,476 @@
+{
+  "contacts.batch.create": {
+    "fields": {
+      "flag:from-file": {
+        "target": "upload_id",
+        "rationale": "A UTF-8 JSON file up to 32 MiB travels via an owned upload_id bound to this exact operation. Single updates infer supplied fields; batches group contacts by their separate masks before any write. Confirmed success consumes staging; ambiguous outcomes retain it."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/contacts/staged_test.go#TestStagedContactCreateAndSingleUpdate",
+      "internal/services/contacts/review_test.go#TestBatchCreateTruncatedResponseNeverCompletes"
+    ],
+    "policy_tests": [
+      "internal/services/contacts/contacts_test.go#TestNativeRegistryAndScopedDirectoryPagination",
+      "internal/mcpserver/server_test.go#TestDynamicPreviewAndAuthorizedMutationLedger"
+    ]
+  },
+  "contacts.batch.delete": {
+    "fields": {
+      "argument:resourceName": {
+        "target": "resource_names",
+        "rationale": "Preserves the source value in the native typed field. Provider fixtures cover request mapping, explicit clears, or exact resource binding; field validation rejects conflicts before mutation."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/contacts/contacts_test.go#TestBatchMutationStopsAfterUnknownOutcome"
+    ],
+    "policy_tests": [
+      "internal/services/contacts/contacts_test.go#TestNativeRegistryAndScopedDirectoryPagination",
+      "internal/mcpserver/server_test.go#TestDynamicPreviewAndAuthorizedMutationLedger"
+    ]
+  },
+  "contacts.batch.get": {
+    "fields": {
+      "argument:resourceName": {
+        "target": "resource_names",
+        "rationale": "Preserves the source value in the native typed field. Provider fixtures cover request mapping, explicit clears, or exact resource binding; field validation rejects conflicts before mutation."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/contacts/review_test.go#TestBatchGetRejectsEmptyDuplicateAndWrongResourceResponses"
+    ],
+    "policy_tests": [
+      "internal/services/contacts/contacts_test.go#TestNativeRegistryAndScopedDirectoryPagination",
+      "internal/mcpserver/server_test.go#TestDynamicPreviewAndAuthorizedMutationLedger"
+    ]
+  },
+  "contacts.batch.update": {
+    "fields": {
+      "flag:from-file": {
+        "target": "upload_id",
+        "rationale": "A UTF-8 JSON file up to 32 MiB travels via an owned upload_id bound to this exact operation. Single updates infer supplied fields; batches group contacts by their separate masks before any write. Confirmed success consumes staging; ambiguous outcomes retain it."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/contacts/staged_test.go#TestStagedContactUpdatesGroupMasksWithoutErasingOmittedFields"
+    ],
+    "policy_tests": [
+      "internal/services/contacts/contacts_test.go#TestNativeRegistryAndScopedDirectoryPagination",
+      "internal/mcpserver/server_test.go#TestDynamicPreviewAndAuthorizedMutationLedger"
+    ]
+  },
+  "contacts.create": {
+    "fields": {
+      "flag:address": {
+        "target": "address",
+        "rationale": "Preserves the source value in the native typed field. Provider fixtures cover request mapping, explicit clears, or exact resource binding; field validation rejects conflicts before mutation."
+      },
+      "flag:custom": {
+        "target": "custom",
+        "rationale": "Preserves the source value in the native typed field. Provider fixtures cover request mapping, explicit clears, or exact resource binding; field validation rejects conflicts before mutation."
+      },
+      "flag:email": {
+        "target": "email",
+        "rationale": "Preserves the source value in the native typed field. Provider fixtures cover request mapping, explicit clears, or exact resource binding; field validation rejects conflicts before mutation."
+      },
+      "flag:family": {
+        "target": "family",
+        "rationale": "Preserves the source value in the native typed field. Provider fixtures cover request mapping, explicit clears, or exact resource binding; field validation rejects conflicts before mutation."
+      },
+      "flag:gender": {
+        "target": "gender",
+        "rationale": "Preserves the source value in the native typed field. Provider fixtures cover request mapping, explicit clears, or exact resource binding; field validation rejects conflicts before mutation."
+      },
+      "flag:given": {
+        "target": "given",
+        "rationale": "Preserves the source value in the native typed field. Provider fixtures cover request mapping, explicit clears, or exact resource binding; field validation rejects conflicts before mutation."
+      },
+      "flag:note": {
+        "target": "note",
+        "rationale": "Preserves the source value in the native typed field. Provider fixtures cover request mapping, explicit clears, or exact resource binding; field validation rejects conflicts before mutation."
+      },
+      "flag:org": {
+        "target": "org",
+        "rationale": "Preserves the source value in the native typed field. Provider fixtures cover request mapping, explicit clears, or exact resource binding; field validation rejects conflicts before mutation."
+      },
+      "flag:phone": {
+        "target": "phone",
+        "rationale": "Preserves the source value in the native typed field. Provider fixtures cover request mapping, explicit clears, or exact resource binding; field validation rejects conflicts before mutation."
+      },
+      "flag:relation": {
+        "target": "relation",
+        "rationale": "Preserves the source value in the native typed field. Provider fixtures cover request mapping, explicit clears, or exact resource binding; field validation rejects conflicts before mutation."
+      },
+      "flag:title": {
+        "target": "title",
+        "rationale": "Preserves the source value in the native typed field. Provider fixtures cover request mapping, explicit clears, or exact resource binding; field validation rejects conflicts before mutation."
+      },
+      "flag:url": {
+        "target": "url",
+        "rationale": "Preserves the source value in the native typed field. Provider fixtures cover request mapping, explicit clears, or exact resource binding; field validation rejects conflicts before mutation."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/contacts/parity_test.go#TestCreateAllFlattenedFieldsReachGoogle"
+    ],
+    "policy_tests": [
+      "internal/services/contacts/contacts_test.go#TestNativeRegistryAndScopedDirectoryPagination",
+      "internal/mcpserver/server_test.go#TestDynamicPreviewAndAuthorizedMutationLedger"
+    ]
+  },
+  "contacts.dedupe": {
+    "fields": {
+      "flag:apply": {
+        "target": "apply",
+        "rationale": "False performs a preview under read capability without UUID; true requires destructive authorization plus canonical mutation UUID and rechecks CONTACT etags before deletion."
+      },
+      "flag:fail-empty": {
+        "target": "fail_empty",
+        "rationale": "Preserves the source value in the native typed field. Provider fixtures cover request mapping, explicit clears, or exact resource binding; field validation rejects conflicts before mutation."
+      },
+      "flag:match": {
+        "target": "match",
+        "rationale": "Preserves the source value in the native typed field. Provider fixtures cover request mapping, explicit clears, or exact resource binding; field validation rejects conflicts before mutation."
+      },
+      "flag:max": {
+        "target": "max",
+        "rationale": "Preserves configured result/page bound; Google contact-search windows clamp to the documented 30-result provider maximum and mark a full window incomplete. Directory default is 50, normal contacts list 100, dedupe zero scans all."
+      },
+      "flag:resource": {
+        "target": "resources",
+        "rationale": "Preserves the source value in the native typed field. Provider fixtures cover request mapping, explicit clears, or exact resource binding; field validation rejects conflicts before mutation."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/contacts/dedupe_test.go#TestDedupePreviewHasNoWritesAndDynamicDestructivePolicy",
+      "internal/services/contacts/dedupe_test.go#TestDedupeApplyMergesThenRechecksBeforeDelete",
+      "internal/services/contacts/dedupe_test.go#TestDedupeRejectsDataLossBeforeMutation"
+    ],
+    "policy_tests": [
+      "internal/services/contacts/contacts_test.go#TestNativeRegistryAndScopedDirectoryPagination",
+      "internal/mcpserver/server_test.go#TestDynamicPreviewAndAuthorizedMutationLedger"
+    ]
+  },
+  "contacts.directory.list": {
+    "fields": {
+      "flag:all": {
+        "target": "all_pages",
+        "rationale": "Follows all provider pages with repeated-token detection, preserving explicit completion status."
+      },
+      "flag:fail-empty": {
+        "target": "fail_empty",
+        "rationale": "Preserves the source value in the native typed field. Provider fixtures cover request mapping, explicit clears, or exact resource binding; field validation rejects conflicts before mutation."
+      },
+      "flag:max": {
+        "target": "max",
+        "rationale": "Preserves configured result/page bound; Google contact-search windows clamp to the documented 30-result provider maximum and mark a full window incomplete. Directory default is 50, normal contacts list 100, dedupe zero scans all."
+      },
+      "flag:page": {
+        "target": "page",
+        "rationale": "Passes opaque page token unchanged; contact-search endpoints reject pagination because Google does not support it."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/contacts/contacts_test.go#TestNativeRegistryAndScopedDirectoryPagination",
+      "internal/services/contacts/parity_test.go#TestContactsReadLimitsAndEmptyResults"
+    ],
+    "policy_tests": [
+      "internal/services/contacts/contacts_test.go#TestNativeRegistryAndScopedDirectoryPagination",
+      "internal/mcpserver/server_test.go#TestDynamicPreviewAndAuthorizedMutationLedger"
+    ]
+  },
+  "contacts.export": {
+    "fields": {
+      "argument:selector": {
+        "target": "selector",
+        "rationale": "Preserves the source value in the native typed field. Provider fixtures cover request mapping, explicit clears, or exact resource binding; field validation rejects conflicts before mutation."
+      },
+      "flag:all": {
+        "target": "all",
+        "rationale": "Follows all provider pages with repeated-token detection, preserving explicit completion status."
+      },
+      "flag:max": {
+        "target": "max",
+        "rationale": "Preserves configured result/page bound; Google contact-search windows clamp to the documented 30-result provider maximum and mark a full window incomplete. Directory default is 50, normal contacts list 100, dedupe zero scans all."
+      },
+      "flag:out": {
+        "target": "",
+        "rationale": "Destination is local nebartva-http download --file; vCard bytes travel over authenticated HTTP, outside MCP."
+      },
+      "flag:page": {
+        "target": "page",
+        "rationale": "Passes opaque page token unchanged; contact-search endpoints reject pagination because Google does not support it."
+      },
+      "flag:page-size": {
+        "target": "page_size",
+        "rationale": "Preserves the source value in the native typed field. Provider fixtures cover request mapping, explicit clears, or exact resource binding; field validation rejects conflicts before mutation."
+      },
+      "flag:query": {
+        "target": "query",
+        "rationale": "Preserves the source value in the native typed field. Provider fixtures cover request mapping, explicit clears, or exact resource binding; field validation rejects conflicts before mutation."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/contacts/export_test.go#TestExportProducesOwnedVCardBytesOutsideMCP",
+      "internal/services/contacts/review_test.go#TestExportNameSelectionAndAmbiguity",
+      "internal/services/contacts/review_test.go#TestExportPageRequiresAll"
+    ],
+    "policy_tests": [
+      "internal/services/contacts/contacts_test.go#TestNativeRegistryAndScopedDirectoryPagination",
+      "internal/mcpserver/server_test.go#TestDynamicPreviewAndAuthorizedMutationLedger"
+    ]
+  },
+  "contacts.get": {
+    "fields": {
+      "argument:resourceName": {
+        "target": "resource_name",
+        "rationale": "Preserves the source value in the native typed field. Provider fixtures cover request mapping, explicit clears, or exact resource binding; field validation rejects conflicts before mutation."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/contacts/contacts_test.go#TestCompactGetEmailDoesNotSelectFuzzyFirstHit",
+      "internal/services/contacts/review_test.go#TestGetRejectsConflictingSelectors"
+    ],
+    "policy_tests": [
+      "internal/services/contacts/contacts_test.go#TestNativeRegistryAndScopedDirectoryPagination",
+      "internal/mcpserver/server_test.go#TestDynamicPreviewAndAuthorizedMutationLedger"
+    ]
+  },
+  "contacts.raw": {
+    "fields": {
+      "argument:identifier": {
+        "target": "identifier",
+        "rationale": "Preserves the source value in the native typed field. Provider fixtures cover request mapping, explicit clears, or exact resource binding; field validation rejects conflicts before mutation."
+      },
+      "flag:person-fields": {
+        "target": "person_fields",
+        "rationale": "Preserves the source value in the native typed field. Provider fixtures cover request mapping, explicit clears, or exact resource binding; field validation rejects conflicts before mutation."
+      },
+      "flag:pretty": {
+        "target": "",
+        "rationale": "JSON whitespace formatting is a local presentation choice. Native raw returns lossless fields/numbers; caller may pretty-print without altering content."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/contacts/parity_test.go#TestRawContactResolvesEveryPageAndRetainsProviderJSON"
+    ],
+    "policy_tests": [
+      "internal/services/contacts/contacts_test.go#TestNativeRegistryAndScopedDirectoryPagination",
+      "internal/mcpserver/server_test.go#TestDynamicPreviewAndAuthorizedMutationLedger"
+    ]
+  },
+  "contacts.search": {
+    "fields": {
+      "argument:query": {
+        "target": "query",
+        "rationale": "Preserves the source value in the native typed field. Provider fixtures cover request mapping, explicit clears, or exact resource binding; field validation rejects conflicts before mutation."
+      },
+      "flag:max": {
+        "target": "max",
+        "rationale": "Preserves configured result/page bound; Google contact-search windows clamp to the documented 30-result provider maximum and mark a full window incomplete. Directory default is 50, normal contacts list 100, dedupe zero scans all."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/contacts/contacts_test.go#TestNativeRegistryAndScopedDirectoryPagination",
+      "internal/services/contacts/parity_test.go#TestContactsReadLimitsAndEmptyResults"
+    ],
+    "policy_tests": [
+      "internal/services/contacts/contacts_test.go#TestNativeRegistryAndScopedDirectoryPagination",
+      "internal/mcpserver/server_test.go#TestDynamicPreviewAndAuthorizedMutationLedger"
+    ]
+  },
+  "contacts.update": {
+    "fields": {
+      "argument:resourceName": {
+        "target": "resource_name",
+        "rationale": "Preserves the source value in the native typed field. Provider fixtures cover request mapping, explicit clears, or exact resource binding; field validation rejects conflicts before mutation."
+      },
+      "flag:address": {
+        "target": "address",
+        "rationale": "Preserves the source value in the native typed field. Provider fixtures cover request mapping, explicit clears, or exact resource binding; field validation rejects conflicts before mutation."
+      },
+      "flag:birthday": {
+        "target": "birthday",
+        "rationale": "Preserves the source value in the native typed field. Provider fixtures cover request mapping, explicit clears, or exact resource binding; field validation rejects conflicts before mutation."
+      },
+      "flag:custom": {
+        "target": "custom",
+        "rationale": "Preserves the source value in the native typed field. Provider fixtures cover request mapping, explicit clears, or exact resource binding; field validation rejects conflicts before mutation."
+      },
+      "flag:email": {
+        "target": "email",
+        "rationale": "Preserves the source value in the native typed field. Provider fixtures cover request mapping, explicit clears, or exact resource binding; field validation rejects conflicts before mutation."
+      },
+      "flag:family": {
+        "target": "family",
+        "rationale": "Preserves the source value in the native typed field. Provider fixtures cover request mapping, explicit clears, or exact resource binding; field validation rejects conflicts before mutation."
+      },
+      "flag:from-file": {
+        "target": "upload_id",
+        "rationale": "A UTF-8 JSON file up to 32 MiB travels via an owned upload_id bound to this exact operation. Single updates infer supplied fields; batches group contacts by their separate masks before any write. Confirmed success consumes staging; ambiguous outcomes retain it."
+      },
+      "flag:gender": {
+        "target": "gender",
+        "rationale": "Preserves the source value in the native typed field. Provider fixtures cover request mapping, explicit clears, or exact resource binding; field validation rejects conflicts before mutation."
+      },
+      "flag:given": {
+        "target": "given",
+        "rationale": "Preserves the source value in the native typed field. Provider fixtures cover request mapping, explicit clears, or exact resource binding; field validation rejects conflicts before mutation."
+      },
+      "flag:ignore-etag": {
+        "target": "ignore_etag",
+        "rationale": "Explicitly refreshes the CONTACT etag immediately before patching; provider version validation remains in place."
+      },
+      "flag:note": {
+        "target": "note",
+        "rationale": "Preserves the source value in the native typed field. Provider fixtures cover request mapping, explicit clears, or exact resource binding; field validation rejects conflicts before mutation."
+      },
+      "flag:notes": {
+        "target": "notes",
+        "rationale": "Preserves the source value in the native typed field. Provider fixtures cover request mapping, explicit clears, or exact resource binding; field validation rejects conflicts before mutation."
+      },
+      "flag:org": {
+        "target": "org",
+        "rationale": "Preserves the source value in the native typed field. Provider fixtures cover request mapping, explicit clears, or exact resource binding; field validation rejects conflicts before mutation."
+      },
+      "flag:phone": {
+        "target": "phone",
+        "rationale": "Preserves the source value in the native typed field. Provider fixtures cover request mapping, explicit clears, or exact resource binding; field validation rejects conflicts before mutation."
+      },
+      "flag:relation": {
+        "target": "relation",
+        "rationale": "Preserves the source value in the native typed field. Provider fixtures cover request mapping, explicit clears, or exact resource binding; field validation rejects conflicts before mutation."
+      },
+      "flag:title": {
+        "target": "title",
+        "rationale": "Preserves the source value in the native typed field. Provider fixtures cover request mapping, explicit clears, or exact resource binding; field validation rejects conflicts before mutation."
+      },
+      "flag:url": {
+        "target": "url",
+        "rationale": "Preserves the source value in the native typed field. Provider fixtures cover request mapping, explicit clears, or exact resource binding; field validation rejects conflicts before mutation."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/contacts/contacts_test.go#TestUpdatePreservesETagAndExplicitClears",
+      "internal/services/contacts/contacts_test.go#TestFlattenedUpdatePreservesUnchangedNameAndAllowsExplicitClear",
+      "internal/services/contacts/review_test.go#TestFlattenedEditPreservesUnmodifiedNameAndOrganizations",
+      "internal/services/contacts/staged_test.go#TestStagedContactCreateAndSingleUpdate"
+    ],
+    "policy_tests": [
+      "internal/services/contacts/contacts_test.go#TestNativeRegistryAndScopedDirectoryPagination",
+      "internal/mcpserver/server_test.go#TestDynamicPreviewAndAuthorizedMutationLedger"
+    ]
+  },
+  "contacts.delete": {
+    "fields": {
+      "argument:resourceName": {
+        "target": "resource_name",
+        "rationale": "Exact provider route, query, pagination, scope and result completion are covered by TestContactsRemainingReadAndDeleteWireContracts. Search remains provider-limited; all-page listing rejects repeated cursors."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/contacts/parity_test.go#TestContactsRemainingReadAndDeleteWireContracts"
+    ],
+    "policy_tests": [
+      "internal/services/contacts/parity_test.go#TestContactsRemainingReadAndDeleteWireContracts",
+      "internal/mcpserver/server_test.go#TestDynamicPreviewAndAuthorizedMutationLedger"
+    ]
+  },
+  "contacts.directory.search": {
+    "fields": {
+      "argument:query": {
+        "target": "query",
+        "rationale": "Exact provider route, query, pagination, scope and result completion are covered by TestContactsRemainingReadAndDeleteWireContracts. Search remains provider-limited; all-page listing rejects repeated cursors."
+      },
+      "flag:all": {
+        "target": "all_pages",
+        "rationale": "Exact provider route, query, pagination, scope and result completion are covered by TestContactsRemainingReadAndDeleteWireContracts. Search remains provider-limited; all-page listing rejects repeated cursors."
+      },
+      "flag:fail-empty": {
+        "target": "fail_empty",
+        "rationale": "Exact provider route, query, pagination, scope and result completion are covered by TestContactsRemainingReadAndDeleteWireContracts. Search remains provider-limited; all-page listing rejects repeated cursors."
+      },
+      "flag:max": {
+        "target": "max",
+        "rationale": "Exact provider route, query, pagination, scope and result completion are covered by TestContactsRemainingReadAndDeleteWireContracts. Search remains provider-limited; all-page listing rejects repeated cursors."
+      },
+      "flag:page": {
+        "target": "page",
+        "rationale": "Exact provider route, query, pagination, scope and result completion are covered by TestContactsRemainingReadAndDeleteWireContracts. Search remains provider-limited; all-page listing rejects repeated cursors."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/contacts/parity_test.go#TestContactsRemainingReadAndDeleteWireContracts"
+    ],
+    "policy_tests": [
+      "internal/services/contacts/parity_test.go#TestContactsRemainingReadAndDeleteWireContracts",
+      "internal/mcpserver/server_test.go#TestDynamicPreviewAndAuthorizedMutationLedger"
+    ]
+  },
+  "contacts.list": {
+    "fields": {
+      "flag:max": {
+        "target": "max",
+        "rationale": "Exact provider route, query, pagination, scope and result completion are covered by TestContactsRemainingReadAndDeleteWireContracts. Search remains provider-limited; all-page listing rejects repeated cursors."
+      },
+      "flag:page": {
+        "target": "page",
+        "rationale": "Exact provider route, query, pagination, scope and result completion are covered by TestContactsRemainingReadAndDeleteWireContracts. Search remains provider-limited; all-page listing rejects repeated cursors."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/contacts/parity_test.go#TestContactsRemainingReadAndDeleteWireContracts"
+    ],
+    "policy_tests": [
+      "internal/services/contacts/parity_test.go#TestContactsRemainingReadAndDeleteWireContracts",
+      "internal/mcpserver/server_test.go#TestDynamicPreviewAndAuthorizedMutationLedger"
+    ]
+  },
+  "contacts.other.list": {
+    "fields": {
+      "flag:all": {
+        "target": "all_pages",
+        "rationale": "Exact provider route, query, pagination, scope and result completion are covered by TestContactsRemainingReadAndDeleteWireContracts. Search remains provider-limited; all-page listing rejects repeated cursors."
+      },
+      "flag:fail-empty": {
+        "target": "fail_empty",
+        "rationale": "Exact provider route, query, pagination, scope and result completion are covered by TestContactsRemainingReadAndDeleteWireContracts. Search remains provider-limited; all-page listing rejects repeated cursors."
+      },
+      "flag:max": {
+        "target": "max",
+        "rationale": "Exact provider route, query, pagination, scope and result completion are covered by TestContactsRemainingReadAndDeleteWireContracts. Search remains provider-limited; all-page listing rejects repeated cursors."
+      },
+      "flag:page": {
+        "target": "page",
+        "rationale": "Exact provider route, query, pagination, scope and result completion are covered by TestContactsRemainingReadAndDeleteWireContracts. Search remains provider-limited; all-page listing rejects repeated cursors."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/contacts/parity_test.go#TestContactsRemainingReadAndDeleteWireContracts"
+    ],
+    "policy_tests": [
+      "internal/services/contacts/parity_test.go#TestContactsRemainingReadAndDeleteWireContracts",
+      "internal/mcpserver/server_test.go#TestDynamicPreviewAndAuthorizedMutationLedger"
+    ]
+  },
+  "contacts.other.search": {
+    "fields": {
+      "argument:query": {
+        "target": "query",
+        "rationale": "Exact provider route, query, pagination, scope and result completion are covered by TestContactsRemainingReadAndDeleteWireContracts. Search remains provider-limited; all-page listing rejects repeated cursors."
+      },
+      "flag:max": {
+        "target": "max",
+        "rationale": "Exact provider route, query, pagination, scope and result completion are covered by TestContactsRemainingReadAndDeleteWireContracts. Search remains provider-limited; all-page listing rejects repeated cursors."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/contacts/parity_test.go#TestContactsRemainingReadAndDeleteWireContracts"
+    ],
+    "policy_tests": [
+      "internal/services/contacts/parity_test.go#TestContactsRemainingReadAndDeleteWireContracts",
+      "internal/mcpserver/server_test.go#TestDynamicPreviewAndAuthorizedMutationLedger"
+    ]
+  }
+}

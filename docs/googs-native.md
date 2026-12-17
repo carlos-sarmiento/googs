@@ -2,11 +2,9 @@
 
 All 409 native source paths are implemented and qualified with field and
 workflow evidence. Native releases use calendar versions starting with
-`v2026.11.04`. Live Photos download and agent discovery and authorization
-verification are recorded in the
-[rebuild plan](plans/googs-rebuild.md) and
-[implementation status](implementation-status.md). Run `googs coverage` for the
-current source-operation report. Registration alone does not qualify behavior.
+`v2026.11.04`. The field mappings and their test evidence are in
+`testdata/parity-evidence/`. Run `googs coverage` for the current
+source-operation report. Registration alone does not qualify behavior.
 
 ## Run and configure
 
@@ -65,6 +63,14 @@ verified Nebartva caller, such as the Ilekun gateway identity `relay.gateway`.
 Tool calls still need their account-bound product grant. The caller's identity
 is the `principal` in Nebartva's answer; the `Nebartva-Request` header, up to
 32 KiB, is forwarded to Nebartva unchanged.
+
+## Remote CLI
+
+`gog-remote` runs gog commands on a Googs server through the Nebartva HTTP
+client. Set `GOG_REMOTE_URL` to the server's CLI endpoint, for example
+`https://googs.example.com/api/v1/cli/execute`; there is no default.
+`GOG_REMOTE_SERVICE` (default `gog`) and `GOG_NEBARTVA_HTTP` (default
+`nebartva-http`) select the Nebartva service and client.
 
 ## Download files
 
@@ -165,8 +171,8 @@ synthetic provider tests and the isolated agent session's expected grant denial.
 
 ## Release versions
 
-Native application releases moved to calendar versioning
-starting with `v2026.11.04`. The server version is defined in
+Native application releases use calendar versioning, starting with
+`v2026.11.04`. The server version is defined in
 `internal/buildversion/version.go`. Use a zero-padded `YYYY.MM.DD` for the first
 release of a date, then `.1`, `.2`, and so on for further releases that day.
 The first release never uses `.0`. Git tags and release names add the `v`

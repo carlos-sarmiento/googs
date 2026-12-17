@@ -36,8 +36,8 @@ jobs:
         run: make lint
       - name: Deadcode
         run: make deadcode
-      - name: Docs, skills, and Docker version checks
-        run: make docs-check agent-skills-check docker-version-check
+      - name: Docs and skills checks
+        run: make docs-check agent-skills-check
 
   minimum-go:
     runs-on: ubuntu-latest
@@ -111,7 +111,7 @@ jobs:
         run: go build ./cmd/gog
 
   darwin-cgo-build:
-    runs-on: xcode-27
+    runs-on: macos-latest
     env:
       MACOSX_DEPLOYMENT_TARGET: "15.0"
       # Explicit flags also keep cached cgo objects tied to the deployment target.

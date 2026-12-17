@@ -88,7 +88,7 @@ func (s *Service) registerOperations(r *registry.Registry) error {
 			return addRequest(r, s, "table-column.delete", "destructive", nil, func(v *api.DeleteTableColumnRequest) *api.Request { return &api.Request{DeleteTableColumn: v} })
 		},
 		func() error {
-			return registry.Add(r,s.descriptor("docs.table-row.insert","","write","Insert native table rows using index, exact text, or wildcard selectors; populate optional values with fresh guarded cell indices."),s.InsertTableRow)
+			return registry.Add(r, s.descriptor("docs.table-row.insert", "", "write", "Insert native table rows using index, exact text, or wildcard selectors; populate optional values with fresh guarded cell indices."), s.InsertTableRow)
 		},
 		func() error {
 			return addRequest(r, s, "table-row.delete", "destructive", nil, func(v *api.DeleteTableRowRequest) *api.Request { return &api.Request{DeleteTableRow: v} })

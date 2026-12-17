@@ -1,0 +1,286 @@
+{
+  "docs.delete": {
+    "disposition": "supported",
+    "fields": {
+      "argument:docId": {
+        "target": "document_id",
+        "rationale": "Native typed field preserves source range, content, tab, or placement semantics."
+      },
+      "flag:at": {
+        "target": "at",
+        "rationale": "Literal case/occurrence-aware UTF-16 match in selected tab; person chips replace matched text atomically."
+      },
+      "flag:batch": {
+        "target": "plan_only",
+        "rationale": "Return a read-only typed request plan; caller persists it and submits combined native requests through revision-guarded docs.batch-update."
+      },
+      "flag:end": {
+        "target": "end",
+        "rationale": "Native typed field preserves source range, content, tab, or placement semantics."
+      },
+      "flag:match-case": {
+        "target": "match_case",
+        "rationale": "Native typed field preserves source range, content, tab, or placement semantics."
+      },
+      "flag:occurrence": {
+        "target": "occurrence",
+        "rationale": "Native typed field preserves source range, content, tab, or placement semantics."
+      },
+      "flag:segment": {
+        "target": "segment",
+        "rationale": "Native typed field preserves source range, content, tab, or placement semantics."
+      },
+      "flag:start": {
+        "target": "start",
+        "rationale": "Native typed field preserves source range, content, tab, or placement semantics."
+      },
+      "flag:tab": {
+        "target": "tab",
+        "rationale": "Native typed field preserves source range, content, tab, or placement semantics."
+      },
+      "flag:tab-id": {
+        "target": "tab_id",
+        "rationale": "Native typed field preserves source range, content, tab, or placement semantics."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/docs/placement_operations_test.go#TestNativePlacementPlansAndAtomicWrites",
+      "internal/services/docs/placement_operations_test.go#TestNativeRangeSegmentAndPlacementPreflight"
+    ],
+    "policy_tests": [
+      "internal/services/docs/placement_operations_test.go#TestNativePlacementPlansAndAtomicWrites",
+      "internal/services/docs/placement_operations_test.go#TestNativeRangeSegmentAndPlacementPreflight"
+    ]
+  },
+  "docs.insert-page-break": {
+    "disposition": "supported",
+    "fields": {
+      "argument:docId": {
+        "target": "document_id",
+        "rationale": "Native typed field preserves source range, content, tab, or placement semantics."
+      },
+      "flag:at": {
+        "target": "at",
+        "rationale": "Literal case/occurrence-aware UTF-16 match in selected tab; person chips replace matched text atomically."
+      },
+      "flag:at-end": {
+        "target": "at_end",
+        "rationale": "Native typed field preserves source range, content, tab, or placement semantics."
+      },
+      "flag:batch": {
+        "target": "plan_only",
+        "rationale": "Return a read-only typed request plan; caller persists it and submits combined native requests through revision-guarded docs.batch-update."
+      },
+      "flag:index": {
+        "target": "index",
+        "rationale": "Native typed field preserves source range, content, tab, or placement semantics."
+      },
+      "flag:match-case": {
+        "target": "match_case",
+        "rationale": "Native typed field preserves source range, content, tab, or placement semantics."
+      },
+      "flag:occurrence": {
+        "target": "occurrence",
+        "rationale": "Native typed field preserves source range, content, tab, or placement semantics."
+      },
+      "flag:tab": {
+        "target": "tab",
+        "rationale": "Native typed field preserves source range, content, tab, or placement semantics."
+      },
+      "flag:tab-id": {
+        "target": "tab_id",
+        "rationale": "Native typed field preserves source range, content, tab, or placement semantics."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/docs/placement_operations_test.go#TestNativePlacementPlansAndAtomicWrites",
+      "internal/services/docs/placement_operations_test.go#TestNativeRangeSegmentAndPlacementPreflight"
+    ],
+    "policy_tests": [
+      "internal/services/docs/placement_operations_test.go#TestNativePlacementPlansAndAtomicWrites",
+      "internal/services/docs/placement_operations_test.go#TestNativeRangeSegmentAndPlacementPreflight"
+    ]
+  },
+  "docs.insert-person": {
+    "disposition": "supported",
+    "fields": {
+      "argument:docId": {
+        "target": "document_id",
+        "rationale": "Native typed field preserves source range, content, tab, or placement semantics."
+      },
+      "flag:at": {
+        "target": "at",
+        "rationale": "Literal case/occurrence-aware UTF-16 match in selected tab; person chips replace matched text atomically."
+      },
+      "flag:at-end": {
+        "target": "at_end",
+        "rationale": "Native typed field preserves source range, content, tab, or placement semantics."
+      },
+      "flag:batch": {
+        "target": "plan_only",
+        "rationale": "Return a read-only typed request plan; caller persists it and submits combined native requests through revision-guarded docs.batch-update."
+      },
+      "flag:email": {
+        "target": "email",
+        "rationale": "Native typed field preserves source range, content, tab, or placement semantics."
+      },
+      "flag:index": {
+        "target": "index",
+        "rationale": "Native typed field preserves source range, content, tab, or placement semantics."
+      },
+      "flag:match-case": {
+        "target": "match_case",
+        "rationale": "Native typed field preserves source range, content, tab, or placement semantics."
+      },
+      "flag:occurrence": {
+        "target": "occurrence",
+        "rationale": "Native typed field preserves source range, content, tab, or placement semantics."
+      },
+      "flag:tab": {
+        "target": "tab",
+        "rationale": "Native typed field preserves source range, content, tab, or placement semantics."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/docs/placement_operations_test.go#TestNativePlacementPlansAndAtomicWrites",
+      "internal/services/docs/placement_operations_test.go#TestNativeRangeSegmentAndPlacementPreflight"
+    ],
+    "policy_tests": [
+      "internal/services/docs/placement_operations_test.go#TestNativePlacementPlansAndAtomicWrites",
+      "internal/services/docs/placement_operations_test.go#TestNativeRangeSegmentAndPlacementPreflight"
+    ]
+  },
+  "docs.insert-section-break": {
+    "disposition": "supported",
+    "fields": {
+      "argument:docId": {
+        "target": "document_id",
+        "rationale": "Native typed field preserves source range, content, tab, or placement semantics."
+      },
+      "flag:at": {
+        "target": "at",
+        "rationale": "Literal case/occurrence-aware UTF-16 match in selected tab; person chips replace matched text atomically."
+      },
+      "flag:at-end": {
+        "target": "at_end",
+        "rationale": "Native typed field preserves source range, content, tab, or placement semantics."
+      },
+      "flag:batch": {
+        "target": "plan_only",
+        "rationale": "Return a read-only typed request plan; caller persists it and submits combined native requests through revision-guarded docs.batch-update."
+      },
+      "flag:index": {
+        "target": "index",
+        "rationale": "Native typed field preserves source range, content, tab, or placement semantics."
+      },
+      "flag:match-case": {
+        "target": "match_case",
+        "rationale": "Native typed field preserves source range, content, tab, or placement semantics."
+      },
+      "flag:occurrence": {
+        "target": "occurrence",
+        "rationale": "Native typed field preserves source range, content, tab, or placement semantics."
+      },
+      "flag:tab": {
+        "target": "tab",
+        "rationale": "Native typed field preserves source range, content, tab, or placement semantics."
+      },
+      "flag:type": {
+        "target": "type",
+        "rationale": "Native typed field preserves source range, content, tab, or placement semantics."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/docs/placement_operations_test.go#TestNativePlacementPlansAndAtomicWrites",
+      "internal/services/docs/placement_operations_test.go#TestNativeRangeSegmentAndPlacementPreflight"
+    ],
+    "policy_tests": [
+      "internal/services/docs/placement_operations_test.go#TestNativePlacementPlansAndAtomicWrites",
+      "internal/services/docs/placement_operations_test.go#TestNativeRangeSegmentAndPlacementPreflight"
+    ]
+  },
+  "docs.named-range.create": {
+    "disposition": "supported",
+    "fields": {
+      "argument:docId": {
+        "target": "document_id",
+        "rationale": "Native typed field preserves source range, content, tab, or placement semantics."
+      },
+      "flag:at": {
+        "target": "at",
+        "rationale": "Literal case/occurrence-aware UTF-16 match in selected tab; person chips replace matched text atomically."
+      },
+      "flag:end": {
+        "target": "end",
+        "rationale": "Native typed field preserves source range, content, tab, or placement semantics."
+      },
+      "flag:match-case": {
+        "target": "match_case",
+        "rationale": "Native typed field preserves source range, content, tab, or placement semantics."
+      },
+      "flag:name": {
+        "target": "name",
+        "rationale": "Native typed field preserves source range, content, tab, or placement semantics."
+      },
+      "flag:occurrence": {
+        "target": "occurrence",
+        "rationale": "Native typed field preserves source range, content, tab, or placement semantics."
+      },
+      "flag:start": {
+        "target": "start",
+        "rationale": "Native typed field preserves source range, content, tab, or placement semantics."
+      },
+      "flag:tab": {
+        "target": "tab",
+        "rationale": "Native typed field preserves source range, content, tab, or placement semantics."
+      },
+      "flag:tab-id": {
+        "target": "tab_id",
+        "rationale": "Native typed field preserves source range, content, tab, or placement semantics."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/docs/placement_operations_test.go#TestNativePlacementPlansAndAtomicWrites",
+      "internal/services/docs/placement_operations_test.go#TestNativeRangeSegmentAndPlacementPreflight"
+    ],
+    "policy_tests": [
+      "internal/services/docs/placement_operations_test.go#TestNativePlacementPlansAndAtomicWrites",
+      "internal/services/docs/placement_operations_test.go#TestNativeRangeSegmentAndPlacementPreflight"
+    ]
+  },
+  "docs.named-range.replace": {
+    "disposition": "supported",
+    "fields": {
+      "argument:docId": {
+        "target": "document_id",
+        "rationale": "Native typed field preserves source range, content, tab, or placement semantics."
+      },
+      "argument:nameOrId": {
+        "target": "name_or_id",
+        "rationale": "Native typed field preserves source range, content, tab, or placement semantics."
+      },
+      "flag:file": {
+        "target": "upload_id",
+        "rationale": "Owned bounded UTF-8 upload handle replaces filesystem paths; claims consumed on success and retained after ambiguous provider errors."
+      },
+      "flag:tab": {
+        "target": "tab",
+        "rationale": "Native typed field preserves source range, content, tab, or placement semantics."
+      },
+      "flag:tab-id": {
+        "target": "tab_id",
+        "rationale": "Native typed field preserves source range, content, tab, or placement semantics."
+      },
+      "flag:text": {
+        "target": "text",
+        "rationale": "Native typed field preserves source range, content, tab, or placement semantics."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/docs/placement_operations_test.go#TestNativeNamedRangeReplaceExactIDsEmptyAndStaged"
+    ],
+    "policy_tests": [
+      "internal/services/docs/placement_operations_test.go#TestNativeNamedRangeReplaceExactIDsEmptyAndStaged"
+    ]
+  }
+}

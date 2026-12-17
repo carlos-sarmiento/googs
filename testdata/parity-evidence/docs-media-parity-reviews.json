@@ -1,0 +1,116 @@
+{
+  "docs.insert-date-chip": {
+    "fields": {
+      "argument:docId": {
+        "target": "document_id",
+        "rationale": "Native selected document ID is preserved."
+      },
+      "flag:at-end": {
+        "target": "at_end",
+        "rationale": "Native typed input resolves selected tab title/ID and UTF-16 placement against the provider document, preserving its revision guard."
+      },
+      "flag:batch": {
+        "target": "plan_only",
+        "rationale": "CLI-local persisted batch names are replaced by plan_only: return composable native requests and their revision guard without a provider mutation; caller retains and submits the combined plan through docs_batch_update."
+      },
+      "flag:date": {
+        "target": "date",
+        "rationale": "Validated YYYY-MM-DD maps to UTC timestamp and the Google native date format enum; the provider fixture verifies the emitted chip."
+      },
+      "flag:format": {
+        "target": "format",
+        "rationale": "Validated YYYY-MM-DD maps to UTC timestamp and the Google native date format enum; the provider fixture verifies the emitted chip."
+      },
+      "flag:index": {
+        "target": "index",
+        "rationale": "Native typed input resolves selected tab title/ID and UTF-16 placement against the provider document, preserving its revision guard."
+      },
+      "flag:tab": {
+        "target": "tab",
+        "rationale": "Native typed input resolves selected tab title/ID and UTF-16 placement against the provider document, preserving its revision guard."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/docs/media_review_test.go#TestNativeDateFileAndRulePlacementPlans"
+    ],
+    "policy_tests": [
+      "internal/services/docs/media_review_test.go#TestNativeDateFileAndRulePlacementPlans"
+    ]
+  },
+  "docs.insert-file-chip": {
+    "fields": {
+      "argument:docId": {
+        "target": "document_id",
+        "rationale": "Native selected document ID is preserved."
+      },
+      "flag:at-end": {
+        "target": "at_end",
+        "rationale": "Native typed input resolves selected tab title/ID and UTF-16 placement against the provider document, preserving its revision guard."
+      },
+      "flag:batch": {
+        "target": "plan_only",
+        "rationale": "CLI-local persisted batch names are replaced by plan_only: return composable native requests and their revision guard without a provider mutation; caller retains and submits the combined plan through docs_batch_update."
+      },
+      "flag:file-id": {
+        "target": "file_id",
+        "rationale": "Native Drive metadata lookup resolves webViewLink, with Drive URL fallback, before creating the smart chip."
+      },
+      "flag:index": {
+        "target": "index",
+        "rationale": "Native typed input resolves selected tab title/ID and UTF-16 placement against the provider document, preserving its revision guard."
+      },
+      "flag:tab": {
+        "target": "tab",
+        "rationale": "Native typed input resolves selected tab title/ID and UTF-16 placement against the provider document, preserving its revision guard."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/docs/media_review_test.go#TestNativeDateFileAndRulePlacementPlans"
+    ],
+    "policy_tests": [
+      "internal/services/docs/media_review_test.go#TestNativeDateFileAndRulePlacementPlans"
+    ]
+  },
+  "docs.insert-horizontal-rule": {
+    "fields": {
+      "argument:docId": {
+        "target": "document_id",
+        "rationale": "Native selected document ID is preserved."
+      },
+      "flag:at": {
+        "target": "at",
+        "rationale": "Native typed input resolves selected tab title/ID and UTF-16 placement against the provider document, preserving its revision guard."
+      },
+      "flag:at-end": {
+        "target": "at_end",
+        "rationale": "Native typed input resolves selected tab title/ID and UTF-16 placement against the provider document, preserving its revision guard."
+      },
+      "flag:batch": {
+        "target": "plan_only",
+        "rationale": "CLI-local persisted batch names are replaced by plan_only: return composable native requests and their revision guard without a provider mutation; caller retains and submits the combined plan through docs_batch_update."
+      },
+      "flag:index": {
+        "target": "index",
+        "rationale": "Native typed input resolves selected tab title/ID and UTF-16 placement against the provider document, preserving its revision guard."
+      },
+      "flag:match-case": {
+        "target": "match_case",
+        "rationale": "Native typed input resolves selected tab title/ID and UTF-16 placement against the provider document, preserving its revision guard."
+      },
+      "flag:occurrence": {
+        "target": "occurrence",
+        "rationale": "Native typed input resolves selected tab title/ID and UTF-16 placement against the provider document, preserving its revision guard."
+      },
+      "flag:tab": {
+        "target": "tab",
+        "rationale": "Native typed input resolves selected tab title/ID and UTF-16 placement against the provider document, preserving its revision guard."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/docs/media_review_test.go#TestNativeDateFileAndRulePlacementPlans"
+    ],
+    "policy_tests": [
+      "internal/services/docs/media_review_test.go#TestNativeDateFileAndRulePlacementPlans"
+    ]
+  }
+}

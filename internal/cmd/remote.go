@@ -17,7 +17,6 @@ import (
 )
 
 const (
-	defaultRemoteURL     = "https://googs.example.com/api/v1/cli/execute"
 	defaultRemoteService = "gog"
 	maxRemoteStdinBytes  = 1024 * 1024
 	defaultRemoteTimeout = 30 * time.Minute
@@ -142,7 +141,10 @@ func callRemoteBridge(body []byte) (*remoteResponse, error) {
 
 	helper := envOrDefault("GOG_NEBARTVA_HTTP", "nebartva-http")
 	service := envOrDefault("GOG_REMOTE_SERVICE", defaultRemoteService)
-	endpoint := envOrDefault("GOG_REMOTE_URL", defaultRemoteURL)
+	endpoint := strings.TrimSpace(os.Getenv("GOG_REMOTE_URL"))
+	if endpoint == "" {
+		return nil, errors.New("set GOG_REMOTE_URL to the Googs CLI endpoint, for example https://googs.example.com/api/v1/cli/execute")
+	}
 	ctx, cancel := context.WithTimeout(context.Background(), defaultRemoteTimeout)
 	defer cancel()
 	// #nosec G204 -- the local agent runtime explicitly selects its Nebartva helper.

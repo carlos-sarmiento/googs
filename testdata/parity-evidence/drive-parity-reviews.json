@@ -1,0 +1,1405 @@
+{
+  "drive.activity.query": {
+    "disposition": "supported",
+    "fields": {
+      "flag:actions": {
+        "rationale": "JSON string array replaces comma-separated CLI action names; explicit mappings produce Drive Activity action enum filters.",
+        "target": "actions"
+      },
+      "flag:all": {
+        "rationale": "For ls, all selects global accessible files and excludes parent; elsewhere all_pages follows every cursor with repeated-token protection.",
+        "target": "all_pages"
+      },
+      "flag:consolidate": {
+        "rationale": "Typed native field is passed to the corresponding Google API request option.",
+        "target": "consolidate"
+      },
+      "flag:fail-empty": {
+        "rationale": "Process exit status has no MCP equivalent; an empty typed items array and complete/page cursor fields explicitly represent the result without a server process exit."
+      },
+      "flag:file": {
+        "rationale": "Typed native field is passed to the corresponding Google API request option.",
+        "target": "file"
+      },
+      "flag:filter": {
+        "rationale": "Typed native field is passed to the corresponding Google API request option.",
+        "target": "filter"
+      },
+      "flag:folder": {
+        "rationale": "Typed native field is passed to the corresponding Google API request option.",
+        "target": "folder"
+      },
+      "flag:from": {
+        "rationale": "Typed native field is passed to the corresponding Google API request option.",
+        "target": "from"
+      },
+      "flag:max": {
+        "rationale": "Native page size retains upstream default and validates supported bounds; pagination state is always explicit.",
+        "target": "max"
+      },
+      "flag:page": {
+        "rationale": "Opaque provider cursor maps to page; list/search/drives also accept page_token and reject conflicting aliases.",
+        "target": "page"
+      },
+      "flag:to": {
+        "rationale": "Typed native field is passed to the corresponding Google API request option.",
+        "target": "to"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/drive/parity_test.go#TestLabelsActivityAndAuditProviderOptions"
+    ],
+    "policy_tests": [
+      "internal/services/drive/parity_test.go#TestDriveReadPolicyAndValidation",
+      "internal/services/drive/parity_test.go#TestDriveScopePreflight"
+    ]
+  },
+  "drive.comments.list": {
+    "disposition": "supported",
+    "fields": {
+      "argument:fileId": {
+        "rationale": "Typed native field is passed to the corresponding Google API request option.",
+        "target": "file_id"
+      },
+      "flag:all": {
+        "rationale": "For ls, all selects global accessible files and excludes parent; elsewhere all_pages follows every cursor with repeated-token protection.",
+        "target": "all_pages"
+      },
+      "flag:fail-empty": {
+        "rationale": "Process exit status has no MCP equivalent; an empty typed items array and complete/page cursor fields explicitly represent the result without a server process exit."
+      },
+      "flag:include-quoted": {
+        "rationale": "Includes quoted comment content when true; default strips it after provider retrieval.",
+        "target": "include_quoted"
+      },
+      "flag:max": {
+        "rationale": "Native page size retains upstream default and validates supported bounds; pagination state is always explicit.",
+        "target": "max"
+      },
+      "flag:page": {
+        "rationale": "Opaque provider cursor maps to page; list/search/drives also accept page_token and reject conflicting aliases.",
+        "target": "page"
+      },
+      "flag:since": {
+        "rationale": "Typed native field is passed to the corresponding Google API request option.",
+        "target": "since"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/drive/parity_test.go#TestCommentRevisionPaginationAndRedaction"
+    ],
+    "policy_tests": [
+      "internal/services/drive/parity_test.go#TestDriveReadPolicyAndValidation",
+      "internal/services/drive/parity_test.go#TestDriveScopePreflight"
+    ]
+  },
+  "drive.drives": {
+    "disposition": "supported",
+    "fields": {
+      "flag:all": {
+        "rationale": "For ls, all selects global accessible files and excludes parent; elsewhere all_pages follows every cursor with repeated-token protection.",
+        "target": "all_pages"
+      },
+      "flag:fail-empty": {
+        "rationale": "Process exit status has no MCP equivalent; an empty typed items array and complete/page cursor fields explicitly represent the result without a server process exit."
+      },
+      "flag:max": {
+        "rationale": "Native page size retains upstream default and validates supported bounds; pagination state is always explicit.",
+        "target": "max"
+      },
+      "flag:page": {
+        "rationale": "Opaque provider cursor maps to page; list/search/drives also accept page_token and reject conflicting aliases.",
+        "target": "page"
+      },
+      "flag:query": {
+        "rationale": "Typed native field is passed to the corresponding Google API request option.",
+        "target": "query"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/drive/drive_test.go#TestSharedDrivesPaginationAndShortcutName"
+    ],
+    "policy_tests": [
+      "internal/services/drive/parity_test.go#TestDriveReadPolicyAndValidation",
+      "internal/services/drive/parity_test.go#TestDriveScopePreflight"
+    ]
+  },
+  "drive.labels.get": {
+    "disposition": "supported",
+    "fields": {
+      "argument:name": {
+        "rationale": "Typed native field is passed to the corresponding Google API request option.",
+        "target": "name"
+      },
+      "flag:admin-access": {
+        "rationale": "True resolves to drive.admin and requires the Drive admin-label read OAuth scope before querying the provider.",
+        "target": "admin_access"
+      },
+      "flag:fields": {
+        "rationale": "Provider field mask is passed through as a Google API partial-response request.",
+        "target": "fields"
+      },
+      "flag:language": {
+        "rationale": "Typed native field is passed to the corresponding Google API request option.",
+        "target": "language"
+      },
+      "flag:view": {
+        "rationale": "Typed native field is passed to the corresponding Google API request option.",
+        "target": "view"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/drive/parity_test.go#TestLabelsActivityAndAuditProviderOptions"
+    ],
+    "policy_tests": [
+      "internal/services/drive/parity_test.go#TestDriveReadPolicyAndValidation",
+      "internal/services/drive/parity_test.go#TestDriveScopePreflight"
+    ]
+  },
+  "drive.labels.list": {
+    "disposition": "supported",
+    "fields": {
+      "flag:admin-access": {
+        "rationale": "True resolves to drive.admin and requires the Drive admin-label read OAuth scope before querying the provider.",
+        "target": "admin_access"
+      },
+      "flag:customer": {
+        "rationale": "Typed native field is passed to the corresponding Google API request option.",
+        "target": "customer"
+      },
+      "flag:fields": {
+        "rationale": "Provider field mask is passed through, with nextPageToken retained so response projection cannot silently truncate pagination.",
+        "target": "fields"
+      },
+      "flag:language": {
+        "rationale": "Typed native field is passed to the corresponding Google API request option.",
+        "target": "language"
+      },
+      "flag:max": {
+        "rationale": "Native page size retains upstream default and validates supported bounds; pagination state is always explicit.",
+        "target": "max"
+      },
+      "flag:minimum-role": {
+        "rationale": "Typed native field is passed to the corresponding Google API request option.",
+        "target": "minimum_role"
+      },
+      "flag:page": {
+        "rationale": "Opaque provider cursor maps to page; list/search/drives also accept page_token and reject conflicting aliases.",
+        "target": "page"
+      },
+      "flag:published-only": {
+        "rationale": "Typed native field is passed to the corresponding Google API request option.",
+        "target": "published_only"
+      },
+      "flag:view": {
+        "rationale": "Typed native field is passed to the corresponding Google API request option.",
+        "target": "view"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/drive/parity_test.go#TestLabelsActivityAndAuditProviderOptions"
+    ],
+    "policy_tests": [
+      "internal/services/drive/parity_test.go#TestDriveReadPolicyAndValidation",
+      "internal/services/drive/parity_test.go#TestDriveScopePreflight"
+    ]
+  },
+  "drive.ls": {
+    "disposition": "supported",
+    "fields": {
+      "flag:all": {
+        "rationale": "For ls, all selects global accessible files and excludes parent; elsewhere all_pages follows every cursor with repeated-token protection.",
+        "target": "all"
+      },
+      "flag:all-drives": {
+        "rationale": "Typed native field is passed to the corresponding Google API request option.",
+        "target": "all_drives"
+      },
+      "flag:fields": {
+        "rationale": "Provider field projection is preserved; Drive list adds pagination/completeness metadata and strips byte-serving URL fields independently of projection.",
+        "target": "fields"
+      },
+      "flag:max": {
+        "rationale": "Native page size retains upstream default and validates supported bounds; pagination state is always explicit.",
+        "target": "max"
+      },
+      "flag:order": {
+        "rationale": "Typed native field is passed to the corresponding Google API request option.",
+        "target": "order"
+      },
+      "flag:page": {
+        "rationale": "Opaque provider cursor maps to page; list/search/drives also accept page_token and reject conflicting aliases.",
+        "target": "page"
+      },
+      "flag:parent": {
+        "rationale": "Typed native field is passed to the corresponding Google API request option.",
+        "target": "parent"
+      },
+      "flag:query": {
+        "rationale": "Typed native field is passed to the corresponding Google API request option.",
+        "target": "query"
+      },
+      "flag:sort": {
+        "rationale": "Typed native field is passed to the corresponding Google API request option.",
+        "target": "sort"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/drive/parity_test.go#TestListSearchOptionsAndCompleteness"
+    ],
+    "policy_tests": [
+      "internal/services/drive/parity_test.go#TestDriveReadPolicyAndValidation",
+      "internal/services/drive/parity_test.go#TestDriveScopePreflight"
+    ]
+  },
+  "drive.revisions.get": {
+    "disposition": "supported",
+    "fields": {
+      "argument:fileId": {
+        "rationale": "Typed native field is passed to the corresponding Google API request option.",
+        "target": "file_id"
+      },
+      "argument:revisionId": {
+        "rationale": "Typed native field is passed to the corresponding Google API request option.",
+        "target": "revision_id"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/drive/parity_test.go#TestCommentRevisionPaginationAndRedaction"
+    ],
+    "policy_tests": [
+      "internal/services/drive/parity_test.go#TestDriveReadPolicyAndValidation",
+      "internal/services/drive/parity_test.go#TestDriveScopePreflight"
+    ]
+  },
+  "drive.revisions.list": {
+    "disposition": "supported",
+    "fields": {
+      "argument:fileId": {
+        "rationale": "Typed native field is passed to the corresponding Google API request option.",
+        "target": "file_id"
+      },
+      "flag:all": {
+        "rationale": "For ls, all selects global accessible files and excludes parent; elsewhere all_pages follows every cursor with repeated-token protection.",
+        "target": "all_pages"
+      },
+      "flag:fail-empty": {
+        "rationale": "Process exit status has no MCP equivalent; an empty typed items array and complete/page cursor fields explicitly represent the result without a server process exit."
+      },
+      "flag:max": {
+        "rationale": "Native page size retains upstream default and validates supported bounds; pagination state is always explicit.",
+        "target": "max"
+      },
+      "flag:page": {
+        "rationale": "Opaque provider cursor maps to page; list/search/drives also accept page_token and reject conflicting aliases.",
+        "target": "page"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/drive/parity_test.go#TestCommentRevisionPaginationAndRedaction"
+    ],
+    "policy_tests": [
+      "internal/services/drive/parity_test.go#TestDriveReadPolicyAndValidation",
+      "internal/services/drive/parity_test.go#TestDriveScopePreflight"
+    ]
+  },
+  "drive.search": {
+    "disposition": "supported",
+    "fields": {
+      "argument:query": {
+        "rationale": "One JSON string replaces shell-split query words. Native logic retains upstream query-language detection, literal escaping, and explicit trashed predicates.",
+        "target": "query"
+      },
+      "flag:all-drives": {
+        "rationale": "Typed native field is passed to the corresponding Google API request option.",
+        "target": "all_drives"
+      },
+      "flag:drive": {
+        "rationale": "Typed native field is passed to the corresponding Google API request option.",
+        "target": "drive_id"
+      },
+      "flag:max": {
+        "rationale": "Native page size retains upstream default and validates supported bounds; pagination state is always explicit.",
+        "target": "max"
+      },
+      "flag:page": {
+        "rationale": "Opaque provider cursor maps to page; list/search/drives also accept page_token and reject conflicting aliases.",
+        "target": "page"
+      },
+      "flag:parent": {
+        "rationale": "Typed native field is passed to the corresponding Google API request option.",
+        "target": "parent"
+      },
+      "flag:raw-query": {
+        "rationale": "Typed native field is passed to the corresponding Google API request option.",
+        "target": "raw_query"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/drive/parity_test.go#TestListSearchOptionsAndCompleteness"
+    ],
+    "policy_tests": [
+      "internal/services/drive/parity_test.go#TestDriveReadPolicyAndValidation",
+      "internal/services/drive/parity_test.go#TestDriveScopePreflight"
+    ]
+  },
+  "drive.changes.serve": {
+    "disposition": "operator_only",
+    "rationale": "Long-running webhook listener, TLS material, and trusted shell callbacks are operator deployment responsibilities; MCP exposes bounded changes reads/watch/stop instead.",
+    "fields": {},
+    "workflow_tests": [],
+    "policy_tests": [
+      "internal/services/drive/drive_test.go#TestDriveRegistrationExcludesOperatorDaemon"
+    ]
+  },
+  "drive.copy": {
+    "disposition": "supported",
+    "fields": {
+      "argument:fileId": {
+        "rationale": "Typed native field preserves the source value and sends the corresponding Google API request parameter or metadata property.",
+        "target": "file_id"
+      },
+      "argument:name": {
+        "rationale": "Typed native field preserves the source value and sends the corresponding Google API request parameter or metadata property.",
+        "target": "name"
+      },
+      "flag:parent": {
+        "rationale": "Typed native field preserves the source value and sends the corresponding Google API request parameter or metadata property.",
+        "target": "parent"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/drive/parity_test.go#TestMetadataMutationRequestsAndPermissionPagination"
+    ],
+    "policy_tests": [
+      "internal/services/drive/parity_test.go#TestMutationPolicyAndUploadValidation"
+    ]
+  },
+  "drive.delete": {
+    "disposition": "supported",
+    "fields": {
+      "argument:fileId": {
+        "rationale": "Typed native field preserves the source value and sends the corresponding Google API request parameter or metadata property.",
+        "target": "file_id"
+      },
+      "flag:permanent": {
+        "rationale": "false trashes via files.update; true permanently deletes through files.delete; both require destructive policy.",
+        "target": "permanent"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/drive/parity_test.go#TestMetadataMutationRequestsAndPermissionPagination"
+    ],
+    "policy_tests": [
+      "internal/services/drive/parity_test.go#TestMutationPolicyAndUploadValidation"
+    ]
+  },
+  "drive.download": {
+    "disposition": "supported",
+    "fields": {
+      "argument:fileId": {
+        "rationale": "Typed native field preserves the source value and sends the corresponding Google API request parameter or metadata property.",
+        "target": "file_id"
+      },
+      "flag:format": {
+        "rationale": "format validates Workspace-specific export combinations; omitted/auto infers PDF for Docs/Slides, CSV for Sheets, PNG for drawings, HTML for Sites. Binary files download unchanged.",
+        "target": "format"
+      },
+      "flag:out": {
+        "rationale": "Local output path and overwrite are client-side HTTP download responsibilities. MCP returns an owned download handle with metadata; the server never writes a caller-selected filesystem path. Clients choose destination and overwrite behavior when saving HTTP bytes."
+      },
+      "flag:overwrite": {
+        "rationale": "Local output path and overwrite are client-side HTTP download responsibilities. MCP returns an owned download handle with metadata; the server never writes a caller-selected filesystem path. Clients choose destination and overwrite behavior when saving HTTP bytes."
+      },
+      "flag:tab": {
+        "rationale": "tab resolves exact recursive Docs tab ID or unique title before HTTP export; ambiguous titles fail before a transfer starts.",
+        "target": "tab"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/drive/drive_test.go#TestDownloadBinaryAndInferredWorkspaceFormats",
+      "internal/services/drive/drive_test.go#TestTabResolutionAndHTTPTransfer"
+    ],
+    "policy_tests": [
+      "internal/services/drive/parity_test.go#TestDriveReadPolicyAndValidation",
+      "internal/services/drive/drive_test.go#TestDownloadBinaryAndInferredWorkspaceFormats"
+    ]
+  },
+  "drive.mkdir": {
+    "disposition": "supported",
+    "fields": {
+      "argument:name": {
+        "rationale": "Typed native field preserves the source value and sends the corresponding Google API request parameter or metadata property.",
+        "target": "name"
+      },
+      "flag:parent": {
+        "rationale": "Typed native field preserves the source value and sends the corresponding Google API request parameter or metadata property.",
+        "target": "parent"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/drive/parity_test.go#TestMetadataMutationRequestsAndPermissionPagination"
+    ],
+    "policy_tests": [
+      "internal/services/drive/parity_test.go#TestMutationPolicyAndUploadValidation"
+    ]
+  },
+  "drive.move": {
+    "disposition": "supported",
+    "fields": {
+      "argument:fileId": {
+        "rationale": "Typed native field preserves the source value and sends the corresponding Google API request parameter or metadata property.",
+        "target": "file_id"
+      },
+      "flag:parent": {
+        "rationale": "Typed native field preserves the source value and sends the corresponding Google API request parameter or metadata property.",
+        "target": "parent"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/drive/parity_test.go#TestMetadataMutationRequestsAndPermissionPagination"
+    ],
+    "policy_tests": [
+      "internal/services/drive/parity_test.go#TestMutationPolicyAndUploadValidation"
+    ]
+  },
+  "drive.permissions": {
+    "disposition": "supported",
+    "fields": {
+      "argument:fileId": {
+        "rationale": "Typed native field preserves the source value and sends the corresponding Google API request parameter or metadata property.",
+        "target": "file_id"
+      },
+      "flag:max": {
+        "rationale": "Typed native field preserves the source value and sends the corresponding Google API request parameter or metadata property.",
+        "target": "max"
+      },
+      "flag:page": {
+        "rationale": "Typed native field preserves the source value and sends the corresponding Google API request parameter or metadata property.",
+        "target": "page"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/drive/parity_test.go#TestMetadataMutationRequestsAndPermissionPagination"
+    ],
+    "policy_tests": [
+      "internal/services/drive/parity_test.go#TestDriveReadPolicyAndValidation"
+    ]
+  },
+  "drive.rename": {
+    "disposition": "supported",
+    "fields": {
+      "argument:fileId": {
+        "rationale": "Typed native field preserves the source value and sends the corresponding Google API request parameter or metadata property.",
+        "target": "file_id"
+      },
+      "argument:newName": {
+        "rationale": "Typed native field preserves the source value and sends the corresponding Google API request parameter or metadata property.",
+        "target": "name"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/drive/parity_test.go#TestMetadataMutationRequestsAndPermissionPagination"
+    ],
+    "policy_tests": [
+      "internal/services/drive/parity_test.go#TestMutationPolicyAndUploadValidation"
+    ]
+  },
+  "drive.sync.push": {
+    "disposition": "supported",
+    "fields": {
+      "argument:localDirectory": {
+        "rationale": "entries is an explicit directory manifest: each relative_path has kind directory/file, and files reference owned upload_id handles. Parents must be explicit; traversal, duplicate handles, and symlinks are rejected. apply=false previews; apply=true requires mutation UUID, creates/updates only, and never deletes remote files.",
+        "target": "entries"
+      },
+      "flag:all-drives": {
+        "rationale": "Typed native field preserves the source value and sends the corresponding Google API request parameter or metadata property.",
+        "target": "all_drives"
+      },
+      "flag:parent": {
+        "rationale": "Typed native field preserves the source value and sends the corresponding Google API request parameter or metadata property.",
+        "target": "parent"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/drive/drive_test.go#TestSyncPreviewAndPartialApply",
+      "internal/services/drive/drive_test.go#TestSyncSkipsIdenticalAndUpdatesChangedBytes"
+    ],
+    "policy_tests": [
+      "internal/services/drive/parity_test.go#TestMutationPolicyAndUploadValidation",
+      "internal/services/drive/drive_test.go#TestManifestRejectsInvalidPathsAndHandles"
+    ]
+  },
+  "drive.unshare": {
+    "disposition": "supported",
+    "fields": {
+      "argument:fileId": {
+        "rationale": "Typed native field preserves the source value and sends the corresponding Google API request parameter or metadata property.",
+        "target": "file_id"
+      },
+      "argument:permissionId": {
+        "rationale": "Typed native field preserves the source value and sends the corresponding Google API request parameter or metadata property.",
+        "target": "permission_id"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/drive/parity_test.go#TestMetadataMutationRequestsAndPermissionPagination"
+    ],
+    "policy_tests": [
+      "internal/services/drive/parity_test.go#TestMutationPolicyAndUploadValidation"
+    ]
+  },
+  "drive.upload": {
+    "disposition": "supported",
+    "fields": {
+      "argument:localPath": {
+        "rationale": "Owned immutable upload_id replaces server-local paths; bytes are staged through authenticated HTTP and consumed only after confirmed provider success.",
+        "target": "upload_id"
+      },
+      "flag:convert": {
+        "rationale": "Typed native field preserves the source value and sends the corresponding Google API request parameter or metadata property.",
+        "target": "convert"
+      },
+      "flag:convert-to": {
+        "rationale": "convert_to selects exact doc/sheet/slides Google MIME type and is rejected for replacement operations.",
+        "target": "convert_to"
+      },
+      "flag:if-version": {
+        "rationale": "if_version requires replace_file_id; v2 metadata version and ETag are checked, then one atomic If-Match update is attempted. Stale or HTTP412 resets input safely; ambiguous network/provider errors retain the claim.",
+        "target": "if_version"
+      },
+      "flag:keep-frontmatter": {
+        "rationale": "keep_frontmatter preserves YAML in Markdown conversion; otherwise it is stripped before native Docs upload.",
+        "target": "keep_frontmatter"
+      },
+      "flag:keep-revision-forever": {
+        "rationale": "Typed native field preserves the source value and sends the corresponding Google API request parameter or metadata property.",
+        "target": "keep_revision_forever"
+      },
+      "flag:mime-type": {
+        "rationale": "Typed native field preserves the source value and sends the corresponding Google API request parameter or metadata property.",
+        "target": "mime_type"
+      },
+      "flag:name": {
+        "rationale": "Typed native field preserves the source value and sends the corresponding Google API request parameter or metadata property.",
+        "target": "name"
+      },
+      "flag:parent": {
+        "rationale": "Typed native field preserves the source value and sends the corresponding Google API request parameter or metadata property.",
+        "target": "parent"
+      },
+      "flag:replace": {
+        "rationale": "Typed native field preserves the source value and sends the corresponding Google API request parameter or metadata property.",
+        "target": "replace_file_id"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/drive/drive_test.go#TestAtomicReplacementVersionETagAndClaim",
+      "internal/services/drive/drive_test.go#TestMarkdownConversionFrontmatter",
+      "internal/services/drive/drive_test.go#TestUploadCreateOverridesAndUnconditionalReplacement"
+    ],
+    "policy_tests": [
+      "internal/services/drive/parity_test.go#TestMutationPolicyAndUploadValidation"
+    ]
+  },
+  "drive.comments.create": {
+    "disposition": "supported",
+    "fields": {
+      "argument:fileId": {
+        "target": "file_id",
+        "rationale": "Typed native field maps to the Google comment/reply request; IDs select the exact resource, content/message supplies text, action selects resolve/reopen, and quoted supplies quotedFileContent.value without implying a document anchor."
+      },
+      "argument:content": {
+        "target": "content",
+        "rationale": "Typed native field maps to the Google comment/reply request; IDs select the exact resource, content/message supplies text, action selects resolve/reopen, and quoted supplies quotedFileContent.value without implying a document anchor."
+      },
+      "flag:quoted": {
+        "target": "quoted",
+        "rationale": "Typed native field maps to the Google comment/reply request; IDs select the exact resource, content/message supplies text, action selects resolve/reopen, and quoted supplies quotedFileContent.value without implying a document anchor."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/drive/parity_test.go#TestCommentMutationAndReadWorkflows"
+    ],
+    "policy_tests": [
+      "internal/services/drive/parity_test.go#TestCommentMutationAndReadWorkflows"
+    ]
+  },
+  "drive.comments.delete": {
+    "disposition": "supported",
+    "fields": {
+      "argument:fileId": {
+        "target": "file_id",
+        "rationale": "Typed native field maps to the Google comment/reply request; IDs select the exact resource, content/message supplies text, action selects resolve/reopen, and quoted supplies quotedFileContent.value without implying a document anchor."
+      },
+      "argument:commentId": {
+        "target": "comment_id",
+        "rationale": "Typed native field maps to the Google comment/reply request; IDs select the exact resource, content/message supplies text, action selects resolve/reopen, and quoted supplies quotedFileContent.value without implying a document anchor."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/drive/parity_test.go#TestCommentMutationAndReadWorkflows"
+    ],
+    "policy_tests": [
+      "internal/services/drive/parity_test.go#TestCommentMutationAndReadWorkflows"
+    ]
+  },
+  "drive.comments.get": {
+    "disposition": "supported",
+    "fields": {
+      "argument:fileId": {
+        "target": "file_id",
+        "rationale": "Typed native field maps to the Google comment/reply request; IDs select the exact resource, content/message supplies text, action selects resolve/reopen, and quoted supplies quotedFileContent.value without implying a document anchor."
+      },
+      "argument:commentId": {
+        "target": "comment_id",
+        "rationale": "Typed native field maps to the Google comment/reply request; IDs select the exact resource, content/message supplies text, action selects resolve/reopen, and quoted supplies quotedFileContent.value without implying a document anchor."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/drive/parity_test.go#TestCommentMutationAndReadWorkflows"
+    ],
+    "policy_tests": [
+      "internal/services/drive/parity_test.go#TestCommentMutationAndReadWorkflows"
+    ]
+  },
+  "drive.comments.reopen": {
+    "disposition": "supported",
+    "fields": {
+      "argument:fileId": {
+        "target": "file_id",
+        "rationale": "Typed native field maps to the Google comment/reply request; IDs select the exact resource, content/message supplies text, action selects resolve/reopen, and quoted supplies quotedFileContent.value without implying a document anchor."
+      },
+      "argument:commentId": {
+        "target": "comment_id",
+        "rationale": "Typed native field maps to the Google comment/reply request; IDs select the exact resource, content/message supplies text, action selects resolve/reopen, and quoted supplies quotedFileContent.value without implying a document anchor."
+      },
+      "flag:message": {
+        "target": "message",
+        "rationale": "Typed native field maps to the Google comment/reply request; IDs select the exact resource, content/message supplies text, action selects resolve/reopen, and quoted supplies quotedFileContent.value without implying a document anchor."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/drive/parity_test.go#TestCommentMutationAndReadWorkflows"
+    ],
+    "policy_tests": [
+      "internal/services/drive/parity_test.go#TestCommentMutationAndReadWorkflows"
+    ]
+  },
+  "drive.comments.reply": {
+    "disposition": "supported",
+    "fields": {
+      "argument:fileId": {
+        "target": "file_id",
+        "rationale": "Typed native field maps to the Google comment/reply request; IDs select the exact resource, content/message supplies text, action selects resolve/reopen, and quoted supplies quotedFileContent.value without implying a document anchor."
+      },
+      "argument:commentId": {
+        "target": "comment_id",
+        "rationale": "Typed native field maps to the Google comment/reply request; IDs select the exact resource, content/message supplies text, action selects resolve/reopen, and quoted supplies quotedFileContent.value without implying a document anchor."
+      },
+      "argument:content": {
+        "target": "content",
+        "rationale": "Typed native field maps to the Google comment/reply request; IDs select the exact resource, content/message supplies text, action selects resolve/reopen, and quoted supplies quotedFileContent.value without implying a document anchor."
+      },
+      "flag:action": {
+        "target": "action",
+        "rationale": "Typed native field maps to the Google comment/reply request; IDs select the exact resource, content/message supplies text, action selects resolve/reopen, and quoted supplies quotedFileContent.value without implying a document anchor."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/drive/parity_test.go#TestCommentMutationAndReadWorkflows"
+    ],
+    "policy_tests": [
+      "internal/services/drive/parity_test.go#TestCommentMutationAndReadWorkflows"
+    ]
+  },
+  "drive.comments.resolve": {
+    "disposition": "supported",
+    "fields": {
+      "argument:fileId": {
+        "target": "file_id",
+        "rationale": "Typed native field maps to the Google comment/reply request; IDs select the exact resource, content/message supplies text, action selects resolve/reopen, and quoted supplies quotedFileContent.value without implying a document anchor."
+      },
+      "argument:commentId": {
+        "target": "comment_id",
+        "rationale": "Typed native field maps to the Google comment/reply request; IDs select the exact resource, content/message supplies text, action selects resolve/reopen, and quoted supplies quotedFileContent.value without implying a document anchor."
+      },
+      "flag:message": {
+        "target": "message",
+        "rationale": "Typed native field maps to the Google comment/reply request; IDs select the exact resource, content/message supplies text, action selects resolve/reopen, and quoted supplies quotedFileContent.value without implying a document anchor."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/drive/parity_test.go#TestCommentMutationAndReadWorkflows"
+    ],
+    "policy_tests": [
+      "internal/services/drive/parity_test.go#TestCommentMutationAndReadWorkflows"
+    ]
+  },
+  "drive.comments.update": {
+    "disposition": "supported",
+    "fields": {
+      "argument:fileId": {
+        "target": "file_id",
+        "rationale": "Typed native field maps to the Google comment/reply request; IDs select the exact resource, content/message supplies text, action selects resolve/reopen, and quoted supplies quotedFileContent.value without implying a document anchor."
+      },
+      "argument:commentId": {
+        "target": "comment_id",
+        "rationale": "Typed native field maps to the Google comment/reply request; IDs select the exact resource, content/message supplies text, action selects resolve/reopen, and quoted supplies quotedFileContent.value without implying a document anchor."
+      },
+      "argument:content": {
+        "target": "content",
+        "rationale": "Typed native field maps to the Google comment/reply request; IDs select the exact resource, content/message supplies text, action selects resolve/reopen, and quoted supplies quotedFileContent.value without implying a document anchor."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/drive/parity_test.go#TestCommentMutationAndReadWorkflows"
+    ],
+    "policy_tests": [
+      "internal/services/drive/parity_test.go#TestCommentMutationAndReadWorkflows"
+    ]
+  },
+  "drive.audit.sharing": {
+    "disposition": "supported",
+    "fields": {
+      "flag:all-drives": {
+        "rationale": "Typed native field preserves the source value and selects the corresponding provider option or traversal/filter behavior.",
+        "target": "all_drives"
+      },
+      "flag:depth": {
+        "rationale": "Optional depth preserves default tree/audit/bulk depth 2, inventory depth 0, and du summary depth 1; explicit 0 means unlimited depth. Cycles are rejected by the shared pure traversal.",
+        "target": "depth"
+      },
+      "flag:external-only": {
+        "rationale": "Typed native field preserves the source value and selects the corresponding provider option or traversal/filter behavior.",
+        "target": "external_only"
+      },
+      "flag:fail-found": {
+        "rationale": "CLI exit status is represented by explicit findings/items arrays and completeness/cursor fields. MCP does not terminate a server process to report an empty or nonempty result."
+      },
+      "flag:file": {
+        "rationale": "Typed native field preserves the source value and selects the corresponding provider option or traversal/filter behavior.",
+        "target": "file_id"
+      },
+      "flag:internal-domain": {
+        "rationale": "Typed native field preserves the source value and selects the corresponding provider option or traversal/filter behavior.",
+        "target": "internal_domains"
+      },
+      "flag:max": {
+        "rationale": "Optional max distinguishes omitted default 500 from explicit 0 (no caller result limit); native traversal still has a 100000-record safety bound. Truncated scans report incomplete; bulk refuses all provider writes when planning is truncated.",
+        "target": "max"
+      },
+      "flag:parent": {
+        "rationale": "Typed native field preserves the source value and selects the corresponding provider option or traversal/filter behavior.",
+        "target": "parent"
+      },
+      "flag:public-only": {
+        "rationale": "Typed native field preserves the source value and selects the corresponding provider option or traversal/filter behavior.",
+        "target": "public_only"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/drive/remaining_test.go#TestTreeInventoryUsageAndAuditUserScopes",
+      "internal/services/drive/parity_test.go#TestLabelsActivityAndAuditProviderOptions"
+    ],
+    "policy_tests": [
+      "internal/services/drive/remaining_test.go#TestRemainingDrivePolicyAndValidation"
+    ]
+  },
+  "drive.audit.user": {
+    "disposition": "supported",
+    "fields": {
+      "argument:user": {
+        "rationale": "Typed native field preserves the source value and selects the corresponding provider option or traversal/filter behavior.",
+        "target": "user"
+      },
+      "flag:all-drives": {
+        "rationale": "Typed native field preserves the source value and selects the corresponding provider option or traversal/filter behavior.",
+        "target": "all_drives"
+      },
+      "flag:depth": {
+        "rationale": "Optional depth preserves default tree/audit/bulk depth 2, inventory depth 0, and du summary depth 1; explicit 0 means unlimited depth. Cycles are rejected by the shared pure traversal.",
+        "target": "depth"
+      },
+      "flag:fail-found": {
+        "rationale": "CLI exit status is represented by explicit findings/items arrays and completeness/cursor fields. MCP does not terminate a server process to report an empty or nonempty result."
+      },
+      "flag:file": {
+        "rationale": "Typed native field preserves the source value and selects the corresponding provider option or traversal/filter behavior.",
+        "target": "file_id"
+      },
+      "flag:max": {
+        "rationale": "Optional max distinguishes omitted default 500 from explicit 0 (no caller result limit); native traversal still has a 100000-record safety bound. Truncated scans report incomplete; bulk refuses all provider writes when planning is truncated.",
+        "target": "max"
+      },
+      "flag:parent": {
+        "rationale": "Typed native field preserves the source value and selects the corresponding provider option or traversal/filter behavior.",
+        "target": "parent"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/drive/remaining_test.go#TestTreeInventoryUsageAndAuditUserScopes"
+    ],
+    "policy_tests": [
+      "internal/services/drive/remaining_test.go#TestRemainingDrivePolicyAndValidation"
+    ]
+  },
+  "drive.bulk.remove-public": {
+    "disposition": "supported",
+    "fields": {
+      "flag:all-drives": {
+        "rationale": "Typed native field preserves the source value and selects the corresponding provider option or traversal/filter behavior.",
+        "target": "all_drives"
+      },
+      "flag:depth": {
+        "rationale": "Optional depth preserves default tree/audit/bulk depth 2, inventory depth 0, and du summary depth 1; explicit 0 means unlimited depth. Cycles are rejected by the shared pure traversal.",
+        "target": "depth"
+      },
+      "flag:file": {
+        "rationale": "Typed native field preserves the source value and selects the corresponding provider option or traversal/filter behavior.",
+        "target": "file_id"
+      },
+      "flag:max": {
+        "rationale": "Optional max distinguishes omitted default 500 from explicit 0 (no caller result limit); native traversal still has a 100000-record safety bound. Truncated scans report incomplete; bulk refuses all provider writes when planning is truncated.",
+        "target": "max"
+      },
+      "flag:parent": {
+        "rationale": "Typed native field preserves the source value and selects the corresponding provider option or traversal/filter behavior.",
+        "target": "parent"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/drive/parity_test.go#TestBulkPermissionPlanAndPartialOutcome",
+      "internal/services/drive/parity_test.go#TestBulkRefusesTruncatedScan",
+      "internal/services/drive/remaining_test.go#TestBulkZeroLimitIsUnlimitedAndDefaultIs500",
+      "internal/services/drive/remaining_test.go#TestReportExactLimitIsCompleteAndBulkDeduplicatesFileIDs"
+    ],
+    "policy_tests": [
+      "internal/services/drive/remaining_test.go#TestRemainingDrivePolicyAndValidation",
+      "internal/services/drive/parity_test.go#TestBulkRefusesTruncatedScan",
+      "internal/services/drive/parity_test.go#TestBulkPermissionPlanAndPartialOutcome"
+    ]
+  },
+  "drive.bulk.update-role": {
+    "disposition": "supported",
+    "fields": {
+      "flag:all-drives": {
+        "rationale": "Typed native field preserves the source value and selects the corresponding provider option or traversal/filter behavior.",
+        "target": "all_drives"
+      },
+      "flag:depth": {
+        "rationale": "Optional depth preserves default tree/audit/bulk depth 2, inventory depth 0, and du summary depth 1; explicit 0 means unlimited depth. Cycles are rejected by the shared pure traversal.",
+        "target": "depth"
+      },
+      "flag:file": {
+        "rationale": "Typed native field preserves the source value and selects the corresponding provider option or traversal/filter behavior.",
+        "target": "file_id"
+      },
+      "flag:from": {
+        "rationale": "Typed native field preserves the source value and selects the corresponding provider option or traversal/filter behavior.",
+        "target": "from"
+      },
+      "flag:max": {
+        "rationale": "Optional max distinguishes omitted default 500 from explicit 0 (no caller result limit); native traversal still has a 100000-record safety bound. Truncated scans report incomplete; bulk refuses all provider writes when planning is truncated.",
+        "target": "max"
+      },
+      "flag:parent": {
+        "rationale": "Typed native field preserves the source value and selects the corresponding provider option or traversal/filter behavior.",
+        "target": "parent"
+      },
+      "flag:target": {
+        "rationale": "Typed native field preserves the source value and selects the corresponding provider option or traversal/filter behavior.",
+        "target": "target"
+      },
+      "flag:to": {
+        "rationale": "Typed native field preserves the source value and selects the corresponding provider option or traversal/filter behavior.",
+        "target": "to"
+      },
+      "flag:type": {
+        "rationale": "Typed native field preserves the source value and selects the corresponding provider option or traversal/filter behavior.",
+        "target": "type"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/drive/parity_test.go#TestBulkPermissionPlanAndPartialOutcome",
+      "internal/services/drive/parity_test.go#TestBulkRefusesTruncatedScan",
+      "internal/services/drive/remaining_test.go#TestBulkZeroLimitIsUnlimitedAndDefaultIs500",
+      "internal/services/drive/remaining_test.go#TestReportExactLimitIsCompleteAndBulkDeduplicatesFileIDs"
+    ],
+    "policy_tests": [
+      "internal/services/drive/remaining_test.go#TestRemainingDrivePolicyAndValidation",
+      "internal/services/drive/parity_test.go#TestBulkRefusesTruncatedScan",
+      "internal/services/drive/parity_test.go#TestBulkPermissionPlanAndPartialOutcome"
+    ]
+  },
+  "drive.changes.list": {
+    "disposition": "supported",
+    "fields": {
+      "flag:all": {
+        "rationale": "Typed native field preserves the source value and selects the corresponding provider option or traversal/filter behavior.",
+        "target": "all_pages"
+      },
+      "flag:drive": {
+        "rationale": "Typed native field preserves the source value and selects the corresponding provider option or traversal/filter behavior.",
+        "target": "drive_id"
+      },
+      "flag:fail-empty": {
+        "rationale": "CLI exit status is represented by explicit findings/items arrays and completeness/cursor fields. MCP does not terminate a server process to report an empty or nonempty result."
+      },
+      "flag:include-removed": {
+        "rationale": "Typed native field preserves the source value and selects the corresponding provider option or traversal/filter behavior.",
+        "target": "include_removed"
+      },
+      "flag:max": {
+        "rationale": "Typed native field preserves the source value and selects the corresponding provider option or traversal/filter behavior.",
+        "target": "max"
+      },
+      "flag:page": {
+        "rationale": "page is a token alias; it can be used alone. Conflicting token/page inputs are rejected, and both page-continuation and fresh-start cursors are returned explicitly.",
+        "target": "page"
+      },
+      "flag:token": {
+        "rationale": "Typed native field preserves the source value and selects the corresponding provider option or traversal/filter behavior.",
+        "target": "token"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/drive/remaining_test.go#TestChangesLifecyclePollingAndAdminPolicy"
+    ],
+    "policy_tests": [
+      "internal/services/drive/remaining_test.go#TestRemainingDrivePolicyAndValidation",
+      "internal/services/drive/remaining_test.go#TestChangesLifecyclePollingAndAdminPolicy"
+    ]
+  },
+  "drive.changes.poll": {
+    "disposition": "supported",
+    "fields": {
+      "flag:drive": {
+        "rationale": "Typed native field preserves the source value and selects the corresponding provider option or traversal/filter behavior.",
+        "target": "drive_id"
+      },
+      "flag:filter-file": {
+        "rationale": "filter_file selects exact file IDs in returned batches while preserving the advanced new_start_page_token so unrelated changes are not replayed indefinitely.",
+        "target": "filter_file"
+      },
+      "flag:include-removed": {
+        "rationale": "Typed native field preserves the source value and selects the corresponding provider option or traversal/filter behavior.",
+        "target": "include_removed"
+      },
+      "flag:interval": {
+        "rationale": "interval_seconds is the bounded inter-poll delay (1-60 seconds, default 60), replacing CLI duration parsing; cancellation stops the timer promptly.",
+        "target": "interval_seconds"
+      },
+      "flag:max": {
+        "rationale": "Typed native field preserves the source value and selects the corresponding provider option or traversal/filter behavior.",
+        "target": "max"
+      },
+      "flag:max-iterations": {
+        "rationale": "max_iterations bounds each call (1-60; omitted/0 performs one poll). Long-running source behavior is composed by the caller repeating calls with the returned cursor; the MCP creates no daemon and returns on a matching batch.",
+        "target": "max_iterations"
+      },
+      "flag:on-change": {
+        "rationale": "Each returned changes batch is the JSON payload the caller can process or pass to its own hook. Native MCP never runs a caller shell command or creates a persistent autonomous service."
+      },
+      "flag:state-file": {
+        "rationale": "token is the explicit incoming cursor; caller stores new_start_page_token/next_page_token between calls. Client persistence replaces local CLI state files without exposing server paths or losing cursor continuity.",
+        "target": "token"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/drive/remaining_test.go#TestChangesLifecyclePollingAndAdminPolicy"
+    ],
+    "policy_tests": [
+      "internal/services/drive/remaining_test.go#TestRemainingDrivePolicyAndValidation",
+      "internal/services/drive/remaining_test.go#TestChangesLifecyclePollingAndAdminPolicy"
+    ]
+  },
+  "drive.changes.start-token": {
+    "disposition": "supported",
+    "fields": {
+      "flag:drive": {
+        "rationale": "Typed native field preserves the source value and selects the corresponding provider option or traversal/filter behavior.",
+        "target": "drive_id"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/drive/remaining_test.go#TestChangesLifecyclePollingAndAdminPolicy"
+    ],
+    "policy_tests": [
+      "internal/services/drive/remaining_test.go#TestRemainingDrivePolicyAndValidation",
+      "internal/services/drive/remaining_test.go#TestChangesLifecyclePollingAndAdminPolicy"
+    ]
+  },
+  "drive.changes.stop": {
+    "disposition": "supported",
+    "fields": {
+      "argument:channelId": {
+        "rationale": "Typed native field preserves the source value and selects the corresponding provider option or traversal/filter behavior.",
+        "target": "channel_id"
+      },
+      "argument:resourceId": {
+        "rationale": "Typed native field preserves the source value and selects the corresponding provider option or traversal/filter behavior.",
+        "target": "resource_id"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/drive/remaining_test.go#TestChangesLifecyclePollingAndAdminPolicy"
+    ],
+    "policy_tests": [
+      "internal/services/drive/remaining_test.go#TestRemainingDrivePolicyAndValidation",
+      "internal/services/drive/remaining_test.go#TestChangesLifecyclePollingAndAdminPolicy"
+    ]
+  },
+  "drive.changes.watch": {
+    "disposition": "supported",
+    "fields": {
+      "flag:channel-id": {
+        "rationale": "channel_id is sent to Google when provided; omission generates a fresh UUID before the single watch request.",
+        "target": "channel_id"
+      },
+      "flag:channel-token": {
+        "rationale": "channel_token is forwarded to Google for callback authentication and stripped from the returned Channel. Webhook registration requires drive.admin.",
+        "target": "channel_token"
+      },
+      "flag:drive": {
+        "rationale": "Typed native field preserves the source value and selects the corresponding provider option or traversal/filter behavior.",
+        "target": "drive_id"
+      },
+      "flag:expiration-ms": {
+        "rationale": "Typed native field preserves the source value and selects the corresponding provider option or traversal/filter behavior.",
+        "target": "expiration_ms"
+      },
+      "flag:token": {
+        "rationale": "Typed native field preserves the source value and selects the corresponding provider option or traversal/filter behavior.",
+        "target": "token"
+      },
+      "flag:webhook-url": {
+        "rationale": "webhook_url must be an existing HTTPS callback URL. Registration requires drive.admin; this does not create an agent, listener, or background runtime.",
+        "target": "webhook_url"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/drive/remaining_test.go#TestChangesLifecyclePollingAndAdminPolicy"
+    ],
+    "policy_tests": [
+      "internal/services/drive/remaining_test.go#TestRemainingDrivePolicyAndValidation",
+      "internal/services/drive/remaining_test.go#TestChangesLifecyclePollingAndAdminPolicy"
+    ]
+  },
+  "drive.du": {
+    "disposition": "supported",
+    "fields": {
+      "flag:all-drives": {
+        "rationale": "Typed native field preserves the source value and selects the corresponding provider option or traversal/filter behavior.",
+        "target": "all_drives"
+      },
+      "flag:depth": {
+        "rationale": "Optional depth preserves default tree/audit/bulk depth 2, inventory depth 0, and du summary depth 1; explicit 0 means unlimited depth. Cycles are rejected by the shared pure traversal.",
+        "target": "depth"
+      },
+      "flag:max": {
+        "rationale": "Optional max distinguishes omission from explicit 0. Tree defaults unlimited, inventory defaults500, du defaults50 summaries; zero removes the caller result cap while retaining the 100000-record traversal bound and explicit completeness.",
+        "target": "max"
+      },
+      "flag:order": {
+        "rationale": "Typed native field preserves the source value and selects the corresponding provider option or traversal/filter behavior.",
+        "target": "order"
+      },
+      "flag:parent": {
+        "rationale": "Typed native field preserves the source value and selects the corresponding provider option or traversal/filter behavior.",
+        "target": "parent"
+      },
+      "flag:sort": {
+        "rationale": "Typed native field preserves the source value and selects the corresponding provider option or traversal/filter behavior.",
+        "target": "sort"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/drive/remaining_test.go#TestTreeInventoryUsageAndAuditUserScopes",
+      "internal/services/drive/remaining_test.go#TestReportExactLimitIsCompleteAndBulkDeduplicatesFileIDs"
+    ],
+    "policy_tests": [
+      "internal/services/drive/remaining_test.go#TestRemainingDrivePolicyAndValidation"
+    ]
+  },
+  "drive.get": {
+    "disposition": "supported",
+    "fields": {
+      "argument:fileId": {
+        "rationale": "Typed native field preserves the source value and selects the corresponding provider option or traversal/filter behavior.",
+        "target": "file_id"
+      },
+      "flag:fields": {
+        "rationale": "fields is passed to provider projection. Get preserves provider-present false/null values; Raw preserves unknown fields and exact integers. Byte-serving URLs and embedded thumbnail image bytes remain excluded even under explicit projection, because downloads use owned HTTP transfers. Raw defaults also redact resourceKey/appProperties/properties, while explicit projections may retain those metadata fields.",
+        "target": "fields"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/drive/remaining_test.go#TestRawFieldProjectionAndMultipleURLs"
+    ],
+    "policy_tests": [
+      "internal/services/drive/remaining_test.go#TestRemainingDrivePolicyAndValidation"
+    ]
+  },
+  "drive.inventory": {
+    "disposition": "supported",
+    "fields": {
+      "flag:all-drives": {
+        "rationale": "Typed native field preserves the source value and selects the corresponding provider option or traversal/filter behavior.",
+        "target": "all_drives"
+      },
+      "flag:depth": {
+        "rationale": "Optional depth preserves default tree/audit/bulk depth 2, inventory depth 0, and du summary depth 1; explicit 0 means unlimited depth. Cycles are rejected by the shared pure traversal.",
+        "target": "depth"
+      },
+      "flag:max": {
+        "rationale": "Optional max distinguishes omission from explicit 0. Tree defaults unlimited, inventory defaults500, du defaults50 summaries; zero removes the caller result cap while retaining the 100000-record traversal bound and explicit completeness.",
+        "target": "max"
+      },
+      "flag:order": {
+        "rationale": "Typed native field preserves the source value and selects the corresponding provider option or traversal/filter behavior.",
+        "target": "order"
+      },
+      "flag:parent": {
+        "rationale": "Typed native field preserves the source value and selects the corresponding provider option or traversal/filter behavior.",
+        "target": "parent"
+      },
+      "flag:sort": {
+        "rationale": "Typed native field preserves the source value and selects the corresponding provider option or traversal/filter behavior.",
+        "target": "sort"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/drive/remaining_test.go#TestTreeInventoryUsageAndAuditUserScopes",
+      "internal/services/drive/remaining_test.go#TestReportExactLimitIsCompleteAndBulkDeduplicatesFileIDs"
+    ],
+    "policy_tests": [
+      "internal/services/drive/remaining_test.go#TestRemainingDrivePolicyAndValidation"
+    ]
+  },
+  "drive.labels.file.apply": {
+    "disposition": "supported",
+    "fields": {
+      "argument:fileId": {
+        "rationale": "Typed native field preserves the source value and selects the corresponding provider option or traversal/filter behavior.",
+        "target": "file_id"
+      },
+      "argument:labelId": {
+        "rationale": "Typed native field preserves the source value and selects the corresponding provider option or traversal/filter behavior.",
+        "target": "label_id"
+      },
+      "flag:date": {
+        "rationale": "Each fields entry supplies fieldId and exactly one setDateValues[] (YYYY-MM-DD). Multiple entries are submitted in one native modifyLabels request; exact strings preserve 64-bit integers.",
+        "target": "fields"
+      },
+      "flag:fields-json": {
+        "rationale": "CLI fieldId-to-value objects become typed fields entries: text/string/string-array -> setTextValues; booleans -> setTextValues containing true/false text; integral numbers -> exact decimal-string setIntegerValues. Explicit date/selection/user/unset setters preserve specialized field types without guessing.",
+        "target": "fields"
+      },
+      "flag:integer": {
+        "rationale": "Each fields entry supplies fieldId and exactly one setIntegerValues[] (signed64 decimal JSON strings, matching Google Int64s wire format). Multiple entries are submitted in one native modifyLabels request; exact strings preserve 64-bit integers.",
+        "target": "fields"
+      },
+      "flag:selection": {
+        "rationale": "Each fields entry supplies fieldId and exactly one setSelectionValues[]. Multiple entries are submitted in one native modifyLabels request; exact strings preserve 64-bit integers.",
+        "target": "fields"
+      },
+      "flag:text": {
+        "rationale": "Each fields entry supplies fieldId and exactly one setTextValues[]. Multiple entries are submitted in one native modifyLabels request; exact strings preserve 64-bit integers.",
+        "target": "fields"
+      },
+      "flag:unset": {
+        "rationale": "Each fields entry supplies fieldId and exactly one unsetValues=true. Multiple entries are submitted in one native modifyLabels request; exact strings preserve 64-bit integers.",
+        "target": "fields"
+      },
+      "flag:user": {
+        "rationale": "Each fields entry supplies fieldId and exactly one setUserValues[] (plain email strings). Multiple entries are submitted in one native modifyLabels request; exact strings preserve 64-bit integers.",
+        "target": "fields"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/drive/remaining_test.go#TestFileLabelsTypedSettersExactIntegerWireAndRemoval"
+    ],
+    "policy_tests": [
+      "internal/services/drive/remaining_test.go#TestRemainingDrivePolicyAndValidation"
+    ]
+  },
+  "drive.labels.file.list": {
+    "disposition": "supported",
+    "fields": {
+      "argument:fileId": {
+        "rationale": "Typed native field preserves the source value and selects the corresponding provider option or traversal/filter behavior.",
+        "target": "file_id"
+      },
+      "flag:fields": {
+        "rationale": "Typed native field preserves the source value and selects the corresponding provider option or traversal/filter behavior.",
+        "target": "fields"
+      },
+      "flag:max": {
+        "rationale": "Typed native field preserves the source value and selects the corresponding provider option or traversal/filter behavior.",
+        "target": "max"
+      },
+      "flag:page": {
+        "rationale": "Typed native field preserves the source value and selects the corresponding provider option or traversal/filter behavior.",
+        "target": "page"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/drive/remaining_test.go#TestFileLabelsTypedSettersExactIntegerWireAndRemoval"
+    ],
+    "policy_tests": [
+      "internal/services/drive/remaining_test.go#TestRemainingDrivePolicyAndValidation"
+    ]
+  },
+  "drive.labels.file.remove": {
+    "disposition": "supported",
+    "fields": {
+      "argument:fileId": {
+        "rationale": "Typed native field preserves the source value and selects the corresponding provider option or traversal/filter behavior.",
+        "target": "file_id"
+      },
+      "argument:labelId": {
+        "rationale": "Typed native field preserves the source value and selects the corresponding provider option or traversal/filter behavior.",
+        "target": "label_id"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/drive/remaining_test.go#TestFileLabelsTypedSettersExactIntegerWireAndRemoval"
+    ],
+    "policy_tests": [
+      "internal/services/drive/remaining_test.go#TestRemainingDrivePolicyAndValidation"
+    ]
+  },
+  "drive.raw": {
+    "disposition": "supported",
+    "fields": {
+      "argument:fileId": {
+        "rationale": "Typed native field preserves the source value and selects the corresponding provider option or traversal/filter behavior.",
+        "target": "file_id"
+      },
+      "flag:fields": {
+        "rationale": "fields is passed to provider projection. Get preserves provider-present false/null values; Raw preserves unknown fields and exact integers. Byte-serving URLs and embedded thumbnail image bytes remain excluded even under explicit projection, because downloads use owned HTTP transfers. Raw defaults also redact resourceKey/appProperties/properties, while explicit projections may retain those metadata fields.",
+        "target": "fields"
+      },
+      "flag:pretty": {
+        "rationale": "JSON whitespace formatting is a client presentation choice. Raw returns the provider object losslessly for unknown fields and exact numeric values."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/drive/remaining_test.go#TestRawFieldProjectionAndMultipleURLs"
+    ],
+    "policy_tests": [
+      "internal/services/drive/remaining_test.go#TestRemainingDrivePolicyAndValidation"
+    ]
+  },
+  "drive.share": {
+    "disposition": "supported",
+    "fields": {
+      "argument:fileId": {
+        "rationale": "Typed native field preserves the source value and selects the corresponding provider option or traversal/filter behavior.",
+        "target": "file_id"
+      },
+      "flag:anyone": {
+        "rationale": "anyone=true is the legacy public target alias; public grants resolve to destructive policy.",
+        "target": "anyone"
+      },
+      "flag:discoverable": {
+        "rationale": "discoverable aliases allow_discovery and explicitly sends true/false for domain/public targets; true is rejected for user/group targets.",
+        "target": "discoverable"
+      },
+      "flag:domain": {
+        "rationale": "Typed native field preserves the source value and selects the corresponding provider option or traversal/filter behavior.",
+        "target": "domain"
+      },
+      "flag:email": {
+        "rationale": "Typed native field preserves the source value and selects the corresponding provider option or traversal/filter behavior.",
+        "target": "email"
+      },
+      "flag:notify": {
+        "rationale": "notify aliases send_notification_email; omission explicitly sends false, matching source behavior rather than the Google default.",
+        "target": "notify"
+      },
+      "flag:role": {
+        "rationale": "role defaults reader and preserves explicit permission roles; owner requires transfer_ownership, notification consent, and admin policy.",
+        "target": "role"
+      },
+      "flag:to": {
+        "rationale": "to aliases type and selects anyone/user/domain (native also supports groups); conflicting aliases are rejected. Email/domain-only legacy inputs infer an unambiguous target.",
+        "target": "to"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/drive/remaining_test.go#TestShareAliasesNotificationsAndPolicy"
+    ],
+    "policy_tests": [
+      "internal/services/drive/remaining_test.go#TestRemainingDrivePolicyAndValidation",
+      "internal/services/drive/remaining_test.go#TestShareAliasesNotificationsAndPolicy"
+    ]
+  },
+  "drive.shortcut.create": {
+    "disposition": "supported",
+    "fields": {
+      "argument:targetId": {
+        "rationale": "Typed native field preserves the source value and selects the corresponding provider option or traversal/filter behavior.",
+        "target": "target_id"
+      },
+      "flag:name": {
+        "rationale": "name overrides the shortcut label; omission reads the target name before creation.",
+        "target": "name"
+      },
+      "flag:parent": {
+        "rationale": "Typed native field preserves the source value and selects the corresponding provider option or traversal/filter behavior.",
+        "target": "parent"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/drive/drive_test.go#TestSharedDrivesPaginationAndShortcutName"
+    ],
+    "policy_tests": [
+      "internal/services/drive/remaining_test.go#TestRemainingDrivePolicyAndValidation"
+    ]
+  },
+  "drive.tree": {
+    "disposition": "supported",
+    "fields": {
+      "flag:all-drives": {
+        "rationale": "Typed native field preserves the source value and selects the corresponding provider option or traversal/filter behavior.",
+        "target": "all_drives"
+      },
+      "flag:depth": {
+        "rationale": "Optional depth preserves default tree/audit/bulk depth 2, inventory depth 0, and du summary depth 1; explicit 0 means unlimited depth. Cycles are rejected by the shared pure traversal.",
+        "target": "depth"
+      },
+      "flag:max": {
+        "rationale": "Optional max distinguishes omission from explicit 0. Tree defaults unlimited, inventory defaults500, du defaults50 summaries; zero removes the caller result cap while retaining the 100000-record traversal bound and explicit completeness.",
+        "target": "max"
+      },
+      "flag:parent": {
+        "rationale": "Typed native field preserves the source value and selects the corresponding provider option or traversal/filter behavior.",
+        "target": "parent"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/drive/remaining_test.go#TestTreeInventoryUsageAndAuditUserScopes",
+      "internal/services/drive/remaining_test.go#TestReportExactLimitIsCompleteAndBulkDeduplicatesFileIDs"
+    ],
+    "policy_tests": [
+      "internal/services/drive/remaining_test.go#TestRemainingDrivePolicyAndValidation"
+    ]
+  },
+  "drive.url": {
+    "disposition": "supported",
+    "fields": {
+      "argument:fileId": {
+        "rationale": "file_ids accepts all source IDs and returns one id/url pair per input; singular file_id remains compatible. Each file uses provider webViewLink when available, otherwise the canonical Drive browser URL.",
+        "target": "file_ids"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/drive/remaining_test.go#TestRawFieldProjectionAndMultipleURLs"
+    ],
+    "policy_tests": [
+      "internal/services/drive/remaining_test.go#TestRemainingDrivePolicyAndValidation"
+    ]
+  }
+}

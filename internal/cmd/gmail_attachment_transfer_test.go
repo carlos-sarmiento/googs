@@ -222,6 +222,7 @@ func installFakeRemoteBridge(t *testing.T, exitCode int, stdout, stderr string) 
 		t.Fatal(err)
 	}
 	t.Setenv("GOG_NEBARTVA_HTTP", script)
+	t.Setenv("GOG_REMOTE_URL", "https://googs.example.com/api/v1/cli/execute")
 	return fakeRemoteBridge{capture: capture}
 }
 

@@ -11,7 +11,7 @@ import (
 
 func TestGmailParityReviewsAnalyze(t *testing.T) {
 	var inv parity.Inventory
-	data, e := os.ReadFile("../../../docs/plans/evidence/operation-inventory.json")
+	data, e := os.ReadFile("../../../testdata/parity-evidence/operation-inventory.json")
 	if e != nil {
 		t.Fatal(e)
 	}
@@ -19,7 +19,7 @@ func TestGmailParityReviewsAnalyze(t *testing.T) {
 		t.Fatal(e)
 	}
 	var reviews map[string]parity.Review
-	data, e = os.ReadFile("../../../docs/plans/evidence/gmail-parity-reviews.json")
+	data, e = os.ReadFile("../../../testdata/parity-evidence/gmail-parity-reviews.json")
 	if e != nil {
 		t.Fatal(e)
 	}

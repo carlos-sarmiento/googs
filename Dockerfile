@@ -1,7 +1,5 @@
 # syntax=docker/dockerfile:1.7
 FROM ghcr.io/carlos-sarmiento/kalip-init:latest AS kalip-init
-# CI supplies a checksum-verified, credential-free source proxy as a named context.
-FROM scratch AS private-go-proxy
 FROM oven/bun:latest AS frontend
 WORKDIR /ui
 COPY frontend/package.json frontend/bun.lock ./
@@ -13,10 +11,7 @@ FROM golang:alpine AS build
 RUN apk add --no-cache ca-certificates git tzdata
 WORKDIR /src
 COPY go.mod go.sum ./
-RUN --mount=type=cache,target=/go/pkg/mod \
-    --mount=type=bind,from=private-go-proxy,target=/private-go-proxy \
-    GONOSUMDB=git.example.com GONOPROXY=none \
-    GOPROXY=file:///private-go-proxy,https://proxy.golang.org go mod download
+RUN --mount=type=cache,target=/go/pkg/mod go mod download && go mod verify
 COPY . .
 RUN --mount=type=cache,target=/go/pkg/mod --mount=type=cache,target=/root/.cache/go-build \
     CGO_ENABLED=0 go build -trimpath -ldflags='-s -w' -o /out/googs ./cmd/googs \
@@ -36,7 +31,7 @@ RUN chmod -R a+rX /app /usr/local/bin/kalip-init \
     && chmod 1777 /config /var/lib/googs
 WORKDIR /app
 EXPOSE 8080
-USER 1000:1000
+USER 10001:10001
 HEALTHCHECK --interval=30s --timeout=5s --start-period=15s \
     CMD wget -q --spider http://127.0.0.1:8080/healthz || exit 1
 ENTRYPOINT ["/app/container-entrypoint"]
@@ -47,7 +42,7 @@ FROM runtime AS validation
 COPY --from=build /out/container-smoke /app/container-smoke
 USER 0:0
 RUN chmod -R a+rX /app
-USER 1000:1000
+USER 10001:10001
 ENTRYPOINT ["/app/container-smoke"]
 CMD []
 

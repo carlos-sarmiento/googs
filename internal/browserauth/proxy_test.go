@@ -11,21 +11,20 @@ const testOrigin = "https://googs.example"
 
 func testAuth(t *testing.T, origin string) *Auth {
 	t.Helper()
-	a, e := New(Config{Issuer: "https://id.example", TrustedProxyIPs: []string{"127.0.0.1", "192.0.2.10"}, AllowedGroups: []string{"admins"}}, origin)
+	a, e := New(Config{TrustedProxyIPs: []string{"127.0.0.1", "192.0.2.10"}, AllowedGroups: []string{"admins"}}, origin)
 	if e != nil {
 		t.Fatal(e)
 	}
 	return a
 }
 
-// humanRequest builds a gateway-authenticated console request from the given
-// socket peer and Host, with the exact single-valued identity headers the
-// contract requires.
+// humanRequest builds a proxy-authenticated console request from the given
+// socket peer and Host, with single-valued identity headers.
 func humanRequest(peer, host string) *http.Request {
 	r := httptest.NewRequest("GET", "/api/admin/session", nil)
 	r.RemoteAddr = peer
 	r.Host = host
-	for k, v := range map[string]string{"Remote-Kind": "human", "Remote-Issuer": "https://id.example", "Remote-User": "123", "Remote-Session": "login", "Remote-Groups": "admins"} {
+	for k, v := range map[string]string{"Remote-User": "123", "Remote-Groups": "admins"} {
 		r.Header.Set(k, v)
 	}
 	return r
@@ -83,13 +82,13 @@ func TestPublicOriginIsOneSpelling(t *testing.T) {
 		{"https://googs.example:443", "use \"https://googs.example\""},
 		{"https://googs.example//", "use \"https://googs.example\""},
 	} {
-		_, e := New(Config{Issuer: "https://id.example", TrustedProxyIPs: []string{"127.0.0.1"}, AllowedGroups: []string{"admins"}}, tc.config)
+		_, e := New(Config{TrustedProxyIPs: []string{"127.0.0.1"}, AllowedGroups: []string{"admins"}}, tc.config)
 		if e == nil || !strings.Contains(e.Error(), tc.want) {
 			t.Errorf("config %q error %v, want it to name %s", tc.config, e, tc.want)
 		}
 	}
 	for _, config := range []string{"", "http://googs.example", "https://", "https://user@googs.example", "https://googs.example/admin", "https://googs.example?x=1", "https://googs.example#f", "https://googs.example:0", "https://googs.example:abc", "https://ca%20s.example", "https://%zz.example", "//googs.example"} {
-		if _, e := New(Config{Issuer: "https://id.example", TrustedProxyIPs: []string{"127.0.0.1"}, AllowedGroups: []string{"admins"}}, config); e == nil {
+		if _, e := New(Config{TrustedProxyIPs: []string{"127.0.0.1"}, AllowedGroups: []string{"admins"}}, config); e == nil {
 			t.Errorf("accepted public origin %q", config)
 		}
 	}

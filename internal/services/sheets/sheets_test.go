@@ -136,7 +136,7 @@ func TestExportBytesOutsideMCP(t *testing.T) {
 // This catches source-path omissions only. Field and workflow qualification is
 // deliberately enforced separately by the root parity review gate.
 func TestRegistersCapturedSourcePaths(t *testing.T) {
-	data, e := os.ReadFile("../../../docs/plans/evidence/operation-inventory.json")
+	data, e := os.ReadFile("../../../testdata/parity-evidence/operation-inventory.json")
 	if e != nil {
 		t.Fatal(e)
 	}

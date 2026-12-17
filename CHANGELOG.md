@@ -4,6 +4,10 @@ Native Googs releases appear first; retained upstream history follows.
 
 ## Unreleased
 
+- Prepare the public release: depend on the published Nebartva resource
+  package 1.5.0, publish the image as `ghcr.io/carlos-sarmiento/googs`, and
+  run the image as 10001:10001 by default. `gog-remote` now needs
+  `GOG_REMOTE_URL` and no longer falls back to a built-in endpoint.
 - Move to the Nebartva resource package 1.4.0. Once Nebartva would let a
   Nebartva service identity (an agent ID beginning `service.`) through, the MCP
   endpoints now refuse it with a non-retryable 403

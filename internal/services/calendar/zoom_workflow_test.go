@@ -394,7 +394,7 @@ func TestZoomLegacyConferenceRemovalAndCleanupFailureAccounting(t *testing.T) {
 }
 
 func TestCalendarMutationEvidenceMatchesNativeSchemas(t *testing.T) {
-	b, e := os.ReadFile("../../../docs/plans/evidence/operation-inventory.json")
+	b, e := os.ReadFile("../../../testdata/parity-evidence/operation-inventory.json")
 	if e != nil {
 		t.Fatal(e)
 	}
@@ -402,7 +402,7 @@ func TestCalendarMutationEvidenceMatchesNativeSchemas(t *testing.T) {
 	if e = json.Unmarshal(b, &inventory); e != nil {
 		t.Fatal(e)
 	}
-	b, e = os.ReadFile("../../../docs/plans/evidence/calendar-mutations-parity-reviews.json")
+	b, e = os.ReadFile("../../../testdata/parity-evidence/calendar-mutations-parity-reviews.json")
 	if e != nil {
 		t.Fatal(e)
 	}

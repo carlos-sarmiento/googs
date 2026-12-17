@@ -6,9 +6,9 @@ MCP clients continue to use online Nebartva authorization under `/mcp`.
 
 ## Manage service access
 
-Open the Googs home page through the authentication gateway. Only verified
-humans belonging to a configured `browser.allowed_groups` group can manage
-service access. The console uses Astryx and the existing gateway login.
+Open the Googs home page through your forward-auth reverse proxy. Only
+signed-in users belonging to a configured `browser.allowed_groups` group can
+manage service access. Googs has no login of its own; the proxy signs users in.
 
 Create one named token per application. The full-page editor groups actions by
 Google product in a table, ordered by access type, with human-readable names and
@@ -83,20 +83,35 @@ Serve the built console from `/app/ui` in the published image. Configure:
 
 ```yaml
 browser:
-  issuer: https://id.example.com
   trusted_proxy_ips:
     - 192.0.2.10
   allowed_groups:
     - admins
   directory: /app/ui
+  # Optional; these are the defaults (the names Authelia sends).
+  headers:
+    user: Remote-User
+    name: Remote-Name      # "none" turns the display name off
+    groups: Remote-Groups
+    group_separator: ","   # one of , | ; or a space
 ```
 
-Use the actual trusted reverse proxy socket address for `trusted_proxy_ips`. Attach
-`forward-auth-middleware` to the service router. The
-backend verifies the proxy socket peer, issuer, identity kind, groups and
-session on every console request; the request `Host` header is not checked.
-Writes also require same-origin, session-bound CSRF. An omitted browser
-authorization configuration admits nobody.
+Put Googs behind a reverse proxy that signs users in and passes their identity
+in request headers (forward auth). Common header names:
+
+| Proxy        | user                   | name                 | groups                 |
+| ------------ | ---------------------- | -------------------- | ---------------------- |
+| Authelia     | `Remote-User`          | `Remote-Name`        | `Remote-Groups`        |
+| Authentik    | `X-Authentik-Username` | `X-Authentik-Name`   | `X-Authentik-Groups` (`group_separator: "\|"`) |
+| oauth2-proxy | `X-Forwarded-User`     | `none`               | `X-Forwarded-Groups`   |
+
+Use the actual trusted reverse proxy socket address for `trusted_proxy_ips`.
+The proxy must remove any copies of these headers that a client sends;
+otherwise anyone who reaches the proxy can claim any identity. The backend
+verifies the proxy socket peer, the user and the groups on every console
+request; the request `Host` header is not checked. Writes also require
+same-origin and a CSRF token bound to the origin and the user. An omitted
+browser authorization configuration admits nobody.
 
 Trust is the exact proxy socket peer, so the listener must keep it: put no
 proxy-fix or real-IP middleware on it and never accept `X-Forwarded-For` or
@@ -113,7 +128,7 @@ Every request under `/mcp` must come from a socket peer listed in
 refused with 403 `proxy_required` before the Origin check and before Nebartva:
 an attestation proves the caller, not that the request came through the reverse proxy.
 An empty list admits nobody. `browser.trusted_proxy_ips` alone, without
-`issuer` and `allowed_groups`, is a valid MCP-only configuration: MCP is
+`allowed_groups`, is a valid MCP-only configuration: MCP is
 served from the proxy peer and every console request is denied with 401.
 MCP requests then stay authorized by the verified
 Nebartva attestation. A request that carries an `Origin` header must present

@@ -1,0 +1,434 @@
+{
+  "calendar.create": {
+    "fields": {
+      "argument:calendarId": {
+        "target": "calendar_id",
+        "rationale": "Account-bound native calendar resolver accepts exact IDs, primary, aliases and unambiguous names."
+      },
+      "flag:all-day": {
+        "target": "all_day",
+        "rationale": "Native typed field maps the source value into the Calendar event or provider query. Explicit clears and zero/false values are preserved by presence-aware provider encoding; invalid source combinations reject before effects."
+      },
+      "flag:attachment": {
+        "target": "attachment",
+        "rationale": "Drive URLs are mapped into Calendar attachments with supportsAttachments on insert and patch; empty lists explicitly clear."
+      },
+      "flag:attendees": {
+        "target": "attendees",
+        "rationale": "Comma-separated source attendee modifiers preserve optional/resource/comment flags; replacement and additions conflict."
+      },
+      "flag:description": {
+        "target": "description",
+        "rationale": "Native typed field maps the source value into the Calendar event or provider query. Explicit clears and zero/false values are preserved by presence-aware provider encoding; invalid source combinations reject before effects."
+      },
+      "flag:end-timezone": {
+        "target": "end_timezone",
+        "rationale": "Native typed field maps the source value into the Calendar event or provider query. Explicit clears and zero/false values are preserved by presence-aware provider encoding; invalid source combinations reject before effects."
+      },
+      "flag:event-color": {
+        "target": "event_color",
+        "rationale": "Native typed field maps the source value into the Calendar event or provider query. Explicit clears and zero/false values are preserved by presence-aware provider encoding; invalid source combinations reject before effects."
+      },
+      "flag:event-type": {
+        "target": "event_type",
+        "rationale": "Native typed field maps the source value into the Calendar event or provider query. Explicit clears and zero/false values are preserved by presence-aware provider encoding; invalid source combinations reject before effects."
+      },
+      "flag:focus-auto-decline": {
+        "target": "focus_auto_decline",
+        "rationale": "Native typed field maps the source value into the Calendar event or provider query. Explicit clears and zero/false values are preserved by presence-aware provider encoding; invalid source combinations reject before effects."
+      },
+      "flag:focus-chat-status": {
+        "target": "focus_chat_status",
+        "rationale": "Native typed field maps the source value into the Calendar event or provider query. Explicit clears and zero/false values are preserved by presence-aware provider encoding; invalid source combinations reject before effects."
+      },
+      "flag:focus-decline-message": {
+        "target": "focus_decline_message",
+        "rationale": "Native typed field maps the source value into the Calendar event or provider query. Explicit clears and zero/false values are preserved by presence-aware provider encoding; invalid source combinations reject before effects."
+      },
+      "flag:from": {
+        "target": "from",
+        "rationale": "Source start aliases native start; date-only/all-day and timezone-aware RFC3339 semantics are preserved."
+      },
+      "flag:guests-can-invite": {
+        "target": "guests_can_invite",
+        "rationale": "Native typed field maps the source value into the Calendar event or provider query. Explicit clears and zero/false values are preserved by presence-aware provider encoding; invalid source combinations reject before effects."
+      },
+      "flag:guests-can-modify": {
+        "target": "guests_can_modify",
+        "rationale": "Native typed field maps the source value into the Calendar event or provider query. Explicit clears and zero/false values are preserved by presence-aware provider encoding; invalid source combinations reject before effects."
+      },
+      "flag:guests-can-see-others": {
+        "target": "guests_can_see_others",
+        "rationale": "Native typed field maps the source value into the Calendar event or provider query. Explicit clears and zero/false values are preserved by presence-aware provider encoding; invalid source combinations reject before effects."
+      },
+      "flag:include-passwords": {
+        "target": "include_passwords",
+        "rationale": "Default mutation responses redact human passcodes, Zoom URL tokens in managed and unmanaged description links, and structured ConferenceData password/passcode/PIN fields. Explicit true preserves secrets. Non-Zoom description URLs retain their original values."
+      },
+      "flag:location": {
+        "target": "location",
+        "rationale": "Native typed field maps the source value into the Calendar event or provider query. Explicit clears and zero/false values are preserved by presence-aware provider encoding; invalid source combinations reject before effects."
+      },
+      "flag:location-search": {
+        "target": "location_search",
+        "rationale": "Native Places lookup resolves event location before provider mutation; conflicts with explicit Place ID."
+      },
+      "flag:no-reminders": {
+        "target": "no_reminders",
+        "rationale": "Native typed field maps the source value into the Calendar event or provider query. Explicit clears and zero/false values are preserved by presence-aware provider encoding; invalid source combinations reject before effects."
+      },
+      "flag:ooo-auto-decline": {
+        "target": "ooo_auto_decline",
+        "rationale": "Native typed field maps the source value into the Calendar event or provider query. Explicit clears and zero/false values are preserved by presence-aware provider encoding; invalid source combinations reject before effects."
+      },
+      "flag:ooo-decline-message": {
+        "target": "ooo_decline_message",
+        "rationale": "Native typed field maps the source value into the Calendar event or provider query. Explicit clears and zero/false values are preserved by presence-aware provider encoding; invalid source combinations reject before effects."
+      },
+      "flag:place-id": {
+        "target": "place_id",
+        "rationale": "Native Places detail lookup supplies source-compatible location metadata before mutation."
+      },
+      "flag:place-language": {
+        "target": "place_language",
+        "rationale": "Native typed field maps the source value into the Calendar event or provider query. Explicit clears and zero/false values are preserved by presence-aware provider encoding; invalid source combinations reject before effects."
+      },
+      "flag:place-region": {
+        "target": "place_region",
+        "rationale": "Native typed field maps the source value into the Calendar event or provider query. Explicit clears and zero/false values are preserved by presence-aware provider encoding; invalid source combinations reject before effects."
+      },
+      "flag:private-prop": {
+        "target": "private_prop",
+        "rationale": "Source key=value entries are parsed without losing equals signs in values; conflicting duplicates reject."
+      },
+      "flag:reminder": {
+        "target": "reminder",
+        "rationale": "Source method:duration syntax supports units and explicit zero; overrides are bounded to five and 40320 minutes."
+      },
+      "flag:rrule": {
+        "target": "rrule",
+        "rationale": "Source recurrence strings are passed intact; future-scope writes create a revision-protected replacement series before truncation."
+      },
+      "flag:send-updates": {
+        "target": "send_updates",
+        "rationale": "Google notification mode accepts all, externalOnly, none and source omission."
+      },
+      "flag:shared-prop": {
+        "target": "shared_prop",
+        "rationale": "Source key=value entries populate shared extended properties; explicit clears survive provider encoding."
+      },
+      "flag:source-title": {
+        "target": "source_title",
+        "rationale": "Native typed field maps the source value into the Calendar event or provider query. Explicit clears and zero/false values are preserved by presence-aware provider encoding; invalid source combinations reject before effects."
+      },
+      "flag:source-url": {
+        "target": "source_url",
+        "rationale": "Native typed field maps the source value into the Calendar event or provider query. Explicit clears and zero/false values are preserved by presence-aware provider encoding; invalid source combinations reject before effects."
+      },
+      "flag:start-timezone": {
+        "target": "start_timezone",
+        "rationale": "Native typed field maps the source value into the Calendar event or provider query. Explicit clears and zero/false values are preserved by presence-aware provider encoding; invalid source combinations reject before effects."
+      },
+      "flag:status": {
+        "target": "status",
+        "rationale": "Native typed field maps the source value into the Calendar event or provider query. Explicit clears and zero/false values are preserved by presence-aware provider encoding; invalid source combinations reject before effects."
+      },
+      "flag:summary": {
+        "target": "summary",
+        "rationale": "Native typed field maps the source value into the Calendar event or provider query. Explicit clears and zero/false values are preserved by presence-aware provider encoding; invalid source combinations reject before effects."
+      },
+      "flag:timezone": {
+        "target": "timezone",
+        "rationale": "Native typed field maps the source value into the Calendar event or provider query. Explicit clears and zero/false values are preserved by presence-aware provider encoding; invalid source combinations reject before effects."
+      },
+      "flag:to": {
+        "target": "to",
+        "rationale": "Source end aliases native end; date-only/all-day and timezone-aware RFC3339 semantics are preserved."
+      },
+      "flag:transparency": {
+        "target": "transparency",
+        "rationale": "Native typed field maps the source value into the Calendar event or provider query. Explicit clears and zero/false values are preserved by presence-aware provider encoding; invalid source combinations reject before effects."
+      },
+      "flag:visibility": {
+        "target": "visibility",
+        "rationale": "Native typed field maps the source value into the Calendar event or provider query. Explicit clears and zero/false values are preserved by presence-aware provider encoding; invalid source combinations reject before effects."
+      },
+      "flag:with-meet": {
+        "target": "with_meet",
+        "rationale": "Creates Meet request with request UUID; existing conference remains unchanged."
+      },
+      "flag:with-zoom": {
+        "target": "with_zoom",
+        "rationale": "Configured Google-account alias selects the native Zoom OAuth client. Google calendar/scope/conference preflight precedes meeting creation; the subsequent Calendar write stores the managed description block. Definitive rejection compensates the new meeting, while ambiguous failures retain it for reconciliation."
+      },
+      "flag:working-building-id": {
+        "target": "working_building_id",
+        "rationale": "Native typed field maps the source value into the Calendar event or provider query. Explicit clears and zero/false values are preserved by presence-aware provider encoding; invalid source combinations reject before effects."
+      },
+      "flag:working-custom-label": {
+        "target": "working_custom_label",
+        "rationale": "Native typed field maps the source value into the Calendar event or provider query. Explicit clears and zero/false values are preserved by presence-aware provider encoding; invalid source combinations reject before effects."
+      },
+      "flag:working-desk-id": {
+        "target": "working_desk_id",
+        "rationale": "Native typed field maps the source value into the Calendar event or provider query. Explicit clears and zero/false values are preserved by presence-aware provider encoding; invalid source combinations reject before effects."
+      },
+      "flag:working-floor-id": {
+        "target": "working_floor_id",
+        "rationale": "Native typed field maps the source value into the Calendar event or provider query. Explicit clears and zero/false values are preserved by presence-aware provider encoding; invalid source combinations reject before effects."
+      },
+      "flag:working-location-type": {
+        "target": "working_location_type",
+        "rationale": "Native typed field maps the source value into the Calendar event or provider query. Explicit clears and zero/false values are preserved by presence-aware provider encoding; invalid source combinations reject before effects."
+      },
+      "flag:working-office-label": {
+        "target": "working_office_label",
+        "rationale": "Native typed field maps the source value into the Calendar event or provider query. Explicit clears and zero/false values are preserved by presence-aware provider encoding; invalid source combinations reject before effects."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/calendar/calendar_test.go#TestCompactCreateAndExplicitUpdateClear",
+      "internal/services/calendar/advanced_test.go#TestExtendedFieldsRetainZeroReminderAndClearAttachments",
+      "internal/services/calendar/advanced_test.go#TestSingleScopeFindsMovedInstanceByOriginalStart",
+      "internal/services/calendar/advanced_test.go#TestFutureSplitCreatesNewSeriesBeforeProtectedTruncation",
+      "internal/services/calendar/review_test.go#TestAttendeeModifiersAndTruncationGuard",
+      "internal/services/calendar/review_test.go#TestWithMeetPreservesExistingConferenceAndRegenerateReplaces",
+      "internal/services/calendar/zoom_workflow_test.go#TestZoomCreateCalendarOrderingRedactionAndExplicitSecrets",
+      "internal/services/calendar/zoom_workflow_test.go#TestZoomCreateRollbackFollowsCalendarRejection"
+    ],
+    "policy_tests": [
+      "internal/services/calendar/calendar_test.go#TestAmbiguousCalendarCannotReceiveMutation",
+      "internal/services/calendar/review_test.go#TestReviewedCalendarOperationPolicy",
+      "internal/serverconfig/config_test.go#TestStrictConfiguration",
+      "internal/services/calendar/zoom_workflow_test.go#TestZoomETagDenialAndMissingBindingHaveNoSideEffects",
+      "internal/services/calendar/zoom_workflow_test.go#TestZoomRollbackOnlyWhenCalendarRejectionIsDefinitive",
+      "internal/services/calendar/zoom_workflow_test.go#TestZoomConferenceSecretsRedactByDefault",
+      "internal/services/calendar/zoom_workflow_test.go#TestZoomDefaultRedactionCoversUnmanagedJoinURLs"
+    ]
+  },
+  "calendar.update": {
+    "fields": {
+      "argument:calendarId": {
+        "target": "calendar_id",
+        "rationale": "Account-bound native calendar resolver accepts exact IDs, primary, aliases and unambiguous names."
+      },
+      "argument:eventId": {
+        "target": "event_id",
+        "rationale": "Exact event ID resolves against the selected calendar and recurrence scope."
+      },
+      "flag:add-attendee": {
+        "target": "add_attendee",
+        "rationale": "Merges unique attendee emails against a complete fetched list with ETag; truncated attendee lists reject."
+      },
+      "flag:all-day": {
+        "target": "all_day",
+        "rationale": "Native typed field maps the source value into the Calendar event or provider query. Explicit clears and zero/false values are preserved by presence-aware provider encoding; invalid source combinations reject before effects."
+      },
+      "flag:attachment": {
+        "target": "attachment",
+        "rationale": "Drive URLs are mapped into Calendar attachments with supportsAttachments on insert and patch; empty lists explicitly clear."
+      },
+      "flag:attendees": {
+        "target": "attendees",
+        "rationale": "Comma-separated source attendee modifiers preserve optional/resource/comment flags; replacement and additions conflict."
+      },
+      "flag:description": {
+        "target": "description",
+        "rationale": "Native typed field maps the source value into the Calendar event or provider query. Explicit clears and zero/false values are preserved by presence-aware provider encoding; invalid source combinations reject before effects."
+      },
+      "flag:end-timezone": {
+        "target": "end_timezone",
+        "rationale": "Native typed field maps the source value into the Calendar event or provider query. Explicit clears and zero/false values are preserved by presence-aware provider encoding; invalid source combinations reject before effects."
+      },
+      "flag:event-color": {
+        "target": "event_color",
+        "rationale": "Native typed field maps the source value into the Calendar event or provider query. Explicit clears and zero/false values are preserved by presence-aware provider encoding; invalid source combinations reject before effects."
+      },
+      "flag:event-type": {
+        "target": "event_type",
+        "rationale": "Native typed field maps the source value into the Calendar event or provider query. Explicit clears and zero/false values are preserved by presence-aware provider encoding; invalid source combinations reject before effects."
+      },
+      "flag:focus-auto-decline": {
+        "target": "focus_auto_decline",
+        "rationale": "Native typed field maps the source value into the Calendar event or provider query. Explicit clears and zero/false values are preserved by presence-aware provider encoding; invalid source combinations reject before effects."
+      },
+      "flag:focus-chat-status": {
+        "target": "focus_chat_status",
+        "rationale": "Native typed field maps the source value into the Calendar event or provider query. Explicit clears and zero/false values are preserved by presence-aware provider encoding; invalid source combinations reject before effects."
+      },
+      "flag:focus-decline-message": {
+        "target": "focus_decline_message",
+        "rationale": "Native typed field maps the source value into the Calendar event or provider query. Explicit clears and zero/false values are preserved by presence-aware provider encoding; invalid source combinations reject before effects."
+      },
+      "flag:from": {
+        "target": "from",
+        "rationale": "Source start aliases native start; date-only/all-day and timezone-aware RFC3339 semantics are preserved."
+      },
+      "flag:guests-can-invite": {
+        "target": "guests_can_invite",
+        "rationale": "Native typed field maps the source value into the Calendar event or provider query. Explicit clears and zero/false values are preserved by presence-aware provider encoding; invalid source combinations reject before effects."
+      },
+      "flag:guests-can-modify": {
+        "target": "guests_can_modify",
+        "rationale": "Native typed field maps the source value into the Calendar event or provider query. Explicit clears and zero/false values are preserved by presence-aware provider encoding; invalid source combinations reject before effects."
+      },
+      "flag:guests-can-see-others": {
+        "target": "guests_can_see_others",
+        "rationale": "Native typed field maps the source value into the Calendar event or provider query. Explicit clears and zero/false values are preserved by presence-aware provider encoding; invalid source combinations reject before effects."
+      },
+      "flag:include-passwords": {
+        "target": "include_passwords",
+        "rationale": "Default mutation responses redact human passcodes, Zoom URL tokens in managed and unmanaged description links, and structured ConferenceData password/passcode/PIN fields. Explicit true preserves secrets. Non-Zoom description URLs retain their original values."
+      },
+      "flag:location": {
+        "target": "location",
+        "rationale": "Native typed field maps the source value into the Calendar event or provider query. Explicit clears and zero/false values are preserved by presence-aware provider encoding; invalid source combinations reject before effects."
+      },
+      "flag:location-search": {
+        "target": "location_search",
+        "rationale": "Native Places lookup resolves event location before provider mutation; conflicts with explicit Place ID."
+      },
+      "flag:no-reminders": {
+        "target": "no_reminders",
+        "rationale": "Native typed field maps the source value into the Calendar event or provider query. Explicit clears and zero/false values are preserved by presence-aware provider encoding; invalid source combinations reject before effects."
+      },
+      "flag:ooo-auto-decline": {
+        "target": "ooo_auto_decline",
+        "rationale": "Native typed field maps the source value into the Calendar event or provider query. Explicit clears and zero/false values are preserved by presence-aware provider encoding; invalid source combinations reject before effects."
+      },
+      "flag:ooo-decline-message": {
+        "target": "ooo_decline_message",
+        "rationale": "Native typed field maps the source value into the Calendar event or provider query. Explicit clears and zero/false values are preserved by presence-aware provider encoding; invalid source combinations reject before effects."
+      },
+      "flag:original-start": {
+        "target": "original_start",
+        "rationale": "RFC3339 or date binds the original recurrence occurrence, including moved exceptions."
+      },
+      "flag:place-id": {
+        "target": "place_id",
+        "rationale": "Native Places detail lookup supplies source-compatible location metadata before mutation."
+      },
+      "flag:place-language": {
+        "target": "place_language",
+        "rationale": "Native typed field maps the source value into the Calendar event or provider query. Explicit clears and zero/false values are preserved by presence-aware provider encoding; invalid source combinations reject before effects."
+      },
+      "flag:place-region": {
+        "target": "place_region",
+        "rationale": "Native typed field maps the source value into the Calendar event or provider query. Explicit clears and zero/false values are preserved by presence-aware provider encoding; invalid source combinations reject before effects."
+      },
+      "flag:private-prop": {
+        "target": "private_prop",
+        "rationale": "Source key=value entries are parsed without losing equals signs in values; conflicting duplicates reject."
+      },
+      "flag:regenerate-meet": {
+        "target": "regenerate_meet",
+        "rationale": "Explicitly requests replacement Meet conference; conflicts with other conference controls."
+      },
+      "flag:regenerate-zoom": {
+        "target": "regenerate_zoom",
+        "rationale": "Creates replacement before Calendar mutation. Deletes prior meeting only after whole-event success; instance/future edits preserve prior meeting. Definite failures roll back and ambiguous failures retain for reconciliation."
+      },
+      "flag:reminder": {
+        "target": "reminder",
+        "rationale": "Source method:duration syntax supports units and explicit zero; overrides are bounded to five and 40320 minutes."
+      },
+      "flag:remove-zoom": {
+        "target": "remove_zoom",
+        "rationale": "Removes managed description block and legacy Zoom ConferenceData. Deletes old meeting only after confirmed whole-event success, preserves shared recurring meetings, and reports cleanup failure."
+      },
+      "flag:rrule": {
+        "target": "rrule",
+        "rationale": "Source recurrence strings are passed intact; future-scope writes create a revision-protected replacement series before truncation."
+      },
+      "flag:scope": {
+        "target": "scope",
+        "rationale": "all, single, and future scopes resolve exact original occurrences; future edits create new series before protected original truncation."
+      },
+      "flag:send-updates": {
+        "target": "send_updates",
+        "rationale": "Google notification mode accepts all, externalOnly, none and source omission."
+      },
+      "flag:shared-prop": {
+        "target": "shared_prop",
+        "rationale": "Source key=value entries populate shared extended properties; explicit clears survive provider encoding."
+      },
+      "flag:start-timezone": {
+        "target": "start_timezone",
+        "rationale": "Native typed field maps the source value into the Calendar event or provider query. Explicit clears and zero/false values are preserved by presence-aware provider encoding; invalid source combinations reject before effects."
+      },
+      "flag:status": {
+        "target": "status",
+        "rationale": "Native typed field maps the source value into the Calendar event or provider query. Explicit clears and zero/false values are preserved by presence-aware provider encoding; invalid source combinations reject before effects."
+      },
+      "flag:summary": {
+        "target": "summary",
+        "rationale": "Native typed field maps the source value into the Calendar event or provider query. Explicit clears and zero/false values are preserved by presence-aware provider encoding; invalid source combinations reject before effects."
+      },
+      "flag:to": {
+        "target": "to",
+        "rationale": "Source end aliases native end; date-only/all-day and timezone-aware RFC3339 semantics are preserved."
+      },
+      "flag:transparency": {
+        "target": "transparency",
+        "rationale": "Native typed field maps the source value into the Calendar event or provider query. Explicit clears and zero/false values are preserved by presence-aware provider encoding; invalid source combinations reject before effects."
+      },
+      "flag:visibility": {
+        "target": "visibility",
+        "rationale": "Native typed field maps the source value into the Calendar event or provider query. Explicit clears and zero/false values are preserved by presence-aware provider encoding; invalid source combinations reject before effects."
+      },
+      "flag:with-meet": {
+        "target": "with_meet",
+        "rationale": "Creates Meet request with request UUID; existing conference remains unchanged."
+      },
+      "flag:with-zoom": {
+        "target": "with_zoom",
+        "rationale": "Uses the configured account-bound native Zoom OAuth client; description markers preserve old events. Existing Zoom is idempotent, different conferences reject, explicit description edits preserve the block."
+      },
+      "flag:working-building-id": {
+        "target": "working_building_id",
+        "rationale": "Native typed field maps the source value into the Calendar event or provider query. Explicit clears and zero/false values are preserved by presence-aware provider encoding; invalid source combinations reject before effects."
+      },
+      "flag:working-custom-label": {
+        "target": "working_custom_label",
+        "rationale": "Native typed field maps the source value into the Calendar event or provider query. Explicit clears and zero/false values are preserved by presence-aware provider encoding; invalid source combinations reject before effects."
+      },
+      "flag:working-desk-id": {
+        "target": "working_desk_id",
+        "rationale": "Native typed field maps the source value into the Calendar event or provider query. Explicit clears and zero/false values are preserved by presence-aware provider encoding; invalid source combinations reject before effects."
+      },
+      "flag:working-floor-id": {
+        "target": "working_floor_id",
+        "rationale": "Native typed field maps the source value into the Calendar event or provider query. Explicit clears and zero/false values are preserved by presence-aware provider encoding; invalid source combinations reject before effects."
+      },
+      "flag:working-location-type": {
+        "target": "working_location_type",
+        "rationale": "Native typed field maps the source value into the Calendar event or provider query. Explicit clears and zero/false values are preserved by presence-aware provider encoding; invalid source combinations reject before effects."
+      },
+      "flag:working-office-label": {
+        "target": "working_office_label",
+        "rationale": "Native typed field maps the source value into the Calendar event or provider query. Explicit clears and zero/false values are preserved by presence-aware provider encoding; invalid source combinations reject before effects."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/calendar/calendar_test.go#TestCompactCreateAndExplicitUpdateClear",
+      "internal/services/calendar/advanced_test.go#TestExtendedFieldsRetainZeroReminderAndClearAttachments",
+      "internal/services/calendar/advanced_test.go#TestSingleScopeFindsMovedInstanceByOriginalStart",
+      "internal/services/calendar/advanced_test.go#TestFutureSplitCreatesNewSeriesBeforeProtectedTruncation",
+      "internal/services/calendar/review_test.go#TestAttendeeModifiersAndTruncationGuard",
+      "internal/services/calendar/review_test.go#TestWithMeetPreservesExistingConferenceAndRegenerateReplaces",
+      "internal/services/calendar/zoom_workflow_test.go#TestZoomUpdateRegenerateRemovePreservesDescriptionAndETag",
+      "internal/services/calendar/zoom_workflow_test.go#TestZoomRecurringSingleAndFutureRetainSharedMeeting",
+      "internal/services/calendar/zoom_workflow_test.go#TestZoomLegacyConferenceRemovalAndCleanupFailureAccounting"
+    ],
+    "policy_tests": [
+      "internal/services/calendar/calendar_test.go#TestAmbiguousCalendarCannotReceiveMutation",
+      "internal/services/calendar/review_test.go#TestReviewedCalendarOperationPolicy",
+      "internal/serverconfig/config_test.go#TestStrictConfiguration",
+      "internal/services/calendar/zoom_workflow_test.go#TestZoomETagDenialAndMissingBindingHaveNoSideEffects",
+      "internal/services/calendar/zoom_workflow_test.go#TestZoomRollbackOnlyWhenCalendarRejectionIsDefinitive",
+      "internal/services/calendar/zoom_workflow_test.go#TestZoomConferenceSecretsRedactByDefault",
+      "internal/services/calendar/zoom_workflow_test.go#TestZoomDefaultRedactionCoversUnmanagedJoinURLs",
+      "internal/services/calendar/zoom_workflow_test.go#TestZoomConflictingPatchConferenceFailsBeforeCreation"
+    ]
+  }
+}

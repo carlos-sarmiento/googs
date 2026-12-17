@@ -1,0 +1,2684 @@
+{
+  "gmail.sendas.list": {
+    "fields": {},
+    "workflow_tests": [
+      "internal/services/gmail/review_test.go#TestReviewedSettingsOperationsAndExplicitClears"
+    ],
+    "policy_tests": [
+      "internal/services/gmail/gmail_test.go#TestRegistryPoliciesAndStrictInput"
+    ]
+  },
+  "gmail.settings.sendas.list": {
+    "fields": {},
+    "workflow_tests": [
+      "internal/services/gmail/review_test.go#TestReviewedSettingsOperationsAndExplicitClears"
+    ],
+    "policy_tests": [
+      "internal/services/gmail/gmail_test.go#TestRegistryPoliciesAndStrictInput"
+    ]
+  },
+  "gmail.sendas.get": {
+    "fields": {
+      "argument:email": {
+        "target": "email",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/gmail/review_test.go#TestReviewedSettingsOperationsAndExplicitClears"
+    ],
+    "policy_tests": [
+      "internal/services/gmail/gmail_test.go#TestRegistryPoliciesAndStrictInput"
+    ]
+  },
+  "gmail.settings.sendas.get": {
+    "fields": {
+      "argument:email": {
+        "target": "email",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/gmail/review_test.go#TestReviewedSettingsOperationsAndExplicitClears"
+    ],
+    "policy_tests": [
+      "internal/services/gmail/gmail_test.go#TestRegistryPoliciesAndStrictInput"
+    ]
+  },
+  "gmail.sendas.create": {
+    "fields": {
+      "argument:email": {
+        "target": "email",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      },
+      "flag:display-name": {
+        "target": "display_name",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      },
+      "flag:reply-to": {
+        "target": "reply_to",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      },
+      "flag:signature": {
+        "target": "signature",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      },
+      "flag:treat-as-alias": {
+        "target": "treat_as_alias",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/gmail/review_test.go#TestReviewedSettingsOperationsAndExplicitClears"
+    ],
+    "policy_tests": [
+      "internal/services/gmail/gmail_test.go#TestRegistryPoliciesAndStrictInput"
+    ]
+  },
+  "gmail.settings.sendas.create": {
+    "fields": {
+      "argument:email": {
+        "target": "email",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      },
+      "flag:display-name": {
+        "target": "display_name",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      },
+      "flag:reply-to": {
+        "target": "reply_to",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      },
+      "flag:signature": {
+        "target": "signature",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      },
+      "flag:treat-as-alias": {
+        "target": "treat_as_alias",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/gmail/review_test.go#TestReviewedSettingsOperationsAndExplicitClears"
+    ],
+    "policy_tests": [
+      "internal/services/gmail/gmail_test.go#TestRegistryPoliciesAndStrictInput"
+    ]
+  },
+  "gmail.sendas.update": {
+    "fields": {
+      "argument:email": {
+        "target": "email",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      },
+      "flag:display-name": {
+        "target": "display_name",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      },
+      "flag:make-default": {
+        "target": "make_default",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      },
+      "flag:reply-to": {
+        "target": "reply_to",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      },
+      "flag:signature": {
+        "target": "signature",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      },
+      "flag:treat-as-alias": {
+        "target": "treat_as_alias",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/gmail/review_test.go#TestReviewedSettingsOperationsAndExplicitClears"
+    ],
+    "policy_tests": [
+      "internal/services/gmail/gmail_test.go#TestRegistryPoliciesAndStrictInput"
+    ]
+  },
+  "gmail.settings.sendas.update": {
+    "fields": {
+      "argument:email": {
+        "target": "email",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      },
+      "flag:display-name": {
+        "target": "display_name",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      },
+      "flag:make-default": {
+        "target": "make_default",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      },
+      "flag:reply-to": {
+        "target": "reply_to",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      },
+      "flag:signature": {
+        "target": "signature",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      },
+      "flag:treat-as-alias": {
+        "target": "treat_as_alias",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/gmail/review_test.go#TestReviewedSettingsOperationsAndExplicitClears"
+    ],
+    "policy_tests": [
+      "internal/services/gmail/gmail_test.go#TestRegistryPoliciesAndStrictInput"
+    ]
+  },
+  "gmail.sendas.delete": {
+    "fields": {
+      "argument:email": {
+        "target": "email",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/gmail/review_test.go#TestReviewedSettingsOperationsAndExplicitClears"
+    ],
+    "policy_tests": [
+      "internal/services/gmail/gmail_test.go#TestRegistryPoliciesAndStrictInput"
+    ]
+  },
+  "gmail.settings.sendas.delete": {
+    "fields": {
+      "argument:email": {
+        "target": "email",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/gmail/review_test.go#TestReviewedSettingsOperationsAndExplicitClears"
+    ],
+    "policy_tests": [
+      "internal/services/gmail/gmail_test.go#TestRegistryPoliciesAndStrictInput"
+    ]
+  },
+  "gmail.sendas.verify": {
+    "fields": {
+      "argument:email": {
+        "target": "email",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/gmail/review_test.go#TestReviewedSettingsOperationsAndExplicitClears"
+    ],
+    "policy_tests": [
+      "internal/services/gmail/gmail_test.go#TestRegistryPoliciesAndStrictInput"
+    ]
+  },
+  "gmail.settings.sendas.verify": {
+    "fields": {
+      "argument:email": {
+        "target": "email",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/gmail/review_test.go#TestReviewedSettingsOperationsAndExplicitClears"
+    ],
+    "policy_tests": [
+      "internal/services/gmail/gmail_test.go#TestRegistryPoliciesAndStrictInput"
+    ]
+  },
+  "gmail.forwarding.list": {
+    "fields": {},
+    "workflow_tests": [
+      "internal/services/gmail/review_test.go#TestReviewedSettingsOperationsAndExplicitClears"
+    ],
+    "policy_tests": [
+      "internal/services/gmail/gmail_test.go#TestRegistryPoliciesAndStrictInput"
+    ]
+  },
+  "gmail.settings.forwarding.list": {
+    "fields": {},
+    "workflow_tests": [
+      "internal/services/gmail/review_test.go#TestReviewedSettingsOperationsAndExplicitClears"
+    ],
+    "policy_tests": [
+      "internal/services/gmail/gmail_test.go#TestRegistryPoliciesAndStrictInput"
+    ]
+  },
+  "gmail.forwarding.get": {
+    "fields": {
+      "argument:forwardingEmail": {
+        "target": "email",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/gmail/review_test.go#TestReviewedSettingsOperationsAndExplicitClears"
+    ],
+    "policy_tests": [
+      "internal/services/gmail/gmail_test.go#TestRegistryPoliciesAndStrictInput"
+    ]
+  },
+  "gmail.settings.forwarding.get": {
+    "fields": {
+      "argument:forwardingEmail": {
+        "target": "email",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/gmail/review_test.go#TestReviewedSettingsOperationsAndExplicitClears"
+    ],
+    "policy_tests": [
+      "internal/services/gmail/gmail_test.go#TestRegistryPoliciesAndStrictInput"
+    ]
+  },
+  "gmail.forwarding.create": {
+    "fields": {
+      "argument:forwardingEmail": {
+        "target": "email",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/gmail/review_test.go#TestReviewedSettingsOperationsAndExplicitClears"
+    ],
+    "policy_tests": [
+      "internal/services/gmail/gmail_test.go#TestRegistryPoliciesAndStrictInput"
+    ]
+  },
+  "gmail.settings.forwarding.create": {
+    "fields": {
+      "argument:forwardingEmail": {
+        "target": "email",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/gmail/review_test.go#TestReviewedSettingsOperationsAndExplicitClears"
+    ],
+    "policy_tests": [
+      "internal/services/gmail/gmail_test.go#TestRegistryPoliciesAndStrictInput"
+    ]
+  },
+  "gmail.forwarding.delete": {
+    "fields": {
+      "argument:forwardingEmail": {
+        "target": "email",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/gmail/review_test.go#TestReviewedSettingsOperationsAndExplicitClears"
+    ],
+    "policy_tests": [
+      "internal/services/gmail/gmail_test.go#TestRegistryPoliciesAndStrictInput"
+    ]
+  },
+  "gmail.settings.forwarding.delete": {
+    "fields": {
+      "argument:forwardingEmail": {
+        "target": "email",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/gmail/review_test.go#TestReviewedSettingsOperationsAndExplicitClears"
+    ],
+    "policy_tests": [
+      "internal/services/gmail/gmail_test.go#TestRegistryPoliciesAndStrictInput"
+    ]
+  },
+  "gmail.delegates.list": {
+    "fields": {},
+    "workflow_tests": [
+      "internal/services/gmail/review_test.go#TestReviewedSettingsOperationsAndExplicitClears"
+    ],
+    "policy_tests": [
+      "internal/services/gmail/gmail_test.go#TestRegistryPoliciesAndStrictInput"
+    ]
+  },
+  "gmail.settings.delegates.list": {
+    "fields": {},
+    "workflow_tests": [
+      "internal/services/gmail/review_test.go#TestReviewedSettingsOperationsAndExplicitClears"
+    ],
+    "policy_tests": [
+      "internal/services/gmail/gmail_test.go#TestRegistryPoliciesAndStrictInput"
+    ]
+  },
+  "gmail.delegates.get": {
+    "fields": {
+      "argument:delegateEmail": {
+        "target": "email",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/gmail/review_test.go#TestReviewedSettingsOperationsAndExplicitClears"
+    ],
+    "policy_tests": [
+      "internal/services/gmail/gmail_test.go#TestRegistryPoliciesAndStrictInput"
+    ]
+  },
+  "gmail.settings.delegates.get": {
+    "fields": {
+      "argument:delegateEmail": {
+        "target": "email",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/gmail/review_test.go#TestReviewedSettingsOperationsAndExplicitClears"
+    ],
+    "policy_tests": [
+      "internal/services/gmail/gmail_test.go#TestRegistryPoliciesAndStrictInput"
+    ]
+  },
+  "gmail.delegates.add": {
+    "fields": {
+      "argument:delegateEmail": {
+        "target": "email",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/gmail/review_test.go#TestReviewedSettingsOperationsAndExplicitClears"
+    ],
+    "policy_tests": [
+      "internal/services/gmail/gmail_test.go#TestRegistryPoliciesAndStrictInput"
+    ]
+  },
+  "gmail.settings.delegates.add": {
+    "fields": {
+      "argument:delegateEmail": {
+        "target": "email",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/gmail/review_test.go#TestReviewedSettingsOperationsAndExplicitClears"
+    ],
+    "policy_tests": [
+      "internal/services/gmail/gmail_test.go#TestRegistryPoliciesAndStrictInput"
+    ]
+  },
+  "gmail.delegates.remove": {
+    "fields": {
+      "argument:delegateEmail": {
+        "target": "email",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/gmail/review_test.go#TestReviewedSettingsOperationsAndExplicitClears"
+    ],
+    "policy_tests": [
+      "internal/services/gmail/gmail_test.go#TestRegistryPoliciesAndStrictInput"
+    ]
+  },
+  "gmail.settings.delegates.remove": {
+    "fields": {
+      "argument:delegateEmail": {
+        "target": "email",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/gmail/review_test.go#TestReviewedSettingsOperationsAndExplicitClears"
+    ],
+    "policy_tests": [
+      "internal/services/gmail/gmail_test.go#TestRegistryPoliciesAndStrictInput"
+    ]
+  },
+  "gmail.filters.list": {
+    "fields": {},
+    "workflow_tests": [
+      "internal/services/gmail/review_test.go#TestReviewedSettingsOperationsAndExplicitClears"
+    ],
+    "policy_tests": [
+      "internal/services/gmail/gmail_test.go#TestRegistryPoliciesAndStrictInput"
+    ]
+  },
+  "gmail.settings.filters.list": {
+    "fields": {},
+    "workflow_tests": [
+      "internal/services/gmail/review_test.go#TestReviewedSettingsOperationsAndExplicitClears"
+    ],
+    "policy_tests": [
+      "internal/services/gmail/gmail_test.go#TestRegistryPoliciesAndStrictInput"
+    ]
+  },
+  "gmail.filters.get": {
+    "fields": {
+      "argument:filterId": {
+        "target": "filter_id",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/gmail/review_test.go#TestReviewedSettingsOperationsAndExplicitClears"
+    ],
+    "policy_tests": [
+      "internal/services/gmail/gmail_test.go#TestRegistryPoliciesAndStrictInput"
+    ]
+  },
+  "gmail.settings.filters.get": {
+    "fields": {
+      "argument:filterId": {
+        "target": "filter_id",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/gmail/review_test.go#TestReviewedSettingsOperationsAndExplicitClears"
+    ],
+    "policy_tests": [
+      "internal/services/gmail/gmail_test.go#TestRegistryPoliciesAndStrictInput"
+    ]
+  },
+  "gmail.filters.create": {
+    "fields": {
+      "flag:add-label": {
+        "target": "add_label",
+        "rationale": "Label names or exact IDs resolve through the label API before filter creation; archive/read/star/important/spam/trash actions become canonical label IDs."
+      },
+      "flag:archive": {
+        "target": "archive",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      },
+      "flag:forward": {
+        "target": "forward",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      },
+      "flag:from": {
+        "target": "from",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      },
+      "flag:has-attachment": {
+        "target": "has_attachment",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      },
+      "flag:important": {
+        "target": "important",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      },
+      "flag:mark-read": {
+        "target": "mark_read",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      },
+      "flag:never-spam": {
+        "target": "never_spam",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      },
+      "flag:query": {
+        "target": "query",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      },
+      "flag:remove-label": {
+        "target": "remove_label",
+        "rationale": "Label names or exact IDs resolve before mutation, with ambiguity/not-found errors preserved."
+      },
+      "flag:star": {
+        "target": "star",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      },
+      "flag:subject": {
+        "target": "subject",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      },
+      "flag:to": {
+        "target": "to",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      },
+      "flag:trash": {
+        "target": "trash",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/gmail/review_test.go#TestFilterCreationResolvesNamesAndAllActions"
+    ],
+    "policy_tests": [
+      "internal/services/gmail/gmail_test.go#TestRegistryPoliciesAndStrictInput"
+    ]
+  },
+  "gmail.settings.filters.create": {
+    "fields": {
+      "flag:add-label": {
+        "target": "add_label",
+        "rationale": "Label names or exact IDs resolve through the label API before filter creation; archive/read/star/important/spam/trash actions become canonical label IDs."
+      },
+      "flag:archive": {
+        "target": "archive",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      },
+      "flag:forward": {
+        "target": "forward",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      },
+      "flag:from": {
+        "target": "from",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      },
+      "flag:has-attachment": {
+        "target": "has_attachment",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      },
+      "flag:important": {
+        "target": "important",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      },
+      "flag:mark-read": {
+        "target": "mark_read",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      },
+      "flag:never-spam": {
+        "target": "never_spam",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      },
+      "flag:query": {
+        "target": "query",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      },
+      "flag:remove-label": {
+        "target": "remove_label",
+        "rationale": "Label names or exact IDs resolve before mutation, with ambiguity/not-found errors preserved."
+      },
+      "flag:star": {
+        "target": "star",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      },
+      "flag:subject": {
+        "target": "subject",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      },
+      "flag:to": {
+        "target": "to",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      },
+      "flag:trash": {
+        "target": "trash",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/gmail/review_test.go#TestFilterCreationResolvesNamesAndAllActions"
+    ],
+    "policy_tests": [
+      "internal/services/gmail/gmail_test.go#TestRegistryPoliciesAndStrictInput"
+    ]
+  },
+  "gmail.filters.delete": {
+    "fields": {
+      "argument:filterId": {
+        "target": "filter_id",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/gmail/review_test.go#TestReviewedSettingsOperationsAndExplicitClears"
+    ],
+    "policy_tests": [
+      "internal/services/gmail/gmail_test.go#TestRegistryPoliciesAndStrictInput"
+    ]
+  },
+  "gmail.settings.filters.delete": {
+    "fields": {
+      "argument:filterId": {
+        "target": "filter_id",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/gmail/review_test.go#TestReviewedSettingsOperationsAndExplicitClears"
+    ],
+    "policy_tests": [
+      "internal/services/gmail/gmail_test.go#TestRegistryPoliciesAndStrictInput"
+    ]
+  },
+  "gmail.filters.export": {
+    "fields": {
+      "flag:format": {
+        "target": "format",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      },
+      "flag:out": {
+        "target": "",
+        "rationale": "Replaced by an owned HTTP transfer; the caller chooses its local save destination. JSON/XML bytes never pass through MCP."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/gmail/workflows_test.go#TestFilterExportUsesHTTPTransferAndPreservesLabels"
+    ],
+    "policy_tests": [
+      "internal/services/gmail/gmail_test.go#TestRegistryPoliciesAndStrictInput"
+    ]
+  },
+  "gmail.settings.filters.export": {
+    "fields": {
+      "flag:format": {
+        "target": "format",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      },
+      "flag:out": {
+        "target": "",
+        "rationale": "Replaced by an owned HTTP transfer; the caller chooses its local save destination. JSON/XML bytes never pass through MCP."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/gmail/workflows_test.go#TestFilterExportUsesHTTPTransferAndPreservesLabels"
+    ],
+    "policy_tests": [
+      "internal/services/gmail/gmail_test.go#TestRegistryPoliciesAndStrictInput"
+    ]
+  },
+  "gmail.vacation.get": {
+    "fields": {},
+    "workflow_tests": [
+      "internal/services/gmail/review_test.go#TestReviewedSettingsOperationsAndExplicitClears"
+    ],
+    "policy_tests": [
+      "internal/services/gmail/gmail_test.go#TestRegistryPoliciesAndStrictInput"
+    ]
+  },
+  "gmail.settings.vacation.get": {
+    "fields": {},
+    "workflow_tests": [
+      "internal/services/gmail/review_test.go#TestReviewedSettingsOperationsAndExplicitClears"
+    ],
+    "policy_tests": [
+      "internal/services/gmail/gmail_test.go#TestRegistryPoliciesAndStrictInput"
+    ]
+  },
+  "gmail.vacation.update": {
+    "fields": {
+      "flag:body": {
+        "target": "body",
+        "rationale": "HTML body maps to responseBodyHtml, clearing the alternate plain body. Omitted fields preserve provider settings; explicit false and empty fields clear them."
+      },
+      "flag:contacts-only": {
+        "target": "contacts_only",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      },
+      "flag:disable": {
+        "target": "disable",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      },
+      "flag:domain-only": {
+        "target": "domain_only",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      },
+      "flag:enable": {
+        "target": "enable",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      },
+      "flag:end": {
+        "target": "end",
+        "rationale": "Typed integer milliseconds since Unix epoch represent the exact instant specified by the CLI RFC3339 timestamp; zero clears the bound. Effective start/end ordering is validated before update."
+      },
+      "flag:start": {
+        "target": "start",
+        "rationale": "Typed integer milliseconds since Unix epoch represent the exact instant specified by the CLI RFC3339 timestamp; zero clears the bound. Effective start/end ordering is validated before update."
+      },
+      "flag:subject": {
+        "target": "subject",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/gmail/review_test.go#TestVacationPartialUpdatePreservesHTMLAndExplicitFalse",
+      "internal/services/gmail/review_test.go#TestEmptySettingsUpdatesFailBeforeProvider"
+    ],
+    "policy_tests": [
+      "internal/services/gmail/gmail_test.go#TestRegistryPoliciesAndStrictInput"
+    ]
+  },
+  "gmail.settings.vacation.update": {
+    "fields": {
+      "flag:body": {
+        "target": "body",
+        "rationale": "HTML body maps to responseBodyHtml, clearing the alternate plain body. Omitted fields preserve provider settings; explicit false and empty fields clear them."
+      },
+      "flag:contacts-only": {
+        "target": "contacts_only",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      },
+      "flag:disable": {
+        "target": "disable",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      },
+      "flag:domain-only": {
+        "target": "domain_only",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      },
+      "flag:enable": {
+        "target": "enable",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      },
+      "flag:end": {
+        "target": "end",
+        "rationale": "Typed integer milliseconds since Unix epoch represent the exact instant specified by the CLI RFC3339 timestamp; zero clears the bound. Effective start/end ordering is validated before update."
+      },
+      "flag:start": {
+        "target": "start",
+        "rationale": "Typed integer milliseconds since Unix epoch represent the exact instant specified by the CLI RFC3339 timestamp; zero clears the bound. Effective start/end ordering is validated before update."
+      },
+      "flag:subject": {
+        "target": "subject",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/gmail/review_test.go#TestVacationPartialUpdatePreservesHTMLAndExplicitFalse",
+      "internal/services/gmail/review_test.go#TestEmptySettingsUpdatesFailBeforeProvider"
+    ],
+    "policy_tests": [
+      "internal/services/gmail/gmail_test.go#TestRegistryPoliciesAndStrictInput"
+    ]
+  },
+  "gmail.autoforward.get": {
+    "fields": {},
+    "workflow_tests": [
+      "internal/services/gmail/review_test.go#TestReviewedSettingsOperationsAndExplicitClears"
+    ],
+    "policy_tests": [
+      "internal/services/gmail/gmail_test.go#TestRegistryPoliciesAndStrictInput"
+    ]
+  },
+  "gmail.settings.autoforward.get": {
+    "fields": {},
+    "workflow_tests": [
+      "internal/services/gmail/review_test.go#TestReviewedSettingsOperationsAndExplicitClears"
+    ],
+    "policy_tests": [
+      "internal/services/gmail/gmail_test.go#TestRegistryPoliciesAndStrictInput"
+    ]
+  },
+  "gmail.autoforward.update": {
+    "fields": {
+      "flag:disable": {
+        "target": "disable",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      },
+      "flag:disposition": {
+        "target": "disposition",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      },
+      "flag:email": {
+        "target": "email",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      },
+      "flag:enable": {
+        "target": "enable",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/gmail/review_test.go#TestReviewedSettingsOperationsAndExplicitClears"
+    ],
+    "policy_tests": [
+      "internal/services/gmail/gmail_test.go#TestRegistryPoliciesAndStrictInput"
+    ]
+  },
+  "gmail.settings.autoforward.update": {
+    "fields": {
+      "flag:disable": {
+        "target": "disable",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      },
+      "flag:disposition": {
+        "target": "disposition",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      },
+      "flag:email": {
+        "target": "email",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      },
+      "flag:enable": {
+        "target": "enable",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/gmail/review_test.go#TestReviewedSettingsOperationsAndExplicitClears"
+    ],
+    "policy_tests": [
+      "internal/services/gmail/gmail_test.go#TestRegistryPoliciesAndStrictInput"
+    ]
+  },
+  "gmail.labels.list": {
+    "fields": {},
+    "workflow_tests": [
+      "internal/services/gmail/review_test.go#TestReviewedLabelWorkflowResolvesNamesAndPreservesStyle",
+      "internal/services/gmail/gmail_test.go#TestLabelIDsRemainCaseSensitive"
+    ],
+    "policy_tests": [
+      "internal/services/gmail/gmail_test.go#TestRegistryPoliciesAndStrictInput"
+    ]
+  },
+  "gmail.labels.get": {
+    "fields": {
+      "argument:labelIdOrName": {
+        "target": "label",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/gmail/review_test.go#TestReviewedLabelWorkflowResolvesNamesAndPreservesStyle",
+      "internal/services/gmail/gmail_test.go#TestLabelIDsRemainCaseSensitive"
+    ],
+    "policy_tests": [
+      "internal/services/gmail/gmail_test.go#TestRegistryPoliciesAndStrictInput"
+    ]
+  },
+  "gmail.labels.create": {
+    "fields": {
+      "argument:name": {
+        "target": "name",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/gmail/review_test.go#TestReviewedLabelWorkflowResolvesNamesAndPreservesStyle",
+      "internal/services/gmail/gmail_test.go#TestLabelIDsRemainCaseSensitive"
+    ],
+    "policy_tests": [
+      "internal/services/gmail/gmail_test.go#TestRegistryPoliciesAndStrictInput"
+    ]
+  },
+  "gmail.labels.rename": {
+    "fields": {
+      "argument:labelIdOrName": {
+        "target": "label",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      },
+      "argument:newName": {
+        "target": "name",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/gmail/review_test.go#TestReviewedLabelWorkflowResolvesNamesAndPreservesStyle",
+      "internal/services/gmail/gmail_test.go#TestLabelIDsRemainCaseSensitive"
+    ],
+    "policy_tests": [
+      "internal/services/gmail/gmail_test.go#TestRegistryPoliciesAndStrictInput"
+    ]
+  },
+  "gmail.labels.style": {
+    "fields": {
+      "argument:labelIdOrName": {
+        "target": "label",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      },
+      "flag:background-color": {
+        "target": "background_color",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      },
+      "flag:label-list-visibility": {
+        "target": "label_list_visibility",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      },
+      "flag:message-list-visibility": {
+        "target": "message_list_visibility",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      },
+      "flag:text-color": {
+        "target": "text_color",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/gmail/review_test.go#TestReviewedLabelWorkflowResolvesNamesAndPreservesStyle",
+      "internal/services/gmail/gmail_test.go#TestLabelIDsRemainCaseSensitive"
+    ],
+    "policy_tests": [
+      "internal/services/gmail/gmail_test.go#TestRegistryPoliciesAndStrictInput"
+    ]
+  },
+  "gmail.labels.delete": {
+    "fields": {
+      "argument:labelIdOrName": {
+        "target": "label",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/gmail/review_test.go#TestReviewedLabelWorkflowResolvesNamesAndPreservesStyle",
+      "internal/services/gmail/gmail_test.go#TestLabelIDsRemainCaseSensitive"
+    ],
+    "policy_tests": [
+      "internal/services/gmail/gmail_test.go#TestRegistryPoliciesAndStrictInput"
+    ]
+  },
+  "gmail.drafts.list": {
+    "fields": {
+      "flag:all": {
+        "target": "all",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      },
+      "flag:fail-empty": {
+        "target": "fail_empty",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      },
+      "flag:max": {
+        "target": "max",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      },
+      "flag:page": {
+        "target": "page",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/gmail/review_test.go#TestHistoryAndDraftListPaginationAndEmptyPolicy"
+    ],
+    "policy_tests": [
+      "internal/services/gmail/gmail_test.go#TestRegistryPoliciesAndStrictInput"
+    ]
+  },
+  "gmail.history": {
+    "fields": {
+      "flag:all": {
+        "target": "all",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      },
+      "flag:fail-empty": {
+        "target": "fail_empty",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      },
+      "flag:max": {
+        "target": "max",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      },
+      "flag:page": {
+        "target": "page",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      },
+      "flag:since": {
+        "target": "since",
+        "rationale": "Decimal history ID remains a string at the API boundary, preserving full uint64 precision and the exact provider cursor."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/gmail/review_test.go#TestHistoryAndDraftListPaginationAndEmptyPolicy"
+    ],
+    "policy_tests": [
+      "internal/services/gmail/gmail_test.go#TestRegistryPoliciesAndStrictInput"
+    ]
+  },
+  "gmail.raw": {
+    "fields": {
+      "argument:messageId": {
+        "target": "message_id",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      },
+      "flag:format": {
+        "target": "format",
+        "rationale": "Preserves full/metadata/minimal/raw Gmail API response selection; defaults to full. The complete native JSON is an owned HTTP download, including any encoded binary fields."
+      },
+      "flag:pretty": {
+        "target": "pretty",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/gmail/review_test.go#TestRawExportsRequestedAPIFormatWithoutMCPBytes"
+    ],
+    "policy_tests": [
+      "internal/services/gmail/gmail_test.go#TestRegistryPoliciesAndStrictInput"
+    ]
+  },
+  "gmail.get": {
+    "fields": {
+      "argument:messageId": {
+        "target": "message_id",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      },
+      "flag:format": {
+        "target": "format",
+        "rationale": "Full/metadata/minimal returns typed untrusted message metadata/body; raw RFC822 returns an owned HTTP transfer."
+      },
+      "flag:headers": {
+        "target": "headers",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      },
+      "flag:sanitize-content": {
+        "target": "sanitize_content",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      },
+      "flag:use-indexed-attachment-ids": {
+        "target": "use_indexed_attachment_ids",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/gmail/review_test.go#TestIndexedInlineAttachmentAndMessageControls",
+      "internal/services/gmail/gmail_test.go#TestSearchFollowsPagesSanitizesAndPreservesAttachments"
+    ],
+    "policy_tests": [
+      "internal/services/gmail/gmail_test.go#TestRegistryPoliciesAndStrictInput"
+    ]
+  },
+  "gmail.attachment": {
+    "fields": {
+      "argument:messageId": {
+        "target": "message_id",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      },
+      "argument:attachmentId": {
+        "target": "attachment_id",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      },
+      "flag:inline": {
+        "target": "",
+        "rationale": "User explicitly requires binary files outside MCP. Inline base64 is replaced by a complete owned HTTP download with size and SHA-256 metadata."
+      },
+      "flag:inline-max-bytes": {
+        "target": "",
+        "rationale": "No inline embedding occurs. The transfer service applies its explicit byte quota and reports size/hash; it does not silently truncate."
+      },
+      "flag:inline-only": {
+        "target": "",
+        "rationale": "User explicitly requires binary files outside MCP. HTTP transfer provides exact bytes without server filesystem paths or base64 MCP payloads."
+      },
+      "flag:name": {
+        "target": "name",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      },
+      "flag:out": {
+        "target": "",
+        "rationale": "Caller-local output path is replaced by owned HTTP transfer metadata; the caller selects its local destination."
+      },
+      "flag:use-indexed-attachment-ids": {
+        "target": "use_indexed_attachment_ids",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/gmail/gmail_test.go#TestAttachmentDownloadIsBinaryAndOwnerBound",
+      "internal/services/gmail/review_test.go#TestIndexedInlineAttachmentAndMessageControls"
+    ],
+    "policy_tests": [
+      "internal/services/gmail/gmail_test.go#TestRegistryPoliciesAndStrictInput"
+    ]
+  },
+  "gmail.drafts.upload": {
+    "fields": {
+      "flag:attach": {
+        "target": "upload_ids",
+        "rationale": "Owned immutable attachment uploads replace local paths, preserving MIME bytes and exact operation binding."
+      },
+      "flag:body": {
+        "target": "body",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      },
+      "flag:draft-id": {
+        "target": "draft_id",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      },
+      "flag:expected-revision": {
+        "target": "expected_revision",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      },
+      "flag:mode": {
+        "target": "mode",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      },
+      "flag:request-id": {
+        "target": "request_id",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      },
+      "flag:subject": {
+        "target": "subject",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      },
+      "flag:to": {
+        "target": "to",
+        "rationale": "Native typed input preserves this source field and its provider semantics; fixture verifies the request or returned workflow."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/gmail/gmail_test.go#TestDraftUploadCreateAppendReplaceClearPreservesMIME",
+      "internal/services/gmail/gmail_test.go#TestStaleDraftRevisionIsDurableBeforeEffectFailure"
+    ],
+    "policy_tests": [
+      "internal/services/gmail/gmail_test.go#TestRegistryPoliciesAndStrictInput"
+    ]
+  },
+  "gmail.drafts.create": {
+    "fields": {
+      "flag:attach": {
+        "target": "upload_ids",
+        "rationale": "Owned staged upload IDs replace caller-local paths. Uploads are bound to the exact destination operation, consumed only on confirmed complete success, released on proven pre-effect failure, and retained on ambiguous provider failure."
+      },
+      "flag:auto-from-addressed-alias": {
+        "target": "auto_from_addressed_alias",
+        "rationale": "Typed native field preserves the source compose option; MIME workflow fixtures verify provider content and policy."
+      },
+      "flag:bcc": {
+        "target": "bcc",
+        "rationale": "Typed native field preserves the source compose option; MIME workflow fixtures verify provider content and policy."
+      },
+      "flag:body": {
+        "target": "body",
+        "rationale": "Typed native field preserves the source compose option; MIME workflow fixtures verify provider content and policy."
+      },
+      "flag:body-file": {
+        "target": "body_upload_id",
+        "rationale": "Owned staged upload IDs replace caller-local paths. Uploads are bound to the exact destination operation, consumed only on confirmed complete success, released on proven pre-effect failure, and retained on ambiguous provider failure."
+      },
+      "flag:body-html": {
+        "target": "body_html",
+        "rationale": "Typed native field preserves the source compose option; MIME workflow fixtures verify provider content and policy."
+      },
+      "flag:body-html-file": {
+        "target": "body_html_upload_id",
+        "rationale": "Owned staged upload IDs replace caller-local paths. Uploads are bound to the exact destination operation, consumed only on confirmed complete success, released on proven pre-effect failure, and retained on ambiguous provider failure."
+      },
+      "flag:cc": {
+        "target": "cc",
+        "rationale": "Typed native field preserves the source compose option; MIME workflow fixtures verify provider content and policy."
+      },
+      "flag:from": {
+        "target": "from",
+        "rationale": "Typed native field preserves the source compose option; MIME workflow fixtures verify provider content and policy."
+      },
+      "flag:html-from-text": {
+        "target": "html_from_text",
+        "rationale": "Typed native field preserves the source compose option; MIME workflow fixtures verify provider content and policy."
+      },
+      "flag:quote": {
+        "target": "quote",
+        "rationale": "Typed native field preserves the source compose option; MIME workflow fixtures verify provider content and policy."
+      },
+      "flag:raw-file": {
+        "target": "raw_upload_id",
+        "rationale": "Owned staged upload IDs replace caller-local paths. Uploads are bound to the exact destination operation, consumed only on confirmed complete success, released on proven pre-effect failure, and retained on ambiguous provider failure."
+      },
+      "flag:reply-all": {
+        "target": "reply_all",
+        "rationale": "Typed native field preserves the source compose option; MIME workflow fixtures verify provider content and policy."
+      },
+      "flag:reply-to": {
+        "target": "reply_to",
+        "rationale": "Typed native field preserves the source compose option; MIME workflow fixtures verify provider content and policy."
+      },
+      "flag:reply-to-message-id": {
+        "target": "reply_to_message_id",
+        "rationale": "Typed native field preserves the source compose option; MIME workflow fixtures verify provider content and policy."
+      },
+      "flag:signature": {
+        "target": "signature",
+        "rationale": "Fetches the sender signature; inline/staged/profile signatures are placed before quoted or forwarded content, not after it."
+      },
+      "flag:signature-file": {
+        "target": "signature_upload_id",
+        "rationale": "Owned staged upload IDs replace caller-local paths. Uploads are bound to the exact destination operation, consumed only on confirmed complete success, released on proven pre-effect failure, and retained on ambiguous provider failure."
+      },
+      "flag:signature-from": {
+        "target": "signature_from",
+        "rationale": "Typed native field preserves the source compose option; MIME workflow fixtures verify provider content and policy."
+      },
+      "flag:subject": {
+        "target": "subject",
+        "rationale": "Typed native field preserves the source compose option; MIME workflow fixtures verify provider content and policy."
+      },
+      "flag:thread-id": {
+        "target": "thread_id",
+        "rationale": "Typed native field preserves the source compose option; MIME workflow fixtures verify provider content and policy."
+      },
+      "flag:to": {
+        "target": "to",
+        "rationale": "Typed native field preserves the source compose option; MIME workflow fixtures verify provider content and policy."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/gmail/review_test.go#TestStagedComposeRawBodySignatureAndAmbiguousFailure",
+      "internal/services/gmail/gmail_test.go#TestComposeVerifiedAliasSignatureAndHTMLFromText",
+      "internal/services/gmail/reply_review_test.go#TestComposeReplyAllAndQuoteContext",
+      "internal/services/gmail/gmail_test.go#TestDraftUploadCreateAppendReplaceClearPreservesMIME"
+    ],
+    "policy_tests": [
+      "internal/services/gmail/gmail_test.go#TestRegistryPoliciesAndStrictInput",
+      "internal/services/gmail/review_test.go#TestStagedComposeRawBodySignatureAndAmbiguousFailure"
+    ]
+  },
+  "gmail.drafts.update": {
+    "fields": {
+      "argument:draftId": {
+        "target": "draft_id",
+        "rationale": "Typed native field preserves the source compose option; MIME workflow fixtures verify provider content and policy."
+      },
+      "flag:attach": {
+        "target": "upload_ids",
+        "rationale": "Owned staged upload IDs replace caller-local paths. Uploads are bound to the exact destination operation, consumed only on confirmed complete success, released on proven pre-effect failure, and retained on ambiguous provider failure."
+      },
+      "flag:auto-from-addressed-alias": {
+        "target": "auto_from_addressed_alias",
+        "rationale": "Typed native field preserves the source compose option; MIME workflow fixtures verify provider content and policy."
+      },
+      "flag:bcc": {
+        "target": "bcc",
+        "rationale": "Typed native field preserves the source compose option; MIME workflow fixtures verify provider content and policy."
+      },
+      "flag:body": {
+        "target": "body",
+        "rationale": "Typed native field preserves the source compose option; MIME workflow fixtures verify provider content and policy."
+      },
+      "flag:body-file": {
+        "target": "body_upload_id",
+        "rationale": "Owned staged upload IDs replace caller-local paths. Uploads are bound to the exact destination operation, consumed only on confirmed complete success, released on proven pre-effect failure, and retained on ambiguous provider failure."
+      },
+      "flag:body-html": {
+        "target": "body_html",
+        "rationale": "Typed native field preserves the source compose option; MIME workflow fixtures verify provider content and policy."
+      },
+      "flag:body-html-file": {
+        "target": "body_html_upload_id",
+        "rationale": "Owned staged upload IDs replace caller-local paths. Uploads are bound to the exact destination operation, consumed only on confirmed complete success, released on proven pre-effect failure, and retained on ambiguous provider failure."
+      },
+      "flag:cc": {
+        "target": "cc",
+        "rationale": "Typed native field preserves the source compose option; MIME workflow fixtures verify provider content and policy."
+      },
+      "flag:clear-attachments": {
+        "target": "clear_attachments",
+        "rationale": "Typed native field preserves the source compose option; MIME workflow fixtures verify provider content and policy."
+      },
+      "flag:clear-reply-context": {
+        "target": "clear_reply_context",
+        "rationale": "Typed native field preserves the source compose option; MIME workflow fixtures verify provider content and policy."
+      },
+      "flag:from": {
+        "target": "from",
+        "rationale": "Typed native field preserves the source compose option; MIME workflow fixtures verify provider content and policy."
+      },
+      "flag:html-from-text": {
+        "target": "html_from_text",
+        "rationale": "Typed native field preserves the source compose option; MIME workflow fixtures verify provider content and policy."
+      },
+      "flag:quote": {
+        "target": "quote",
+        "rationale": "Typed native field preserves the source compose option; MIME workflow fixtures verify provider content and policy."
+      },
+      "flag:raw-file": {
+        "target": "raw_upload_id",
+        "rationale": "Owned staged upload IDs replace caller-local paths. Uploads are bound to the exact destination operation, consumed only on confirmed complete success, released on proven pre-effect failure, and retained on ambiguous provider failure."
+      },
+      "flag:reply-all": {
+        "target": "reply_all",
+        "rationale": "Typed native field preserves the source compose option; MIME workflow fixtures verify provider content and policy."
+      },
+      "flag:reply-to": {
+        "target": "reply_to",
+        "rationale": "Typed native field preserves the source compose option; MIME workflow fixtures verify provider content and policy."
+      },
+      "flag:reply-to-message-id": {
+        "target": "reply_to_message_id",
+        "rationale": "Typed native field preserves the source compose option; MIME workflow fixtures verify provider content and policy."
+      },
+      "flag:signature": {
+        "target": "signature",
+        "rationale": "Fetches the sender signature; inline/staged/profile signatures are placed before quoted or forwarded content, not after it."
+      },
+      "flag:signature-file": {
+        "target": "signature_upload_id",
+        "rationale": "Owned staged upload IDs replace caller-local paths. Uploads are bound to the exact destination operation, consumed only on confirmed complete success, released on proven pre-effect failure, and retained on ambiguous provider failure."
+      },
+      "flag:signature-from": {
+        "target": "signature_from",
+        "rationale": "Typed native field preserves the source compose option; MIME workflow fixtures verify provider content and policy."
+      },
+      "flag:subject": {
+        "target": "subject",
+        "rationale": "Typed native field preserves the source compose option; MIME workflow fixtures verify provider content and policy."
+      },
+      "flag:thread-id": {
+        "target": "thread_id",
+        "rationale": "Typed native field preserves the source compose option; MIME workflow fixtures verify provider content and policy."
+      },
+      "flag:to": {
+        "target": "to",
+        "rationale": "Typed native field preserves the source compose option; MIME workflow fixtures verify provider content and policy."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/gmail/review_test.go#TestStagedComposeRawBodySignatureAndAmbiguousFailure",
+      "internal/services/gmail/gmail_test.go#TestComposeVerifiedAliasSignatureAndHTMLFromText",
+      "internal/services/gmail/reply_review_test.go#TestComposeReplyAllAndQuoteContext",
+      "internal/services/gmail/gmail_test.go#TestDraftUploadCreateAppendReplaceClearPreservesMIME",
+      "internal/services/gmail/review_test.go#TestDraftUpdateOmittedAndExplicitEmptyFields",
+      "internal/services/gmail/gmail_test.go#TestUpdateDraftPreservesAttachmentsAndReplyContext"
+    ],
+    "policy_tests": [
+      "internal/services/gmail/gmail_test.go#TestRegistryPoliciesAndStrictInput",
+      "internal/services/gmail/review_test.go#TestStagedComposeRawBodySignatureAndAmbiguousFailure"
+    ]
+  },
+  "gmail.reply": {
+    "fields": {
+      "argument:messageId": {
+        "target": "message_id",
+        "rationale": "Typed native field preserves the source compose option; MIME workflow fixtures verify provider content and policy."
+      },
+      "flag:attach": {
+        "target": "upload_ids",
+        "rationale": "Owned staged upload IDs replace caller-local paths. Uploads are bound to the exact destination operation, consumed only on confirmed complete success, released on proven pre-effect failure, and retained on ambiguous provider failure."
+      },
+      "flag:auto-from-addressed-alias": {
+        "target": "auto_from_addressed_alias",
+        "rationale": "Typed native field preserves the source compose option; MIME workflow fixtures verify provider content and policy."
+      },
+      "flag:bcc": {
+        "target": "bcc",
+        "rationale": "Comma-separated mailbox lists replace repeatable CLI values. Explicit recipient moves remove the mailbox from other fields; normalized addresses preserve display names, exclude self, and deduplicate."
+      },
+      "flag:body": {
+        "target": "body",
+        "rationale": "Typed native field preserves the source compose option; MIME workflow fixtures verify provider content and policy."
+      },
+      "flag:body-file": {
+        "target": "body_upload_id",
+        "rationale": "Owned staged upload IDs replace caller-local paths. Uploads are bound to the exact destination operation, consumed only on confirmed complete success, released on proven pre-effect failure, and retained on ambiguous provider failure."
+      },
+      "flag:body-html": {
+        "target": "body_html",
+        "rationale": "Typed native field preserves the source compose option; MIME workflow fixtures verify provider content and policy."
+      },
+      "flag:body-html-file": {
+        "target": "body_html_upload_id",
+        "rationale": "Owned staged upload IDs replace caller-local paths. Uploads are bound to the exact destination operation, consumed only on confirmed complete success, released on proven pre-effect failure, and retained on ambiguous provider failure."
+      },
+      "flag:cc": {
+        "target": "cc",
+        "rationale": "Comma-separated mailbox lists replace repeatable CLI values. Explicit recipient moves remove the mailbox from other fields; normalized addresses preserve display names, exclude self, and deduplicate."
+      },
+      "flag:from": {
+        "target": "from",
+        "rationale": "Typed native field preserves the source compose option; MIME workflow fixtures verify provider content and policy."
+      },
+      "flag:html-from-text": {
+        "target": "html_from_text",
+        "rationale": "Typed native field preserves the source compose option; MIME workflow fixtures verify provider content and policy."
+      },
+      "flag:no-quote": {
+        "target": "no_quote",
+        "rationale": "Typed native field preserves the source compose option; MIME workflow fixtures verify provider content and policy."
+      },
+      "flag:remove": {
+        "target": "remove",
+        "rationale": "Mailbox values are normalized and removed from all recipient fields, including display-name forms."
+      },
+      "flag:signature": {
+        "target": "signature",
+        "rationale": "Fetches the sender signature; inline/staged/profile signatures are placed before quoted or forwarded content, not after it."
+      },
+      "flag:signature-file": {
+        "target": "signature_upload_id",
+        "rationale": "Owned staged upload IDs replace caller-local paths. Uploads are bound to the exact destination operation, consumed only on confirmed complete success, released on proven pre-effect failure, and retained on ambiguous provider failure."
+      },
+      "flag:signature-from": {
+        "target": "signature_from",
+        "rationale": "Typed native field preserves the source compose option; MIME workflow fixtures verify provider content and policy."
+      },
+      "flag:subject": {
+        "target": "subject",
+        "rationale": "Typed native field preserves the source compose option; MIME workflow fixtures verify provider content and policy."
+      },
+      "flag:to": {
+        "target": "to",
+        "rationale": "Comma-separated mailbox lists replace repeatable CLI values. Explicit recipient moves remove the mailbox from other fields; normalized addresses preserve display names, exclude self, and deduplicate."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/gmail/review_test.go#TestStagedComposeRawBodySignatureAndAmbiguousFailure",
+      "internal/services/gmail/gmail_test.go#TestComposeVerifiedAliasSignatureAndHTMLFromText",
+      "internal/services/gmail/reply_review_test.go#TestReplyMovesRecipientsQuotesInlineImagesAndPlacesSignature",
+      "internal/services/gmail/reply_review_test.go#TestMissingQuotedInlineImagesRequireExplicitDraftPlaceholder"
+    ],
+    "policy_tests": [
+      "internal/services/gmail/gmail_test.go#TestRegistryPoliciesAndStrictInput",
+      "internal/services/gmail/review_test.go#TestStagedComposeRawBodySignatureAndAmbiguousFailure"
+    ]
+  },
+  "gmail.reply-all": {
+    "fields": {
+      "argument:messageId": {
+        "target": "message_id",
+        "rationale": "Typed native field preserves the source compose option; MIME workflow fixtures verify provider content and policy."
+      },
+      "flag:attach": {
+        "target": "upload_ids",
+        "rationale": "Owned staged upload IDs replace caller-local paths. Uploads are bound to the exact destination operation, consumed only on confirmed complete success, released on proven pre-effect failure, and retained on ambiguous provider failure."
+      },
+      "flag:auto-from-addressed-alias": {
+        "target": "auto_from_addressed_alias",
+        "rationale": "Typed native field preserves the source compose option; MIME workflow fixtures verify provider content and policy."
+      },
+      "flag:bcc": {
+        "target": "bcc",
+        "rationale": "Comma-separated mailbox lists replace repeatable CLI values. Explicit recipient moves remove the mailbox from other fields; normalized addresses preserve display names, exclude self, and deduplicate."
+      },
+      "flag:body": {
+        "target": "body",
+        "rationale": "Typed native field preserves the source compose option; MIME workflow fixtures verify provider content and policy."
+      },
+      "flag:body-file": {
+        "target": "body_upload_id",
+        "rationale": "Owned staged upload IDs replace caller-local paths. Uploads are bound to the exact destination operation, consumed only on confirmed complete success, released on proven pre-effect failure, and retained on ambiguous provider failure."
+      },
+      "flag:body-html": {
+        "target": "body_html",
+        "rationale": "Typed native field preserves the source compose option; MIME workflow fixtures verify provider content and policy."
+      },
+      "flag:body-html-file": {
+        "target": "body_html_upload_id",
+        "rationale": "Owned staged upload IDs replace caller-local paths. Uploads are bound to the exact destination operation, consumed only on confirmed complete success, released on proven pre-effect failure, and retained on ambiguous provider failure."
+      },
+      "flag:cc": {
+        "target": "cc",
+        "rationale": "Comma-separated mailbox lists replace repeatable CLI values. Explicit recipient moves remove the mailbox from other fields; normalized addresses preserve display names, exclude self, and deduplicate."
+      },
+      "flag:from": {
+        "target": "from",
+        "rationale": "Typed native field preserves the source compose option; MIME workflow fixtures verify provider content and policy."
+      },
+      "flag:html-from-text": {
+        "target": "html_from_text",
+        "rationale": "Typed native field preserves the source compose option; MIME workflow fixtures verify provider content and policy."
+      },
+      "flag:no-quote": {
+        "target": "no_quote",
+        "rationale": "Typed native field preserves the source compose option; MIME workflow fixtures verify provider content and policy."
+      },
+      "flag:remove": {
+        "target": "remove",
+        "rationale": "Mailbox values are normalized and removed from all recipient fields, including display-name forms."
+      },
+      "flag:signature": {
+        "target": "signature",
+        "rationale": "Fetches the sender signature; inline/staged/profile signatures are placed before quoted or forwarded content, not after it."
+      },
+      "flag:signature-file": {
+        "target": "signature_upload_id",
+        "rationale": "Owned staged upload IDs replace caller-local paths. Uploads are bound to the exact destination operation, consumed only on confirmed complete success, released on proven pre-effect failure, and retained on ambiguous provider failure."
+      },
+      "flag:signature-from": {
+        "target": "signature_from",
+        "rationale": "Typed native field preserves the source compose option; MIME workflow fixtures verify provider content and policy."
+      },
+      "flag:subject": {
+        "target": "subject",
+        "rationale": "Typed native field preserves the source compose option; MIME workflow fixtures verify provider content and policy."
+      },
+      "flag:to": {
+        "target": "to",
+        "rationale": "Comma-separated mailbox lists replace repeatable CLI values. Explicit recipient moves remove the mailbox from other fields; normalized addresses preserve display names, exclude self, and deduplicate."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/gmail/review_test.go#TestStagedComposeRawBodySignatureAndAmbiguousFailure",
+      "internal/services/gmail/gmail_test.go#TestComposeVerifiedAliasSignatureAndHTMLFromText",
+      "internal/services/gmail/reply_review_test.go#TestReplyMovesRecipientsQuotesInlineImagesAndPlacesSignature",
+      "internal/services/gmail/reply_review_test.go#TestMissingQuotedInlineImagesRequireExplicitDraftPlaceholder"
+    ],
+    "policy_tests": [
+      "internal/services/gmail/gmail_test.go#TestRegistryPoliciesAndStrictInput",
+      "internal/services/gmail/review_test.go#TestStagedComposeRawBodySignatureAndAmbiguousFailure"
+    ]
+  },
+  "gmail.drafts.reply": {
+    "fields": {
+      "argument:messageId": {
+        "target": "message_id",
+        "rationale": "Typed native field preserves the source compose option; MIME workflow fixtures verify provider content and policy."
+      },
+      "flag:attach": {
+        "target": "upload_ids",
+        "rationale": "Owned staged upload IDs replace caller-local paths. Uploads are bound to the exact destination operation, consumed only on confirmed complete success, released on proven pre-effect failure, and retained on ambiguous provider failure."
+      },
+      "flag:auto-from-addressed-alias": {
+        "target": "auto_from_addressed_alias",
+        "rationale": "Typed native field preserves the source compose option; MIME workflow fixtures verify provider content and policy."
+      },
+      "flag:bcc": {
+        "target": "bcc",
+        "rationale": "Comma-separated mailbox lists replace repeatable CLI values. Explicit recipient moves remove the mailbox from other fields; normalized addresses preserve display names, exclude self, and deduplicate."
+      },
+      "flag:body": {
+        "target": "body",
+        "rationale": "Typed native field preserves the source compose option; MIME workflow fixtures verify provider content and policy."
+      },
+      "flag:body-file": {
+        "target": "body_upload_id",
+        "rationale": "Owned staged upload IDs replace caller-local paths. Uploads are bound to the exact destination operation, consumed only on confirmed complete success, released on proven pre-effect failure, and retained on ambiguous provider failure."
+      },
+      "flag:body-html": {
+        "target": "body_html",
+        "rationale": "Typed native field preserves the source compose option; MIME workflow fixtures verify provider content and policy."
+      },
+      "flag:body-html-file": {
+        "target": "body_html_upload_id",
+        "rationale": "Owned staged upload IDs replace caller-local paths. Uploads are bound to the exact destination operation, consumed only on confirmed complete success, released on proven pre-effect failure, and retained on ambiguous provider failure."
+      },
+      "flag:cc": {
+        "target": "cc",
+        "rationale": "Comma-separated mailbox lists replace repeatable CLI values. Explicit recipient moves remove the mailbox from other fields; normalized addresses preserve display names, exclude self, and deduplicate."
+      },
+      "flag:from": {
+        "target": "from",
+        "rationale": "Typed native field preserves the source compose option; MIME workflow fixtures verify provider content and policy."
+      },
+      "flag:html-from-text": {
+        "target": "html_from_text",
+        "rationale": "Typed native field preserves the source compose option; MIME workflow fixtures verify provider content and policy."
+      },
+      "flag:missing-inline-images": {
+        "target": "missing_inline_images",
+        "rationale": "Default error fails before mutation when a quoted CID image is missing. Explicit draft-only placeholder inserts visible missing-image text; real CID bytes and Content-ID metadata are preserved when present."
+      },
+      "flag:no-quote": {
+        "target": "no_quote",
+        "rationale": "Typed native field preserves the source compose option; MIME workflow fixtures verify provider content and policy."
+      },
+      "flag:remove": {
+        "target": "remove",
+        "rationale": "Mailbox values are normalized and removed from all recipient fields, including display-name forms."
+      },
+      "flag:signature": {
+        "target": "signature",
+        "rationale": "Fetches the sender signature; inline/staged/profile signatures are placed before quoted or forwarded content, not after it."
+      },
+      "flag:signature-file": {
+        "target": "signature_upload_id",
+        "rationale": "Owned staged upload IDs replace caller-local paths. Uploads are bound to the exact destination operation, consumed only on confirmed complete success, released on proven pre-effect failure, and retained on ambiguous provider failure."
+      },
+      "flag:signature-from": {
+        "target": "signature_from",
+        "rationale": "Typed native field preserves the source compose option; MIME workflow fixtures verify provider content and policy."
+      },
+      "flag:subject": {
+        "target": "subject",
+        "rationale": "Typed native field preserves the source compose option; MIME workflow fixtures verify provider content and policy."
+      },
+      "flag:to": {
+        "target": "to",
+        "rationale": "Comma-separated mailbox lists replace repeatable CLI values. Explicit recipient moves remove the mailbox from other fields; normalized addresses preserve display names, exclude self, and deduplicate."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/gmail/review_test.go#TestStagedComposeRawBodySignatureAndAmbiguousFailure",
+      "internal/services/gmail/gmail_test.go#TestComposeVerifiedAliasSignatureAndHTMLFromText",
+      "internal/services/gmail/reply_review_test.go#TestReplyMovesRecipientsQuotesInlineImagesAndPlacesSignature",
+      "internal/services/gmail/reply_review_test.go#TestMissingQuotedInlineImagesRequireExplicitDraftPlaceholder"
+    ],
+    "policy_tests": [
+      "internal/services/gmail/gmail_test.go#TestRegistryPoliciesAndStrictInput",
+      "internal/services/gmail/review_test.go#TestStagedComposeRawBodySignatureAndAmbiguousFailure"
+    ]
+  },
+  "gmail.drafts.reply-all": {
+    "fields": {
+      "argument:messageId": {
+        "target": "message_id",
+        "rationale": "Typed native field preserves the source compose option; MIME workflow fixtures verify provider content and policy."
+      },
+      "flag:attach": {
+        "target": "upload_ids",
+        "rationale": "Owned staged upload IDs replace caller-local paths. Uploads are bound to the exact destination operation, consumed only on confirmed complete success, released on proven pre-effect failure, and retained on ambiguous provider failure."
+      },
+      "flag:auto-from-addressed-alias": {
+        "target": "auto_from_addressed_alias",
+        "rationale": "Typed native field preserves the source compose option; MIME workflow fixtures verify provider content and policy."
+      },
+      "flag:bcc": {
+        "target": "bcc",
+        "rationale": "Comma-separated mailbox lists replace repeatable CLI values. Explicit recipient moves remove the mailbox from other fields; normalized addresses preserve display names, exclude self, and deduplicate."
+      },
+      "flag:body": {
+        "target": "body",
+        "rationale": "Typed native field preserves the source compose option; MIME workflow fixtures verify provider content and policy."
+      },
+      "flag:body-file": {
+        "target": "body_upload_id",
+        "rationale": "Owned staged upload IDs replace caller-local paths. Uploads are bound to the exact destination operation, consumed only on confirmed complete success, released on proven pre-effect failure, and retained on ambiguous provider failure."
+      },
+      "flag:body-html": {
+        "target": "body_html",
+        "rationale": "Typed native field preserves the source compose option; MIME workflow fixtures verify provider content and policy."
+      },
+      "flag:body-html-file": {
+        "target": "body_html_upload_id",
+        "rationale": "Owned staged upload IDs replace caller-local paths. Uploads are bound to the exact destination operation, consumed only on confirmed complete success, released on proven pre-effect failure, and retained on ambiguous provider failure."
+      },
+      "flag:cc": {
+        "target": "cc",
+        "rationale": "Comma-separated mailbox lists replace repeatable CLI values. Explicit recipient moves remove the mailbox from other fields; normalized addresses preserve display names, exclude self, and deduplicate."
+      },
+      "flag:from": {
+        "target": "from",
+        "rationale": "Typed native field preserves the source compose option; MIME workflow fixtures verify provider content and policy."
+      },
+      "flag:html-from-text": {
+        "target": "html_from_text",
+        "rationale": "Typed native field preserves the source compose option; MIME workflow fixtures verify provider content and policy."
+      },
+      "flag:missing-inline-images": {
+        "target": "missing_inline_images",
+        "rationale": "Default error fails before mutation when a quoted CID image is missing. Explicit draft-only placeholder inserts visible missing-image text; real CID bytes and Content-ID metadata are preserved when present."
+      },
+      "flag:no-quote": {
+        "target": "no_quote",
+        "rationale": "Typed native field preserves the source compose option; MIME workflow fixtures verify provider content and policy."
+      },
+      "flag:remove": {
+        "target": "remove",
+        "rationale": "Mailbox values are normalized and removed from all recipient fields, including display-name forms."
+      },
+      "flag:signature": {
+        "target": "signature",
+        "rationale": "Fetches the sender signature; inline/staged/profile signatures are placed before quoted or forwarded content, not after it."
+      },
+      "flag:signature-file": {
+        "target": "signature_upload_id",
+        "rationale": "Owned staged upload IDs replace caller-local paths. Uploads are bound to the exact destination operation, consumed only on confirmed complete success, released on proven pre-effect failure, and retained on ambiguous provider failure."
+      },
+      "flag:signature-from": {
+        "target": "signature_from",
+        "rationale": "Typed native field preserves the source compose option; MIME workflow fixtures verify provider content and policy."
+      },
+      "flag:subject": {
+        "target": "subject",
+        "rationale": "Typed native field preserves the source compose option; MIME workflow fixtures verify provider content and policy."
+      },
+      "flag:to": {
+        "target": "to",
+        "rationale": "Comma-separated mailbox lists replace repeatable CLI values. Explicit recipient moves remove the mailbox from other fields; normalized addresses preserve display names, exclude self, and deduplicate."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/gmail/review_test.go#TestStagedComposeRawBodySignatureAndAmbiguousFailure",
+      "internal/services/gmail/gmail_test.go#TestComposeVerifiedAliasSignatureAndHTMLFromText",
+      "internal/services/gmail/reply_review_test.go#TestReplyMovesRecipientsQuotesInlineImagesAndPlacesSignature",
+      "internal/services/gmail/reply_review_test.go#TestMissingQuotedInlineImagesRequireExplicitDraftPlaceholder"
+    ],
+    "policy_tests": [
+      "internal/services/gmail/gmail_test.go#TestRegistryPoliciesAndStrictInput",
+      "internal/services/gmail/review_test.go#TestStagedComposeRawBodySignatureAndAmbiguousFailure"
+    ]
+  },
+  "gmail.forward": {
+    "fields": {
+      "argument:messageId": {
+        "target": "message_id",
+        "rationale": "Typed native field preserves the source compose option; MIME workflow fixtures verify provider content and policy."
+      },
+      "flag:bcc": {
+        "target": "bcc",
+        "rationale": "Typed native field preserves the source compose option; MIME workflow fixtures verify provider content and policy."
+      },
+      "flag:cc": {
+        "target": "cc",
+        "rationale": "Typed native field preserves the source compose option; MIME workflow fixtures verify provider content and policy."
+      },
+      "flag:from": {
+        "target": "from",
+        "rationale": "Typed native field preserves the source compose option; MIME workflow fixtures verify provider content and policy."
+      },
+      "flag:note": {
+        "target": "note",
+        "rationale": "Typed native field preserves the source compose option; MIME workflow fixtures verify provider content and policy."
+      },
+      "flag:note-file": {
+        "target": "note_upload_id",
+        "rationale": "Owned staged upload IDs replace caller-local paths. Uploads are bound to the exact destination operation, consumed only on confirmed complete success, released on proven pre-effect failure, and retained on ambiguous provider failure."
+      },
+      "flag:note-html": {
+        "target": "note_html",
+        "rationale": "Typed native field preserves the source compose option; MIME workflow fixtures verify provider content and policy."
+      },
+      "flag:note-html-file": {
+        "target": "note_html_upload_id",
+        "rationale": "Owned staged upload IDs replace caller-local paths. Uploads are bound to the exact destination operation, consumed only on confirmed complete success, released on proven pre-effect failure, and retained on ambiguous provider failure."
+      },
+      "flag:signature": {
+        "target": "signature",
+        "rationale": "Fetches the sender signature; inline/staged/profile signatures are placed before quoted or forwarded content, not after it."
+      },
+      "flag:signature-file": {
+        "target": "signature_upload_id",
+        "rationale": "Owned staged upload IDs replace caller-local paths. Uploads are bound to the exact destination operation, consumed only on confirmed complete success, released on proven pre-effect failure, and retained on ambiguous provider failure."
+      },
+      "flag:signature-from": {
+        "target": "signature_from",
+        "rationale": "Typed native field preserves the source compose option; MIME workflow fixtures verify provider content and policy."
+      },
+      "flag:skip-attachments": {
+        "target": "skip_attachments",
+        "rationale": "Typed native field preserves the source compose option; MIME workflow fixtures verify provider content and policy."
+      },
+      "flag:to": {
+        "target": "to",
+        "rationale": "Typed native field preserves the source compose option; MIME workflow fixtures verify provider content and policy."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/gmail/review_test.go#TestStagedComposeRawBodySignatureAndAmbiguousFailure",
+      "internal/services/gmail/gmail_test.go#TestComposeVerifiedAliasSignatureAndHTMLFromText",
+      "internal/services/gmail/workflows_test.go#TestDraftForwardRetainsBodyAndBinaryAttachment",
+      "internal/services/gmail/reply_review_test.go#TestForwardStagedNoteSignatureBeforeOriginalAndSkipAttachments"
+    ],
+    "policy_tests": [
+      "internal/services/gmail/gmail_test.go#TestRegistryPoliciesAndStrictInput",
+      "internal/services/gmail/review_test.go#TestStagedComposeRawBodySignatureAndAmbiguousFailure"
+    ]
+  },
+  "gmail.drafts.forward": {
+    "fields": {
+      "argument:messageId": {
+        "target": "message_id",
+        "rationale": "Typed native field preserves the source compose option; MIME workflow fixtures verify provider content and policy."
+      },
+      "flag:bcc": {
+        "target": "bcc",
+        "rationale": "Typed native field preserves the source compose option; MIME workflow fixtures verify provider content and policy."
+      },
+      "flag:cc": {
+        "target": "cc",
+        "rationale": "Typed native field preserves the source compose option; MIME workflow fixtures verify provider content and policy."
+      },
+      "flag:from": {
+        "target": "from",
+        "rationale": "Typed native field preserves the source compose option; MIME workflow fixtures verify provider content and policy."
+      },
+      "flag:note": {
+        "target": "note",
+        "rationale": "Typed native field preserves the source compose option; MIME workflow fixtures verify provider content and policy."
+      },
+      "flag:note-file": {
+        "target": "note_upload_id",
+        "rationale": "Owned staged upload IDs replace caller-local paths. Uploads are bound to the exact destination operation, consumed only on confirmed complete success, released on proven pre-effect failure, and retained on ambiguous provider failure."
+      },
+      "flag:note-html": {
+        "target": "note_html",
+        "rationale": "Typed native field preserves the source compose option; MIME workflow fixtures verify provider content and policy."
+      },
+      "flag:note-html-file": {
+        "target": "note_html_upload_id",
+        "rationale": "Owned staged upload IDs replace caller-local paths. Uploads are bound to the exact destination operation, consumed only on confirmed complete success, released on proven pre-effect failure, and retained on ambiguous provider failure."
+      },
+      "flag:signature": {
+        "target": "signature",
+        "rationale": "Fetches the sender signature; inline/staged/profile signatures are placed before quoted or forwarded content, not after it."
+      },
+      "flag:signature-file": {
+        "target": "signature_upload_id",
+        "rationale": "Owned staged upload IDs replace caller-local paths. Uploads are bound to the exact destination operation, consumed only on confirmed complete success, released on proven pre-effect failure, and retained on ambiguous provider failure."
+      },
+      "flag:signature-from": {
+        "target": "signature_from",
+        "rationale": "Typed native field preserves the source compose option; MIME workflow fixtures verify provider content and policy."
+      },
+      "flag:skip-attachments": {
+        "target": "skip_attachments",
+        "rationale": "Typed native field preserves the source compose option; MIME workflow fixtures verify provider content and policy."
+      },
+      "flag:to": {
+        "target": "to",
+        "rationale": "Typed native field preserves the source compose option; MIME workflow fixtures verify provider content and policy."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/gmail/review_test.go#TestStagedComposeRawBodySignatureAndAmbiguousFailure",
+      "internal/services/gmail/gmail_test.go#TestComposeVerifiedAliasSignatureAndHTMLFromText",
+      "internal/services/gmail/workflows_test.go#TestDraftForwardRetainsBodyAndBinaryAttachment",
+      "internal/services/gmail/reply_review_test.go#TestForwardStagedNoteSignatureBeforeOriginalAndSkipAttachments"
+    ],
+    "policy_tests": [
+      "internal/services/gmail/gmail_test.go#TestRegistryPoliciesAndStrictInput",
+      "internal/services/gmail/review_test.go#TestStagedComposeRawBodySignatureAndAmbiguousFailure"
+    ]
+  },
+  "gmail.thread.get": {
+    "fields": {
+      "argument:threadId": {
+        "target": "thread_id",
+        "rationale": "Native typed input preserves source selection and provider behavior; the referenced workflow fixture validates routing and results."
+      },
+      "flag:download": {
+        "target": "download",
+        "rationale": "Schedules owned HTTP downloads for each attachment and returns per-file transfer metadata with size/digest lifecycle."
+      },
+      "flag:full": {
+        "target": "full",
+        "rationale": "Native typed input preserves source selection and provider behavior; the referenced workflow fixture validates routing and results."
+      },
+      "flag:out-dir": {
+        "target": "",
+        "rationale": "Local directory destinations are replaced by per-file owned HTTP transfer handles; callers choose local save paths. File bytes never travel through MCP."
+      },
+      "flag:sanitize-content": {
+        "target": "sanitize_content",
+        "rationale": "Native typed input preserves source selection and provider behavior; the referenced workflow fixture validates routing and results."
+      },
+      "flag:use-indexed-attachment-ids": {
+        "target": "use_indexed_attachment_ids",
+        "rationale": "Native typed input preserves source selection and provider behavior; the referenced workflow fixture validates routing and results."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/gmail/review_test.go#TestThreadAndDraftDownloadsAreOwnedTransfers",
+      "internal/services/gmail/gmail_test.go#TestAttachmentDownloadIsBinaryAndOwnerBound"
+    ],
+    "policy_tests": [
+      "internal/services/gmail/gmail_test.go#TestRegistryPoliciesAndStrictInput"
+    ]
+  },
+  "gmail.thread.attachments": {
+    "fields": {
+      "argument:threadId": {
+        "target": "thread_id",
+        "rationale": "Native typed input preserves source selection and provider behavior; the referenced workflow fixture validates routing and results."
+      },
+      "flag:download": {
+        "target": "download",
+        "rationale": "Schedules owned HTTP downloads for each attachment and returns per-file transfer metadata with size/digest lifecycle."
+      },
+      "flag:out-dir": {
+        "target": "",
+        "rationale": "Local directory destinations are replaced by per-file owned HTTP transfer handles; callers choose local save paths. File bytes never travel through MCP."
+      },
+      "flag:use-indexed-attachment-ids": {
+        "target": "use_indexed_attachment_ids",
+        "rationale": "Native typed input preserves source selection and provider behavior; the referenced workflow fixture validates routing and results."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/gmail/review_test.go#TestThreadAndDraftDownloadsAreOwnedTransfers",
+      "internal/services/gmail/gmail_test.go#TestAttachmentDownloadIsBinaryAndOwnerBound"
+    ],
+    "policy_tests": [
+      "internal/services/gmail/gmail_test.go#TestRegistryPoliciesAndStrictInput"
+    ]
+  },
+  "gmail.drafts.get": {
+    "fields": {
+      "argument:draftId": {
+        "target": "draft_id",
+        "rationale": "Native typed input preserves source selection and provider behavior; the referenced workflow fixture validates routing and results."
+      },
+      "flag:attachment-metadata": {
+        "target": "attachment_metadata",
+        "rationale": "Native typed input preserves source selection and provider behavior; the referenced workflow fixture validates routing and results."
+      },
+      "flag:download": {
+        "target": "download",
+        "rationale": "Schedules owned HTTP downloads for each attachment and returns per-file transfer metadata with size/digest lifecycle."
+      },
+      "flag:format": {
+        "target": "format",
+        "rationale": "Native typed input preserves source selection and provider behavior; the referenced workflow fixture validates routing and results."
+      },
+      "flag:use-indexed-attachment-ids": {
+        "target": "use_indexed_attachment_ids",
+        "rationale": "Native typed input preserves source selection and provider behavior; the referenced workflow fixture validates routing and results."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/gmail/review_test.go#TestThreadAndDraftDownloadsAreOwnedTransfers",
+      "internal/services/gmail/gmail_test.go#TestAttachmentDownloadIsBinaryAndOwnerBound"
+    ],
+    "policy_tests": [
+      "internal/services/gmail/gmail_test.go#TestRegistryPoliciesAndStrictInput"
+    ]
+  },
+  "gmail.batch.modify": {
+    "fields": {
+      "argument:messageId": {
+        "target": "message_ids",
+        "rationale": "Native typed input preserves source selection and provider behavior; the referenced workflow fixture validates routing and results."
+      },
+      "flag:add": {
+        "target": "add",
+        "rationale": "Native typed input preserves source selection and provider behavior; the referenced workflow fixture validates routing and results."
+      },
+      "flag:add-label": {
+        "target": "add",
+        "rationale": "Source aliases map to the same native add/remove lists; label names and IDs are resolved before provider mutation."
+      },
+      "flag:remove": {
+        "target": "remove",
+        "rationale": "Native typed input preserves source selection and provider behavior; the referenced workflow fixture validates routing and results."
+      },
+      "flag:remove-label": {
+        "target": "remove",
+        "rationale": "Source aliases map to the same native add/remove lists; label names and IDs are resolved before provider mutation."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/gmail/review_test.go#TestReviewedMessageThreadAndDraftMutationRoutes"
+    ],
+    "policy_tests": [
+      "internal/services/gmail/gmail_test.go#TestRegistryPoliciesAndStrictInput"
+    ]
+  },
+  "gmail.messages.modify": {
+    "fields": {
+      "argument:messageId": {
+        "target": "message_ids",
+        "rationale": "Native typed input preserves source selection and provider behavior; the referenced workflow fixture validates routing and results."
+      },
+      "flag:add": {
+        "target": "add",
+        "rationale": "Native typed input preserves source selection and provider behavior; the referenced workflow fixture validates routing and results."
+      },
+      "flag:remove": {
+        "target": "remove",
+        "rationale": "Native typed input preserves source selection and provider behavior; the referenced workflow fixture validates routing and results."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/gmail/review_test.go#TestReviewedMessageThreadAndDraftMutationRoutes"
+    ],
+    "policy_tests": [
+      "internal/services/gmail/gmail_test.go#TestRegistryPoliciesAndStrictInput"
+    ]
+  },
+  "gmail.batch.delete": {
+    "fields": {
+      "argument:messageId": {
+        "target": "message_ids",
+        "rationale": "Native typed input preserves source selection and provider behavior; the referenced workflow fixture validates routing and results."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/gmail/review_test.go#TestReviewedMessageThreadAndDraftMutationRoutes"
+    ],
+    "policy_tests": [
+      "internal/services/gmail/gmail_test.go#TestRegistryPoliciesAndStrictInput"
+    ]
+  },
+  "gmail.thread.modify": {
+    "fields": {
+      "argument:threadId": {
+        "target": "thread_id",
+        "rationale": "Native typed input preserves source selection and provider behavior; the referenced workflow fixture validates routing and results."
+      },
+      "flag:add": {
+        "target": "add",
+        "rationale": "Native typed input preserves source selection and provider behavior; the referenced workflow fixture validates routing and results."
+      },
+      "flag:add-label": {
+        "target": "add",
+        "rationale": "Source aliases map to the same native add/remove lists; label names and IDs are resolved before provider mutation."
+      },
+      "flag:remove": {
+        "target": "remove",
+        "rationale": "Native typed input preserves source selection and provider behavior; the referenced workflow fixture validates routing and results."
+      },
+      "flag:remove-label": {
+        "target": "remove",
+        "rationale": "Source aliases map to the same native add/remove lists; label names and IDs are resolved before provider mutation."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/gmail/review_test.go#TestReviewedMessageThreadAndDraftMutationRoutes"
+    ],
+    "policy_tests": [
+      "internal/services/gmail/gmail_test.go#TestRegistryPoliciesAndStrictInput"
+    ]
+  },
+  "gmail.drafts.delete": {
+    "fields": {
+      "argument:draftId": {
+        "target": "draft_id",
+        "rationale": "Native typed input preserves source selection and provider behavior; the referenced workflow fixture validates routing and results."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/gmail/review_test.go#TestReviewedMessageThreadAndDraftMutationRoutes"
+    ],
+    "policy_tests": [
+      "internal/services/gmail/gmail_test.go#TestRegistryPoliciesAndStrictInput"
+    ]
+  },
+  "gmail.drafts.send": {
+    "fields": {
+      "argument:draftId": {
+        "target": "draft_id",
+        "rationale": "Native typed input preserves source selection and provider behavior; the referenced workflow fixture validates routing and results."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/gmail/review_test.go#TestReviewedMessageThreadAndDraftMutationRoutes"
+    ],
+    "policy_tests": [
+      "internal/services/gmail/gmail_test.go#TestRegistryPoliciesAndStrictInput"
+    ]
+  },
+  "gmail.labels.modify": {
+    "fields": {
+      "argument:threadId": {
+        "target": "thread_ids",
+        "rationale": "thread_ids preserves every source thread ID; failures after prior updates report explicit partial/uncertain outcomes rather than replaying all mutations."
+      },
+      "flag:add": {
+        "target": "add",
+        "rationale": "Native typed input preserves source selection and provider behavior; the referenced workflow fixture validates routing and results."
+      },
+      "flag:remove": {
+        "target": "remove",
+        "rationale": "Native typed input preserves source selection and provider behavior; the referenced workflow fixture validates routing and results."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/gmail/review_test.go#TestMultiThreadLabelsPreservePluralInputAndPartialOutcome"
+    ],
+    "policy_tests": [
+      "internal/services/gmail/gmail_test.go#TestRegistryPoliciesAndStrictInput"
+    ]
+  },
+  "gmail.url": {
+    "fields": {
+      "argument:threadId": {
+        "target": "thread_ids",
+        "rationale": "Native typed input preserves source selection and provider behavior; the referenced workflow fixture validates routing and results."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/gmail/review_test.go#TestMultipleThreadURLsPreserveAccountAndEscapeIDs"
+    ],
+    "policy_tests": [
+      "internal/services/gmail/gmail_test.go#TestRegistryPoliciesAndStrictInput"
+    ]
+  },
+  "gmail.archive": {
+    "fields": {
+      "argument:messageId": {
+        "target": "message_ids",
+        "rationale": "Native typed input preserves the source behavior and is exercised by the referenced provider workflow fixture."
+      },
+      "flag:max": {
+        "target": "max",
+        "rationale": "Native typed input preserves the source behavior and is exercised by the referenced provider workflow fixture."
+      },
+      "flag:query": {
+        "target": "query",
+        "rationale": "Native typed input preserves the source behavior and is exercised by the referenced provider workflow fixture."
+      },
+      "flag:thread": {
+        "target": "thread",
+        "rationale": "Native typed input preserves the source behavior and is exercised by the referenced provider workflow fixture."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/gmail/review_test.go#TestBulkMutationBoundsAndThreadArchive"
+    ],
+    "policy_tests": [
+      "internal/services/gmail/gmail_test.go#TestRegistryPoliciesAndStrictInput"
+    ]
+  },
+  "gmail.autoreply": {
+    "fields": {
+      "argument:query": {
+        "target": "query",
+        "rationale": "Native typed input preserves the source behavior and is exercised by the referenced provider workflow fixture."
+      },
+      "flag:allow-self": {
+        "target": "allow_self",
+        "rationale": "Native typed input preserves the source behavior and is exercised by the referenced provider workflow fixture."
+      },
+      "flag:archive": {
+        "target": "archive",
+        "rationale": "Native typed input preserves the source behavior and is exercised by the referenced provider workflow fixture."
+      },
+      "flag:body": {
+        "target": "body",
+        "rationale": "Native typed input preserves the source behavior and is exercised by the referenced provider workflow fixture."
+      },
+      "flag:body-file": {
+        "target": "body_upload_id",
+        "rationale": "Local file/stdin becomes a bounded owner-bound HTTP upload; successful auto-reply consumes the handle after the complete workflow."
+      },
+      "flag:body-html": {
+        "target": "body_html",
+        "rationale": "Native typed input preserves the source behavior and is exercised by the referenced provider workflow fixture."
+      },
+      "flag:from": {
+        "target": "from",
+        "rationale": "Native typed input preserves the source behavior and is exercised by the referenced provider workflow fixture."
+      },
+      "flag:html-from-text": {
+        "target": "html_from_text",
+        "rationale": "Native typed input preserves the source behavior and is exercised by the referenced provider workflow fixture."
+      },
+      "flag:label": {
+        "target": "label",
+        "rationale": "Native typed input preserves the source behavior and is exercised by the referenced provider workflow fixture."
+      },
+      "flag:mark-read": {
+        "target": "mark_read",
+        "rationale": "Native typed input preserves the source behavior and is exercised by the referenced provider workflow fixture."
+      },
+      "flag:max": {
+        "target": "max",
+        "rationale": "Native typed input preserves the source behavior and is exercised by the referenced provider workflow fixture."
+      },
+      "flag:reply-to": {
+        "target": "reply_to",
+        "rationale": "Native typed input preserves the source behavior and is exercised by the referenced provider workflow fixture."
+      },
+      "flag:skip-bulk": {
+        "target": "skip_bulk",
+        "rationale": "Native typed input preserves the source behavior and is exercised by the referenced provider workflow fixture."
+      },
+      "flag:subject": {
+        "target": "subject",
+        "rationale": "Native typed input preserves the source behavior and is exercised by the referenced provider workflow fixture."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/gmail/workflows_test.go#TestAutoReplyIsOneShotAndSkipsAutomatedAndSelfMail",
+      "internal/services/gmail/workflows_test.go#TestAutoReplyStagedBodyHTMLAndPostSendLabelOptions"
+    ],
+    "policy_tests": [
+      "internal/services/gmail/gmail_test.go#TestRegistryPoliciesAndStrictInput"
+    ]
+  },
+  "gmail.import": {
+    "fields": {
+      "argument:file": {
+        "target": "upload_id",
+        "rationale": "Local RFC822 file/stdin is replaced by an owner-bound HTTP upload handle; the complete original bytes are streamed to Gmail import without MCP byte encoding."
+      },
+      "flag:internal-date-source": {
+        "target": "internal_date_source",
+        "rationale": "Native typed input preserves the source behavior and is exercised by the referenced provider workflow fixture."
+      },
+      "flag:label": {
+        "target": "labels",
+        "rationale": "Native typed input preserves the source behavior and is exercised by the referenced provider workflow fixture."
+      },
+      "flag:never-mark-spam": {
+        "target": "never_mark_spam",
+        "rationale": "Native typed input preserves the source behavior and is exercised by the referenced provider workflow fixture."
+      },
+      "flag:process-for-calendar": {
+        "target": "process_for_calendar",
+        "rationale": "Native typed input preserves the source behavior and is exercised by the referenced provider workflow fixture."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/gmail/review_test.go#TestImportStagedRFC822PreservesBytesLabelsAndOptions"
+    ],
+    "policy_tests": [
+      "internal/services/gmail/gmail_test.go#TestRegistryPoliciesAndStrictInput"
+    ]
+  },
+  "gmail.mark-read": {
+    "fields": {
+      "argument:messageId": {
+        "target": "message_ids",
+        "rationale": "Native typed input preserves the source behavior and is exercised by the referenced provider workflow fixture."
+      },
+      "flag:max": {
+        "target": "max",
+        "rationale": "Native typed input preserves the source behavior and is exercised by the referenced provider workflow fixture."
+      },
+      "flag:query": {
+        "target": "query",
+        "rationale": "Native typed input preserves the source behavior and is exercised by the referenced provider workflow fixture."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/gmail/review_test.go#TestBulkMutationBoundsAndThreadArchive"
+    ],
+    "policy_tests": [
+      "internal/services/gmail/gmail_test.go#TestRegistryPoliciesAndStrictInput"
+    ]
+  },
+  "gmail.messages.search": {
+    "fields": {
+      "argument:query": {
+        "target": "query",
+        "rationale": "Native typed input preserves the source behavior and is exercised by the referenced provider workflow fixture."
+      },
+      "flag:all": {
+        "target": "all",
+        "rationale": "Native typed input preserves the source behavior and is exercised by the referenced provider workflow fixture."
+      },
+      "flag:body-format": {
+        "target": "body_format",
+        "rationale": "Native typed input preserves the source behavior and is exercised by the referenced provider workflow fixture."
+      },
+      "flag:count": {
+        "target": "count",
+        "rationale": "Native typed input preserves the source behavior and is exercised by the referenced provider workflow fixture."
+      },
+      "flag:fail-empty": {
+        "target": "fail_empty",
+        "rationale": "Native typed input preserves the source behavior and is exercised by the referenced provider workflow fixture."
+      },
+      "flag:full": {
+        "target": "full",
+        "rationale": "Native typed input preserves the source behavior and is exercised by the referenced provider workflow fixture."
+      },
+      "flag:headers": {
+        "target": "headers",
+        "rationale": "Native typed input preserves the source behavior and is exercised by the referenced provider workflow fixture."
+      },
+      "flag:include-attachments": {
+        "target": "include_attachments",
+        "rationale": "Native typed input preserves the source behavior and is exercised by the referenced provider workflow fixture."
+      },
+      "flag:include-body": {
+        "target": "include_body",
+        "rationale": "Native typed input preserves the source behavior and is exercised by the referenced provider workflow fixture."
+      },
+      "flag:include-recipients": {
+        "target": "include_recipients",
+        "rationale": "Native typed input preserves the source behavior and is exercised by the referenced provider workflow fixture."
+      },
+      "flag:local": {
+        "target": "local",
+        "rationale": "Native typed input preserves the source behavior and is exercised by the referenced provider workflow fixture."
+      },
+      "flag:max": {
+        "target": "max",
+        "rationale": "Native typed input preserves the source behavior and is exercised by the referenced provider workflow fixture."
+      },
+      "flag:page": {
+        "target": "page",
+        "rationale": "Native typed input preserves the source behavior and is exercised by the referenced provider workflow fixture."
+      },
+      "flag:sanitize-content": {
+        "target": "sanitize_content",
+        "rationale": "Native typed input preserves the source behavior and is exercised by the referenced provider workflow fixture."
+      },
+      "flag:timezone": {
+        "target": "timezone",
+        "rationale": "Native typed input preserves the source behavior and is exercised by the referenced provider workflow fixture."
+      },
+      "flag:use-indexed-attachment-ids": {
+        "target": "use_indexed_attachment_ids",
+        "rationale": "Native typed input preserves the source behavior and is exercised by the referenced provider workflow fixture."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/gmail/search_review_test.go#TestMessageSearchBodyPreferenceCountTimezoneAndIndexedAttachments",
+      "internal/services/gmail/gmail_test.go#TestSearchFollowsPagesSanitizesAndPreservesAttachments"
+    ],
+    "policy_tests": [
+      "internal/services/gmail/gmail_test.go#TestRegistryPoliciesAndStrictInput"
+    ]
+  },
+  "gmail.search": {
+    "fields": {
+      "argument:query": {
+        "target": "query",
+        "rationale": "Native typed input preserves the source behavior and is exercised by the referenced provider workflow fixture."
+      },
+      "flag:all": {
+        "target": "all",
+        "rationale": "Native typed input preserves the source behavior and is exercised by the referenced provider workflow fixture."
+      },
+      "flag:count": {
+        "target": "count",
+        "rationale": "Native typed input preserves the source behavior and is exercised by the referenced provider workflow fixture."
+      },
+      "flag:fail-empty": {
+        "target": "fail_empty",
+        "rationale": "Native typed input preserves the source behavior and is exercised by the referenced provider workflow fixture."
+      },
+      "flag:from-contact": {
+        "target": "from_contact",
+        "rationale": "Native typed input preserves the source behavior and is exercised by the referenced provider workflow fixture."
+      },
+      "flag:local": {
+        "target": "local",
+        "rationale": "Native typed input preserves the source behavior and is exercised by the referenced provider workflow fixture."
+      },
+      "flag:max": {
+        "target": "max",
+        "rationale": "Native typed input preserves the source behavior and is exercised by the referenced provider workflow fixture."
+      },
+      "flag:oldest": {
+        "target": "oldest",
+        "rationale": "Native typed input preserves the source behavior and is exercised by the referenced provider workflow fixture."
+      },
+      "flag:page": {
+        "target": "page",
+        "rationale": "Native typed input preserves the source behavior and is exercised by the referenced provider workflow fixture."
+      },
+      "flag:timezone": {
+        "target": "timezone",
+        "rationale": "Native typed input preserves the source behavior and is exercised by the referenced provider workflow fixture."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/gmail/search_review_test.go#TestThreadSearchContactExpansionOldestAndWholeCount",
+      "internal/services/gmail/search_review_test.go#TestContactSearchAmbiguityStopsBeforeGmail"
+    ],
+    "policy_tests": [
+      "internal/services/gmail/gmail_test.go#TestRegistryPoliciesAndStrictInput"
+    ]
+  },
+  "gmail.settings.watch.renew": {
+    "fields": {
+      "flag:ttl": {
+        "target": "ttl_ms",
+        "rationale": "Duration strings/seconds become explicit milliseconds, preserving renewal scheduling with validated bounds and durable watch state."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/gmail/workflows_test.go#TestWatchStateSurvivesRestartAndReceiptsAreOwnerBound"
+    ],
+    "policy_tests": [
+      "internal/services/gmail/gmail_test.go#TestRegistryPoliciesAndStrictInput"
+    ]
+  },
+  "gmail.settings.watch.stop": {
+    "fields": {},
+    "workflow_tests": [
+      "internal/services/gmail/workflows_test.go#TestWatchStateSurvivesRestartAndReceiptsAreOwnerBound"
+    ],
+    "policy_tests": [
+      "internal/services/gmail/gmail_test.go#TestRegistryPoliciesAndStrictInput"
+    ]
+  },
+  "gmail.trash": {
+    "fields": {
+      "argument:messageId": {
+        "target": "message_ids",
+        "rationale": "Native typed input preserves the source behavior and is exercised by the referenced provider workflow fixture."
+      },
+      "flag:max": {
+        "target": "max",
+        "rationale": "Native typed input preserves the source behavior and is exercised by the referenced provider workflow fixture."
+      },
+      "flag:query": {
+        "target": "query",
+        "rationale": "Native typed input preserves the source behavior and is exercised by the referenced provider workflow fixture."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/gmail/review_test.go#TestBulkMutationBoundsAndThreadArchive"
+    ],
+    "policy_tests": [
+      "internal/services/gmail/gmail_test.go#TestRegistryPoliciesAndStrictInput"
+    ]
+  },
+  "gmail.unread": {
+    "fields": {
+      "argument:messageId": {
+        "target": "message_ids",
+        "rationale": "Native typed input preserves the source behavior and is exercised by the referenced provider workflow fixture."
+      },
+      "flag:max": {
+        "target": "max",
+        "rationale": "Native typed input preserves the source behavior and is exercised by the referenced provider workflow fixture."
+      },
+      "flag:query": {
+        "target": "query",
+        "rationale": "Native typed input preserves the source behavior and is exercised by the referenced provider workflow fixture."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/gmail/review_test.go#TestBulkMutationBoundsAndThreadArchive"
+    ],
+    "policy_tests": [
+      "internal/services/gmail/gmail_test.go#TestRegistryPoliciesAndStrictInput"
+    ]
+  },
+  "gmail.watch.renew": {
+    "fields": {
+      "flag:ttl": {
+        "target": "ttl_ms",
+        "rationale": "Duration strings/seconds become explicit milliseconds, preserving renewal scheduling with validated bounds and durable watch state."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/gmail/workflows_test.go#TestWatchStateSurvivesRestartAndReceiptsAreOwnerBound"
+    ],
+    "policy_tests": [
+      "internal/services/gmail/gmail_test.go#TestRegistryPoliciesAndStrictInput"
+    ]
+  },
+  "gmail.watch.stop": {
+    "fields": {},
+    "workflow_tests": [
+      "internal/services/gmail/workflows_test.go#TestWatchStateSurvivesRestartAndReceiptsAreOwnerBound"
+    ],
+    "policy_tests": [
+      "internal/services/gmail/gmail_test.go#TestRegistryPoliciesAndStrictInput"
+    ]
+  },
+  "gmail.settings.watch.pull": {
+    "fields": {
+      "flag:exclude-labels": {
+        "target": "exclude_labels",
+        "rationale": "Native typed input is exercised by persisted-state, owner-isolation, provider-history and TLS hook fixtures; hooks are bounded request-driven delivery, with a separate explicit owned acknowledgement receipt."
+      },
+      "flag:fetch-delay": {
+        "target": "fetch_delay_ms",
+        "rationale": "Source duration strings/seconds are represented by explicit milliseconds; fetch delay retains its 3-second default, allows explicit zero, and is bounded by the request deadline."
+      },
+      "flag:history-types": {
+        "target": "history_types",
+        "rationale": "Native typed input is exercised by persisted-state, owner-isolation, provider-history and TLS hook fixtures; hooks are bounded request-driven delivery, with a separate explicit owned acknowledgement receipt."
+      },
+      "flag:hook-token": {
+        "target": "hook_token",
+        "rationale": "Bearer token is persisted in private state, never attached to Google requests, and hidden from ordinary status and other principals."
+      },
+      "flag:hook-url": {
+        "target": "hook_url",
+        "rationale": "HTTPS hook URL is persisted with principal/session ownership; an independent HTTP client prevents OAuth credential leakage, refuses redirects, and rejects failed delivery without advancing the cursor or issuing an acknowledgement receipt."
+      },
+      "flag:include-body": {
+        "target": "include_body",
+        "rationale": "Native typed input is exercised by persisted-state, owner-isolation, provider-history and TLS hook fixtures; hooks are bounded request-driven delivery, with a separate explicit owned acknowledgement receipt."
+      },
+      "flag:local": {
+        "target": "local",
+        "rationale": "Native typed input is exercised by persisted-state, owner-isolation, provider-history and TLS hook fixtures; hooks are bounded request-driven delivery, with a separate explicit owned acknowledgement receipt."
+      },
+      "flag:max-bytes": {
+        "target": "max_bytes",
+        "rationale": "Native typed input is exercised by persisted-state, owner-isolation, provider-history and TLS hook fixtures; hooks are bounded request-driven delivery, with a separate explicit owned acknowledgement receipt."
+      },
+      "flag:save-hook": {
+        "target": "save_hook",
+        "rationale": "Native typed input is exercised by persisted-state, owner-isolation, provider-history and TLS hook fixtures; hooks are bounded request-driven delivery, with a separate explicit owned acknowledgement receipt."
+      },
+      "flag:subscription": {
+        "target": "subscription",
+        "rationale": "Native typed input is exercised by persisted-state, owner-isolation, provider-history and TLS hook fixtures; hooks are bounded request-driven delivery, with a separate explicit owned acknowledgement receipt."
+      },
+      "flag:timezone": {
+        "target": "timezone",
+        "rationale": "Native typed input is exercised by persisted-state, owner-isolation, provider-history and TLS hook fixtures; hooks are bounded request-driven delivery, with a separate explicit owned acknowledgement receipt."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/gmail/watch_review_test.go#TestWatchHookPersistenceHistoryFilteringSecretsAndFailure",
+      "internal/services/gmail/workflows_test.go#TestWatchStateSurvivesRestartAndReceiptsAreOwnerBound"
+    ],
+    "policy_tests": [
+      "internal/services/gmail/watch_review_test.go#TestWatchHookValidationAndRedirectSafety",
+      "internal/services/gmail/gmail_test.go#TestRegistryPoliciesAndStrictInput"
+    ]
+  },
+  "gmail.settings.watch.start": {
+    "fields": {
+      "flag:hook-token": {
+        "target": "hook_token",
+        "rationale": "Bearer token is persisted in private state, never attached to Google requests, and hidden from ordinary status and other principals."
+      },
+      "flag:hook-url": {
+        "target": "hook_url",
+        "rationale": "HTTPS hook URL is persisted with principal/session ownership; an independent HTTP client prevents OAuth credential leakage, refuses redirects, and rejects failed delivery without advancing the cursor or issuing an acknowledgement receipt."
+      },
+      "flag:include-body": {
+        "target": "include_body",
+        "rationale": "Native typed input is exercised by persisted-state, owner-isolation, provider-history and TLS hook fixtures; hooks are bounded request-driven delivery, with a separate explicit owned acknowledgement receipt."
+      },
+      "flag:label": {
+        "target": "labels",
+        "rationale": "Native typed input is exercised by persisted-state, owner-isolation, provider-history and TLS hook fixtures; hooks are bounded request-driven delivery, with a separate explicit owned acknowledgement receipt."
+      },
+      "flag:max-bytes": {
+        "target": "max_bytes",
+        "rationale": "Native typed input is exercised by persisted-state, owner-isolation, provider-history and TLS hook fixtures; hooks are bounded request-driven delivery, with a separate explicit owned acknowledgement receipt."
+      },
+      "flag:topic": {
+        "target": "topic",
+        "rationale": "Native typed input is exercised by persisted-state, owner-isolation, provider-history and TLS hook fixtures; hooks are bounded request-driven delivery, with a separate explicit owned acknowledgement receipt."
+      },
+      "flag:ttl": {
+        "target": "ttl_ms",
+        "rationale": "Source duration strings/seconds are represented by explicit milliseconds; fetch delay retains its 3-second default, allows explicit zero, and is bounded by the request deadline."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/gmail/watch_review_test.go#TestWatchHookPersistenceHistoryFilteringSecretsAndFailure",
+      "internal/services/gmail/workflows_test.go#TestWatchStateSurvivesRestartAndReceiptsAreOwnerBound"
+    ],
+    "policy_tests": [
+      "internal/services/gmail/watch_review_test.go#TestWatchHookValidationAndRedirectSafety",
+      "internal/services/gmail/gmail_test.go#TestRegistryPoliciesAndStrictInput"
+    ]
+  },
+  "gmail.settings.watch.status": {
+    "fields": {
+      "flag:show-secrets": {
+        "target": "show_secrets",
+        "rationale": "Explicit true reveals the stored bearer token only to its owning principal/session; default and other-principal views redact it."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/gmail/watch_review_test.go#TestWatchHookPersistenceHistoryFilteringSecretsAndFailure",
+      "internal/services/gmail/workflows_test.go#TestWatchStateSurvivesRestartAndReceiptsAreOwnerBound"
+    ],
+    "policy_tests": [
+      "internal/services/gmail/watch_review_test.go#TestWatchHookValidationAndRedirectSafety",
+      "internal/services/gmail/gmail_test.go#TestRegistryPoliciesAndStrictInput"
+    ]
+  },
+  "gmail.watch.pull": {
+    "fields": {
+      "flag:exclude-labels": {
+        "target": "exclude_labels",
+        "rationale": "Native typed input is exercised by persisted-state, owner-isolation, provider-history and TLS hook fixtures; hooks are bounded request-driven delivery, with a separate explicit owned acknowledgement receipt."
+      },
+      "flag:fetch-delay": {
+        "target": "fetch_delay_ms",
+        "rationale": "Source duration strings/seconds are represented by explicit milliseconds; fetch delay retains its 3-second default, allows explicit zero, and is bounded by the request deadline."
+      },
+      "flag:history-types": {
+        "target": "history_types",
+        "rationale": "Native typed input is exercised by persisted-state, owner-isolation, provider-history and TLS hook fixtures; hooks are bounded request-driven delivery, with a separate explicit owned acknowledgement receipt."
+      },
+      "flag:hook-token": {
+        "target": "hook_token",
+        "rationale": "Bearer token is persisted in private state, never attached to Google requests, and hidden from ordinary status and other principals."
+      },
+      "flag:hook-url": {
+        "target": "hook_url",
+        "rationale": "HTTPS hook URL is persisted with principal/session ownership; an independent HTTP client prevents OAuth credential leakage, refuses redirects, and rejects failed delivery without advancing the cursor or issuing an acknowledgement receipt."
+      },
+      "flag:include-body": {
+        "target": "include_body",
+        "rationale": "Native typed input is exercised by persisted-state, owner-isolation, provider-history and TLS hook fixtures; hooks are bounded request-driven delivery, with a separate explicit owned acknowledgement receipt."
+      },
+      "flag:local": {
+        "target": "local",
+        "rationale": "Native typed input is exercised by persisted-state, owner-isolation, provider-history and TLS hook fixtures; hooks are bounded request-driven delivery, with a separate explicit owned acknowledgement receipt."
+      },
+      "flag:max-bytes": {
+        "target": "max_bytes",
+        "rationale": "Native typed input is exercised by persisted-state, owner-isolation, provider-history and TLS hook fixtures; hooks are bounded request-driven delivery, with a separate explicit owned acknowledgement receipt."
+      },
+      "flag:save-hook": {
+        "target": "save_hook",
+        "rationale": "Native typed input is exercised by persisted-state, owner-isolation, provider-history and TLS hook fixtures; hooks are bounded request-driven delivery, with a separate explicit owned acknowledgement receipt."
+      },
+      "flag:subscription": {
+        "target": "subscription",
+        "rationale": "Native typed input is exercised by persisted-state, owner-isolation, provider-history and TLS hook fixtures; hooks are bounded request-driven delivery, with a separate explicit owned acknowledgement receipt."
+      },
+      "flag:timezone": {
+        "target": "timezone",
+        "rationale": "Native typed input is exercised by persisted-state, owner-isolation, provider-history and TLS hook fixtures; hooks are bounded request-driven delivery, with a separate explicit owned acknowledgement receipt."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/gmail/watch_review_test.go#TestWatchHookPersistenceHistoryFilteringSecretsAndFailure",
+      "internal/services/gmail/workflows_test.go#TestWatchStateSurvivesRestartAndReceiptsAreOwnerBound"
+    ],
+    "policy_tests": [
+      "internal/services/gmail/watch_review_test.go#TestWatchHookValidationAndRedirectSafety",
+      "internal/services/gmail/gmail_test.go#TestRegistryPoliciesAndStrictInput"
+    ]
+  },
+  "gmail.watch.start": {
+    "fields": {
+      "flag:hook-token": {
+        "target": "hook_token",
+        "rationale": "Bearer token is persisted in private state, never attached to Google requests, and hidden from ordinary status and other principals."
+      },
+      "flag:hook-url": {
+        "target": "hook_url",
+        "rationale": "HTTPS hook URL is persisted with principal/session ownership; an independent HTTP client prevents OAuth credential leakage, refuses redirects, and rejects failed delivery without advancing the cursor or issuing an acknowledgement receipt."
+      },
+      "flag:include-body": {
+        "target": "include_body",
+        "rationale": "Native typed input is exercised by persisted-state, owner-isolation, provider-history and TLS hook fixtures; hooks are bounded request-driven delivery, with a separate explicit owned acknowledgement receipt."
+      },
+      "flag:label": {
+        "target": "labels",
+        "rationale": "Native typed input is exercised by persisted-state, owner-isolation, provider-history and TLS hook fixtures; hooks are bounded request-driven delivery, with a separate explicit owned acknowledgement receipt."
+      },
+      "flag:max-bytes": {
+        "target": "max_bytes",
+        "rationale": "Native typed input is exercised by persisted-state, owner-isolation, provider-history and TLS hook fixtures; hooks are bounded request-driven delivery, with a separate explicit owned acknowledgement receipt."
+      },
+      "flag:topic": {
+        "target": "topic",
+        "rationale": "Native typed input is exercised by persisted-state, owner-isolation, provider-history and TLS hook fixtures; hooks are bounded request-driven delivery, with a separate explicit owned acknowledgement receipt."
+      },
+      "flag:ttl": {
+        "target": "ttl_ms",
+        "rationale": "Source duration strings/seconds are represented by explicit milliseconds; fetch delay retains its 3-second default, allows explicit zero, and is bounded by the request deadline."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/gmail/watch_review_test.go#TestWatchHookPersistenceHistoryFilteringSecretsAndFailure",
+      "internal/services/gmail/workflows_test.go#TestWatchStateSurvivesRestartAndReceiptsAreOwnerBound"
+    ],
+    "policy_tests": [
+      "internal/services/gmail/watch_review_test.go#TestWatchHookValidationAndRedirectSafety",
+      "internal/services/gmail/gmail_test.go#TestRegistryPoliciesAndStrictInput"
+    ]
+  },
+  "gmail.watch.status": {
+    "fields": {
+      "flag:show-secrets": {
+        "target": "show_secrets",
+        "rationale": "Explicit true reveals the stored bearer token only to its owning principal/session; default and other-principal views redact it."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/gmail/watch_review_test.go#TestWatchHookPersistenceHistoryFilteringSecretsAndFailure",
+      "internal/services/gmail/workflows_test.go#TestWatchStateSurvivesRestartAndReceiptsAreOwnerBound"
+    ],
+    "policy_tests": [
+      "internal/services/gmail/watch_review_test.go#TestWatchHookValidationAndRedirectSafety",
+      "internal/services/gmail/gmail_test.go#TestRegistryPoliciesAndStrictInput"
+    ]
+  }
+}

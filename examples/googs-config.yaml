@@ -41,9 +41,9 @@ state:
 # browser:
 #   trusted_proxy_ips: [192.0.2.10]
 #
-# Optional browser console, behind the shared browser/API gateway middleware.
+# Optional browser console, behind a forward-auth reverse proxy that strips
+# client copies of the identity headers (see docs/service-api.md).
 # browser:
-#   issuer: https://id.example.com
 #   trusted_proxy_ips: [192.0.2.10]  # Set the actual reverse proxy socket peer.
 #   allowed_groups: [admins]
 #   directory: /app/ui

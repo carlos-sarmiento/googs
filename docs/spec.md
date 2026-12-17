@@ -80,8 +80,8 @@ or argv execution.
 linting against the minimum Go version. `make fmt` applies goimports and
 gofumpt; `make fmt-check` reports formatting differences without editing files.
 
-Run `make ci` for formatting, lint, deadcode, Go and script tests, Docker
-version consistency, documentation coverage, and generated agent skills. The
+Run `make ci` for formatting, lint, deadcode, Go and script tests,
+documentation coverage, and generated agent skills. The
 tracking worker has a separate pnpm workspace and `make worker-ci` gate.
 GitHub workflows under `.github/workflows` define the platform matrix.
 

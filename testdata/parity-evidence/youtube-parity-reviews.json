@@ -1,0 +1,366 @@
+{
+  "youtube.activities.list": {
+    "fields": {
+      "flag:channel-id": {
+        "target": "channel_id",
+        "rationale": "Typed field is sent to the matching Google request selector or body; exact provider wire fixture verifies its value."
+      },
+      "flag:max": {
+        "target": "max",
+        "rationale": "Preserves source page-size default 25 and accepts 1-50; pagination exposes the next token without implying completeness."
+      },
+      "flag:mine": {
+        "target": "mine",
+        "rationale": "Typed field is sent to the matching Google request selector or body; exact provider wire fixture verifies its value."
+      },
+      "flag:page": {
+        "target": "page",
+        "rationale": "Typed field is sent to the matching Google request selector or body; exact provider wire fixture verifies its value."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/youtube/parity_test.go#TestYouTubeReadFieldMapping",
+      "internal/services/youtube/youtube_test.go#TestYouTubeNativeWorkflowAndScope"
+    ],
+    "policy_tests": [
+      "internal/services/youtube/youtube_test.go#TestYouTubeValidationAndReadOnlyRegistration",
+      "internal/services/youtube/parity_test.go#TestYouTubeLookupRejectsMissingIDsAndPersonalReadsUseOAuth"
+    ]
+  },
+  "youtube.channels.list": {
+    "fields": {
+      "flag:id": {
+        "target": "id",
+        "rationale": "Typed field is sent to the matching Google request selector or body; exact provider wire fixture verifies its value."
+      },
+      "flag:max": {
+        "target": "max",
+        "rationale": "Preserves source page-size default 25 and accepts 1-50; pagination exposes the next token without implying completeness."
+      },
+      "flag:mine": {
+        "target": "mine",
+        "rationale": "Typed field is sent to the matching Google request selector or body; exact provider wire fixture verifies its value."
+      },
+      "flag:page": {
+        "target": "page",
+        "rationale": "Typed field is sent to the matching Google request selector or body; exact provider wire fixture verifies its value."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/youtube/parity_test.go#TestYouTubeReadFieldMapping",
+      "internal/services/youtube/youtube_test.go#TestYouTubeNativeWorkflowAndScope"
+    ],
+    "policy_tests": [
+      "internal/services/youtube/youtube_test.go#TestYouTubeValidationAndReadOnlyRegistration",
+      "internal/services/youtube/parity_test.go#TestYouTubeLookupRejectsMissingIDsAndPersonalReadsUseOAuth"
+    ]
+  },
+  "youtube.comments.list": {
+    "fields": {
+      "flag:channel-id": {
+        "target": "channel_id",
+        "rationale": "Typed field is sent to the matching Google request selector or body; exact provider wire fixture verifies its value."
+      },
+      "flag:max": {
+        "target": "max",
+        "rationale": "Preserves source page-size default 25 and accepts 1-50; pagination exposes the next token without implying completeness."
+      },
+      "flag:page": {
+        "target": "page",
+        "rationale": "Typed field is sent to the matching Google request selector or body; exact provider wire fixture verifies its value."
+      },
+      "flag:video-id": {
+        "target": "video_id",
+        "rationale": "Typed field is sent to the matching Google request selector or body; exact provider wire fixture verifies its value."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/youtube/parity_test.go#TestYouTubeReadFieldMapping",
+      "internal/services/youtube/youtube_test.go#TestYouTubeNativeWorkflowAndScope"
+    ],
+    "policy_tests": [
+      "internal/services/youtube/youtube_test.go#TestYouTubeValidationAndReadOnlyRegistration",
+      "internal/services/youtube/parity_test.go#TestYouTubeLookupRejectsMissingIDsAndPersonalReadsUseOAuth"
+    ]
+  },
+  "youtube.playlists.add": {
+    "fields": {
+      "flag:playlist-id": {
+        "target": "playlist_id",
+        "rationale": "Typed field is sent to the matching Google request selector or body; exact provider wire fixture verifies its value."
+      },
+      "flag:position": {
+        "target": "position",
+        "rationale": "Omission or explicit -1 appends; explicit zero and positive positions are sent to snippet.position."
+      },
+      "flag:video-id": {
+        "target": "video_id",
+        "rationale": "Typed field is sent to the matching Google request selector or body; exact provider wire fixture verifies its value."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/youtube/parity_test.go#TestYouTubeMutationFieldMapping",
+      "internal/services/youtube/youtube_test.go#TestYouTubeNativeWorkflowAndScope"
+    ],
+    "policy_tests": [
+      "internal/services/youtube/youtube_test.go#TestYouTubeValidationAndReadOnlyRegistration",
+      "internal/services/youtube/parity_test.go#TestYouTubeLookupRejectsMissingIDsAndPersonalReadsUseOAuth"
+    ]
+  },
+  "youtube.playlists.create": {
+    "fields": {
+      "flag:description": {
+        "target": "description",
+        "rationale": "Typed field is sent to the matching Google request selector or body; exact provider wire fixture verifies its value."
+      },
+      "flag:privacy": {
+        "target": "privacy",
+        "rationale": "Defaults to private; exact fixture verifies an explicit unlisted value."
+      },
+      "flag:title": {
+        "target": "title",
+        "rationale": "Typed field is sent to the matching Google request selector or body; exact provider wire fixture verifies its value."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/youtube/parity_test.go#TestYouTubeMutationFieldMapping",
+      "internal/services/youtube/youtube_test.go#TestYouTubeNativeWorkflowAndScope"
+    ],
+    "policy_tests": [
+      "internal/services/youtube/youtube_test.go#TestYouTubeValidationAndReadOnlyRegistration",
+      "internal/services/youtube/parity_test.go#TestYouTubeLookupRejectsMissingIDsAndPersonalReadsUseOAuth"
+    ]
+  },
+  "youtube.playlists.delete": {
+    "fields": {
+      "argument:playlist-id": {
+        "target": "playlist_id",
+        "rationale": "Typed field is sent to the matching Google request selector or body; exact provider wire fixture verifies its value."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/youtube/parity_test.go#TestYouTubeMutationFieldMapping",
+      "internal/services/youtube/youtube_test.go#TestYouTubeNativeWorkflowAndScope"
+    ],
+    "policy_tests": [
+      "internal/services/youtube/youtube_test.go#TestYouTubeValidationAndReadOnlyRegistration",
+      "internal/services/youtube/parity_test.go#TestYouTubeLookupRejectsMissingIDsAndPersonalReadsUseOAuth"
+    ]
+  },
+  "youtube.playlists.items.list": {
+    "fields": {
+      "flag:all": {
+        "target": "all_pages",
+        "rationale": "Fetches every page with repeated-token detection and explicit completeness; original page size and token remain available."
+      },
+      "flag:max": {
+        "target": "max",
+        "rationale": "Preserves source page-size default 50 and accepts 1-50; pagination exposes the next token without implying completeness."
+      },
+      "flag:page": {
+        "target": "page",
+        "rationale": "Typed field is sent to the matching Google request selector or body; exact provider wire fixture verifies its value."
+      },
+      "flag:playlist-id": {
+        "target": "playlist_id",
+        "rationale": "Typed field is sent to the matching Google request selector or body; exact provider wire fixture verifies its value."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/youtube/parity_test.go#TestYouTubeReadFieldMapping",
+      "internal/services/youtube/youtube_test.go#TestYouTubeNativeWorkflowAndScope"
+    ],
+    "policy_tests": [
+      "internal/services/youtube/youtube_test.go#TestYouTubeValidationAndReadOnlyRegistration",
+      "internal/services/youtube/parity_test.go#TestYouTubeLookupRejectsMissingIDsAndPersonalReadsUseOAuth"
+    ]
+  },
+  "youtube.playlists.list": {
+    "fields": {
+      "flag:channel-id": {
+        "target": "channel_id",
+        "rationale": "Typed field is sent to the matching Google request selector or body; exact provider wire fixture verifies its value."
+      },
+      "flag:max": {
+        "target": "max",
+        "rationale": "Preserves source page-size default 25 and accepts 1-50; pagination exposes the next token without implying completeness."
+      },
+      "flag:mine": {
+        "target": "mine",
+        "rationale": "Typed field is sent to the matching Google request selector or body; exact provider wire fixture verifies its value."
+      },
+      "flag:page": {
+        "target": "page",
+        "rationale": "Typed field is sent to the matching Google request selector or body; exact provider wire fixture verifies its value."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/youtube/parity_test.go#TestYouTubeReadFieldMapping",
+      "internal/services/youtube/youtube_test.go#TestYouTubeNativeWorkflowAndScope"
+    ],
+    "policy_tests": [
+      "internal/services/youtube/youtube_test.go#TestYouTubeValidationAndReadOnlyRegistration",
+      "internal/services/youtube/parity_test.go#TestYouTubeLookupRejectsMissingIDsAndPersonalReadsUseOAuth"
+    ]
+  },
+  "youtube.playlists.remove": {
+    "fields": {
+      "flag:item-id": {
+        "target": "item_id",
+        "rationale": "Typed field is sent to the matching Google request selector or body; exact provider wire fixture verifies its value."
+      },
+      "flag:playlist-id": {
+        "target": "playlist_id",
+        "rationale": "Typed field is sent to the matching Google request selector or body; exact provider wire fixture verifies its value."
+      },
+      "flag:video-id": {
+        "target": "video_id",
+        "rationale": "Typed field is sent to the matching Google request selector or body; exact provider wire fixture verifies its value."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/youtube/parity_test.go#TestYouTubeMutationFieldMapping",
+      "internal/services/youtube/youtube_test.go#TestYouTubeNativeWorkflowAndScope"
+    ],
+    "policy_tests": [
+      "internal/services/youtube/youtube_test.go#TestYouTubeValidationAndReadOnlyRegistration",
+      "internal/services/youtube/parity_test.go#TestYouTubeLookupRejectsMissingIDsAndPersonalReadsUseOAuth"
+    ]
+  },
+  "youtube.search.list": {
+    "fields": {
+      "argument:query": {
+        "target": "query",
+        "rationale": "Typed field is sent to the matching Google request selector or body; exact provider wire fixture verifies its value."
+      },
+      "flag:channel-id": {
+        "target": "channel_id",
+        "rationale": "Typed field is sent to the matching Google request selector or body; exact provider wire fixture verifies its value."
+      },
+      "flag:max": {
+        "target": "max",
+        "rationale": "Preserves source page-size default 25 and accepts 1-50; pagination exposes the next token without implying completeness."
+      },
+      "flag:order": {
+        "target": "order",
+        "rationale": "Typed field is sent to the matching Google request selector or body; exact provider wire fixture verifies its value."
+      },
+      "flag:page": {
+        "target": "page",
+        "rationale": "Typed field is sent to the matching Google request selector or body; exact provider wire fixture verifies its value."
+      },
+      "flag:type": {
+        "target": "type",
+        "rationale": "Comma-separated search types are trimmed, validated and passed to the Google type selector; defaults to video."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/youtube/parity_test.go#TestYouTubeReadFieldMapping",
+      "internal/services/youtube/youtube_test.go#TestYouTubeNativeWorkflowAndScope"
+    ],
+    "policy_tests": [
+      "internal/services/youtube/youtube_test.go#TestYouTubeValidationAndReadOnlyRegistration",
+      "internal/services/youtube/parity_test.go#TestYouTubeLookupRejectsMissingIDsAndPersonalReadsUseOAuth"
+    ]
+  },
+  "youtube.subscriptions.list": {
+    "fields": {
+      "flag:all": {
+        "target": "all_pages",
+        "rationale": "Fetches every page with repeated-token detection and explicit completeness; original page size and token remain available."
+      },
+      "flag:max": {
+        "target": "max",
+        "rationale": "Preserves source page-size default 50 and accepts 1-50; pagination exposes the next token without implying completeness."
+      },
+      "flag:page": {
+        "target": "page",
+        "rationale": "Typed field is sent to the matching Google request selector or body; exact provider wire fixture verifies its value."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/youtube/parity_test.go#TestYouTubeReadFieldMapping",
+      "internal/services/youtube/youtube_test.go#TestYouTubeNativeWorkflowAndScope"
+    ],
+    "policy_tests": [
+      "internal/services/youtube/youtube_test.go#TestYouTubeValidationAndReadOnlyRegistration",
+      "internal/services/youtube/parity_test.go#TestYouTubeLookupRejectsMissingIDsAndPersonalReadsUseOAuth"
+    ]
+  },
+  "youtube.subscriptions.subscribe": {
+    "fields": {
+      "flag:channel-id": {
+        "target": "channel_id",
+        "rationale": "Typed field is sent to the matching Google request selector or body; exact provider wire fixture verifies its value."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/youtube/parity_test.go#TestYouTubeMutationFieldMapping",
+      "internal/services/youtube/youtube_test.go#TestYouTubeNativeWorkflowAndScope"
+    ],
+    "policy_tests": [
+      "internal/services/youtube/youtube_test.go#TestYouTubeValidationAndReadOnlyRegistration",
+      "internal/services/youtube/parity_test.go#TestYouTubeLookupRejectsMissingIDsAndPersonalReadsUseOAuth"
+    ]
+  },
+  "youtube.subscriptions.unsubscribe": {
+    "fields": {
+      "flag:channel-id": {
+        "target": "channel_id",
+        "rationale": "Typed field is sent to the matching Google request selector or body; exact provider wire fixture verifies its value."
+      },
+      "flag:id": {
+        "target": "id",
+        "rationale": "Typed field is sent to the matching Google request selector or body; exact provider wire fixture verifies its value."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/youtube/parity_test.go#TestYouTubeMutationFieldMapping",
+      "internal/services/youtube/youtube_test.go#TestYouTubeNativeWorkflowAndScope"
+    ],
+    "policy_tests": [
+      "internal/services/youtube/youtube_test.go#TestYouTubeValidationAndReadOnlyRegistration",
+      "internal/services/youtube/parity_test.go#TestYouTubeLookupRejectsMissingIDsAndPersonalReadsUseOAuth"
+    ]
+  },
+  "youtube.videos.list": {
+    "fields": {
+      "flag:chart": {
+        "target": "chart",
+        "rationale": "Typed field is sent to the matching Google request selector or body; exact provider wire fixture verifies its value."
+      },
+      "flag:id": {
+        "target": "id",
+        "rationale": "Typed field is sent to the matching Google request selector or body; exact provider wire fixture verifies its value."
+      },
+      "flag:max": {
+        "target": "max",
+        "rationale": "Preserves source page-size default 25 and accepts 1-50; pagination exposes the next token without implying completeness."
+      },
+      "flag:my-rating": {
+        "target": "my_rating",
+        "rationale": "Typed field is sent to the matching Google request selector or body; exact provider wire fixture verifies its value."
+      },
+      "flag:page": {
+        "target": "page",
+        "rationale": "Typed field is sent to the matching Google request selector or body; exact provider wire fixture verifies its value."
+      },
+      "flag:parts": {
+        "target": "parts",
+        "rationale": "Comma-separated CLI parts become a typed string array; [all] expands to the same non-owner parts and cannot mix with explicit parts."
+      },
+      "flag:region": {
+        "target": "region",
+        "rationale": "Typed field is sent to the matching Google request selector or body; exact provider wire fixture verifies its value."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/youtube/parity_test.go#TestYouTubeReadFieldMapping",
+      "internal/services/youtube/youtube_test.go#TestYouTubeNativeWorkflowAndScope"
+    ],
+    "policy_tests": [
+      "internal/services/youtube/youtube_test.go#TestYouTubeValidationAndReadOnlyRegistration",
+      "internal/services/youtube/parity_test.go#TestYouTubeLookupRejectsMissingIDsAndPersonalReadsUseOAuth"
+    ]
+  }
+}

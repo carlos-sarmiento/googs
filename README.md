@@ -5,30 +5,29 @@ the gog subprocess bridge with typed Google service calls, account-bound
 Nebartva authorization, durable mutation replay protection, and authenticated
 HTTP file transfers outside MCP.
 
-All 409 native source paths have field and workflow qualification. Production
-cutover still requires live acceptance. See the [rebuild plan](docs/plans/googs-rebuild.md),
-[operation inventory](docs/plans/googs-operation-inventory.md), and
-[native setup and file-transfer guide](docs/googs-native.md). Run
-`go run ./cmd/googs coverage --check` to inspect the remaining release blockers.
+All 409 native source paths have field and workflow qualification. See the
+[native setup and file-transfer guide](docs/googs-native.md), and run
+`go run ./cmd/googs coverage --check` to inspect coverage. Agents are
+authorized by [Nebartva](https://github.com/carlos-sarmiento/nebartva); the
+container image is `ghcr.io/carlos-sarmiento/googs`. Report security issues
+as described in [SECURITY.md](SECURITY.md).
 
 ```sh
 go build -o bin/googs ./cmd/googs
 bin/googs serve --config /absolute/path/config.yaml
 ```
 
-The fork preserves upstream MIT notices and history. The original operator CLI
+Googs is forked from gogcli v0.47.1. The fork preserves upstream MIT notices,
+authors and history, but its commits were rewritten to drop `Co-authored-by`
+trailers, so their hashes differ from openclaw/gogcli. The original operator CLI
 and its documentation below remain available; the native MCP never invokes
 that CLI during tool execution.
 
 ## Retained gogcli operator documentation
 
-![gogcli banner](docs/assets/readme-banner.jpg)
-
-[![CI](https://img.shields.io/github/actions/workflow/status/openclaw/gogcli/ci.yml?branch=main&style=flat-square&label=ci)](https://github.com/openclaw/gogcli/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/openclaw/gogcli?style=flat-square)](https://github.com/openclaw/gogcli/releases/latest)
-[![Go](https://img.shields.io/github/go-mod/go-version/openclaw/gogcli?style=flat-square)](https://go.dev/)
-[![License](https://img.shields.io/github/license/openclaw/gogcli?style=flat-square)](LICENSE)
-[![Homebrew](https://img.shields.io/badge/Homebrew-openclaw%2Ftap-fbb040?style=flat-square&logo=homebrew)](https://github.com/openclaw/homebrew-tap)
+This section is upstream gogcli's documentation, kept for the operator CLI.
+Its install commands (Homebrew tap, `go install`) fetch upstream gogcli,
+not this fork; build this repository from source to get Googs.
 
 `gog` is one command-line client for Gmail, Calendar, Drive, Docs, Sheets, and
 the wider Google Workspace surface. It is built for people, scripts, CI, and

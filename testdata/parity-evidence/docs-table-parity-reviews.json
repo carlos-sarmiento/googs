@@ -1,0 +1,196 @@
+{
+  "docs.cell-style": {
+    "fields": {
+      "argument:docId": {
+        "target": "document_id",
+        "rationale": "Native document_id reproduces the source control using selected-tab provider structures and revision-guarded requests."
+      },
+      "flag:background-color": {
+        "target": "background_color",
+        "rationale": "Native background_color reproduces the source control using selected-tab provider structures and revision-guarded requests."
+      },
+      "flag:batch": {
+        "target": "plan_only",
+        "rationale": "Return native requests and source revision without mutation; caller retains plans and atomically submits combined requests through docs_batch_update. Persistent CLI batch files are replaced by this explicit plan workflow."
+      },
+      "flag:bold": {
+        "target": "bold",
+        "rationale": "Native bold reproduces the source control using selected-tab provider structures and revision-guarded requests."
+      },
+      "flag:border-all": {
+        "target": "border_all",
+        "rationale": "Native border_all reproduces the source control using selected-tab provider structures and revision-guarded requests."
+      },
+      "flag:border-bottom": {
+        "target": "border_bottom",
+        "rationale": "Native border_bottom reproduces the source control using selected-tab provider structures and revision-guarded requests."
+      },
+      "flag:border-left": {
+        "target": "border_left",
+        "rationale": "Native border_left reproduces the source control using selected-tab provider structures and revision-guarded requests."
+      },
+      "flag:border-right": {
+        "target": "border_right",
+        "rationale": "Native border_right reproduces the source control using selected-tab provider structures and revision-guarded requests."
+      },
+      "flag:border-top": {
+        "target": "border_top",
+        "rationale": "Native border_top reproduces the source control using selected-tab provider structures and revision-guarded requests."
+      },
+      "flag:col": {
+        "target": "col",
+        "rationale": "Native col reproduces the source control using selected-tab provider structures and revision-guarded requests."
+      },
+      "flag:col-span": {
+        "target": "col_span",
+        "rationale": "Apply selected rectangular cell styling span with bounds checks; source text-style semantics affect the anchor cell text only."
+      },
+      "flag:content-align": {
+        "target": "content_align",
+        "rationale": "Native content_align reproduces the source control using selected-tab provider structures and revision-guarded requests."
+      },
+      "flag:italic": {
+        "target": "italic",
+        "rationale": "Native italic reproduces the source control using selected-tab provider structures and revision-guarded requests."
+      },
+      "flag:padding-all": {
+        "target": "padding_all",
+        "rationale": "Native padding_all reproduces the source control using selected-tab provider structures and revision-guarded requests."
+      },
+      "flag:padding-bottom": {
+        "target": "padding_bottom",
+        "rationale": "Native padding_bottom reproduces the source control using selected-tab provider structures and revision-guarded requests."
+      },
+      "flag:padding-left": {
+        "target": "padding_left",
+        "rationale": "Native padding_left reproduces the source control using selected-tab provider structures and revision-guarded requests."
+      },
+      "flag:padding-right": {
+        "target": "padding_right",
+        "rationale": "Native padding_right reproduces the source control using selected-tab provider structures and revision-guarded requests."
+      },
+      "flag:padding-top": {
+        "target": "padding_top",
+        "rationale": "Native padding_top reproduces the source control using selected-tab provider structures and revision-guarded requests."
+      },
+      "flag:row": {
+        "target": "row",
+        "rationale": "Native row reproduces the source control using selected-tab provider structures and revision-guarded requests."
+      },
+      "flag:row-span": {
+        "target": "row_span",
+        "rationale": "Apply selected rectangular cell styling span with bounds checks; source text-style semantics affect the anchor cell text only."
+      },
+      "flag:tab": {
+        "target": "tab",
+        "rationale": "Resolve exact tab ID or unique nested tab title before planning provider locations."
+      },
+      "flag:table-index": {
+        "target": "table_index",
+        "rationale": "Resolve 1-based table order, recursively including nested tables; negative ordinals count from the end; omitted selects first table."
+      },
+      "flag:text-color": {
+        "target": "text_color",
+        "rationale": "Native text_color reproduces the source control using selected-tab provider structures and revision-guarded requests."
+      },
+      "flag:underline": {
+        "target": "underline",
+        "rationale": "Native underline reproduces the source control using selected-tab provider structures and revision-guarded requests."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/docs/table_style_test.go#TestTableStyleWidthAndSectionWireContracts"
+    ],
+    "policy_tests": [
+      "internal/services/docs/table_style_test.go#TestTableStyleWidthAndSectionWireContracts"
+    ]
+  },
+  "docs.section-columns": {
+    "fields": {
+      "argument:docId": {
+        "target": "document_id",
+        "rationale": "Native document_id reproduces the source control using selected-tab provider structures and revision-guarded requests."
+      },
+      "flag:at": {
+        "target": "at",
+        "rationale": "Native at reproduces the source control using selected-tab provider structures and revision-guarded requests."
+      },
+      "flag:at-end": {
+        "target": "at_end",
+        "rationale": "Native at_end reproduces the source control using selected-tab provider structures and revision-guarded requests."
+      },
+      "flag:batch": {
+        "target": "plan_only",
+        "rationale": "Return native requests and source revision without mutation; caller retains plans and atomically submits combined requests through docs_batch_update. Persistent CLI batch files are replaced by this explicit plan workflow."
+      },
+      "flag:count": {
+        "target": "count",
+        "rationale": "Native count reproduces the source control using selected-tab provider structures and revision-guarded requests."
+      },
+      "flag:index": {
+        "target": "index",
+        "rationale": "Native index reproduces the source control using selected-tab provider structures and revision-guarded requests."
+      },
+      "flag:match-case": {
+        "target": "match_case",
+        "rationale": "Native match_case reproduces the source control using selected-tab provider structures and revision-guarded requests."
+      },
+      "flag:occurrence": {
+        "target": "occurrence",
+        "rationale": "Native occurrence reproduces the source control using selected-tab provider structures and revision-guarded requests."
+      },
+      "flag:separator": {
+        "target": "separator",
+        "rationale": "Native separator reproduces the source control using selected-tab provider structures and revision-guarded requests."
+      },
+      "flag:tab": {
+        "target": "tab",
+        "rationale": "Resolve exact tab ID or unique nested tab title before planning provider locations."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/docs/table_style_test.go#TestTableStyleWidthAndSectionWireContracts"
+    ],
+    "policy_tests": [
+      "internal/services/docs/table_style_test.go#TestTableStyleWidthAndSectionWireContracts"
+    ]
+  },
+  "docs.table-column-width": {
+    "fields": {
+      "argument:docId": {
+        "target": "document_id",
+        "rationale": "Native document_id reproduces the source control using selected-tab provider structures and revision-guarded requests."
+      },
+      "flag:batch": {
+        "target": "plan_only",
+        "rationale": "Return native requests and source revision without mutation; caller retains plans and atomically submits combined requests through docs_batch_update. Persistent CLI batch files are replaced by this explicit plan workflow."
+      },
+      "flag:col": {
+        "target": "col",
+        "rationale": "Native col reproduces the source control using selected-tab provider structures and revision-guarded requests."
+      },
+      "flag:evenly-distributed": {
+        "target": "evenly_distributed",
+        "rationale": "Native evenly_distributed reproduces the source control using selected-tab provider structures and revision-guarded requests."
+      },
+      "flag:tab": {
+        "target": "tab",
+        "rationale": "Resolve exact tab ID or unique nested tab title before planning provider locations."
+      },
+      "flag:table-index": {
+        "target": "table_index",
+        "rationale": "Resolve 1-based table order, recursively including nested tables; negative ordinals count from the end; omitted selects first table."
+      },
+      "flag:width": {
+        "target": "width",
+        "rationale": "Native width reproduces the source control using selected-tab provider structures and revision-guarded requests."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/docs/table_style_test.go#TestTableStyleWidthAndSectionWireContracts"
+    ],
+    "policy_tests": [
+      "internal/services/docs/table_style_test.go#TestTableStyleWidthAndSectionWireContracts"
+    ]
+  }
+}

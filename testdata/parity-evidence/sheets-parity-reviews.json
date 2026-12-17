@@ -1,0 +1,1826 @@
+{
+  "sheets.banding.list": {
+    "fields": {
+      "argument:spreadsheetId": {
+        "rationale": "Selects the same Google spreadsheet ID using the native snake_case field.",
+        "target": "spreadsheet_id"
+      },
+      "flag:sheet": {
+        "rationale": "Exact sheet title or numeric ID filters the returned sheet objects.",
+        "target": "sheet"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/sheets/parity_test.go#TestInspectionParitySelections"
+    ],
+    "policy_tests": [
+      "internal/services/sheets/parity_test.go#TestSheetsPolicyClassification",
+      "internal/mcpserver/server_test.go#TestDynamicPreviewAndAuthorizedMutationLedger"
+    ]
+  },
+  "sheets.batch-update": {
+    "fields": {
+      "argument:spreadsheetId": {
+        "rationale": "Selects the same Google spreadsheet ID using the native snake_case field.",
+        "target": "spreadsheet_id"
+      },
+      "flag:data-json": {
+        "rationale": "Literal data_json remains accepted; typed data is its equivalent array of ValueRange objects. Files/stdin use owned upload_id containing the same JSON, never a server path.",
+        "target": "data"
+      },
+      "flag:include-values-in-response": {
+        "rationale": "Passed as includeValuesInResponse in the batch value request.",
+        "target": "include_values_in_response"
+      },
+      "flag:input": {
+        "rationale": "Passed as valueInputOption with USER_ENTERED default and RAW support.",
+        "target": "input"
+      },
+      "flag:response-date-time-render": {
+        "rationale": "Passed as responseDateTimeRenderOption.",
+        "target": "response_date_time_render"
+      },
+      "flag:response-render": {
+        "rationale": "Passed as responseValueRenderOption.",
+        "target": "response_render"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/sheets/workflows_test.go#TestLiteralBatchAliases",
+      "internal/services/sheets/workflows_test.go#TestBatchValuesOwnedUploadAndOptions"
+    ],
+    "policy_tests": [
+      "internal/services/sheets/parity_test.go#TestSheetsPolicyClassification",
+      "internal/mcpserver/server_test.go#TestDynamicPreviewAndAuthorizedMutationLedger"
+    ]
+  },
+  "sheets.chart.get": {
+    "fields": {
+      "argument:spreadsheetId": {
+        "rationale": "Selects the same Google spreadsheet ID using the native snake_case field.",
+        "target": "spreadsheet_id"
+      },
+      "argument:chartId": {
+        "rationale": "Native numeric chart_id selects the matching embedded chart.",
+        "target": "chart_id"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/sheets/parity_test.go#TestInspectionParitySelections"
+    ],
+    "policy_tests": [
+      "internal/services/sheets/parity_test.go#TestSheetsPolicyClassification",
+      "internal/mcpserver/server_test.go#TestDynamicPreviewAndAuthorizedMutationLedger"
+    ]
+  },
+  "sheets.chart.list": {
+    "fields": {
+      "argument:spreadsheetId": {
+        "rationale": "Selects the same Google spreadsheet ID using the native snake_case field.",
+        "target": "spreadsheet_id"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/sheets/parity_test.go#TestInspectionParitySelections"
+    ],
+    "policy_tests": [
+      "internal/services/sheets/parity_test.go#TestSheetsPolicyClassification",
+      "internal/mcpserver/server_test.go#TestDynamicPreviewAndAuthorizedMutationLedger"
+    ]
+  },
+  "sheets.clear": {
+    "fields": {
+      "argument:spreadsheetId": {
+        "rationale": "Selects the same Google spreadsheet ID using the native snake_case field.",
+        "target": "spreadsheet_id"
+      },
+      "argument:range": {
+        "rationale": "Passes the A1 or named range to Google; range selection and grid offsets are retained in structured output.",
+        "target": "range"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/sheets/parity_test.go#TestClearAndCopyWorkflow"
+    ],
+    "policy_tests": [
+      "internal/services/sheets/parity_test.go#TestSheetsPolicyClassification",
+      "internal/mcpserver/server_test.go#TestDynamicPreviewAndAuthorizedMutationLedger"
+    ]
+  },
+  "sheets.conditional-format.list": {
+    "fields": {
+      "argument:spreadsheetId": {
+        "rationale": "Selects the same Google spreadsheet ID using the native snake_case field.",
+        "target": "spreadsheet_id"
+      },
+      "flag:sheet": {
+        "rationale": "Exact sheet title or numeric ID filters the returned sheet objects.",
+        "target": "sheet"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/sheets/parity_test.go#TestInspectionParitySelections"
+    ],
+    "policy_tests": [
+      "internal/services/sheets/parity_test.go#TestSheetsPolicyClassification",
+      "internal/mcpserver/server_test.go#TestDynamicPreviewAndAuthorizedMutationLedger"
+    ]
+  },
+  "sheets.copy": {
+    "fields": {
+      "argument:spreadsheetId": {
+        "rationale": "Selects the same Google spreadsheet ID using the native snake_case field.",
+        "target": "spreadsheet_id"
+      },
+      "argument:title": {
+        "rationale": "Preserves the requested spreadsheet title.",
+        "target": "title"
+      },
+      "flag:parent": {
+        "rationale": "The destination Drive folder is applied through native Drive APIs; creation failure after a successful create reports the existing spreadsheet ID and explicitly forbids repeating creation.",
+        "target": "parent"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/sheets/parity_test.go#TestClearAndCopyWorkflow"
+    ],
+    "policy_tests": [
+      "internal/services/sheets/parity_test.go#TestSheetsPolicyClassification",
+      "internal/mcpserver/server_test.go#TestDynamicPreviewAndAuthorizedMutationLedger"
+    ]
+  },
+  "sheets.create": {
+    "fields": {
+      "argument:title": {
+        "rationale": "Preserves the requested spreadsheet title.",
+        "target": "title"
+      },
+      "flag:parent": {
+        "rationale": "The destination Drive folder is applied through native Drive APIs; creation failure after a successful create reports the existing spreadsheet ID and explicitly forbids repeating creation.",
+        "target": "parent"
+      },
+      "flag:sheets": {
+        "rationale": "Comma-separated CLI sheet names become a typed array of names, preserving order and validating empty/duplicate names.",
+        "target": "sheets"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/sheets/parity_test.go#TestCreateNamedSheetsAndParentSuccess",
+      "internal/services/sheets/workflows_test.go#TestCreateParentPartialFailureRetainsID"
+    ],
+    "policy_tests": [
+      "internal/services/sheets/parity_test.go#TestSheetsPolicyClassification",
+      "internal/mcpserver/server_test.go#TestDynamicPreviewAndAuthorizedMutationLedger"
+    ]
+  },
+  "sheets.datasource.describe": {
+    "fields": {
+      "argument:spreadsheetId": {
+        "rationale": "Selects the same Google spreadsheet ID using the native snake_case field.",
+        "target": "spreadsheet_id"
+      },
+      "argument:dataSourceId": {
+        "rationale": "Selects the same provider data-source ID; describe also includes sheet properties and refresh schedules.",
+        "target": "data_source_id"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/sheets/parity_test.go#TestInspectionParitySelections"
+    ],
+    "policy_tests": [
+      "internal/services/sheets/parity_test.go#TestSheetsPolicyClassification",
+      "internal/mcpserver/server_test.go#TestDynamicPreviewAndAuthorizedMutationLedger"
+    ]
+  },
+  "sheets.datasource.list": {
+    "fields": {
+      "argument:spreadsheetId": {
+        "rationale": "Selects the same Google spreadsheet ID using the native snake_case field.",
+        "target": "spreadsheet_id"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/sheets/parity_test.go#TestInspectionParitySelections"
+    ],
+    "policy_tests": [
+      "internal/services/sheets/parity_test.go#TestSheetsPolicyClassification",
+      "internal/mcpserver/server_test.go#TestDynamicPreviewAndAuthorizedMutationLedger"
+    ]
+  },
+  "sheets.datasource.table.describe": {
+    "fields": {
+      "argument:spreadsheetId": {
+        "rationale": "Selects the same Google spreadsheet ID using the native snake_case field.",
+        "target": "spreadsheet_id"
+      },
+      "argument:anchor": {
+        "rationale": "The A1 anchor selects the requested cell and returns its dataSourceTable and sheet coordinates.",
+        "target": "anchor"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/sheets/parity_test.go#TestInspectionParitySelections"
+    ],
+    "policy_tests": [
+      "internal/services/sheets/parity_test.go#TestSheetsPolicyClassification",
+      "internal/mcpserver/server_test.go#TestDynamicPreviewAndAuthorizedMutationLedger"
+    ]
+  },
+  "sheets.datasource.table.list": {
+    "fields": {
+      "argument:spreadsheetId": {
+        "rationale": "Selects the same Google spreadsheet ID using the native snake_case field.",
+        "target": "spreadsheet_id"
+      },
+      "flag:data-source-id": {
+        "rationale": "Filters anchored data-source table cells by their provider data-source ID.",
+        "target": "data_source_id"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/sheets/parity_test.go#TestInspectionParitySelections"
+    ],
+    "policy_tests": [
+      "internal/services/sheets/parity_test.go#TestSheetsPolicyClassification",
+      "internal/mcpserver/server_test.go#TestDynamicPreviewAndAuthorizedMutationLedger"
+    ]
+  },
+  "sheets.export": {
+    "fields": {
+      "argument:spreadsheetId": {
+        "rationale": "Selects the same Google spreadsheet ID using the native snake_case field.",
+        "target": "spreadsheet_id"
+      },
+      "flag:format": {
+        "rationale": "Selects the same xlsx/ods/pdf/csv/tsv export MIME mapping; bytes are delivered through an owned HTTP transfer.",
+        "target": "format"
+      },
+      "flag:out": {
+        "rationale": "The CLI local destination is replaced by an owned HTTP download handle. The consumer selects its local destination when streaming bytes; the server never accepts arbitrary local filesystem paths."
+      },
+      "flag:overwrite": {
+        "rationale": "Local destination collision/overwrite behavior belongs to the HTTP-download consumer, which chooses its own destination. The service stages each export under a new owned transfer handle and never overwrites a caller-supplied server path."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/sheets/sheets_test.go#TestExportBytesOutsideMCP"
+    ],
+    "policy_tests": [
+      "internal/services/sheets/parity_test.go#TestSheetsPolicyClassification",
+      "internal/mcpserver/server_test.go#TestDynamicPreviewAndAuthorizedMutationLedger"
+    ]
+  },
+  "sheets.get": {
+    "fields": {
+      "argument:spreadsheetId": {
+        "rationale": "Selects the same Google spreadsheet ID using the native snake_case field.",
+        "target": "spreadsheet_id"
+      },
+      "argument:range": {
+        "rationale": "Passes the A1 or named range to Google; range selection and grid offsets are retained in structured output.",
+        "target": "range"
+      },
+      "flag:dimension": {
+        "rationale": "Native ROWS/COLUMNS major dimension is passed to the values endpoint.",
+        "target": "dimension"
+      },
+      "flag:render": {
+        "rationale": "Native FORMATTED_VALUE/UNFORMATTED_VALUE/FORMULA rendering is passed to Google.",
+        "target": "render"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/sheets/parity_test.go#TestReadValuesAndMetadataOptions"
+    ],
+    "policy_tests": [
+      "internal/services/sheets/parity_test.go#TestSheetsPolicyClassification",
+      "internal/mcpserver/server_test.go#TestDynamicPreviewAndAuthorizedMutationLedger"
+    ]
+  },
+  "sheets.links.get": {
+    "fields": {
+      "argument:spreadsheetId": {
+        "rationale": "Selects the same Google spreadsheet ID using the native snake_case field.",
+        "target": "spreadsheet_id"
+      },
+      "argument:range": {
+        "rationale": "Passes the A1 or named range to Google; range selection and grid offsets are retained in structured output.",
+        "target": "range"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/sheets/parity_test.go#TestInspectionParitySelections"
+    ],
+    "policy_tests": [
+      "internal/services/sheets/parity_test.go#TestSheetsPolicyClassification",
+      "internal/mcpserver/server_test.go#TestDynamicPreviewAndAuthorizedMutationLedger"
+    ]
+  },
+  "sheets.metadata": {
+    "fields": {
+      "argument:spreadsheetId": {
+        "rationale": "Selects the same Google spreadsheet ID using the native snake_case field.",
+        "target": "spreadsheet_id"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/sheets/parity_test.go#TestReadValuesAndMetadataOptions"
+    ],
+    "policy_tests": [
+      "internal/services/sheets/parity_test.go#TestSheetsPolicyClassification",
+      "internal/mcpserver/server_test.go#TestDynamicPreviewAndAuthorizedMutationLedger"
+    ]
+  },
+  "sheets.named-ranges.get": {
+    "fields": {
+      "argument:spreadsheetId": {
+        "rationale": "Selects the same Google spreadsheet ID using the native snake_case field.",
+        "target": "spreadsheet_id"
+      },
+      "argument:nameOrId": {
+        "rationale": "Matches either the named-range name or provider namedRangeId.",
+        "target": "name_or_id"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/sheets/parity_test.go#TestInspectionParitySelections"
+    ],
+    "policy_tests": [
+      "internal/services/sheets/parity_test.go#TestSheetsPolicyClassification",
+      "internal/mcpserver/server_test.go#TestDynamicPreviewAndAuthorizedMutationLedger"
+    ]
+  },
+  "sheets.named-ranges.list": {
+    "fields": {
+      "argument:spreadsheetId": {
+        "rationale": "Selects the same Google spreadsheet ID using the native snake_case field.",
+        "target": "spreadsheet_id"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/sheets/parity_test.go#TestInspectionParitySelections"
+    ],
+    "policy_tests": [
+      "internal/services/sheets/parity_test.go#TestSheetsPolicyClassification",
+      "internal/mcpserver/server_test.go#TestDynamicPreviewAndAuthorizedMutationLedger"
+    ]
+  },
+  "sheets.notes": {
+    "fields": {
+      "argument:spreadsheetId": {
+        "rationale": "Selects the same Google spreadsheet ID using the native snake_case field.",
+        "target": "spreadsheet_id"
+      },
+      "argument:range": {
+        "rationale": "Passes the A1 or named range to Google; range selection and grid offsets are retained in structured output.",
+        "target": "range"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/sheets/parity_test.go#TestInspectionParitySelections"
+    ],
+    "policy_tests": [
+      "internal/services/sheets/parity_test.go#TestSheetsPolicyClassification",
+      "internal/mcpserver/server_test.go#TestDynamicPreviewAndAuthorizedMutationLedger"
+    ]
+  },
+  "sheets.raw": {
+    "fields": {
+      "argument:spreadsheetId": {
+        "rationale": "Selects the same Google spreadsheet ID using the native snake_case field.",
+        "target": "spreadsheet_id"
+      },
+      "flag:include-grid-data": {
+        "rationale": "Native Boolean controls inclusion of cell grid data in the raw response.",
+        "target": "include_grid_data"
+      },
+      "flag:pretty": {
+        "rationale": "CLI JSON whitespace presentation belongs to the MCP client renderer; the raw structured result retains unknown fields and explicit false/zero/empty values."
+      },
+      "flag:sheet": {
+        "rationale": "Quotes the exact tab title as a Google ranges selector, including embedded apostrophes, so A1-like tab names cannot resolve as cell ranges.",
+        "target": "sheet"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/sheets/parity_test.go#TestRawPreservesUnknownAndZeroFields"
+    ],
+    "policy_tests": [
+      "internal/services/sheets/parity_test.go#TestSheetsPolicyClassification",
+      "internal/mcpserver/server_test.go#TestDynamicPreviewAndAuthorizedMutationLedger"
+    ]
+  },
+  "sheets.read-format": {
+    "fields": {
+      "argument:spreadsheetId": {
+        "rationale": "Selects the same Google spreadsheet ID using the native snake_case field.",
+        "target": "spreadsheet_id"
+      },
+      "argument:range": {
+        "rationale": "Passes the A1 or named range to Google; range selection and grid offsets are retained in structured output.",
+        "target": "range"
+      },
+      "flag:effective": {
+        "rationale": "Selects effectiveFormat instead of userEnteredFormat in the provider field mask; formattedValue remains included.",
+        "target": "effective"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/sheets/parity_test.go#TestInspectionParitySelections"
+    ],
+    "policy_tests": [
+      "internal/services/sheets/parity_test.go#TestSheetsPolicyClassification",
+      "internal/mcpserver/server_test.go#TestDynamicPreviewAndAuthorizedMutationLedger"
+    ]
+  },
+  "sheets.table.get": {
+    "fields": {
+      "argument:spreadsheetId": {
+        "rationale": "Selects the same Google spreadsheet ID using the native snake_case field.",
+        "target": "spreadsheet_id"
+      },
+      "argument:tableId": {
+        "rationale": "Matches native table ID or table name; ambiguous names fail with a request to use the ID. Sheet properties accompany native grid ranges so titles and A1 locations remain reconstructible.",
+        "target": "table_id"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/sheets/parity_test.go#TestInspectionParitySelections"
+    ],
+    "policy_tests": [
+      "internal/services/sheets/parity_test.go#TestSheetsPolicyClassification",
+      "internal/mcpserver/server_test.go#TestDynamicPreviewAndAuthorizedMutationLedger"
+    ]
+  },
+  "sheets.table.list": {
+    "fields": {
+      "argument:spreadsheetId": {
+        "rationale": "Selects the same Google spreadsheet ID using the native snake_case field.",
+        "target": "spreadsheet_id"
+      }
+    },
+    "workflow_tests": [
+      "internal/services/sheets/parity_test.go#TestInspectionParitySelections"
+    ],
+    "policy_tests": [
+      "internal/services/sheets/parity_test.go#TestSheetsPolicyClassification",
+      "internal/mcpserver/server_test.go#TestDynamicPreviewAndAuthorizedMutationLedger"
+    ]
+  },
+  "sheets.append": {
+    "fields": {
+      "argument:spreadsheetId": {
+        "target": "spreadsheet_id",
+        "rationale": "Selects the same Google spreadsheet ID."
+      },
+      "argument:range": {
+        "target": "range",
+        "rationale": "Native A1/named-range selection resolves the same sheet and grid bounds; validation workflows additionally account for table-owned dropdowns."
+      },
+      "argument:values": {
+        "target": "values",
+        "rationale": "Source positional comma/pipe-delimited rows become an explicit 2-D values array; all string/number/Boolean/null cell values remain representable without ambiguous delimiter parsing."
+      },
+      "flag:copy-validation-from": {
+        "target": "copy_validation_from",
+        "rationale": "Resolves the source before the value write, then copies to the actual provider-reported updated range. Retained table-validation planners reproduce dropdowns and reject unsafe ordinary-to-table overwrites; failures after values are written explicitly report partial completion."
+      },
+      "flag:input": {
+        "target": "input",
+        "rationale": "Preserves RAW/USER_ENTERED input mode with USER_ENTERED default."
+      },
+      "flag:insert": {
+        "target": "insert",
+        "rationale": "Preserves append OVERWRITE/INSERT_ROWS mode in the native Google request."
+      },
+      "flag:values-json": {
+        "target": "values_json",
+        "rationale": "Literal values_json remains accepted. CLI @file/stdin payloads use exact-operation/owner/session/account-bound upload_id; JSON or CSV/TSV data is read from staging, never a server filesystem path."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/sheets/validation_test.go#TestAppendCopiesTableValidationToActualUpdatedRange",
+      "internal/services/sheets/workflows_test.go#TestOwnedStagedValuesConsumedOrRestored"
+    ],
+    "policy_tests": [
+      "internal/services/sheets/parity_test.go#TestSheetsPolicyClassification",
+      "internal/mcpserver/server_test.go#TestDynamicPreviewAndAuthorizedMutationLedger"
+    ]
+  },
+  "sheets.copy-paste": {
+    "fields": {
+      "argument:spreadsheetId": {
+        "target": "spreadsheet_id",
+        "rationale": "Selects the same Google spreadsheet ID."
+      },
+      "argument:source": {
+        "target": "source",
+        "rationale": "Resolves source A1/named range into a bounded grid range, including table-managed validation."
+      },
+      "argument:dest": {
+        "target": "dest",
+        "rationale": "Resolves destination A1/named range; Google tiles to larger ranges while the retained validation planner supplies table rules in the same atomic batch."
+      },
+      "flag:transpose": {
+        "target": "transpose",
+        "rationale": "Maps to TRANSPOSE orientation and transposes supplemental table-validation geometry in the same request."
+      },
+      "flag:type": {
+        "target": "type",
+        "rationale": "Selects the source condition/paste type using normalized native type; invalid types fail before provider mutation."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/sheets/validation_test.go#TestCopyPasteTransposeIsOneAtomicRequest",
+      "internal/services/sheets/validation_test.go#TestOrdinaryValidationCannotOverwriteTableDropdown"
+    ],
+    "policy_tests": [
+      "internal/services/sheets/parity_test.go#TestSheetsPolicyClassification",
+      "internal/mcpserver/server_test.go#TestDynamicPreviewAndAuthorizedMutationLedger"
+    ]
+  },
+  "sheets.update": {
+    "fields": {
+      "argument:spreadsheetId": {
+        "target": "spreadsheet_id",
+        "rationale": "Selects the same Google spreadsheet ID."
+      },
+      "argument:range": {
+        "target": "range",
+        "rationale": "Native A1/named-range selection resolves the same sheet and grid bounds; validation workflows additionally account for table-owned dropdowns."
+      },
+      "argument:values": {
+        "target": "values",
+        "rationale": "Source positional comma/pipe-delimited rows become an explicit 2-D values array; all string/number/Boolean/null cell values remain representable without ambiguous delimiter parsing."
+      },
+      "flag:copy-validation-from": {
+        "target": "copy_validation_from",
+        "rationale": "Resolves the source before the value write, then copies to the actual provider-reported updated range. Retained table-validation planners reproduce dropdowns and reject unsafe ordinary-to-table overwrites; failures after values are written explicitly report partial completion."
+      },
+      "flag:fail-on-formula-error": {
+        "target": "fail_on_formula_error",
+        "rationale": "Reads back effectiveValue errors after writing/copying; formula errors fail explicitly with cell locations and disclose that values were already written."
+      },
+      "flag:input": {
+        "target": "input",
+        "rationale": "Preserves RAW/USER_ENTERED input mode with USER_ENTERED default."
+      },
+      "flag:values-json": {
+        "target": "values_json",
+        "rationale": "Literal values_json remains accepted. CLI @file/stdin payloads use exact-operation/owner/session/account-bound upload_id; JSON or CSV/TSV data is read from staging, never a server filesystem path."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/sheets/workflows_test.go#TestUpdateValidationThenFormulaError",
+      "internal/services/sheets/validation_test.go#TestCopyValidationFromTableProducesSupplementalRules",
+      "internal/services/sheets/workflows_test.go#TestOwnedStagedValuesConsumedOrRestored"
+    ],
+    "policy_tests": [
+      "internal/services/sheets/parity_test.go#TestSheetsPolicyClassification",
+      "internal/mcpserver/server_test.go#TestDynamicPreviewAndAuthorizedMutationLedger"
+    ]
+  },
+  "sheets.validation.clear": {
+    "fields": {
+      "argument:spreadsheetId": {
+        "target": "spreadsheet_id",
+        "rationale": "Selects the same Google spreadsheet ID."
+      },
+      "argument:range": {
+        "target": "range",
+        "rationale": "Native A1/named-range selection resolves the same sheet and grid bounds; validation workflows additionally account for table-owned dropdowns."
+      },
+      "flag:filtered-rows-included": {
+        "target": "filtered_rows_included",
+        "rationale": "Preserved for ordinary validation; explicitly required before changing table-managed dropdown columns, matching source constraints."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/sheets/validation_test.go#TestTableValidationSetClearAndPartialRejection"
+    ],
+    "policy_tests": [
+      "internal/services/sheets/parity_test.go#TestSheetsPolicyClassification",
+      "internal/mcpserver/server_test.go#TestDynamicPreviewAndAuthorizedMutationLedger"
+    ]
+  },
+  "sheets.validation.get": {
+    "fields": {
+      "argument:spreadsheetId": {
+        "target": "spreadsheet_id",
+        "rationale": "Selects the same Google spreadsheet ID."
+      },
+      "argument:range": {
+        "target": "range",
+        "rationale": "Selects the same cell range; native output compactly returns explicit cell rules and clipped table-rule spans with explicit cell-over-table precedence, preserving full effective validation without expanding a dropdown rule per row."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/sheets/validation_test.go#TestValidationReadIncludesTableRulesAndCellPrecedence"
+    ],
+    "policy_tests": [
+      "internal/services/sheets/parity_test.go#TestSheetsPolicyClassification",
+      "internal/mcpserver/server_test.go#TestDynamicPreviewAndAuthorizedMutationLedger"
+    ]
+  },
+  "sheets.validation.set": {
+    "fields": {
+      "argument:spreadsheetId": {
+        "target": "spreadsheet_id",
+        "rationale": "Selects the same Google spreadsheet ID."
+      },
+      "argument:range": {
+        "target": "range",
+        "rationale": "Native A1/named-range selection resolves the same sheet and grid bounds; validation workflows additionally account for table-owned dropdowns."
+      },
+      "flag:filtered-rows-included": {
+        "target": "filtered_rows_included",
+        "rationale": "Preserved for ordinary validation; explicitly required before changing table-managed dropdown columns, matching source constraints."
+      },
+      "flag:input-message": {
+        "target": "input_message",
+        "rationale": "Preserves cell rule inputMessage; rejected for table dropdowns rather than ignored."
+      },
+      "flag:show-custom-ui": {
+        "target": "show_custom_ui",
+        "rationale": "Optional Boolean defaults true, matching source; false is preserved for ordinary rules and rejected for table dropdowns."
+      },
+      "flag:strict": {
+        "target": "strict",
+        "rationale": "Preserves strict validation for ordinary cells; unsupported table-dropdown strictness is rejected before mutation."
+      },
+      "flag:type": {
+        "target": "type",
+        "rationale": "Selects the source condition/paste type using normalized native type; invalid types fail before provider mutation."
+      },
+      "flag:value": {
+        "target": "values",
+        "rationale": "Repeated CLI condition values become a typed string array; source pure condition builder enforces arity and formula constraints."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/sheets/validation_test.go#TestTableValidationSetClearAndPartialRejection",
+      "internal/services/sheets/validation_test.go#TestOrdinaryValidationShorthandRetainsRuleFlags"
+    ],
+    "policy_tests": [
+      "internal/services/sheets/parity_test.go#TestSheetsPolicyClassification",
+      "internal/mcpserver/server_test.go#TestDynamicPreviewAndAuthorizedMutationLedger"
+    ]
+  },
+  "sheets.add-tab": {
+    "fields": {
+      "argument:spreadsheetId": {
+        "target": "spreadsheet_id",
+        "rationale": "Selects the same spreadsheet for planning or application."
+      },
+      "argument:tabName": {
+        "target": "request",
+        "rationale": "Equivalent typed provider field request.properties.title preserves this source value; JSON CLI serialization becomes a native object/array rather than a CLI string or filesystem path."
+      },
+      "flag:batch": {
+        "target": "plan_only",
+        "rationale": "Replaced by explicit native composition: plan_only returns typed requests with applied:false and makes no provider mutation. Collect requests from replayable mutation-ledger planning results, then submit them together with sheets_batch_request for one atomic Google batch. The CLI local named file is no longer the persistence boundary; the caller retains the plan and request-ID replay retrieves its durable response."
+      },
+      "flag:index": {
+        "target": "request",
+        "rationale": "Equivalent typed provider field request.properties.index preserves this source value; JSON CLI serialization becomes a native object/array rather than a CLI string or filesystem path."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/sheets/planning_test.go#TestPlannedNativeMutationsComposeAtomically",
+      "internal/services/sheets/planning_test.go#TestNativePlanPreservesExplicitZeroAndFalse"
+    ],
+    "policy_tests": [
+      "internal/services/sheets/parity_test.go#TestSheetsPolicyClassification",
+      "internal/mcpserver/server_test.go#TestDynamicPreviewAndAuthorizedMutationLedger"
+    ]
+  },
+  "sheets.banding.set": {
+    "fields": {
+      "argument:spreadsheetId": {
+        "target": "spreadsheet_id",
+        "rationale": "Selects the same spreadsheet for planning or application."
+      },
+      "argument:range": {
+        "target": "range",
+        "rationale": "A1/named range is resolved to native grid coordinates before planning; the generated API request retains the exact selected range."
+      },
+      "flag:batch": {
+        "target": "plan_only",
+        "rationale": "Replaced by explicit native composition: plan_only returns typed requests with applied:false and makes no provider mutation. Collect requests from replayable mutation-ledger planning results, then submit them together with sheets_batch_request for one atomic Google batch. The CLI local named file is no longer the persistence boundary; the caller retains the plan and request-ID replay retrieves its durable response."
+      },
+      "flag:column-properties-json": {
+        "target": "request",
+        "rationale": "Equivalent typed provider field request.bandedRange.columnProperties preserves this source value; JSON CLI serialization becomes a native object/array rather than a CLI string or filesystem path."
+      },
+      "flag:row-properties-json": {
+        "target": "request",
+        "rationale": "Equivalent typed provider field request.bandedRange.rowProperties preserves this source value; JSON CLI serialization becomes a native object/array rather than a CLI string or filesystem path."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/sheets/planning_test.go#TestPlannedNativeMutationsComposeAtomically",
+      "internal/services/sheets/planning_test.go#TestNativeFormatPlanningDefaultsAreNarrow"
+    ],
+    "policy_tests": [
+      "internal/services/sheets/parity_test.go#TestSheetsPolicyClassification",
+      "internal/mcpserver/server_test.go#TestDynamicPreviewAndAuthorizedMutationLedger"
+    ]
+  },
+  "sheets.batch-request": {
+    "fields": {
+      "argument:spreadsheetId": {
+        "target": "spreadsheet_id",
+        "rationale": "Selects the same spreadsheet for planning or application."
+      },
+      "flag:batch": {
+        "target": "plan_only",
+        "rationale": "Replaced by explicit native composition: plan_only returns typed requests with applied:false and makes no provider mutation. Collect requests from replayable mutation-ledger planning results, then submit them together with sheets_batch_request for one atomic Google batch. The CLI local named file is no longer the persistence boundary; the caller retains the plan and request-ID replay retrieves its durable response."
+      },
+      "flag:requests-json": {
+        "target": "requests_json",
+        "rationale": "Literal requests_json and typed requests both preserve ordered native API requests. JSON files/stdin use an owned upload_id; plan_only returns the same requests without applying them."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/sheets/planning_test.go#TestPlannedNativeMutationsComposeAtomically",
+      "internal/services/sheets/planning_test.go#TestBatchRequestPlanDoesNotApply",
+      "internal/services/sheets/workflows_test.go#TestLiteralBatchAliases",
+      "internal/services/sheets/planning_test.go#TestLiteralBatchPlanPreservesExplicitZeroAndFalse"
+    ],
+    "policy_tests": [
+      "internal/services/sheets/parity_test.go#TestSheetsPolicyClassification",
+      "internal/mcpserver/server_test.go#TestDynamicPreviewAndAuthorizedMutationLedger"
+    ]
+  },
+  "sheets.chart.delete": {
+    "fields": {
+      "argument:spreadsheetId": {
+        "target": "spreadsheet_id",
+        "rationale": "Selects the same spreadsheet for planning or application."
+      },
+      "argument:chartId": {
+        "target": "request",
+        "rationale": "Equivalent typed provider field request.objectId preserves this source value; JSON CLI serialization becomes a native object/array rather than a CLI string or filesystem path."
+      },
+      "flag:batch": {
+        "target": "plan_only",
+        "rationale": "Replaced by explicit native composition: plan_only returns typed requests with applied:false and makes no provider mutation. Collect requests from replayable mutation-ledger planning results, then submit them together with sheets_batch_request for one atomic Google batch. The CLI local named file is no longer the persistence boundary; the caller retains the plan and request-ID replay retrieves its durable response."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/sheets/planning_test.go#TestPlannedNativeMutationsComposeAtomically"
+    ],
+    "policy_tests": [
+      "internal/services/sheets/parity_test.go#TestSheetsPolicyClassification",
+      "internal/mcpserver/server_test.go#TestDynamicPreviewAndAuthorizedMutationLedger"
+    ]
+  },
+  "sheets.chart.update": {
+    "fields": {
+      "argument:spreadsheetId": {
+        "target": "spreadsheet_id",
+        "rationale": "Selects the same spreadsheet for planning or application."
+      },
+      "argument:chartId": {
+        "target": "request",
+        "rationale": "Equivalent typed provider field request.chartId preserves this source value; JSON CLI serialization becomes a native object/array rather than a CLI string or filesystem path."
+      },
+      "flag:batch": {
+        "target": "plan_only",
+        "rationale": "Replaced by explicit native composition: plan_only returns typed requests with applied:false and makes no provider mutation. Collect requests from replayable mutation-ledger planning results, then submit them together with sheets_batch_request for one atomic Google batch. The CLI local named file is no longer the persistence boundary; the caller retains the plan and request-ID replay retrieves its durable response."
+      },
+      "flag:spec-json": {
+        "target": "request",
+        "rationale": "Equivalent typed provider field request.spec preserves this source value; JSON CLI serialization becomes a native object/array rather than a CLI string or filesystem path."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/sheets/planning_test.go#TestPlannedNativeMutationsComposeAtomically"
+    ],
+    "policy_tests": [
+      "internal/services/sheets/parity_test.go#TestSheetsPolicyClassification",
+      "internal/mcpserver/server_test.go#TestDynamicPreviewAndAuthorizedMutationLedger"
+    ]
+  },
+  "sheets.filter.set": {
+    "fields": {
+      "argument:spreadsheetId": {
+        "target": "spreadsheet_id",
+        "rationale": "Selects the same spreadsheet for planning or application."
+      },
+      "argument:range": {
+        "target": "range",
+        "rationale": "A1/named range is resolved to native grid coordinates before planning; the generated API request retains the exact selected range."
+      },
+      "flag:batch": {
+        "target": "plan_only",
+        "rationale": "Replaced by explicit native composition: plan_only returns typed requests with applied:false and makes no provider mutation. Collect requests from replayable mutation-ledger planning results, then submit them together with sheets_batch_request for one atomic Google batch. The CLI local named file is no longer the persistence boundary; the caller retains the plan and request-ID replay retrieves its durable response."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/sheets/planning_test.go#TestPlannedNativeMutationsComposeAtomically"
+    ],
+    "policy_tests": [
+      "internal/services/sheets/parity_test.go#TestSheetsPolicyClassification",
+      "internal/mcpserver/server_test.go#TestDynamicPreviewAndAuthorizedMutationLedger"
+    ]
+  },
+  "sheets.format": {
+    "fields": {
+      "argument:spreadsheetId": {
+        "target": "spreadsheet_id",
+        "rationale": "Selects the same spreadsheet for planning or application."
+      },
+      "argument:range": {
+        "target": "range",
+        "rationale": "A1/named range is resolved to native grid coordinates before planning; the generated API request retains the exact selected range."
+      },
+      "flag:batch": {
+        "target": "plan_only",
+        "rationale": "Replaced by explicit native composition: plan_only returns typed requests with applied:false and makes no provider mutation. Collect requests from replayable mutation-ledger planning results, then submit them together with sheets_batch_request for one atomic Google batch. The CLI local named file is no longer the persistence boundary; the caller retains the plan and request-ID replay retrieves its durable response."
+      },
+      "flag:format-fields": {
+        "target": "request",
+        "rationale": "request.fields accepts normalized source masks; when omitted, the retained pure sheetsformat helper infers only explicitly supplied format properties, avoiding accidental clearing of unrelated formatting."
+      },
+      "flag:format-json": {
+        "target": "request",
+        "rationale": "Equivalent typed provider field request.cell.userEnteredFormat preserves this source value; JSON CLI serialization becomes a native object/array rather than a CLI string or filesystem path."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/sheets/planning_test.go#TestPlannedNativeMutationsComposeAtomically",
+      "internal/services/sheets/planning_test.go#TestNativePlanPreservesExplicitZeroAndFalse",
+      "internal/services/sheets/planning_test.go#TestNativeFormatPlanningDefaultsAreNarrow"
+    ],
+    "policy_tests": [
+      "internal/services/sheets/parity_test.go#TestSheetsPolicyClassification",
+      "internal/mcpserver/server_test.go#TestDynamicPreviewAndAuthorizedMutationLedger"
+    ]
+  },
+  "sheets.merge": {
+    "fields": {
+      "argument:spreadsheetId": {
+        "target": "spreadsheet_id",
+        "rationale": "Selects the same spreadsheet for planning or application."
+      },
+      "argument:range": {
+        "target": "range",
+        "rationale": "A1/named range is resolved to native grid coordinates before planning; the generated API request retains the exact selected range."
+      },
+      "flag:batch": {
+        "target": "plan_only",
+        "rationale": "Replaced by explicit native composition: plan_only returns typed requests with applied:false and makes no provider mutation. Collect requests from replayable mutation-ledger planning results, then submit them together with sheets_batch_request for one atomic Google batch. The CLI local named file is no longer the persistence boundary; the caller retains the plan and request-ID replay retrieves its durable response."
+      },
+      "flag:type": {
+        "target": "request",
+        "rationale": "Equivalent typed provider field request.mergeType preserves this source value; JSON CLI serialization becomes a native object/array rather than a CLI string or filesystem path."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/sheets/planning_test.go#TestPlannedNativeMutationsComposeAtomically",
+      "internal/services/sheets/planning_test.go#TestNativeFormatPlanningDefaultsAreNarrow"
+    ],
+    "policy_tests": [
+      "internal/services/sheets/parity_test.go#TestSheetsPolicyClassification",
+      "internal/mcpserver/server_test.go#TestDynamicPreviewAndAuthorizedMutationLedger"
+    ]
+  },
+  "sheets.named-ranges.add": {
+    "fields": {
+      "argument:spreadsheetId": {
+        "target": "spreadsheet_id",
+        "rationale": "Selects the same spreadsheet for planning or application."
+      },
+      "argument:name": {
+        "target": "request",
+        "rationale": "Equivalent typed provider field request.namedRange.name preserves this source value; JSON CLI serialization becomes a native object/array rather than a CLI string or filesystem path."
+      },
+      "argument:range": {
+        "target": "range",
+        "rationale": "A1/named range is resolved to native grid coordinates before planning; the generated API request retains the exact selected range."
+      },
+      "flag:batch": {
+        "target": "plan_only",
+        "rationale": "Replaced by explicit native composition: plan_only returns typed requests with applied:false and makes no provider mutation. Collect requests from replayable mutation-ledger planning results, then submit them together with sheets_batch_request for one atomic Google batch. The CLI local named file is no longer the persistence boundary; the caller retains the plan and request-ID replay retrieves its durable response."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/sheets/planning_test.go#TestPlannedNativeMutationsComposeAtomically"
+    ],
+    "policy_tests": [
+      "internal/services/sheets/parity_test.go#TestSheetsPolicyClassification",
+      "internal/mcpserver/server_test.go#TestDynamicPreviewAndAuthorizedMutationLedger"
+    ]
+  },
+  "sheets.number-format": {
+    "fields": {
+      "argument:spreadsheetId": {
+        "target": "spreadsheet_id",
+        "rationale": "Selects the same spreadsheet for planning or application."
+      },
+      "argument:range": {
+        "target": "range",
+        "rationale": "A1/named range is resolved to native grid coordinates before planning; the generated API request retains the exact selected range."
+      },
+      "flag:batch": {
+        "target": "plan_only",
+        "rationale": "Replaced by explicit native composition: plan_only returns typed requests with applied:false and makes no provider mutation. Collect requests from replayable mutation-ledger planning results, then submit them together with sheets_batch_request for one atomic Google batch. The CLI local named file is no longer the persistence boundary; the caller retains the plan and request-ID replay retrieves its durable response."
+      },
+      "flag:pattern": {
+        "target": "request",
+        "rationale": "Equivalent typed provider field request.cell.userEnteredFormat.numberFormat.pattern preserves this source value; JSON CLI serialization becomes a native object/array rather than a CLI string or filesystem path."
+      },
+      "flag:type": {
+        "target": "request",
+        "rationale": "Equivalent typed provider field request.cell.userEnteredFormat.numberFormat.type preserves this source value; JSON CLI serialization becomes a native object/array rather than a CLI string or filesystem path."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/sheets/planning_test.go#TestPlannedNativeMutationsComposeAtomically",
+      "internal/services/sheets/planning_test.go#TestNativeFormatPlanningDefaultsAreNarrow"
+    ],
+    "policy_tests": [
+      "internal/services/sheets/parity_test.go#TestSheetsPolicyClassification",
+      "internal/mcpserver/server_test.go#TestDynamicPreviewAndAuthorizedMutationLedger"
+    ]
+  },
+  "sheets.table.create": {
+    "fields": {
+      "argument:spreadsheetId": {
+        "target": "spreadsheet_id",
+        "rationale": "Selects the same spreadsheet for planning or application."
+      },
+      "argument:range": {
+        "target": "range",
+        "rationale": "A1/named range is resolved to native grid coordinates before planning; the generated API request retains the exact selected range."
+      },
+      "flag:batch": {
+        "target": "plan_only",
+        "rationale": "Replaced by explicit native composition: plan_only returns typed requests with applied:false and makes no provider mutation. Collect requests from replayable mutation-ledger planning results, then submit them together with sheets_batch_request for one atomic Google batch. The CLI local named file is no longer the persistence boundary; the caller retains the plan and request-ID replay retrieves its durable response."
+      },
+      "flag:columns-json": {
+        "target": "request",
+        "rationale": "Equivalent typed provider field request.table.columnProperties preserves this source value; JSON CLI serialization becomes a native object/array rather than a CLI string or filesystem path."
+      },
+      "flag:name": {
+        "target": "request",
+        "rationale": "Equivalent typed provider field request.table.name preserves this source value; JSON CLI serialization becomes a native object/array rather than a CLI string or filesystem path."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/sheets/planning_test.go#TestPlannedNativeMutationsComposeAtomically"
+    ],
+    "policy_tests": [
+      "internal/services/sheets/parity_test.go#TestSheetsPolicyClassification",
+      "internal/mcpserver/server_test.go#TestDynamicPreviewAndAuthorizedMutationLedger"
+    ]
+  },
+  "sheets.unmerge": {
+    "fields": {
+      "argument:spreadsheetId": {
+        "target": "spreadsheet_id",
+        "rationale": "Selects the same spreadsheet for planning or application."
+      },
+      "argument:range": {
+        "target": "range",
+        "rationale": "A1/named range is resolved to native grid coordinates before planning; the generated API request retains the exact selected range."
+      },
+      "flag:batch": {
+        "target": "plan_only",
+        "rationale": "Replaced by explicit native composition: plan_only returns typed requests with applied:false and makes no provider mutation. Collect requests from replayable mutation-ledger planning results, then submit them together with sheets_batch_request for one atomic Google batch. The CLI local named file is no longer the persistence boundary; the caller retains the plan and request-ID replay retrieves its durable response."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/sheets/planning_test.go#TestPlannedNativeMutationsComposeAtomically"
+    ],
+    "policy_tests": [
+      "internal/services/sheets/parity_test.go#TestSheetsPolicyClassification",
+      "internal/mcpserver/server_test.go#TestDynamicPreviewAndAuthorizedMutationLedger"
+    ]
+  },
+  "sheets.table.append": {
+    "fields": {
+      "argument:spreadsheetId": {
+        "target": "spreadsheet_id",
+        "rationale": "Selects the same spreadsheet."
+      },
+      "argument:tableId": {
+        "target": "table_id",
+        "rationale": "Resolves either table ID or name; exact ID wins and ambiguous names fail before mutation."
+      },
+      "argument:values": {
+        "target": "values",
+        "rationale": "Explicit 2-D typed values replace ambiguous positional delimiters. Width is checked against the table before any mutation; append uses INSERT_ROWS."
+      },
+      "flag:input": {
+        "target": "input",
+        "rationale": "Preserves RAW/USER_ENTERED parsing with USER_ENTERED default, unlike AppendCells which has no equivalent input parser."
+      },
+      "flag:values-json": {
+        "target": "values_json",
+        "rationale": "Accepts the same literal 2-D JSON values. Owned upload_id is the native file-input route; no server paths are accepted."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/sheets/table_values_test.go#TestTableAppendAndClearPreserveBoundsAndFooter"
+    ],
+    "policy_tests": [
+      "internal/services/sheets/parity_test.go#TestSheetsPolicyClassification",
+      "internal/mcpserver/server_test.go#TestDynamicPreviewAndAuthorizedMutationLedger"
+    ]
+  },
+  "sheets.table.clear": {
+    "fields": {
+      "argument:spreadsheetId": {
+        "target": "spreadsheet_id",
+        "rationale": "Selects the same spreadsheet."
+      },
+      "argument:tableId": {
+        "target": "table_id",
+        "rationale": "Resolves either table ID or name; exact ID wins and ambiguous names fail before mutation."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/sheets/table_values_test.go#TestTableAppendAndClearPreserveBoundsAndFooter"
+    ],
+    "policy_tests": [
+      "internal/services/sheets/parity_test.go#TestSheetsPolicyClassification",
+      "internal/mcpserver/server_test.go#TestDynamicPreviewAndAuthorizedMutationLedger"
+    ]
+  },
+  "sheets.banding.clear": {
+    "fields": {
+      "argument:spreadsheetId": {
+        "target": "spreadsheet_id",
+        "rationale": "Maps to native spreadsheet_id. The typed representation preserves the provider value without parsing CLI syntax."
+      },
+      "flag:all": {
+        "target": "all",
+        "rationale": "Expands to all matching objects on the selected sheet before a single batch. Conditional rules are deleted in descending index order to avoid index shifts; conflicting explicit object/index selectors are rejected."
+      },
+      "flag:batch": {
+        "target": "plan_only",
+        "rationale": "plan_only generates requests without changing Google; combine the replayable plan requests and submit them through sheets_batch_request in one atomic provider batch. Durable mutation-ledger responses replace the CLI local named-batch file as the replay boundary."
+      },
+      "flag:id": {
+        "target": "request",
+        "rationale": "Maps to native request.bandedRangeId. The typed representation preserves the provider value without parsing CLI syntax."
+      },
+      "flag:sheet": {
+        "target": "sheet",
+        "rationale": "Resolves the source tab title (or numeric sheet ID) from spreadsheet metadata before constructing native requests; missing sheets fail before mutation."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/sheets/remaining_test.go#TestSheetAndNameSelectorsComposeExactProviderRequests",
+      "internal/services/sheets/remaining_test.go#TestSheetSelectorsRejectWrongTargetsAndDestructiveMasks",
+      "internal/services/sheets/remaining_test.go#TestSingleClearGradientAndUnscopedFindReplace"
+    ],
+    "policy_tests": [
+      "internal/services/sheets/parity_test.go#TestSheetsPolicyClassification",
+      "internal/mcpserver/server_test.go#TestDynamicPreviewAndAuthorizedMutationLedger"
+    ]
+  },
+  "sheets.chart.create": {
+    "fields": {
+      "argument:spreadsheetId": {
+        "target": "spreadsheet_id",
+        "rationale": "Maps to native spreadsheet_id. The typed representation preserves the provider value without parsing CLI syntax."
+      },
+      "flag:anchor": {
+        "target": "anchor",
+        "rationale": "Preserves A1 anchor conversion and positive dimensions, defaulting to 600 by 371; explicit sheet/anchor placement is resolved to a native overlay position."
+      },
+      "flag:batch": {
+        "target": "plan_only",
+        "rationale": "plan_only generates requests without changing Google; combine the replayable plan requests and submit them through sheets_batch_request in one atomic provider batch. Durable mutation-ledger responses replace the CLI local named-batch file as the replay boundary."
+      },
+      "flag:height": {
+        "target": "height",
+        "rationale": "Preserves A1 anchor conversion and positive dimensions, defaulting to 600 by 371; explicit sheet/anchor placement is resolved to a native overlay position."
+      },
+      "flag:sheet": {
+        "target": "sheet",
+        "rationale": "Resolves the source tab title (or numeric sheet ID) from spreadsheet metadata before constructing native requests; missing sheets fail before mutation."
+      },
+      "flag:spec-json": {
+        "target": "spec_json",
+        "rationale": "Accepts a ChartSpec or EmbeddedChart literal JSON, typed spec/chart, or owned upload_id. SDK presence is preserved; zero source-sheet IDs are resolved only when the workbook has no actual sheet zero."
+      },
+      "flag:width": {
+        "target": "width",
+        "rationale": "Preserves A1 anchor conversion and positive dimensions, defaulting to 600 by 371; explicit sheet/anchor placement is resolved to a native overlay position."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/sheets/chart_create_test.go#TestChartCreateResolvesAnchorsSizesAndZeroSheetIDs"
+    ],
+    "policy_tests": [
+      "internal/services/sheets/parity_test.go#TestSheetsPolicyClassification",
+      "internal/mcpserver/server_test.go#TestDynamicPreviewAndAuthorizedMutationLedger"
+    ]
+  },
+  "sheets.conditional-format.add": {
+    "fields": {
+      "argument:spreadsheetId": {
+        "target": "spreadsheet_id",
+        "rationale": "Maps to native spreadsheet_id. The typed representation preserves the provider value without parsing CLI syntax."
+      },
+      "argument:range": {
+        "target": "range",
+        "rationale": "Maps to native range. The typed representation preserves the provider value without parsing CLI syntax."
+      },
+      "flag:batch": {
+        "target": "plan_only",
+        "rationale": "plan_only generates requests without changing Google; combine the replayable plan requests and submit them through sheets_batch_request in one atomic provider batch. Durable mutation-ledger responses replace the CLI local named-batch file as the replay boundary."
+      },
+      "flag:expr": {
+        "target": "request",
+        "rationale": "The source expression becomes the userEnteredValue entry in request.rule.booleanRule.condition.values; normalized native condition enums preserve formula/text/numeric condition behavior."
+      },
+      "flag:format-fields": {
+        "target": "request",
+        "rationale": "The Google conditional-rule API has no field mask. Source mask-selected fields are represented explicitly in request.rule.booleanRule.format, including false/zero/empty values preserved by SDK presence decoding; e.g. a bold reset is textFormat.bold:false."
+      },
+      "flag:format-json": {
+        "target": "request",
+        "rationale": "Maps to native request.rule.booleanRule.format. The typed representation preserves the provider value without parsing CLI syntax."
+      },
+      "flag:gradient-rule-json": {
+        "target": "request",
+        "rationale": "Maps to native request.rule.gradientRule. The typed representation preserves the provider value without parsing CLI syntax."
+      },
+      "flag:index": {
+        "target": "request",
+        "rationale": "Maps to native request.index. The typed representation preserves the provider value without parsing CLI syntax."
+      },
+      "flag:type": {
+        "target": "request",
+        "rationale": "Maps to native request.rule.booleanRule.condition.type. The typed representation preserves the provider value without parsing CLI syntax."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/sheets/remaining_test.go#TestSheetAndNameSelectorsComposeExactProviderRequests",
+      "internal/services/sheets/remaining_test.go#TestSheetSelectorsRejectWrongTargetsAndDestructiveMasks",
+      "internal/services/sheets/remaining_test.go#TestSingleClearGradientAndUnscopedFindReplace"
+    ],
+    "policy_tests": [
+      "internal/services/sheets/parity_test.go#TestSheetsPolicyClassification",
+      "internal/mcpserver/server_test.go#TestDynamicPreviewAndAuthorizedMutationLedger"
+    ]
+  },
+  "sheets.conditional-format.clear": {
+    "fields": {
+      "argument:spreadsheetId": {
+        "target": "spreadsheet_id",
+        "rationale": "Maps to native spreadsheet_id. The typed representation preserves the provider value without parsing CLI syntax."
+      },
+      "flag:all": {
+        "target": "all",
+        "rationale": "Expands to all matching objects on the selected sheet before a single batch. Conditional rules are deleted in descending index order to avoid index shifts; conflicting explicit object/index selectors are rejected."
+      },
+      "flag:index": {
+        "target": "request",
+        "rationale": "Maps to native request.index. The typed representation preserves the provider value without parsing CLI syntax."
+      },
+      "flag:sheet": {
+        "target": "sheet",
+        "rationale": "Resolves the source tab title (or numeric sheet ID) from spreadsheet metadata before constructing native requests; missing sheets fail before mutation."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/sheets/remaining_test.go#TestSheetAndNameSelectorsComposeExactProviderRequests",
+      "internal/services/sheets/remaining_test.go#TestSheetSelectorsRejectWrongTargetsAndDestructiveMasks",
+      "internal/services/sheets/remaining_test.go#TestSingleClearGradientAndUnscopedFindReplace"
+    ],
+    "policy_tests": [
+      "internal/services/sheets/parity_test.go#TestSheetsPolicyClassification",
+      "internal/mcpserver/server_test.go#TestDynamicPreviewAndAuthorizedMutationLedger"
+    ]
+  },
+  "sheets.datasource.add": {
+    "fields": {
+      "argument:spreadsheetId": {
+        "target": "spreadsheet_id",
+        "rationale": "Maps to native spreadsheet_id. The typed representation preserves the provider value without parsing CLI syntax."
+      },
+      "flag:billing-project": {
+        "target": "request",
+        "rationale": "Maps to native request.dataSource.spec.bigQuery.projectId. The typed representation preserves the provider value without parsing CLI syntax."
+      },
+      "flag:dataset": {
+        "target": "request",
+        "rationale": "Maps to native request.dataSource.spec.bigQuery.tableSpec.datasetId. The typed representation preserves the provider value without parsing CLI syntax."
+      },
+      "flag:query": {
+        "target": "request",
+        "rationale": "Maps to native request.dataSource.spec.bigQuery.querySpec.rawQuery. The typed representation preserves the provider value without parsing CLI syntax."
+      },
+      "flag:table": {
+        "target": "request",
+        "rationale": "Maps to native request.dataSource.spec.bigQuery.tableSpec.tableId. The typed representation preserves the provider value without parsing CLI syntax."
+      },
+      "flag:table-project": {
+        "target": "request",
+        "rationale": "Maps to native request.dataSource.spec.bigQuery.tableSpec.tableProjectId. The typed representation preserves the provider value without parsing CLI syntax."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/sheets/datasource_test.go#TestDataSourceNativeSpecsPartialMasksAndExecutionFailures",
+      "internal/services/sheets/datasource_test.go#TestMissingDataSourceReplyIsNotSuccess"
+    ],
+    "policy_tests": [
+      "internal/services/sheets/parity_test.go#TestSheetsPolicyClassification",
+      "internal/mcpserver/server_test.go#TestDynamicPreviewAndAuthorizedMutationLedger"
+    ]
+  },
+  "sheets.datasource.delete": {
+    "fields": {
+      "argument:spreadsheetId": {
+        "target": "spreadsheet_id",
+        "rationale": "Maps to native spreadsheet_id. The typed representation preserves the provider value without parsing CLI syntax."
+      },
+      "argument:dataSourceId": {
+        "target": "request",
+        "rationale": "Maps to native request.dataSourceId. The typed representation preserves the provider value without parsing CLI syntax."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/sheets/datasource_test.go#TestDataSourceNativeSpecsPartialMasksAndExecutionFailures",
+      "internal/services/sheets/datasource_test.go#TestMissingDataSourceReplyIsNotSuccess"
+    ],
+    "policy_tests": [
+      "internal/services/sheets/parity_test.go#TestSheetsPolicyClassification",
+      "internal/mcpserver/server_test.go#TestDynamicPreviewAndAuthorizedMutationLedger"
+    ]
+  },
+  "sheets.datasource.refresh": {
+    "fields": {
+      "argument:spreadsheetId": {
+        "target": "spreadsheet_id",
+        "rationale": "Maps to native spreadsheet_id. The typed representation preserves the provider value without parsing CLI syntax."
+      },
+      "argument:dataSourceId": {
+        "target": "request",
+        "rationale": "Maps to native request.dataSourceId. The typed representation preserves the provider value without parsing CLI syntax."
+      },
+      "flag:force-refresh": {
+        "target": "request",
+        "rationale": "Maps to native request.force. The typed representation preserves the provider value without parsing CLI syntax."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/sheets/datasource_test.go#TestDataSourceNativeSpecsPartialMasksAndExecutionFailures",
+      "internal/services/sheets/datasource_test.go#TestMissingDataSourceReplyIsNotSuccess"
+    ],
+    "policy_tests": [
+      "internal/services/sheets/parity_test.go#TestSheetsPolicyClassification",
+      "internal/mcpserver/server_test.go#TestDynamicPreviewAndAuthorizedMutationLedger"
+    ]
+  },
+  "sheets.datasource.table.read": {
+    "fields": {
+      "argument:spreadsheetId": {
+        "target": "spreadsheet_id",
+        "rationale": "Maps to native spreadsheet_id. The typed representation preserves the provider value without parsing CLI syntax."
+      },
+      "argument:anchor": {
+        "target": "anchor",
+        "rationale": "Maps to native anchor. The typed representation preserves the provider value without parsing CLI syntax."
+      },
+      "flag:max-rows": {
+        "target": "max_rows",
+        "rationale": "Bounds data rows while retaining the header, returns an explicit truncated flag, and supports SYNC_ALL column discovery when the table omits its column list."
+      },
+      "flag:render": {
+        "target": "render",
+        "rationale": "Maps to native render. The typed representation preserves the provider value without parsing CLI syntax."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/sheets/datasource_test.go#TestDataSourceTableReadBoundsAndSyncAllFallback"
+    ],
+    "policy_tests": [
+      "internal/services/sheets/parity_test.go#TestSheetsPolicyClassification",
+      "internal/mcpserver/server_test.go#TestDynamicPreviewAndAuthorizedMutationLedger"
+    ]
+  },
+  "sheets.datasource.update": {
+    "fields": {
+      "argument:spreadsheetId": {
+        "target": "spreadsheet_id",
+        "rationale": "Maps to native spreadsheet_id. The typed representation preserves the provider value without parsing CLI syntax."
+      },
+      "argument:dataSourceId": {
+        "target": "request",
+        "rationale": "Maps to native request.dataSource.dataSourceId. The typed representation preserves the provider value without parsing CLI syntax."
+      },
+      "flag:billing-project": {
+        "target": "request",
+        "rationale": "Set request.dataSource.spec.bigQuery.projectId and its corresponding request.fields path (without the request.dataSource prefix). This preserves partial updates without replacing unrelated query/table/project fields; incompatible query-vs-table edits fail before mutation."
+      },
+      "flag:dataset": {
+        "target": "request",
+        "rationale": "Set request.dataSource.spec.bigQuery.tableSpec.datasetId and its corresponding request.fields path (without the request.dataSource prefix). This preserves partial updates without replacing unrelated query/table/project fields; incompatible query-vs-table edits fail before mutation."
+      },
+      "flag:query": {
+        "target": "request",
+        "rationale": "Set request.dataSource.spec.bigQuery.querySpec.rawQuery and its corresponding request.fields path (without the request.dataSource prefix). This preserves partial updates without replacing unrelated query/table/project fields; incompatible query-vs-table edits fail before mutation."
+      },
+      "flag:table": {
+        "target": "request",
+        "rationale": "Set request.dataSource.spec.bigQuery.tableSpec.tableId and its corresponding request.fields path (without the request.dataSource prefix). This preserves partial updates without replacing unrelated query/table/project fields; incompatible query-vs-table edits fail before mutation."
+      },
+      "flag:table-project": {
+        "target": "request",
+        "rationale": "Set request.dataSource.spec.bigQuery.tableSpec.tableProjectId and its corresponding request.fields path (without the request.dataSource prefix). This preserves partial updates without replacing unrelated query/table/project fields; incompatible query-vs-table edits fail before mutation."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/sheets/datasource_test.go#TestDataSourceNativeSpecsPartialMasksAndExecutionFailures",
+      "internal/services/sheets/datasource_test.go#TestMissingDataSourceReplyIsNotSuccess"
+    ],
+    "policy_tests": [
+      "internal/services/sheets/parity_test.go#TestSheetsPolicyClassification",
+      "internal/mcpserver/server_test.go#TestDynamicPreviewAndAuthorizedMutationLedger"
+    ]
+  },
+  "sheets.delete-dimension": {
+    "fields": {
+      "argument:spreadsheetId": {
+        "target": "spreadsheet_id",
+        "rationale": "Maps to native spreadsheet_id. The typed representation preserves the provider value without parsing CLI syntax."
+      },
+      "argument:rangeOrSheet": {
+        "target": "range",
+        "rationale": "Preserves A1 dimension spans or one-based inclusive sheet/start/end input. Pure dimension planners reject whole-sheet/table extent deletion and adjust intersecting table ranges in the same atomic batch."
+      },
+      "flag:dimension": {
+        "target": "dimension",
+        "rationale": "Maps to native dimension. The typed representation preserves the provider value without parsing CLI syntax."
+      },
+      "flag:end": {
+        "target": "end",
+        "rationale": "Preserves A1 dimension spans or one-based inclusive sheet/start/end input. Pure dimension planners reject whole-sheet/table extent deletion and adjust intersecting table ranges in the same atomic batch."
+      },
+      "flag:start": {
+        "target": "start",
+        "rationale": "Preserves A1 dimension spans or one-based inclusive sheet/start/end input. Pure dimension planners reject whole-sheet/table extent deletion and adjust intersecting table ranges in the same atomic batch."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/sheets/dimensions_test.go#TestDimensionOperationsPreserveTablesAndInheritance"
+    ],
+    "policy_tests": [
+      "internal/services/sheets/parity_test.go#TestSheetsPolicyClassification",
+      "internal/mcpserver/server_test.go#TestDynamicPreviewAndAuthorizedMutationLedger"
+    ]
+  },
+  "sheets.delete-tab": {
+    "fields": {
+      "argument:spreadsheetId": {
+        "target": "spreadsheet_id",
+        "rationale": "Maps to native spreadsheet_id. The typed representation preserves the provider value without parsing CLI syntax."
+      },
+      "argument:tabName": {
+        "target": "sheet",
+        "rationale": "Resolves the source tab title (or numeric sheet ID) from spreadsheet metadata before constructing native requests; missing sheets fail before mutation."
+      },
+      "flag:batch": {
+        "target": "plan_only",
+        "rationale": "plan_only generates requests without changing Google; combine the replayable plan requests and submit them through sheets_batch_request in one atomic provider batch. Durable mutation-ledger responses replace the CLI local named-batch file as the replay boundary."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/sheets/remaining_test.go#TestSheetAndNameSelectorsComposeExactProviderRequests",
+      "internal/services/sheets/remaining_test.go#TestSheetSelectorsRejectWrongTargetsAndDestructiveMasks"
+    ],
+    "policy_tests": [
+      "internal/services/sheets/parity_test.go#TestSheetsPolicyClassification",
+      "internal/mcpserver/server_test.go#TestDynamicPreviewAndAuthorizedMutationLedger"
+    ]
+  },
+  "sheets.duplicate-tab": {
+    "fields": {
+      "argument:spreadsheetId": {
+        "target": "spreadsheet_id",
+        "rationale": "Maps to native spreadsheet_id. The typed representation preserves the provider value without parsing CLI syntax."
+      },
+      "argument:sourceTab": {
+        "target": "sheet",
+        "rationale": "Resolves the source tab title (or numeric sheet ID) from spreadsheet metadata before constructing native requests; missing sheets fail before mutation."
+      },
+      "argument:newName": {
+        "target": "request",
+        "rationale": "Maps to native request.newSheetName. The typed representation preserves the provider value without parsing CLI syntax."
+      },
+      "flag:index": {
+        "target": "request",
+        "rationale": "Maps to native request.insertSheetIndex. The typed representation preserves the provider value without parsing CLI syntax."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/sheets/remaining_test.go#TestSheetAndNameSelectorsComposeExactProviderRequests",
+      "internal/services/sheets/remaining_test.go#TestSheetSelectorsRejectWrongTargetsAndDestructiveMasks"
+    ],
+    "policy_tests": [
+      "internal/services/sheets/parity_test.go#TestSheetsPolicyClassification",
+      "internal/mcpserver/server_test.go#TestDynamicPreviewAndAuthorizedMutationLedger"
+    ]
+  },
+  "sheets.find-replace": {
+    "fields": {
+      "argument:spreadsheetId": {
+        "target": "spreadsheet_id",
+        "rationale": "Maps to native spreadsheet_id. The typed representation preserves the provider value without parsing CLI syntax."
+      },
+      "argument:find": {
+        "target": "request",
+        "rationale": "Maps to native request.find. The typed representation preserves the provider value without parsing CLI syntax."
+      },
+      "argument:replace": {
+        "target": "request",
+        "rationale": "Maps to native request.replacement. The typed representation preserves the provider value without parsing CLI syntax."
+      },
+      "flag:batch": {
+        "target": "plan_only",
+        "rationale": "plan_only generates requests without changing Google; combine the replayable plan requests and submit them through sheets_batch_request in one atomic provider batch. Durable mutation-ledger responses replace the CLI local named-batch file as the replay boundary."
+      },
+      "flag:formulas": {
+        "target": "request",
+        "rationale": "Maps to native request.includeFormulas. The typed representation preserves the provider value without parsing CLI syntax."
+      },
+      "flag:match-case": {
+        "target": "request",
+        "rationale": "Maps to native request.matchCase. The typed representation preserves the provider value without parsing CLI syntax."
+      },
+      "flag:match-entire": {
+        "target": "request",
+        "rationale": "Maps to native request.matchEntireCell. The typed representation preserves the provider value without parsing CLI syntax."
+      },
+      "flag:regex": {
+        "target": "request",
+        "rationale": "Maps to native request.searchByRegex. The typed representation preserves the provider value without parsing CLI syntax."
+      },
+      "flag:sheet": {
+        "target": "sheet",
+        "rationale": "Resolves the source tab title (or numeric sheet ID) from spreadsheet metadata before constructing native requests; missing sheets fail before mutation."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/sheets/remaining_test.go#TestSheetAndNameSelectorsComposeExactProviderRequests",
+      "internal/services/sheets/remaining_test.go#TestSheetSelectorsRejectWrongTargetsAndDestructiveMasks",
+      "internal/services/sheets/remaining_test.go#TestSingleClearGradientAndUnscopedFindReplace"
+    ],
+    "policy_tests": [
+      "internal/services/sheets/parity_test.go#TestSheetsPolicyClassification",
+      "internal/mcpserver/server_test.go#TestDynamicPreviewAndAuthorizedMutationLedger"
+    ]
+  },
+  "sheets.freeze": {
+    "fields": {
+      "argument:spreadsheetId": {
+        "target": "spreadsheet_id",
+        "rationale": "Maps to native spreadsheet_id. The typed representation preserves the provider value without parsing CLI syntax."
+      },
+      "flag:batch": {
+        "target": "plan_only",
+        "rationale": "plan_only generates requests without changing Google; combine the replayable plan requests and submit them through sheets_batch_request in one atomic provider batch. Durable mutation-ledger responses replace the CLI local named-batch file as the replay boundary."
+      },
+      "flag:cols": {
+        "target": "request",
+        "rationale": "Maps to request.properties.gridProperties.frozenColumnCount with explicit JSON zero preserved for unfreeze. Omitted counts stay unchanged; field masks are restricted to frozen row/column counts so this write tool cannot truncate dimensions."
+      },
+      "flag:rows": {
+        "target": "request",
+        "rationale": "Maps to request.properties.gridProperties.frozenRowCount with explicit JSON zero preserved for unfreeze. Omitted counts stay unchanged; field masks are restricted to frozen row/column counts so this write tool cannot truncate dimensions."
+      },
+      "flag:sheet": {
+        "target": "sheet",
+        "rationale": "Resolves the source tab title (or numeric sheet ID) from spreadsheet metadata before constructing native requests; missing sheets fail before mutation."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/sheets/remaining_test.go#TestSheetAndNameSelectorsComposeExactProviderRequests",
+      "internal/services/sheets/remaining_test.go#TestSheetSelectorsRejectWrongTargetsAndDestructiveMasks",
+      "internal/services/sheets/remaining_test.go#TestReorderFinalIndexAndFreezeDefaultFirstSheet"
+    ],
+    "policy_tests": [
+      "internal/services/sheets/parity_test.go#TestSheetsPolicyClassification",
+      "internal/mcpserver/server_test.go#TestDynamicPreviewAndAuthorizedMutationLedger"
+    ]
+  },
+  "sheets.insert": {
+    "fields": {
+      "argument:spreadsheetId": {
+        "target": "spreadsheet_id",
+        "rationale": "Maps to native spreadsheet_id. The typed representation preserves the provider value without parsing CLI syntax."
+      },
+      "argument:sheet": {
+        "target": "sheet",
+        "rationale": "Resolves the source tab title (or numeric sheet ID) from spreadsheet metadata before constructing native requests; missing sheets fail before mutation."
+      },
+      "argument:dimension": {
+        "target": "dimension",
+        "rationale": "Maps to native dimension. The typed representation preserves the provider value without parsing CLI syntax."
+      },
+      "argument:start": {
+        "target": "start",
+        "rationale": "Preserves one-based insertion position, count default 1, and before/after placement; converted to zero-based, end-exclusive native dimension indices before planning."
+      },
+      "flag:after": {
+        "target": "after",
+        "rationale": "Preserves one-based insertion position, count default 1, and before/after placement; converted to zero-based, end-exclusive native dimension indices before planning."
+      },
+      "flag:batch": {
+        "target": "plan_only",
+        "rationale": "plan_only generates requests without changing Google; combine the replayable plan requests and submit them through sheets_batch_request in one atomic provider batch. Durable mutation-ledger responses replace the CLI local named-batch file as the replay boundary."
+      },
+      "flag:count": {
+        "target": "count",
+        "rationale": "Preserves one-based insertion position, count default 1, and before/after placement; converted to zero-based, end-exclusive native dimension indices before planning."
+      },
+      "flag:inherit-from-before": {
+        "target": "inherit_from_before",
+        "rationale": "Optional Boolean preserves explicit false as well as true. Omission defaults to after; inheriting before index zero is rejected before mutation."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/sheets/dimensions_test.go#TestDimensionOperationsPreserveTablesAndInheritance"
+    ],
+    "policy_tests": [
+      "internal/services/sheets/parity_test.go#TestSheetsPolicyClassification",
+      "internal/mcpserver/server_test.go#TestDynamicPreviewAndAuthorizedMutationLedger"
+    ]
+  },
+  "sheets.links.set": {
+    "fields": {
+      "argument:spreadsheetId": {
+        "target": "spreadsheet_id",
+        "rationale": "Maps to native spreadsheet_id. The typed representation preserves the provider value without parsing CLI syntax."
+      },
+      "argument:cell": {
+        "target": "cell",
+        "rationale": "Maps to native cell. The typed representation preserves the provider value without parsing CLI syntax."
+      },
+      "argument:url": {
+        "target": "url",
+        "rationale": "Maps to native url. The typed representation preserves the provider value without parsing CLI syntax."
+      },
+      "argument:text": {
+        "target": "text",
+        "rationale": "Maps to native text. The typed representation preserves the provider value without parsing CLI syntax."
+      },
+      "flag:batch": {
+        "target": "plan_only",
+        "rationale": "plan_only generates requests without changing Google; combine the replayable plan requests and submit them through sheets_batch_request in one atomic provider batch. Durable mutation-ledger responses replace the CLI local named-batch file as the replay boundary."
+      },
+      "flag:cells-json": {
+        "target": "cells_json",
+        "rationale": "Preserves literal JSON and typed runs/cells. Cells files use exact-operation owned upload_id. Multiple cells form one atomic batch, rich-text offsets count UTF-16 units, and stale whole-cell hyperlinks are cleared."
+      },
+      "flag:runs-json": {
+        "target": "runs_json",
+        "rationale": "Preserves literal JSON and typed runs/cells. Cells files use exact-operation owned upload_id. Multiple cells form one atomic batch, rich-text offsets count UTF-16 units, and stale whole-cell hyperlinks are cleared."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/sheets/text_test.go#TestNoteUploadsAndRichLinksAreAtomicAndClearStaleLinks"
+    ],
+    "policy_tests": [
+      "internal/services/sheets/parity_test.go#TestSheetsPolicyClassification",
+      "internal/mcpserver/server_test.go#TestDynamicPreviewAndAuthorizedMutationLedger"
+    ]
+  },
+  "sheets.named-ranges.delete": {
+    "fields": {
+      "argument:spreadsheetId": {
+        "target": "spreadsheet_id",
+        "rationale": "Maps to native spreadsheet_id. The typed representation preserves the provider value without parsing CLI syntax."
+      },
+      "argument:nameOrId": {
+        "target": "name_or_id",
+        "rationale": "Resolves either the source object name or ID from spreadsheet metadata before mutation; missing objects fail before any provider write."
+      },
+      "flag:batch": {
+        "target": "plan_only",
+        "rationale": "plan_only generates requests without changing Google; combine the replayable plan requests and submit them through sheets_batch_request in one atomic provider batch. Durable mutation-ledger responses replace the CLI local named-batch file as the replay boundary."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/sheets/remaining_test.go#TestSheetAndNameSelectorsComposeExactProviderRequests",
+      "internal/services/sheets/remaining_test.go#TestSheetSelectorsRejectWrongTargetsAndDestructiveMasks"
+    ],
+    "policy_tests": [
+      "internal/services/sheets/parity_test.go#TestSheetsPolicyClassification",
+      "internal/mcpserver/server_test.go#TestDynamicPreviewAndAuthorizedMutationLedger"
+    ]
+  },
+  "sheets.named-ranges.update": {
+    "fields": {
+      "argument:spreadsheetId": {
+        "target": "spreadsheet_id",
+        "rationale": "Maps to native spreadsheet_id. The typed representation preserves the provider value without parsing CLI syntax."
+      },
+      "argument:nameOrId": {
+        "target": "name_or_id",
+        "rationale": "Resolves either the source object name or ID from spreadsheet metadata before mutation; missing objects fail before any provider write."
+      },
+      "flag:batch": {
+        "target": "plan_only",
+        "rationale": "plan_only generates requests without changing Google; combine the replayable plan requests and submit them through sheets_batch_request in one atomic provider batch. Durable mutation-ledger responses replace the CLI local named-batch file as the replay boundary."
+      },
+      "flag:name": {
+        "target": "request",
+        "rationale": "Maps to native request.namedRange.name. The typed representation preserves the provider value without parsing CLI syntax."
+      },
+      "flag:range": {
+        "target": "range",
+        "rationale": "Maps to native range. The typed representation preserves the provider value without parsing CLI syntax."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/sheets/remaining_test.go#TestSheetAndNameSelectorsComposeExactProviderRequests",
+      "internal/services/sheets/remaining_test.go#TestSheetSelectorsRejectWrongTargetsAndDestructiveMasks"
+    ],
+    "policy_tests": [
+      "internal/services/sheets/parity_test.go#TestSheetsPolicyClassification",
+      "internal/mcpserver/server_test.go#TestDynamicPreviewAndAuthorizedMutationLedger"
+    ]
+  },
+  "sheets.rename-tab": {
+    "fields": {
+      "argument:spreadsheetId": {
+        "target": "spreadsheet_id",
+        "rationale": "Maps to native spreadsheet_id. The typed representation preserves the provider value without parsing CLI syntax."
+      },
+      "argument:oldName": {
+        "target": "sheet",
+        "rationale": "Resolves the source tab title (or numeric sheet ID) from spreadsheet metadata before constructing native requests; missing sheets fail before mutation."
+      },
+      "argument:newName": {
+        "target": "request",
+        "rationale": "Maps to native request.properties.title. The typed representation preserves the provider value without parsing CLI syntax."
+      },
+      "flag:batch": {
+        "target": "plan_only",
+        "rationale": "plan_only generates requests without changing Google; combine the replayable plan requests and submit them through sheets_batch_request in one atomic provider batch. Durable mutation-ledger responses replace the CLI local named-batch file as the replay boundary."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/sheets/remaining_test.go#TestSheetAndNameSelectorsComposeExactProviderRequests",
+      "internal/services/sheets/remaining_test.go#TestSheetSelectorsRejectWrongTargetsAndDestructiveMasks"
+    ],
+    "policy_tests": [
+      "internal/services/sheets/parity_test.go#TestSheetsPolicyClassification",
+      "internal/mcpserver/server_test.go#TestDynamicPreviewAndAuthorizedMutationLedger"
+    ]
+  },
+  "sheets.reorder-tab": {
+    "fields": {
+      "argument:spreadsheetId": {
+        "target": "spreadsheet_id",
+        "rationale": "Maps to native spreadsheet_id. The typed representation preserves the provider value without parsing CLI syntax."
+      },
+      "flag:tab": {
+        "target": "sheet",
+        "rationale": "Resolves the source tab title (or numeric sheet ID) from spreadsheet metadata before constructing native requests; missing sheets fail before mutation."
+      },
+      "flag:to": {
+        "target": "to",
+        "rationale": "Preserves the source final zero-based destination index, including Google API forward-move adjustment; out-of-range destinations fail before mutation."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/sheets/remaining_test.go#TestSheetAndNameSelectorsComposeExactProviderRequests",
+      "internal/services/sheets/remaining_test.go#TestSheetSelectorsRejectWrongTargetsAndDestructiveMasks",
+      "internal/services/sheets/remaining_test.go#TestReorderFinalIndexAndFreezeDefaultFirstSheet"
+    ],
+    "policy_tests": [
+      "internal/services/sheets/parity_test.go#TestSheetsPolicyClassification",
+      "internal/mcpserver/server_test.go#TestDynamicPreviewAndAuthorizedMutationLedger"
+    ]
+  },
+  "sheets.resize-columns": {
+    "fields": {
+      "argument:spreadsheetId": {
+        "target": "spreadsheet_id",
+        "rationale": "Maps to native spreadsheet_id. The typed representation preserves the provider value without parsing CLI syntax."
+      },
+      "argument:columns": {
+        "target": "range",
+        "rationale": "Maps to native range. The typed representation preserves the provider value without parsing CLI syntax."
+      },
+      "flag:auto": {
+        "target": "auto",
+        "rationale": "Maps to native auto. The typed representation preserves the provider value without parsing CLI syntax."
+      },
+      "flag:batch": {
+        "target": "plan_only",
+        "rationale": "plan_only generates requests without changing Google; combine the replayable plan requests and submit them through sheets_batch_request in one atomic provider batch. Durable mutation-ledger responses replace the CLI local named-batch file as the replay boundary."
+      },
+      "flag:width": {
+        "target": "pixels",
+        "rationale": "Maps to native pixels. The typed representation preserves the provider value without parsing CLI syntax."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/sheets/dimensions_test.go#TestDimensionOperationsPreserveTablesAndInheritance"
+    ],
+    "policy_tests": [
+      "internal/services/sheets/parity_test.go#TestSheetsPolicyClassification",
+      "internal/mcpserver/server_test.go#TestDynamicPreviewAndAuthorizedMutationLedger"
+    ]
+  },
+  "sheets.resize-rows": {
+    "fields": {
+      "argument:spreadsheetId": {
+        "target": "spreadsheet_id",
+        "rationale": "Maps to native spreadsheet_id. The typed representation preserves the provider value without parsing CLI syntax."
+      },
+      "argument:rows": {
+        "target": "range",
+        "rationale": "Maps to native range. The typed representation preserves the provider value without parsing CLI syntax."
+      },
+      "flag:auto": {
+        "target": "auto",
+        "rationale": "Maps to native auto. The typed representation preserves the provider value without parsing CLI syntax."
+      },
+      "flag:batch": {
+        "target": "plan_only",
+        "rationale": "plan_only generates requests without changing Google; combine the replayable plan requests and submit them through sheets_batch_request in one atomic provider batch. Durable mutation-ledger responses replace the CLI local named-batch file as the replay boundary."
+      },
+      "flag:height": {
+        "target": "pixels",
+        "rationale": "Maps to native pixels. The typed representation preserves the provider value without parsing CLI syntax."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/sheets/dimensions_test.go#TestDimensionOperationsPreserveTablesAndInheritance"
+    ],
+    "policy_tests": [
+      "internal/services/sheets/parity_test.go#TestSheetsPolicyClassification",
+      "internal/mcpserver/server_test.go#TestDynamicPreviewAndAuthorizedMutationLedger"
+    ]
+  },
+  "sheets.table.delete": {
+    "fields": {
+      "argument:spreadsheetId": {
+        "target": "spreadsheet_id",
+        "rationale": "Maps to native spreadsheet_id. The typed representation preserves the provider value without parsing CLI syntax."
+      },
+      "argument:tableId": {
+        "target": "name_or_id",
+        "rationale": "Resolves either the source object name or ID from spreadsheet metadata before mutation; missing objects fail before any provider write."
+      },
+      "flag:batch": {
+        "target": "plan_only",
+        "rationale": "plan_only generates requests without changing Google; combine the replayable plan requests and submit them through sheets_batch_request in one atomic provider batch. Durable mutation-ledger responses replace the CLI local named-batch file as the replay boundary."
+      },
+      "flag:discard-data": {
+        "target": "discard_data",
+        "rationale": "Explicit discard_data:true is required in addition to destructive authorization because deleting a native table also removes its cells; omission fails before any provider mutation."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/sheets/remaining_test.go#TestSheetAndNameSelectorsComposeExactProviderRequests",
+      "internal/services/sheets/remaining_test.go#TestSheetSelectorsRejectWrongTargetsAndDestructiveMasks"
+    ],
+    "policy_tests": [
+      "internal/services/sheets/parity_test.go#TestSheetsPolicyClassification",
+      "internal/mcpserver/server_test.go#TestDynamicPreviewAndAuthorizedMutationLedger"
+    ]
+  },
+  "sheets.update-note": {
+    "fields": {
+      "argument:spreadsheetId": {
+        "target": "spreadsheet_id",
+        "rationale": "Maps to native spreadsheet_id. The typed representation preserves the provider value without parsing CLI syntax."
+      },
+      "argument:range": {
+        "target": "range",
+        "rationale": "Maps to native range. The typed representation preserves the provider value without parsing CLI syntax."
+      },
+      "flag:batch": {
+        "target": "plan_only",
+        "rationale": "plan_only generates requests without changing Google; combine the replayable plan requests and submit them through sheets_batch_request in one atomic provider batch. Durable mutation-ledger responses replace the CLI local named-batch file as the replay boundary."
+      },
+      "flag:note": {
+        "target": "note",
+        "rationale": "Optional string distinguishes an omitted note from an explicit empty string, which clears notes. Exactly one of note or owned upload_id is accepted."
+      },
+      "flag:note-file": {
+        "target": "upload_id",
+        "rationale": "Replaced by an owned upload_id containing note text; planning restores the handle without a provider write, application consumes it after success, and arbitrary server filesystem paths are never accepted."
+      }
+    },
+    "workflow_tests": [
+      "internal/services/sheets/text_test.go#TestNoteUploadsAndRichLinksAreAtomicAndClearStaleLinks"
+    ],
+    "policy_tests": [
+      "internal/services/sheets/parity_test.go#TestSheetsPolicyClassification",
+      "internal/mcpserver/server_test.go#TestDynamicPreviewAndAuthorizedMutationLedger"
+    ]
+  }
+}

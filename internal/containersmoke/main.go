@@ -116,7 +116,6 @@ credentials:
 state:
   directory: /var/lib/googs
 browser:
-  issuer: https://synthetic.invalid
   # The MCP surface admits only a configured proxy socket peer. This smoke
   # calls the listener over loopback, so loopback stands in for the reverse proxy.
   trusted_proxy_ips: ["127.0.0.1"]

@@ -304,13 +304,13 @@ func TestCalendarTimeSearchAndConflictWindows(t *testing.T) {
 
 func TestCalendarFieldReviewsMatchSchemas(t *testing.T) {
 	root := filepath.Join("..", "..", "..")
-	b, err := os.ReadFile(filepath.Join(root, "docs/plans/evidence/operation-inventory.json"))
+	b, err := os.ReadFile(filepath.Join(root, "testdata/parity-evidence/operation-inventory.json"))
 	if err != nil {
 		t.Fatal(err)
 	}
 	var inv parity.Inventory
 	json.Unmarshal(b, &inv)
-	b, err = os.ReadFile(filepath.Join(root, "docs/plans/evidence/calendar-parity-reviews.json"))
+	b, err = os.ReadFile(filepath.Join(root, "testdata/parity-evidence/calendar-parity-reviews.json"))
 	if err != nil {
 		t.Fatal(err)
 	}
