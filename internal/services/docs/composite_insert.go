@@ -7,12 +7,13 @@ import (
 	"net/http"
 	"unicode/utf8"
 
+	api "google.golang.org/api/docs/v1"
+	"google.golang.org/api/googleapi"
+
 	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/carlos-sarmiento/googs/internal/docsedit"
 	"github.com/carlos-sarmiento/googs/internal/docsmarkdown"
 	"github.com/carlos-sarmiento/googs/internal/registry"
-	api "google.golang.org/api/docs/v1"
-	"google.golang.org/api/googleapi"
 )
 
 type InsertPlacement struct {
@@ -34,9 +35,11 @@ func (in InsertPlacement) selector() (string, error) {
 	}
 	return in.TabID, nil
 }
+
 func (in InsertPlacement) plan(segment string) (docsedit.Placement, error) {
 	return docsedit.PlanEndInsertPlacement(docsedit.EndInsertPlacementOptions{Index: in.Index, AtEnd: in.AtEnd, AllowZero: segment != "", Anchor: docsedit.AnchorOptions{Text: in.At, Provided: in.At != "", Occurrence: in.Occurrence, MatchCase: in.MatchCase}})
 }
+
 func (in InsertPlacement) validate(segment string) error {
 	if _, e := in.selector(); e != nil {
 		return e
@@ -46,6 +49,7 @@ func (in InsertPlacement) validate(segment string) error {
 	}
 	return nil
 }
+
 func (s *Service) insertDocument(ctx context.Context, a core.Access, id, selector string, write bool) (*api.Document, *api.DocumentTab, string, error) {
 	c, e := s.client(ctx, a.Account, write)
 	if e != nil {
@@ -64,6 +68,7 @@ func (s *Service) insertDocument(ctx context.Context, a core.Access, id, selecto
 	}
 	return doc, tab, info(props).ID, nil
 }
+
 func insertContent(tab *api.DocumentTab, segment string) ([]*api.StructuralElement, error) {
 	if segment == "" {
 		return tab.Body.Content, nil
@@ -79,6 +84,7 @@ func insertContent(tab *api.DocumentTab, segment string) ([]*api.StructuralEleme
 	}
 	return nil, core.E("not_found", 404, "segment not found in selected tab")
 }
+
 func resolveInsertPlacement(in InsertPlacement, content []*api.StructuralElement, tab, segment, revision string) (docsedit.ResolvedPlacement, error) {
 	plan, e := in.plan(segment)
 	if e != nil {
@@ -137,15 +143,19 @@ func (in SegmentCreateInput) Validate() error {
 	}
 	return in.InsertPlacement.validate("")
 }
+
 func (s *Service) CreateHeader(ctx context.Context, a core.Access, in SegmentCreateInput) (*api.BatchUpdateDocumentResponse, error) {
 	return s.createSegment(ctx, a, in, "header")
 }
+
 func (s *Service) CreateFooter(ctx context.Context, a core.Access, in SegmentCreateInput) (*api.BatchUpdateDocumentResponse, error) {
 	return s.createSegment(ctx, a, in, "footer")
 }
+
 func (s *Service) CreateFootnote(ctx context.Context, a core.Access, in SegmentCreateInput) (*api.BatchUpdateDocumentResponse, error) {
 	return s.createSegment(ctx, a, in, "footnote")
 }
+
 func (s *Service) createSegment(ctx context.Context, a core.Access, in SegmentCreateInput, kind string) (*api.BatchUpdateDocumentResponse, error) {
 	if e := in.Validate(); e != nil {
 		return nil, core.BeforeEffect(e)
@@ -291,6 +301,7 @@ func (in TableCreateInput) Validate() error {
 	}
 	return nil
 }
+
 func (s *Service) InsertTable(ctx context.Context, a core.Access, in TableCreateInput) (*api.BatchUpdateDocumentResponse, error) {
 	if e := in.Validate(); e != nil {
 		return nil, core.BeforeEffect(e)
@@ -380,6 +391,7 @@ func (in InsertInput) Validate() error {
 	}
 	return validateSimpleMarkdown(in.Content, in.Markdown)
 }
+
 func (s *Service) Insert(ctx context.Context, a core.Access, in InsertInput) (*PlannedDocBatch, error) {
 	if e := in.Validate(); e != nil {
 		return nil, core.BeforeEffect(e)
@@ -483,6 +495,7 @@ func (s *Service) registerCompositeSegment(r *registry.Registry, id, kind string
 	}
 	return registry.Add(r, d, handler)
 }
+
 func (s *Service) registerCompositeInsert(r *registry.Registry) error {
 	d := s.plannedDescriptor("docs.insert", "", "write", "Insert text or Markdown at an exact index, literal anchor, or body/segment end.")
 	d.AcceptsUpload = true

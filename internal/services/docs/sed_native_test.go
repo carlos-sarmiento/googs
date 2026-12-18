@@ -6,16 +6,18 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
-	"github.com/carlos-sarmiento/googs/internal/core"
-	"github.com/carlos-sarmiento/googs/internal/docssed"
-	"github.com/carlos-sarmiento/googs/internal/parity"
-	"github.com/carlos-sarmiento/googs/internal/registry"
-	api "google.golang.org/api/docs/v1"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"strings"
 	"testing"
+
+	api "google.golang.org/api/docs/v1"
+
+	"github.com/carlos-sarmiento/googs/internal/core"
+	"github.com/carlos-sarmiento/googs/internal/docssed"
+	"github.com/carlos-sarmiento/googs/internal/parity"
+	"github.com/carlos-sarmiento/googs/internal/registry"
 )
 
 func TestSedStructuralNativeWireAndStagedLifecycle(t *testing.T) {
@@ -90,6 +92,7 @@ func TestSedStructuralNativeWireAndStagedLifecycle(t *testing.T) {
 		t.Fatal("ambiguous script restored", m)
 	}
 }
+
 func TestSedBraceUTF16AndZeroFormatting(t *testing.T) {
 	in := SedInput{DocumentID: "doc", Expression: "s/x/😀{b=é}/"}
 	p, e := in.parsed()
@@ -245,6 +248,7 @@ func (p sedScopeProvider) Client(a core.Account, scopes ...string) (*http.Client
 	}
 	return p.client, nil
 }
+
 func TestSedCommentPreflightAndNoTextPartialEffect(t *testing.T) {
 	calls, comments := 0, 0
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -275,6 +279,7 @@ func TestSedCommentPreflightAndNoTextPartialEffect(t *testing.T) {
 		t.Fatal("attempted comment incorrectly marked safe", e, comments)
 	}
 }
+
 func TestSedMatchesAcrossAdjacentStyledRuns(t *testing.T) {
 	var b api.BatchUpdateDocumentRequest
 	fixture := `{"documentId":"doc","revisionId":"r1","body":{"content":[{"startIndex":1,"endIndex":7,"paragraph":{"elements":[{"startIndex":1,"endIndex":3,"textRun":{"content":"Fi","textStyle":{"bold":true}}},{"startIndex":3,"endIndex":7,"textRun":{"content":"rst\n"}}]}}]}}`

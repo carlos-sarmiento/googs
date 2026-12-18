@@ -10,9 +10,10 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/google/uuid"
+
 	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/carlos-sarmiento/googs/internal/registry"
-	"github.com/google/uuid"
 )
 
 func TestChangesLifecyclePollingAndAdminPolicy(t *testing.T) {

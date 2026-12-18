@@ -18,9 +18,10 @@ import (
 	"time"
 	"unicode"
 
-	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/google/uuid"
 	_ "modernc.org/sqlite"
+
+	"github.com/carlos-sarmiento/googs/internal/core"
 )
 
 type Permission struct {

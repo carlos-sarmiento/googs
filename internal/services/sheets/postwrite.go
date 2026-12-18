@@ -5,10 +5,11 @@ import (
 	"fmt"
 	"strings"
 
+	api "google.golang.org/api/sheets/v4"
+
 	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/carlos-sarmiento/googs/internal/sheetsa1"
 	"github.com/carlos-sarmiento/googs/internal/sheetsvalidation"
-	api "google.golang.org/api/sheets/v4"
 )
 
 func resolveRange(book *api.Spreadsheet, value string) (*api.GridRange, error) {

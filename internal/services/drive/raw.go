@@ -9,8 +9,9 @@ import (
 	"reflect"
 	"strings"
 
-	"github.com/carlos-sarmiento/googs/internal/core"
 	"google.golang.org/api/drive/v3"
+
+	"github.com/carlos-sarmiento/googs/internal/core"
 )
 
 func (s *Service) readRawFile(ctx context.Context, a core.Access, in GetInput) (map[string]json.RawMessage, error) {
@@ -55,6 +56,7 @@ func (s *Service) readRawFile(ctx context.Context, a core.Access, in GetInput) (
 	}
 	return out, nil
 }
+
 func (s *Service) Raw(ctx context.Context, a core.Access, in GetInput) (map[string]json.RawMessage, error) {
 	out, e := s.readRawFile(ctx, a, in)
 	if e != nil {

@@ -6,10 +6,11 @@ import (
 	"strconv"
 	"strings"
 
+	api "google.golang.org/api/docs/v1"
+
 	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/carlos-sarmiento/googs/internal/docstable"
 	"github.com/carlos-sarmiento/googs/internal/registry"
-	api "google.golang.org/api/docs/v1"
 )
 
 type RowInsertInput struct {
@@ -32,6 +33,7 @@ func (in RowInsertInput) position() (int, bool, error) {
 	}
 	return n, false, nil
 }
+
 func (in RowInsertInput) Validate() error {
 	if e := required(in.DocumentID); e != nil {
 		return e
@@ -39,6 +41,7 @@ func (in RowInsertInput) Validate() error {
 	_, _, e := in.position()
 	return e
 }
+
 func allNativeTables(tab *api.DocumentTab) []nativeTable {
 	var out []nativeTable
 	var walk func([]*api.StructuralElement)
@@ -65,6 +68,7 @@ func allNativeTables(tab *api.DocumentTab) []nativeTable {
 	}
 	return out
 }
+
 func rowFirstCellText(table *api.Table) string {
 	if table == nil || len(table.TableRows) == 0 || table.TableRows[0] == nil || len(table.TableRows[0].TableCells) == 0 || table.TableRows[0].TableCells[0] == nil {
 		return ""
@@ -81,6 +85,7 @@ func rowFirstCellText(table *api.Table) string {
 	}
 	return strings.TrimSuffix(b.String(), "\n")
 }
+
 func selectRowTables(tab *api.DocumentTab, raw string) ([]nativeTable, error) {
 	tables := allNativeTables(tab)
 	if len(tables) == 0 {
@@ -131,6 +136,7 @@ func selectRowTables(tab *api.DocumentTab, raw string) ([]nativeTable, error) {
 	}
 	return matched, nil
 }
+
 func (s *Service) InsertTableRow(ctx context.Context, a core.Access, in RowInsertInput) (*api.BatchUpdateDocumentResponse, error) {
 	if e := in.Validate(); e != nil {
 		return nil, core.BeforeEffect(e)

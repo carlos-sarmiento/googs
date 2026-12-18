@@ -3,13 +3,14 @@ package slides
 import (
 	"context"
 	"encoding/json"
-	"github.com/carlos-sarmiento/googs/internal/core"
-	"github.com/carlos-sarmiento/googs/internal/registry"
 	"io"
 	"net/http"
 	"net/http/httptest"
 	"reflect"
 	"testing"
+
+	"github.com/carlos-sarmiento/googs/internal/core"
+	"github.com/carlos-sarmiento/googs/internal/registry"
 )
 
 var typedCases = []struct{ id, operation, request string }{

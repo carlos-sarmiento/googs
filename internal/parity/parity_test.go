@@ -15,7 +15,8 @@ func fixture(t *testing.T) (Inventory, *registry.Registry) {
 	r := registry.New()
 	err := registry.Add(r, registry.Descriptor{ID: "photos.get", Name: "photos_get", Product: "photos", Effect: "read", Sources: []string{"photos.get"}}, func(context.Context, core.Access, struct {
 		ID string `json:"media_item_id"`
-	}) (struct{}, error) {
+	},
+	) (struct{}, error) {
 		return struct{}{}, nil
 	})
 	if err != nil {
@@ -23,6 +24,7 @@ func fixture(t *testing.T) (Inventory, *registry.Registry) {
 	}
 	return Inventory{Count: 1, Operations: []Operation{{ID: "photos.get", Positionals: []Field{{Name: "mediaItemId"}}}}}, r
 }
+
 func TestRegistrationCannotQualifyParity(t *testing.T) {
 	inv, r := fixture(t)
 	got, err := Analyze(inv, r, nil)
@@ -33,6 +35,7 @@ func TestRegistrationCannotQualifyParity(t *testing.T) {
 		t.Fatalf("registration incorrectly qualified: %+v", got)
 	}
 }
+
 func TestCompleteReviewAndRegression(t *testing.T) {
 	inv, r := fixture(t)
 	reviews := map[string]Review{"photos.get": {Fields: map[string]FieldReview{"argument:mediaItemId": {Target: "media_item_id", Rationale: "same opaque identifier"}}, WorkflowTests: []string{"photos_test.go#TestGet"}, PolicyTests: []string{"photos_test.go#TestDenied"}}}
@@ -46,6 +49,7 @@ func TestCompleteReviewAndRegression(t *testing.T) {
 		t.Fatalf("new field did not fail gate: %+v %v", report, err)
 	}
 }
+
 func TestRejectInvalidSourceMappings(t *testing.T) {
 	inv, r := fixture(t)
 	inv.Operations[0].ID = "photos.unknown"
@@ -59,6 +63,7 @@ func TestRejectInvalidSourceMappings(t *testing.T) {
 		t.Fatal("accepted duplicate source")
 	}
 }
+
 func TestRejectStaleFieldAndMissingEvidence(t *testing.T) {
 	inv, r := fixture(t)
 	review := Review{Fields: map[string]FieldReview{"argument:mediaItemId": {Target: "missing", Rationale: "renamed"}, "flag:stale": {Rationale: "removed"}}}
@@ -70,9 +75,10 @@ func TestRejectStaleFieldAndMissingEvidence(t *testing.T) {
 		t.Fatalf("%+v", report)
 	}
 }
+
 func TestEvidenceMustExist(t *testing.T) {
 	dir := t.TempDir()
-	if err := os.WriteFile(filepath.Join(dir, "sample_test.go"), []byte("package sample\nimport \"testing\"\nfunc TestWorks(t *testing.T) { t.Log(\"works\") }\n"), 0600); err != nil {
+	if err := os.WriteFile(filepath.Join(dir, "sample_test.go"), []byte("package sample\nimport \"testing\"\nfunc TestWorks(t *testing.T) { t.Log(\"works\") }\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	for _, ref := range []string{"sample_test.go#TestWorks", "sample_test.go#TestMissing", "../sample_test.go#TestWorks", "sample_test.go", "missing_test.go#TestWorks"} {

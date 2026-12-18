@@ -50,7 +50,7 @@ func TestReceiveAuthenticatesBeforeAllRecordChecks(t *testing.T) {
 func TestRecoverRemovesAbandonedIngressSpools(t *testing.T) {
 	dir := t.TempDir()
 	path := filepath.Join(dir, "ingest-abandoned.part")
-	if err := os.WriteFile(path, []byte("private incomplete upload"), 0600); err != nil {
+	if err := os.WriteFile(path, []byte("private incomplete upload"), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	s, err := Open(dir, "https://googs.example", DefaultLimits())

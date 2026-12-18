@@ -3,13 +3,15 @@ package docs
 import (
 	"context"
 	"encoding/json"
-	"github.com/carlos-sarmiento/googs/internal/core"
-	"github.com/carlos-sarmiento/googs/internal/registry"
-	api "google.golang.org/api/docs/v1"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
+
+	api "google.golang.org/api/docs/v1"
+
+	"github.com/carlos-sarmiento/googs/internal/core"
+	"github.com/carlos-sarmiento/googs/internal/registry"
 )
 
 func TestCommentNativePayloadsPaginationLocateAndActions(t *testing.T) {
@@ -106,6 +108,7 @@ func TestCommentNativePayloadsPaginationLocateAndActions(t *testing.T) {
 		t.Fatal(creates, deletes, actions)
 	}
 }
+
 func TestCellAppendMarkdownTargetsExistingCell(t *testing.T) {
 	var batch api.BatchUpdateDocumentRequest
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

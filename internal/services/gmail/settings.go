@@ -3,9 +3,10 @@ package gmail
 import (
 	"context"
 
+	api "google.golang.org/api/gmail/v1"
+
 	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/carlos-sarmiento/googs/internal/registry"
-	api "google.golang.org/api/gmail/v1"
 )
 
 type FilterInput struct {
@@ -49,6 +50,7 @@ func (in FilterCreateInput) Validate() error {
 	}
 	return nil
 }
+
 func (s *Service) ListFilters(ctx context.Context, a core.Access, in registry.AccountInput) (*api.ListFiltersResponse, error) {
 	c, e := s.client(ctx, a.Account, api.GmailSettingsBasicScope)
 	if e != nil {
@@ -56,6 +58,7 @@ func (s *Service) ListFilters(ctx context.Context, a core.Access, in registry.Ac
 	}
 	return c.Users.Settings.Filters.List("me").Context(ctx).Do()
 }
+
 func (s *Service) GetFilter(ctx context.Context, a core.Access, in FilterInput) (*api.Filter, error) {
 	c, e := s.client(ctx, a.Account, api.GmailSettingsBasicScope)
 	if e != nil {
@@ -63,6 +66,7 @@ func (s *Service) GetFilter(ctx context.Context, a core.Access, in FilterInput) 
 	}
 	return c.Users.Settings.Filters.Get("me", in.FilterID).Context(ctx).Do()
 }
+
 func (s *Service) DeleteFilter(ctx context.Context, a core.Access, in FilterDeleteInput) (map[string]bool, error) {
 	c, e := s.client(ctx, a.Account, api.GmailSettingsBasicScope)
 	if e != nil {
@@ -71,6 +75,7 @@ func (s *Service) DeleteFilter(ctx context.Context, a core.Access, in FilterDele
 	e = c.Users.Settings.Filters.Delete("me", in.FilterID).Context(ctx).Do()
 	return map[string]bool{"deleted": e == nil}, e
 }
+
 func (s *Service) CreateFilter(ctx context.Context, a core.Access, in FilterCreateInput) (*api.Filter, error) {
 	c, e := s.client(ctx, a.Account, api.GmailSettingsBasicScope)
 	if e != nil {
@@ -158,6 +163,7 @@ func (in SendAsInput) Validate() error {
 	}
 	return nil
 }
+
 func (in SendAsInput) provider() *api.SendAs {
 	out := &api.SendAs{SendAsEmail: in.Email}
 	if in.DisplayName != nil {
@@ -182,6 +188,7 @@ func (in SendAsInput) provider() *api.SendAs {
 	}
 	return out
 }
+
 func (s *Service) ListSendAs(ctx context.Context, a core.Access, in registry.AccountInput) (*api.ListSendAsResponse, error) {
 	c, e := s.client(ctx, a.Account, api.GmailSettingsBasicScope)
 	if e != nil {
@@ -189,6 +196,7 @@ func (s *Service) ListSendAs(ctx context.Context, a core.Access, in registry.Acc
 	}
 	return c.Users.Settings.SendAs.List("me").Context(ctx).Do()
 }
+
 func (s *Service) GetSendAs(ctx context.Context, a core.Access, in EmailInput) (*api.SendAs, error) {
 	c, e := s.client(ctx, a.Account, api.GmailSettingsBasicScope)
 	if e != nil {
@@ -196,6 +204,7 @@ func (s *Service) GetSendAs(ctx context.Context, a core.Access, in EmailInput) (
 	}
 	return c.Users.Settings.SendAs.Get("me", in.Email).Context(ctx).Do()
 }
+
 func (s *Service) CreateSendAs(ctx context.Context, a core.Access, in SendAsInput) (*api.SendAs, error) {
 	c, e := s.client(ctx, a.Account, api.GmailSettingsSharingScope)
 	if e != nil {
@@ -203,6 +212,7 @@ func (s *Service) CreateSendAs(ctx context.Context, a core.Access, in SendAsInpu
 	}
 	return c.Users.Settings.SendAs.Create("me", in.provider()).Context(ctx).Do()
 }
+
 func (s *Service) UpdateSendAs(ctx context.Context, a core.Access, in SendAsInput) (*api.SendAs, error) {
 	if in.DisplayName == nil && in.ReplyTo == nil && in.Signature == nil && in.TreatAsAlias == nil && in.MakeDefault == nil {
 		return nil, core.BeforeEffect(invalid("provide at least one send-as field to update"))
@@ -213,6 +223,7 @@ func (s *Service) UpdateSendAs(ctx context.Context, a core.Access, in SendAsInpu
 	}
 	return c.Users.Settings.SendAs.Patch("me", in.Email, in.provider()).Context(ctx).Do()
 }
+
 func (s *Service) DeleteSendAs(ctx context.Context, a core.Access, in EmailMutation) (map[string]bool, error) {
 	c, e := s.client(ctx, a.Account, api.GmailSettingsSharingScope)
 	if e != nil {
@@ -221,6 +232,7 @@ func (s *Service) DeleteSendAs(ctx context.Context, a core.Access, in EmailMutat
 	e = c.Users.Settings.SendAs.Delete("me", in.Email).Context(ctx).Do()
 	return map[string]bool{"deleted": e == nil}, e
 }
+
 func (s *Service) VerifySendAs(ctx context.Context, a core.Access, in EmailMutation) (map[string]bool, error) {
 	c, e := s.client(ctx, a.Account, api.GmailSettingsSharingScope)
 	if e != nil {
@@ -229,6 +241,7 @@ func (s *Service) VerifySendAs(ctx context.Context, a core.Access, in EmailMutat
 	e = c.Users.Settings.SendAs.Verify("me", in.Email).Context(ctx).Do()
 	return map[string]bool{"verification_requested": e == nil}, e
 }
+
 func (s *Service) ListForwarding(ctx context.Context, a core.Access, in registry.AccountInput) (*api.ListForwardingAddressesResponse, error) {
 	c, e := s.client(ctx, a.Account, api.GmailSettingsSharingScope)
 	if e != nil {
@@ -236,6 +249,7 @@ func (s *Service) ListForwarding(ctx context.Context, a core.Access, in registry
 	}
 	return c.Users.Settings.ForwardingAddresses.List("me").Context(ctx).Do()
 }
+
 func (s *Service) GetForwarding(ctx context.Context, a core.Access, in EmailInput) (*api.ForwardingAddress, error) {
 	c, e := s.client(ctx, a.Account, api.GmailSettingsSharingScope)
 	if e != nil {
@@ -243,6 +257,7 @@ func (s *Service) GetForwarding(ctx context.Context, a core.Access, in EmailInpu
 	}
 	return c.Users.Settings.ForwardingAddresses.Get("me", in.Email).Context(ctx).Do()
 }
+
 func (s *Service) CreateForwarding(ctx context.Context, a core.Access, in EmailMutation) (*api.ForwardingAddress, error) {
 	c, e := s.client(ctx, a.Account, api.GmailSettingsSharingScope)
 	if e != nil {
@@ -250,6 +265,7 @@ func (s *Service) CreateForwarding(ctx context.Context, a core.Access, in EmailM
 	}
 	return c.Users.Settings.ForwardingAddresses.Create("me", &api.ForwardingAddress{ForwardingEmail: in.Email}).Context(ctx).Do()
 }
+
 func (s *Service) DeleteForwarding(ctx context.Context, a core.Access, in EmailMutation) (map[string]bool, error) {
 	c, e := s.client(ctx, a.Account, api.GmailSettingsSharingScope)
 	if e != nil {
@@ -258,6 +274,7 @@ func (s *Service) DeleteForwarding(ctx context.Context, a core.Access, in EmailM
 	e = c.Users.Settings.ForwardingAddresses.Delete("me", in.Email).Context(ctx).Do()
 	return map[string]bool{"deleted": e == nil}, e
 }
+
 func (s *Service) ListDelegates(ctx context.Context, a core.Access, in registry.AccountInput) (*api.ListDelegatesResponse, error) {
 	c, e := s.client(ctx, a.Account, api.GmailSettingsSharingScope)
 	if e != nil {
@@ -265,6 +282,7 @@ func (s *Service) ListDelegates(ctx context.Context, a core.Access, in registry.
 	}
 	return c.Users.Settings.Delegates.List("me").Context(ctx).Do()
 }
+
 func (s *Service) GetDelegate(ctx context.Context, a core.Access, in EmailInput) (*api.Delegate, error) {
 	c, e := s.client(ctx, a.Account, api.GmailSettingsSharingScope)
 	if e != nil {
@@ -272,6 +290,7 @@ func (s *Service) GetDelegate(ctx context.Context, a core.Access, in EmailInput)
 	}
 	return c.Users.Settings.Delegates.Get("me", in.Email).Context(ctx).Do()
 }
+
 func (s *Service) CreateDelegate(ctx context.Context, a core.Access, in EmailMutation) (*api.Delegate, error) {
 	c, e := s.client(ctx, a.Account, api.GmailSettingsSharingScope)
 	if e != nil {
@@ -279,6 +298,7 @@ func (s *Service) CreateDelegate(ctx context.Context, a core.Access, in EmailMut
 	}
 	return c.Users.Settings.Delegates.Create("me", &api.Delegate{DelegateEmail: in.Email}).Context(ctx).Do()
 }
+
 func (s *Service) DeleteDelegate(ctx context.Context, a core.Access, in EmailMutation) (map[string]bool, error) {
 	c, e := s.client(ctx, a.Account, api.GmailSettingsSharingScope)
 	if e != nil {
@@ -315,6 +335,7 @@ func (in VacationInput) Validate() error {
 	}
 	return nil
 }
+
 func (s *Service) GetVacation(ctx context.Context, a core.Access, in registry.AccountInput) (*api.VacationSettings, error) {
 	c, e := s.client(ctx, a.Account, api.GmailSettingsBasicScope)
 	if e != nil {
@@ -322,6 +343,7 @@ func (s *Service) GetVacation(ctx context.Context, a core.Access, in registry.Ac
 	}
 	return c.Users.Settings.GetVacation("me").Context(ctx).Do()
 }
+
 func (s *Service) UpdateVacation(ctx context.Context, a core.Access, in VacationInput) (*api.VacationSettings, error) {
 	c, e := s.client(ctx, a.Account, api.GmailSettingsBasicScope)
 	if e != nil {
@@ -383,6 +405,7 @@ func (in AutoForwardInput) Validate() error {
 	}
 	return invalid("invalid forwarding disposition")
 }
+
 func (s *Service) GetAutoForward(ctx context.Context, a core.Access, in registry.AccountInput) (*api.AutoForwarding, error) {
 	c, e := s.client(ctx, a.Account, api.GmailSettingsBasicScope)
 	if e != nil {
@@ -390,6 +413,7 @@ func (s *Service) GetAutoForward(ctx context.Context, a core.Access, in registry
 	}
 	return c.Users.Settings.GetAutoForwarding("me").Context(ctx).Do()
 }
+
 func (s *Service) UpdateAutoForward(ctx context.Context, a core.Access, in AutoForwardInput) (*api.AutoForwarding, error) {
 	c, e := s.client(ctx, a.Account, api.GmailSettingsSharingScope)
 	if e != nil {

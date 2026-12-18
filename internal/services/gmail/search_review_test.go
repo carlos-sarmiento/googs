@@ -52,6 +52,7 @@ func TestMessageSearchBodyPreferenceCountTimezoneAndIndexedAttachments(t *testin
 		t.Fatal(item, e)
 	}
 }
+
 func TestGetMessageBodyFormatPrefersRequestedAlternative(t *testing.T) {
 	// A store notification whose text/plain part is a stub of the HTML part:
 	// the items and tracking number exist only in the HTML alternative.
@@ -201,6 +202,7 @@ func TestThreadSearchContactExpansionOldestAndWholeCount(t *testing.T) {
 		t.Fatal(result, contacts, gmailLists)
 	}
 }
+
 func TestContactSearchAmbiguityStopsBeforeGmail(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")

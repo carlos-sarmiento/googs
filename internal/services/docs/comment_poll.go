@@ -2,10 +2,12 @@ package docs
 
 import (
 	"context"
-	"github.com/carlos-sarmiento/googs/internal/core"
-	"google.golang.org/api/drive/v3"
 	"sort"
 	"time"
+
+	"google.golang.org/api/drive/v3"
+
+	"github.com/carlos-sarmiento/googs/internal/core"
 )
 
 type CommentPollState struct {

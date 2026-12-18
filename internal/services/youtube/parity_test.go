@@ -11,10 +11,11 @@ import (
 	"strings"
 	"testing"
 
+	yt "google.golang.org/api/youtube/v3"
+
 	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/carlos-sarmiento/googs/internal/parity"
 	"github.com/carlos-sarmiento/googs/internal/registry"
-	yt "google.golang.org/api/youtube/v3"
 )
 
 func TestYouTubeReadFieldMapping(t *testing.T) {

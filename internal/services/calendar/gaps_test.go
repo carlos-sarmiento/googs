@@ -9,9 +9,10 @@ import (
 	"testing"
 	"time"
 
+	gcal "google.golang.org/api/calendar/v3"
+
 	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/carlos-sarmiento/googs/internal/registry"
-	gcal "google.golang.org/api/calendar/v3"
 )
 
 func TestRawPreservesUnknownFieldsAndExactNumbers(t *testing.T) {

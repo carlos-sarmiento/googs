@@ -8,11 +8,12 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/carlos-sarmiento/googs/internal/core"
 	drivev2 "google.golang.org/api/drive/v2"
 	"google.golang.org/api/drive/v3"
 	gapi "google.golang.org/api/googleapi"
 	"google.golang.org/api/option"
+
+	"github.com/carlos-sarmiento/googs/internal/core"
 )
 
 func (s *Service) v2(ctx context.Context, a core.Account) (*drivev2.Service, error) {
@@ -26,6 +27,7 @@ func (s *Service) v2(ctx context.Context, a core.Account) (*drivev2.Service, err
 	}
 	return drivev2.NewService(ctx, opts...)
 }
+
 func conversion(name string, in UploadInput) (string, error) {
 	target := in.ConvertTo
 	if target == "" && in.Convert {
@@ -49,6 +51,7 @@ func conversion(name string, in UploadInput) (string, error) {
 	}
 	return mime, nil
 }
+
 func (s *Service) Upload(ctx context.Context, a core.Access, in UploadInput) (*drive.File, error) {
 	if e := in.Validate(); e != nil {
 		return nil, core.BeforeEffect(e)

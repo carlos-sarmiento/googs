@@ -3,14 +3,15 @@ package docs
 import (
 	"context"
 	"fmt"
-	"github.com/carlos-sarmiento/googs/internal/core"
-	"github.com/carlos-sarmiento/googs/internal/ledger"
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/carlos-sarmiento/googs/internal/core"
+	"github.com/carlos-sarmiento/googs/internal/ledger"
 )
 
 func TestInsertRejectionPreservesNoEffectAndReplay(t *testing.T) {

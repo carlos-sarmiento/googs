@@ -3,10 +3,12 @@ package slides
 
 import (
 	"fmt"
-	"github.com/carlos-sarmiento/googs/internal/slidesmarkdown"
-	"google.golang.org/api/slides/v1"
 	"strings"
 	"unicode/utf16"
+
+	"google.golang.org/api/slides/v1"
+
+	"github.com/carlos-sarmiento/googs/internal/slidesmarkdown"
 )
 
 const (
@@ -583,6 +585,7 @@ func TitleBox(g LayoutGeometry) BoxRect {
 		HeightPT: g.BodyTopPT - g.MarginPT,
 	}
 }
+
 func collectIconRefs(slides []slidesmarkdown.Slide) map[slidesmarkdown.IconRef]struct{} {
 	out := map[slidesmarkdown.IconRef]struct{}{}
 	var walkBlocks func([]slidesmarkdown.Block)
@@ -667,6 +670,7 @@ type ImageRef struct{ PublicURL string }
 func NewAssetMap() AssetMap {
 	return AssetMap{Icons: map[slidesmarkdown.IconRef]ImageRef{}, Diagrams: map[string]ImageRef{}}
 }
+
 func findSlidesPageByID(p *slides.Presentation, id string) (*slides.Page, int) {
 	for i, page := range p.Slides {
 		if page != nil && page.ObjectId == id {
@@ -675,6 +679,7 @@ func findSlidesPageByID(p *slides.Presentation, id string) (*slides.Page, int) {
 	}
 	return nil, -1
 }
+
 func findSpeakerNotesObjectID(p *slides.Page) string {
 	if p != nil && p.SlideProperties != nil && p.SlideProperties.NotesPage != nil && p.SlideProperties.NotesPage.NotesProperties != nil {
 		return p.SlideProperties.NotesPage.NotesProperties.SpeakerNotesObjectId

@@ -12,10 +12,11 @@ import (
 	"strings"
 	"unicode/utf16"
 
+	api "google.golang.org/api/docs/v1"
+
 	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/carlos-sarmiento/googs/internal/docsedit"
 	"github.com/carlos-sarmiento/googs/internal/docsmarkdown"
-	api "google.golang.org/api/docs/v1"
 )
 
 type richTable struct {
@@ -136,6 +137,7 @@ func prepareRich(text string) (richPlan, error) {
 	}
 	return p, nil
 }
+
 func richCellRequests(content string, index int64, tab string, header bool) ([]*api.Request, error) {
 	elements := docsmarkdown.ParseMarkdown(content)
 	styles, text, tables := docsmarkdown.MarkdownToDocsRequests(elements, index, tab)
@@ -165,15 +167,18 @@ func richCellRequests(content string, index int64, tab string, header bool) ([]*
 	}
 	return requests, nil
 }
+
 func richRevision(out *api.BatchUpdateDocumentResponse) string {
 	if out != nil && out.WriteControl != nil {
 		return out.WriteControl.RequiredRevisionId
 	}
 	return ""
 }
+
 func richFailure(stage string) error {
 	return core.E("partial_effect", 502, "document text was written; "+stage+" failed or is uncertain; do not repeat the whole write")
 }
+
 func (s *Service) richLoad(ctx context.Context, a core.Access, in WriteInput, revision string) (loaded, error) {
 	if revision == "" {
 		return loaded{}, richFailure("provider revision acknowledgement")
@@ -187,6 +192,7 @@ func (s *Service) richLoad(ctx context.Context, a core.Access, in WriteInput, re
 	}
 	return l, nil
 }
+
 func richToken(l loaded, token string) (docsedit.TextRange, error) {
 	matches := docsedit.FindTextRanges(&api.Document{Body: l.tab.Body}, token, docsedit.SearchOptions{MatchCase: true, TabID: l.id})
 	if len(matches) != 1 {
@@ -194,6 +200,7 @@ func richToken(l loaded, token string) (docsedit.TextRange, error) {
 	}
 	return matches[0], nil
 }
+
 func (s *Service) finishRich(ctx context.Context, a core.Access, in WriteInput, p richPlan, out *api.BatchUpdateDocumentResponse) (*api.BatchUpdateDocumentResponse, error) {
 	revision := richRevision(out)
 	for i := len(p.tables) - 1; i >= 0; i-- {

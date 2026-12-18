@@ -13,9 +13,10 @@ import (
 	"strings"
 	"testing"
 
+	api "google.golang.org/api/docs/v1"
+
 	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/carlos-sarmiento/googs/internal/docssed"
-	api "google.golang.org/api/docs/v1"
 )
 
 func invokeSedComposite(t *testing.T, s *Service, a core.Access, expression string) (int, bool, error) {
@@ -34,9 +35,11 @@ func invokeSedComposite(t *testing.T, s *Service, a core.Access, expression stri
 	}
 	return s.sedComposite(context.Background(), a, SedInput{DocumentID: "doc", Tab: "t"}, l, program.Expressions[0])
 }
+
 func sedFixture(revision string, body []*api.StructuralElement) *api.Document {
 	return &api.Document{DocumentId: "doc", RevisionId: revision, Tabs: []*api.Tab{{TabProperties: &api.TabProperties{TabId: "t"}, DocumentTab: &api.DocumentTab{Body: &api.Body{Content: body}}}}}
 }
+
 func TestSedCompositeTablePopulationExactIndicesAndHeaders(t *testing.T) {
 	for _, mode := range []string{"cells", "header", "concurrent", "failure", "wrong_table"} {
 		t.Run(mode, func(t *testing.T) {

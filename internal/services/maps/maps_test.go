@@ -126,6 +126,7 @@ func TestNativeMapsAllOperations(t *testing.T) {
 		t.Fatal("missing provider requests", calls.Load())
 	}
 }
+
 func TestMapsInvalidInputsDoNotReachProvider(t *testing.T) {
 	s := Service{}
 	reg := registry.New()

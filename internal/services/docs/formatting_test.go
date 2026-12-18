@@ -3,14 +3,16 @@ package docs
 import (
 	"context"
 	"encoding/json"
-	"github.com/carlos-sarmiento/googs/internal/core"
-	"github.com/carlos-sarmiento/googs/internal/registry"
-	api "google.golang.org/api/docs/v1"
 	"math"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
+
+	api "google.golang.org/api/docs/v1"
+
+	"github.com/carlos-sarmiento/googs/internal/core"
+	"github.com/carlos-sarmiento/googs/internal/registry"
 )
 
 func TestNativeFormatMatchesUTF16AndPreservesClears(t *testing.T) {

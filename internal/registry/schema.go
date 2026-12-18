@@ -129,6 +129,7 @@ func applyQuotedFields(t reflect.Type, schema *jsonschema.Schema, r *jsonschema.
 		}
 	}
 }
+
 func copyQuotedEmbedded(t reflect.Type, parent, schema *jsonschema.Schema, r *jsonschema.Reflector) {
 	for t.Kind() == reflect.Pointer {
 		t = t.Elem()

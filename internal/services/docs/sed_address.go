@@ -3,9 +3,10 @@ package docs
 import (
 	"sort"
 
+	api "google.golang.org/api/docs/v1"
+
 	"github.com/carlos-sarmiento/googs/internal/docsedit"
 	"github.com/carlos-sarmiento/googs/internal/docssed"
-	api "google.golang.org/api/docs/v1"
 )
 
 func supportedSedCommand(e docssed.Expression) bool {
@@ -14,6 +15,7 @@ func supportedSedCommand(e docssed.Expression) bool {
 	}
 	return e.Pattern == "" && (e.Command == docssed.CommandDelete || e.Command == docssed.CommandInsert || e.Command == docssed.CommandAppend)
 }
+
 func addressedRequests(l loaded, e docssed.Expression) ([]*api.Request, int, error) {
 	var elements []docssed.AddressElement
 	for _, b := range l.segment.Blocks {

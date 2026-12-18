@@ -2,10 +2,12 @@ package docs
 
 import (
 	"context"
+
+	api "google.golang.org/api/docs/v1"
+
 	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/carlos-sarmiento/googs/internal/docsedit"
 	"github.com/carlos-sarmiento/googs/internal/docsmarkdown"
-	api "google.golang.org/api/docs/v1"
 )
 
 func (s *Service) Replace(ctx context.Context, a core.Access, in ReplaceInput) (*api.BatchUpdateDocumentResponse, error) {
@@ -24,6 +26,7 @@ func (s *Service) Replace(ctx context.Context, a core.Access, in ReplaceInput) (
 	}
 	return s.replaceMatches(ctx, a, in)
 }
+
 func (s *Service) replaceMatches(ctx context.Context, a core.Access, in ReplaceInput) (out *api.BatchUpdateDocumentResponse, err error) {
 	attempted := false
 	defer func() {

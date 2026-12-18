@@ -1,10 +1,11 @@
 package docs
 
 import (
-	api "google.golang.org/api/docs/v1"
 	"strconv"
 	"strings"
 	"unicode"
+
+	api "google.golang.org/api/docs/v1"
 )
 
 func formatInternalLink(body *api.Body, tabID, target string) *api.Link {

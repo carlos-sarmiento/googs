@@ -7,8 +7,9 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/carlos-sarmiento/googs/internal/core"
 	api "google.golang.org/api/docs/v1"
+
+	"github.com/carlos-sarmiento/googs/internal/core"
 )
 
 // Write claims staged text for this operation only. Ambiguous provider errors keep

@@ -37,6 +37,7 @@ func TestCancellationOwnerAndEndpointIsolation(t *testing.T) {
 	}
 	again()
 }
+
 func TestRequestIDValidation(t *testing.T) {
 	for _, tc := range []struct {
 		raw   string

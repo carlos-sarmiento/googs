@@ -5,10 +5,11 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/carlos-sarmiento/googs/internal/core"
-	"github.com/carlos-sarmiento/googs/internal/registry"
 	"github.com/google/uuid"
 	api "google.golang.org/api/slides/v1"
+
+	"github.com/carlos-sarmiento/googs/internal/core"
+	"github.com/carlos-sarmiento/googs/internal/registry"
 )
 
 type ImageInput struct {
@@ -53,6 +54,7 @@ func (in ImageInput) Validate() error {
 	}
 	return nil
 }
+
 func (s *Service) imageURL(a core.Access, in ImageInput, operation string) (string, func(), error) {
 	if in.UploadID != "" {
 		if s.Transfers == nil {
@@ -62,12 +64,14 @@ func (s *Service) imageURL(a core.Access, in ImageInput, operation string) (stri
 	}
 	return in.URL, func() {}, nil
 }
+
 func (s *Service) finishImage(a core.Access, id string) error {
 	if id == "" {
 		return nil
 	}
 	return s.Transfers.FinishUpload(id, a, true, false)
 }
+
 func (s *Service) InsertImage(ctx context.Context, a core.Access, in ImageInput) (*api.BatchUpdatePresentationResponse, error) {
 	if e := in.Validate(); e != nil {
 		return nil, core.BeforeEffect(e)
@@ -142,12 +146,15 @@ func (s *Service) InsertImage(ctx context.Context, a core.Access, in ImageInput)
 	}
 	return result, nil
 }
+
 func (s *Service) AddSlide(ctx context.Context, a core.Access, in ImageInput) (map[string]string, error) {
 	return s.imageSlide(ctx, a, in, false)
 }
+
 func (s *Service) ReplaceSlide(ctx context.Context, a core.Access, in ImageInput) (map[string]string, error) {
 	return s.imageSlide(ctx, a, in, true)
 }
+
 func (s *Service) imageSlide(ctx context.Context, a core.Access, in ImageInput, replace bool) (map[string]string, error) {
 	if e := in.Validate(); e != nil {
 		return nil, core.BeforeEffect(e)
@@ -167,6 +174,7 @@ func (s *Service) imageSlide(ctx context.Context, a core.Access, in ImageInput, 
 	}
 	return s.applyImageSlide(ctx, a, in, replace)
 }
+
 func (s *Service) applyImageSlide(ctx context.Context, a core.Access, in ImageInput, replace bool) (map[string]string, error) {
 	if e := in.Validate(); e != nil {
 		return nil, core.BeforeEffect(e)
@@ -231,6 +239,7 @@ func (s *Service) applyImageSlide(ctx context.Context, a core.Access, in ImageIn
 	}
 	return map[string]string{"presentation_id": in.PresentationID, "slide_id": slideID}, nil
 }
+
 func (s *Service) registerImages(r *registry.Registry) error {
 	for _, entry := range []struct {
 		id string

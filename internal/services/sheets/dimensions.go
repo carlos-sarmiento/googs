@@ -2,11 +2,13 @@ package sheets
 
 import (
 	"context"
+	"strings"
+
+	api "google.golang.org/api/sheets/v4"
+
 	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/carlos-sarmiento/googs/internal/registry"
 	"github.com/carlos-sarmiento/googs/internal/sheetsdimension"
-	api "google.golang.org/api/sheets/v4"
-	"strings"
 )
 
 type DimensionInput struct {
@@ -39,6 +41,7 @@ func (s *Service) finishRequests(ctx context.Context, a core.Access, id string, 
 	}
 	return &PlannedBatch{SpreadsheetID: id, Applied: true, Response: response}, nil
 }
+
 func (s *Service) dimension(ctx context.Context, a core.Access, in DimensionInput, kind string) (*PlannedBatch, error) {
 	if e := in.Validate(); e != nil {
 		return nil, core.BeforeEffect(e)

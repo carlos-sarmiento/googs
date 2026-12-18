@@ -5,10 +5,11 @@ import (
 	"net/url"
 	"time"
 
+	api "google.golang.org/api/docs/v1"
+
 	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/carlos-sarmiento/googs/internal/docsedit"
 	"github.com/carlos-sarmiento/googs/internal/docssed"
-	api "google.golang.org/api/docs/v1"
 )
 
 type MediaChipInput struct {
@@ -33,6 +34,7 @@ func (in MediaChipInput) Validate() error {
 	}
 	return (UpdateInput{DocumentID: in.DocumentID, Index: in.Index, At: in.At, Occurrence: in.Occurrence, MatchCase: in.MatchCase}).Validate()
 }
+
 func (s *Service) mediaChip(ctx context.Context, a core.Access, in MediaChipInput, kind string) (*PlannedDocBatch, error) {
 	if e := in.Validate(); e != nil {
 		return nil, core.BeforeEffect(e)
@@ -108,12 +110,15 @@ func (s *Service) mediaChip(ctx context.Context, a core.Access, in MediaChipInpu
 	}
 	return s.finishRequests(ctx, a, in.DocumentID, in.mutation(), requests, revision, in.PlanOnly)
 }
+
 func (s *Service) InsertDateChip(ctx context.Context, a core.Access, in MediaChipInput) (*PlannedDocBatch, error) {
 	return s.mediaChip(ctx, a, in, "date")
 }
+
 func (s *Service) InsertFileChip(ctx context.Context, a core.Access, in MediaChipInput) (*PlannedDocBatch, error) {
 	return s.mediaChip(ctx, a, in, "file")
 }
+
 func (s *Service) InsertRule(ctx context.Context, a core.Access, in MediaChipInput) (*PlannedDocBatch, error) {
 	return s.mediaChip(ctx, a, in, "rule")
 }

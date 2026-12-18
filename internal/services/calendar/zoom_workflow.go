@@ -6,10 +6,11 @@ import (
 	"errors"
 	"time"
 
-	"github.com/carlos-sarmiento/googs/internal/core"
-	"github.com/carlos-sarmiento/googs/internal/zoom"
 	gcal "google.golang.org/api/calendar/v3"
 	"google.golang.org/api/googleapi"
+
+	"github.com/carlos-sarmiento/googs/internal/core"
+	"github.com/carlos-sarmiento/googs/internal/zoom"
 )
 
 type ZoomClient interface {

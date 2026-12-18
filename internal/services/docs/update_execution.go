@@ -7,11 +7,12 @@ import (
 	"strings"
 	"unicode/utf8"
 
+	api "google.golang.org/api/docs/v1"
+
 	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/carlos-sarmiento/googs/internal/docsedit"
 	"github.com/carlos-sarmiento/googs/internal/docsmarkdown"
 	"github.com/carlos-sarmiento/googs/internal/docssed"
-	api "google.golang.org/api/docs/v1"
 )
 
 func (s *Service) Update(ctx context.Context, a core.Access, in UpdateInput) (out *PlannedDocBatch, err error) {
@@ -49,6 +50,7 @@ func (s *Service) Update(ctx context.Context, a core.Access, in UpdateInput) (ou
 	}
 	return out, err
 }
+
 func (s *Service) updateInline(ctx context.Context, a core.Access, in UpdateInput) (out *PlannedDocBatch, err error) {
 	selector, _ := (InsertPlacement{Tab: in.Tab, TabID: in.TabID}).selector()
 	doc, tab, id, e := s.insertDocument(ctx, a, in.DocumentID, selector, !in.PlanOnly)

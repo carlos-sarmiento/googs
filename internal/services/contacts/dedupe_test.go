@@ -6,9 +6,10 @@ import (
 	"net/http"
 	"testing"
 
+	"google.golang.org/api/people/v1"
+
 	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/carlos-sarmiento/googs/internal/registry"
-	"google.golang.org/api/people/v1"
 )
 
 func TestDedupePreviewHasNoWritesAndDynamicDestructivePolicy(t *testing.T) {
@@ -49,6 +50,7 @@ func TestDedupePreviewHasNoWritesAndDynamicDestructivePolicy(t *testing.T) {
 		t.Fatal("apply without request identity accepted")
 	}
 }
+
 func TestDedupeRejectsDataLossBeforeMutation(t *testing.T) {
 	a := &people.Person{ResourceName: "people/a", Metadata: &people.PersonMetadata{Sources: []*people.Source{{Type: "CONTACT", Etag: "a"}}}, EmailAddresses: []*people.EmailAddress{{Value: "same@example.test"}}}
 	b := &people.Person{ResourceName: "people/b", Metadata: &people.PersonMetadata{Sources: []*people.Source{{Type: "CONTACT", Etag: "b"}}}, Photos: []*people.Photo{{Url: "photo", Default: false}}, EmailAddresses: []*people.EmailAddress{{Value: "same@example.test"}}}

@@ -12,11 +12,12 @@ import (
 	"testing"
 	"time"
 
+	ft "github.com/carlos-sarmiento/nebartva/pkg/filetransfers"
+
 	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/carlos-sarmiento/googs/internal/registry"
 	"github.com/carlos-sarmiento/googs/internal/transferbinding"
 	"github.com/carlos-sarmiento/googs/internal/transfers"
-	ft "github.com/carlos-sarmiento/nebartva/pkg/filetransfers"
 )
 
 func TestRichEmbeddedNormalizationUsesParserMatchesAndStableSlots(t *testing.T) {

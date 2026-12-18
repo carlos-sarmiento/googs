@@ -24,6 +24,7 @@ import (
 type fixtureProvider struct{ client *http.Client }
 
 func (p fixtureProvider) Client(core.Account, ...string) (*http.Client, error) { return p.client, nil }
+
 func fixtureStore(t *testing.T) (*transfers.Store, core.Access) {
 	t.Helper()
 	s, e := transfers.Open(t.TempDir(), "https://googs.example", transfers.DefaultLimits())
@@ -33,6 +34,7 @@ func fixtureStore(t *testing.T) (*transfers.Store, core.Access) {
 	t.Cleanup(func() { s.Close() })
 	return s, core.Access{Principal: core.Principal{AgentID: "agent", SessionFingerprint: "session"}, Account: core.Account{Subject: "123"}, ExpiresAt: time.Now().Add(time.Hour)}
 }
+
 func staged(t *testing.T, s *transfers.Store, a core.Access, op, name, typ string, b []byte) string {
 	t.Helper()
 	sum := sha256.Sum256(b)
@@ -46,6 +48,7 @@ func staged(t *testing.T, s *transfers.Store, a core.Access, op, name, typ strin
 	}
 	return m.ID
 }
+
 func multipartParts(t *testing.T, r *http.Request) (map[string]any, []byte) {
 	t.Helper()
 	_, params, e := mime.ParseMediaType(r.Header.Get("Content-Type"))
@@ -71,6 +74,7 @@ func multipartParts(t *testing.T, r *http.Request) (map[string]any, []byte) {
 	}
 	return meta, b
 }
+
 func TestAtomicReplacementVersionETagAndClaim(t *testing.T) {
 	for _, tc := range []struct {
 		name       string
@@ -127,6 +131,7 @@ func TestAtomicReplacementVersionETagAndClaim(t *testing.T) {
 		})
 	}
 }
+
 func TestMarkdownConversionFrontmatter(t *testing.T) {
 	for _, keep := range []bool{false, true} {
 		t.Run(map[bool]string{false: "strip", true: "keep"}[keep], func(t *testing.T) {
@@ -153,6 +158,7 @@ func TestMarkdownConversionFrontmatter(t *testing.T) {
 		})
 	}
 }
+
 func TestTabResolutionAndHTTPTransfer(t *testing.T) {
 	store, a := fixtureStore(t)
 	var exports atomic.Int32
@@ -199,6 +205,7 @@ func TestTabResolutionAndHTTPTransfer(t *testing.T) {
 	}
 	t.Fatal("export timed out")
 }
+
 func TestManifestRejectsInvalidPathsAndHandles(t *testing.T) {
 	for _, entries := range [][]ManifestEntry{
 		{{RelativePath: "../escape", Kind: "file", UploadID: "1"}}, {{RelativePath: "/absolute", Kind: "directory"}}, {{RelativePath: "symlink", Kind: "symlink"}}, {{RelativePath: "a/b", Kind: "file", UploadID: "1"}}, {{RelativePath: "a", Kind: "file", UploadID: "1"}, {RelativePath: "b", Kind: "file", UploadID: "1"}}, {{RelativePath: "a", Kind: "directory"}, {RelativePath: "a", Kind: "directory"}},
@@ -367,6 +374,7 @@ func readyBytes(t *testing.T, store *transfers.Store, a core.Access, id string) 
 	t.Fatal("download timed out")
 	return nil
 }
+
 func TestDownloadBinaryAndInferredWorkspaceFormats(t *testing.T) {
 	for _, tc := range []struct{ typ, export string }{{"application/octet-stream", ""}, {"application/vnd.google-apps.document", "application/pdf"}, {"application/vnd.google-apps.spreadsheet", "text/csv"}, {"application/vnd.google-apps.presentation", "application/pdf"}, {"application/vnd.google-apps.drawing", "image/png"}} {
 		t.Run(tc.typ, func(t *testing.T) {
@@ -408,6 +416,7 @@ func TestDownloadBinaryAndInferredWorkspaceFormats(t *testing.T) {
 		})
 	}
 }
+
 func TestUploadCreateOverridesAndUnconditionalReplacement(t *testing.T) {
 	for _, replace := range []bool{false, true} {
 		t.Run(map[bool]string{false: "create", true: "replace"}[replace], func(t *testing.T) {

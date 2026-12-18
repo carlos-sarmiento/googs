@@ -6,11 +6,12 @@ import (
 	"strconv"
 	"strings"
 
+	gapi "google.golang.org/api/googleapi"
+	api "google.golang.org/api/sheets/v4"
+
 	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/carlos-sarmiento/googs/internal/registry"
 	"github.com/carlos-sarmiento/googs/internal/sheetsa1"
-	gapi "google.golang.org/api/googleapi"
-	api "google.golang.org/api/sheets/v4"
 )
 
 type InspectInput struct {
@@ -183,6 +184,7 @@ func (in ResizeInput) Validate() error {
 	}
 	return nil
 }
+
 func (s *Service) resize(ctx context.Context, a core.Access, in ResizeInput, dimension string) (*api.BatchUpdateSpreadsheetResponse, error) {
 	if e := in.Validate(); e != nil {
 		return nil, e

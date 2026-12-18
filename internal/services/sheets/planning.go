@@ -2,9 +2,11 @@ package sheets
 
 import (
 	"context"
+
+	api "google.golang.org/api/sheets/v4"
+
 	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/carlos-sarmiento/googs/internal/registry"
-	api "google.golang.org/api/sheets/v4"
 )
 
 // PlannedBatch is the native replacement for appending CLI requests to a named

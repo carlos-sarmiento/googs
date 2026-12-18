@@ -26,10 +26,12 @@ func requestIdentity(raw json.RawMessage) (string, error) {
 	}
 	return "n:" + strconv.FormatInt(n, 10), nil
 }
+
 func pendingKey(a core.Access, path, id string) string {
 	encoded, _ := json.Marshal([]string{a.Principal.AgentID, a.Principal.RuntimeID, a.Principal.SessionFingerprint, path, id})
 	return string(encoded)
 }
+
 func (s *Server) begin(ctx context.Context, a core.Access, path, id string) (context.Context, func(), error) {
 	key := pendingKey(a, path, id)
 	s.pendingMu.Lock()
@@ -41,6 +43,7 @@ func (s *Server) begin(ctx context.Context, a core.Access, path, id string) (con
 	s.pending[key] = cancel
 	return ctx, func() { s.pendingMu.Lock(); delete(s.pending, key); s.pendingMu.Unlock(); cancel() }, nil
 }
+
 func (s *Server) cancelRequest(a core.Access, path, id string) {
 	s.pendingMu.Lock()
 	defer s.pendingMu.Unlock()

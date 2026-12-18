@@ -3,11 +3,12 @@ package sheets
 import (
 	"context"
 
+	api "google.golang.org/api/sheets/v4"
+
 	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/carlos-sarmiento/googs/internal/registry"
 	"github.com/carlos-sarmiento/googs/internal/sheetsa1"
 	"github.com/carlos-sarmiento/googs/internal/sheetsvalidation"
-	api "google.golang.org/api/sheets/v4"
 )
 
 type ValidationInput struct {
@@ -41,6 +42,7 @@ func (in ValidationInput) Validate() error {
 	}
 	return nil
 }
+
 func tableSpans(book *api.Spreadsheet) []sheetsvalidation.Span {
 	var spans []sheetsvalidation.Span
 	for _, sh := range book.Sheets {
@@ -72,6 +74,7 @@ func tableSpans(book *api.Spreadsheet) []sheetsvalidation.Span {
 	}
 	return spans
 }
+
 func boundRange(book *api.Spreadsheet, g *api.GridRange) *api.GridRange {
 	out := *g
 	for _, sh := range book.Sheets {
@@ -88,6 +91,7 @@ func boundRange(book *api.Spreadsheet, g *api.GridRange) *api.GridRange {
 	out.ForceSendFields = append(out.ForceSendFields, "SheetId")
 	return &out
 }
+
 func (s *Service) validationMutate(ctx context.Context, a core.Access, in ValidationInput, clear bool) (*api.BatchUpdateSpreadsheetResponse, error) {
 	if e := in.Validate(); e != nil {
 		return nil, core.BeforeEffect(e)

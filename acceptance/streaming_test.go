@@ -17,14 +17,15 @@ import (
 	"testing"
 	"time"
 
+	"github.com/carlos-sarmiento/nebartva/go/nebartvaresource"
+	ft "github.com/carlos-sarmiento/nebartva/pkg/filetransfers"
+
 	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/carlos-sarmiento/googs/internal/ledger"
 	"github.com/carlos-sarmiento/googs/internal/mcpserver"
 	"github.com/carlos-sarmiento/googs/internal/nebartva"
 	"github.com/carlos-sarmiento/googs/internal/registry"
 	"github.com/carlos-sarmiento/googs/internal/transfers"
-	"github.com/carlos-sarmiento/nebartva/go/nebartvaresource"
-	ft "github.com/carlos-sarmiento/nebartva/pkg/filetransfers"
 )
 
 func peakRSS(t *testing.T) int64 {

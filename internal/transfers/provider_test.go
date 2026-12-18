@@ -62,6 +62,7 @@ func TestProviderImageExactHandleExpiryAndRevocation(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
 func TestProviderCannotExposeNonImage(t *testing.T) {
 	s := openStore(t)
 	a := owner()

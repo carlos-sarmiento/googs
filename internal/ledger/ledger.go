@@ -13,9 +13,10 @@ import (
 	"sync"
 	"time"
 
-	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/google/uuid"
 	_ "modernc.org/sqlite"
+
+	"github.com/carlos-sarmiento/googs/internal/core"
 )
 
 type Store struct {
@@ -30,10 +31,10 @@ func Open(path string, ttl time.Duration, limit int) (*Store, error) {
 	if ttl < 7*24*time.Hour || limit < 1 {
 		return nil, errors.New("invalid ledger limits")
 	}
-	if err := os.MkdirAll(filepath.Dir(path), 0700); err != nil {
+	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
 		return nil, err
 	}
-	f, err := os.OpenFile(path, os.O_CREATE|os.O_RDWR, 0600)
+	f, err := os.OpenFile(path, os.O_CREATE|os.O_RDWR, 0o600)
 	if err != nil {
 		return nil, err
 	}
@@ -61,6 +62,7 @@ func identity(a core.Access, op, id string) string {
 	sum := sha256.Sum256(b)
 	return hex.EncodeToString(sum[:])
 }
+
 func (s *Store) reserve(ctx context.Context, key, digest string) (json.RawMessage, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()

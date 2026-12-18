@@ -4,9 +4,10 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
-	"github.com/carlos-sarmiento/googs/internal/strictjson"
 	"reflect"
 	"strings"
+
+	"github.com/carlos-sarmiento/googs/internal/strictjson"
 )
 
 // DecodeProviderJSON strictly decodes staged/literal JSON and preserves every

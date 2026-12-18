@@ -5,11 +5,12 @@ import (
 	"sort"
 	"strings"
 
+	"google.golang.org/api/drive/v3"
+	api "google.golang.org/api/slides/v1"
+
 	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/carlos-sarmiento/googs/internal/registry"
 	"github.com/carlos-sarmiento/googs/internal/slidesmarkdown"
-	"google.golang.org/api/drive/v3"
-	api "google.golang.org/api/slides/v1"
 )
 
 type TemplateInput struct {
@@ -122,6 +123,7 @@ func (in MarkdownInput) parsed() ([]slidesmarkdown.Slide, error) {
 	}
 	return slides, nil
 }
+
 func (in MarkdownInput) Validate() error {
 	if in.ContentUploadID != "" {
 		if in.Content != "" {
@@ -173,6 +175,7 @@ func (in MarkdownInput) Validate() error {
 	}
 	return nil
 }
+
 func (s *Service) FromMarkdown(ctx context.Context, a core.Access, in MarkdownInput) (*api.Presentation, error) {
 	if e := in.Validate(); e != nil {
 		return nil, core.BeforeEffect(e)
@@ -188,6 +191,7 @@ func (s *Service) FromMarkdown(ctx context.Context, a core.Access, in MarkdownIn
 	}
 	return s.fromMarkdown(ctx, a, in)
 }
+
 func (s *Service) fromMarkdown(ctx context.Context, a core.Access, in MarkdownInput) (*api.Presentation, error) {
 	if e := in.Validate(); e != nil {
 		return nil, core.BeforeEffect(e)
@@ -292,6 +296,7 @@ func (s *Service) fromMarkdown(ctx context.Context, a core.Access, in MarkdownIn
 	}
 	return created, nil
 }
+
 func (s *Service) registerCreation(r *registry.Registry) error {
 	template := s.descriptor("slides.create-from-template", "", "write", "Copy a presentation template and replace exact text or {{key}} placeholders.")
 	template.Preflight = func(ctx context.Context, a core.Access) error {

@@ -75,10 +75,17 @@ func TestPlacesResearchToolArguments(t *testing.T) {
 
 func TestPlacesResearchToolRejectsInvalidInput(t *testing.T) {
 	search := []map[string]any{
-		{}, {"query": " "}, {"query": "x", "limit": float64(21)}, {"query": "x", "limit": 2.5},
-		{"query": "x", "latitude": 1.0}, {"query": "x", "included_type": "Restaurant"},
-		{"query": "x", "open_now": "yes"}, {"query": "x\n--flag"}, {"query": "x", "argv": []any{"--x"}},
-		{"query": "x", "language": "e\nn"}, {"query": "x", "region": "USAUSAUSA"},
+		{},
+		{"query": " "},
+		{"query": "x", "limit": float64(21)},
+		{"query": "x", "limit": 2.5},
+		{"query": "x", "latitude": 1.0},
+		{"query": "x", "included_type": "Restaurant"},
+		{"query": "x", "open_now": "yes"},
+		{"query": "x\n--flag"},
+		{"query": "x", "argv": []any{"--x"}},
+		{"query": "x", "language": "e\nn"},
+		{"query": "x", "region": "USAUSAUSA"},
 	}
 	for _, args := range search {
 		if _, err := mcpMapsPlacesSearchTool().BuildArgs(placesMCPRequest(args)); err == nil {

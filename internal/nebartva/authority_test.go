@@ -51,6 +51,7 @@ func TestExactBindingAndVerifiedRelayPrincipal(t *testing.T) {
 		t.Fatalf("decision: %+v %v", d, err)
 	}
 }
+
 func TestMalformedAndDeniedDecisionsFailClosed(t *testing.T) {
 	good := map[string]any{"version": AuthorizeVersion, "allowed": true, "retry": false, "expires_at": time.Now().Add(time.Hour).Unix(), "grant_id": "g1", "scope": "agent", "principal": core.Principal{AgentID: "agent", RuntimeID: "test", SessionFingerprint: "session"}}
 	for _, field := range []string{"version", "allowed", "retry", "expires_at", "grant_id", "scope", "principal"} {
@@ -76,6 +77,7 @@ func TestMalformedAndDeniedDecisionsFailClosed(t *testing.T) {
 		testDecisionDenied(t, p)
 	}
 }
+
 func testDecisionDenied(t *testing.T, p any) {
 	t.Helper()
 	srv := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { json.NewEncoder(w).Encode(p) }))
@@ -89,6 +91,7 @@ func testDecisionDenied(t *testing.T, p any) {
 		t.Fatalf("accepted malformed decision: %+v", p)
 	}
 }
+
 func TestDuplicateSemanticHeaders(t *testing.T) {
 	r := httptest.NewRequest("POST", "/mcp", nil)
 	r.Header.Add("Content-Type", "application/json")

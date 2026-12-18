@@ -6,16 +6,19 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/google/uuid"
+	"google.golang.org/api/people/v1"
+
 	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/carlos-sarmiento/googs/internal/registry"
 	"github.com/carlos-sarmiento/googs/internal/strictjson"
-	"github.com/google/uuid"
-	"google.golang.org/api/people/v1"
 )
 
-const contactsReadMask = readMask
-const peopleMeResource = "people/me"
-const contactsBatchReadLimit = 200
+const (
+	contactsReadMask       = readMask
+	peopleMeResource       = "people/me"
+	contactsBatchReadLimit = 200
+)
 
 func usage(s string) error                       { return invalid(s) }
 func usagef(s string, args ...any) error         { return invalid(fmt.Sprintf(s, args...)) }
@@ -37,6 +40,7 @@ func (g *pageTokenGuard) check(token string) error {
 	}
 	return nil
 }
+
 func contactsBatchContactSource(p *people.Person) *people.Source {
 	if p != nil && p.Metadata != nil {
 		for _, s := range p.Metadata.Sources {
@@ -47,6 +51,7 @@ func contactsBatchContactSource(p *people.Person) *people.Source {
 	}
 	return nil
 }
+
 func validateContactsBatchGet(names []string, p *people.GetPeopleResponse) (map[string]*people.Person, error) {
 	out := map[string]*people.Person{}
 	expected := map[string]bool{}
@@ -182,6 +187,7 @@ func (s *Service) Dedupe(ctx context.Context, a core.Access, in DedupeInput) (De
 	}
 	return out, nil
 }
+
 func (s *Service) registerDedupe(r *registry.Registry) error {
 	d := registry.Descriptor{ID: "contacts.dedupe", Name: "contacts_dedupe", Product: "contacts", Effect: "read", Description: "Preview duplicate groups or explicitly apply an etag-checked merge. Apply requires destructive access and request_id; unsafe photo/singleton conflicts are rejected.", Sources: []string{"contacts.dedupe"}, MutatesProvider: true}
 	d.Resolve = func(raw json.RawMessage) (string, string, error) {

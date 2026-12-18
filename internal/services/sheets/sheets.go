@@ -9,14 +9,15 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/carlos-sarmiento/googs/internal/accounts"
-	"github.com/carlos-sarmiento/googs/internal/core"
-	"github.com/carlos-sarmiento/googs/internal/registry"
-	"github.com/carlos-sarmiento/googs/internal/transfers"
 	"google.golang.org/api/drive/v3"
 	gapi "google.golang.org/api/googleapi"
 	"google.golang.org/api/option"
 	api "google.golang.org/api/sheets/v4"
+
+	"github.com/carlos-sarmiento/googs/internal/accounts"
+	"github.com/carlos-sarmiento/googs/internal/core"
+	"github.com/carlos-sarmiento/googs/internal/registry"
+	"github.com/carlos-sarmiento/googs/internal/transfers"
 )
 
 type Service struct {
@@ -40,6 +41,7 @@ func (s *Service) client(ctx context.Context, a core.Account, write bool, extraS
 	}
 	return api.NewService(ctx, opts...)
 }
+
 func (s *Service) drive(ctx context.Context, a core.Account, write bool) (*drive.Service, error) {
 	scope := drive.DriveReadonlyScope
 	if write {
@@ -146,6 +148,7 @@ func (in UpdateInput) values() ([][]any, error) {
 	}
 	return v, nil
 }
+
 func (in UpdateInput) Validate() error {
 	if in.UploadFormat != "" && in.UploadID == "" {
 		return invalid("upload_format requires upload_id")
@@ -340,6 +343,7 @@ func (s *Service) Get(ctx context.Context, a core.Access, in GetInput) (*api.Val
 	}
 	return q.Do()
 }
+
 func (s *Service) Metadata(ctx context.Context, a core.Access, in MetadataInput) (*api.Spreadsheet, error) {
 	c, e := s.client(ctx, a.Account, false)
 	if e != nil {
@@ -354,6 +358,7 @@ func (s *Service) Metadata(ctx context.Context, a core.Access, in MetadataInput)
 	}
 	return q.Do()
 }
+
 func (s *Service) Update(ctx context.Context, a core.Access, in UpdateInput) (out *api.UpdateValuesResponse, err error) {
 	if e := in.Validate(); e != nil {
 		return nil, core.BeforeEffect(e)
@@ -417,6 +422,7 @@ func (s *Service) Update(ctx context.Context, a core.Access, in UpdateInput) (ou
 	err = postWrite(ctx, c, in.SpreadsheetID, out.UpdatedRange, book, source, in.FailOnFormulaError)
 	return out, err
 }
+
 func (s *Service) Append(ctx context.Context, a core.Access, in UpdateInput) (out *api.AppendValuesResponse, err error) {
 	if e := in.Validate(); e != nil {
 		return nil, core.BeforeEffect(e)
@@ -477,6 +483,7 @@ func (s *Service) Append(ctx context.Context, a core.Access, in UpdateInput) (ou
 	err = postWrite(ctx, c, in.SpreadsheetID, rng, book, source, in.FailOnFormulaError)
 	return out, err
 }
+
 func (s *Service) Clear(ctx context.Context, a core.Access, in ClearInput) (*api.ClearValuesResponse, error) {
 	c, e := s.client(ctx, a.Account, true)
 	if e != nil {
@@ -484,6 +491,7 @@ func (s *Service) Clear(ctx context.Context, a core.Access, in ClearInput) (*api
 	}
 	return c.Spreadsheets.Values.Clear(in.SpreadsheetID, in.Range, &api.ClearValuesRequest{}).Context(ctx).Do()
 }
+
 func (s *Service) BatchValues(ctx context.Context, a core.Access, in BatchValuesInput) (out *api.BatchUpdateValuesResponse, err error) {
 	if e := in.Validate(); e != nil {
 		return nil, core.BeforeEffect(e)
@@ -522,6 +530,7 @@ func (s *Service) BatchValues(ctx context.Context, a core.Access, in BatchValues
 	started = true
 	return c.Spreadsheets.Values.BatchUpdate(in.SpreadsheetID, &api.BatchUpdateValuesRequest{Data: in.Data, ValueInputOption: input, IncludeValuesInResponse: in.IncludeValuesInResponse, ResponseValueRenderOption: in.ResponseRender, ResponseDateTimeRenderOption: in.ResponseDateTimeRender}).Context(ctx).Do()
 }
+
 func (s *Service) Batch(ctx context.Context, a core.Access, in BatchInput) (out *api.BatchUpdateSpreadsheetResponse, err error) {
 	if in.PlanOnly {
 		return nil, core.BeforeEffect(invalid("use the batch planning handler for plan_only requests"))
@@ -566,6 +575,7 @@ func (s *Service) Batch(ctx context.Context, a core.Access, in BatchInput) (out 
 	}
 	return out, checkDataSourceReplies(in.Requests, out)
 }
+
 func (s *Service) Create(ctx context.Context, a core.Access, in CreateInput) (*api.Spreadsheet, error) {
 	if e := in.Validate(); e != nil {
 		return nil, core.BeforeEffect(e)
@@ -606,6 +616,7 @@ func (s *Service) Create(ctx context.Context, a core.Access, in CreateInput) (*a
 	}
 	return book, nil
 }
+
 func (s *Service) Copy(ctx context.Context, a core.Access, in CopyInput) (*drive.File, error) {
 	c, e := s.drive(ctx, a.Account, true)
 	if e != nil {
@@ -617,6 +628,7 @@ func (s *Service) Copy(ctx context.Context, a core.Access, in CopyInput) (*drive
 	}
 	return c.Files.Copy(in.SpreadsheetID, f).SupportsAllDrives(true).Fields("id,name,mimeType,webViewLink").Context(ctx).Do()
 }
+
 func (s *Service) Export(ctx context.Context, a core.Access, in ExportInput) (transfers.Metadata, error) {
 	if e := in.Validate(); e != nil {
 		return transfers.Metadata{}, e
@@ -637,6 +649,7 @@ func (s *Service) Export(ctx context.Context, a core.Access, in ExportInput) (tr
 		return resp.Body, nil
 	})
 }
+
 func (s *Service) descriptor(id, name, effect, description string) registry.Descriptor {
 	if name == "" {
 		name = strings.NewReplacer(".", "_", "-", "_").Replace(id)
@@ -660,6 +673,7 @@ func (s *Service) descriptor(id, name, effect, description string) registry.Desc
 		return e
 	}}
 }
+
 func (s *Service) Register(r *registry.Registry) error {
 	adds := []func() error{
 		func() error {

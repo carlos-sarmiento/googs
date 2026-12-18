@@ -8,12 +8,13 @@ import (
 	"strings"
 	"time"
 
-	"github.com/carlos-sarmiento/googs/internal/core"
-	"github.com/carlos-sarmiento/googs/internal/registry"
-	"github.com/carlos-sarmiento/googs/internal/strictjson"
 	gcal "google.golang.org/api/calendar/v3"
 	"google.golang.org/api/option"
 	"google.golang.org/api/people/v1"
+
+	"github.com/carlos-sarmiento/googs/internal/core"
+	"github.com/carlos-sarmiento/googs/internal/registry"
+	"github.com/carlos-sarmiento/googs/internal/strictjson"
 )
 
 type SpecialInput struct {
@@ -43,6 +44,7 @@ func (in SpecialInput) Validate() error {
 	_, e := fields(EventFields{From: in.From, To: in.To, AllDay: in.AllDay, Timezone: in.Timezone}, in.RequestID)
 	return e
 }
+
 func declineMode(mode string) (string, error) {
 	switch mode {
 	case "", "all":
@@ -54,6 +56,7 @@ func declineMode(mode string) (string, error) {
 	}
 	return "", invalid("auto_decline must be all, new, or none")
 }
+
 func (s *Service) FocusTime(ctx context.Context, a core.Access, in SpecialInput) (*gcal.Event, error) {
 	if e := in.Validate(); e != nil {
 		return nil, e
@@ -77,6 +80,7 @@ func (s *Service) FocusTime(ctx context.Context, a core.Access, in SpecialInput)
 	event := &gcal.Event{EventType: "focusTime", Transparency: "opaque", FocusTimeProperties: &gcal.EventFocusTimeProperties{AutoDeclineMode: mode, DeclineMessage: message, ChatStatus: chat}}
 	return s.Create(ctx, a, CreateInput{MutationInput: in.MutationInput, CalendarID: in.CalendarID, EventFields: EventFields{Event: event, Summary: &summary, From: in.From, To: in.To, Timezone: in.Timezone, Recurrence: in.Recurrence}})
 }
+
 func (s *Service) OutOfOffice(ctx context.Context, a core.Access, in SpecialInput) (*gcal.Event, error) {
 	if e := in.Validate(); e != nil {
 		return nil, e
@@ -123,6 +127,7 @@ func (in WorkingLocationInput) Validate() error {
 	_, e := fields(EventFields{From: in.From, To: in.To, AllDay: true}, in.RequestID)
 	return e
 }
+
 func (s *Service) WorkingLocation(ctx context.Context, a core.Access, in WorkingLocationInput) (*gcal.Event, error) {
 	if e := in.Validate(); e != nil {
 		return nil, e
@@ -314,6 +319,7 @@ func (s *Service) Conflicts(ctx context.Context, a core.Access, in EventsInput) 
 	out.Complete = true
 	return out, nil
 }
+
 func (s *Service) Users(ctx context.Context, a core.Access, in ListInput) (registry.Page[*people.Person], error) {
 	out := registry.Page[*people.Person]{Items: []*people.Person{}}
 	client, e := s.Accounts.Client(a.Account, people.DirectoryReadonlyScope)
@@ -358,6 +364,7 @@ func (s *Service) Users(ctx context.Context, a core.Access, in ListInput) (regis
 		token = p.NextPageToken
 	}
 }
+
 func (s *Service) registerExtras(r *registry.Registry, d func(string, string, string) registry.Descriptor) error {
 	proposal := d("calendar.propose-time", "read", "Return a browser proposal URL; declining or adding a comment requires write permission and request_id.")
 	proposal.MutatesProvider = true

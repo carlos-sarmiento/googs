@@ -8,10 +8,11 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/carlos-sarmiento/googs/internal/core"
-	"github.com/carlos-sarmiento/googs/internal/strictjson"
 	gcal "google.golang.org/api/calendar/v3"
 	gapi "google.golang.org/api/googleapi"
+
+	"github.com/carlos-sarmiento/googs/internal/core"
+	"github.com/carlos-sarmiento/googs/internal/strictjson"
 )
 
 // Raw retains future provider fields and exact JSON numbers without decoding

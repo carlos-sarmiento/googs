@@ -10,13 +10,14 @@ import (
 	"regexp"
 	"strings"
 
+	"google.golang.org/api/drive/v3"
+	gapi "google.golang.org/api/googleapi"
+	"google.golang.org/api/option"
+
 	"github.com/carlos-sarmiento/googs/internal/accounts"
 	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/carlos-sarmiento/googs/internal/registry"
 	"github.com/carlos-sarmiento/googs/internal/transfers"
-	"google.golang.org/api/drive/v3"
-	gapi "google.golang.org/api/googleapi"
-	"google.golang.org/api/option"
 )
 
 type Service struct {
@@ -168,6 +169,7 @@ func required(values ...string) error {
 	}
 	return nil
 }
+
 func clean(f *drive.File) *drive.File {
 	if f != nil {
 		f.ThumbnailLink = ""
@@ -179,6 +181,7 @@ func clean(f *drive.File) *drive.File {
 	}
 	return f
 }
+
 func (s *Service) Get(ctx context.Context, a core.Access, in GetInput) (*drive.File, error) {
 	raw, e := s.readRawFile(ctx, a, in)
 	if e != nil {
@@ -195,9 +198,11 @@ func (s *Service) Get(ctx context.Context, a core.Access, in GetInput) (*drive.F
 	preserveResponseFields(&file, data)
 	return clean(&file), nil
 }
+
 func quote(v string) string {
 	return strings.ReplaceAll(strings.ReplaceAll(v, "\\", "\\\\"), "'", "\\'")
 }
+
 func (s *Service) Search(ctx context.Context, a core.Access, in SearchInput) (registry.Page[*drive.File], error) {
 	if e := in.Validate(); e != nil {
 		return registry.Page[*drive.File]{}, e
@@ -211,6 +216,7 @@ func (s *Service) Search(ctx context.Context, a core.Access, in SearchInput) (re
 	}
 	return s.list(ctx, a, ListInput{AccountInput: in.AccountInput, Parent: in.Parent, DriveID: in.DriveID, Max: in.Max, PageToken: in.PageToken, Page: in.Page, AllDrives: in.AllDrives, AllPages: in.AllPages, Sort: "modifiedTime", Order: "desc"}, q)
 }
+
 func (s *Service) List(ctx context.Context, a core.Access, in ListInput) (registry.Page[*drive.File], error) {
 	if e := in.Validate(); e != nil {
 		return registry.Page[*drive.File]{}, e
@@ -226,6 +232,7 @@ func (s *Service) List(ctx context.Context, a core.Access, in ListInput) (regist
 	}
 	return s.list(ctx, a, in, in.Query)
 }
+
 func (s *Service) list(ctx context.Context, a core.Access, in ListInput, q string) (registry.Page[*drive.File], error) {
 	out := registry.Page[*drive.File]{Items: []*drive.File{}}
 	n := in.Max
@@ -365,6 +372,7 @@ func (s *Service) Download(ctx context.Context, a core.Access, in DownloadInput)
 	}
 	return s.Transfers.PrepareDownload(a, "drive.download", "drive", name, typ, fetch)
 }
+
 func (s *Service) MakeDir(ctx context.Context, a core.Access, in MakeDirInput) (*drive.File, error) {
 	if e := required(in.Name); e != nil {
 		return nil, e
@@ -379,6 +387,7 @@ func (s *Service) MakeDir(ctx context.Context, a core.Access, in MakeDirInput) (
 	}
 	return c.Files.Create(f).SupportsAllDrives(true).Fields("*").Context(ctx).Do()
 }
+
 func (s *Service) Copy(ctx context.Context, a core.Access, in CopyInput) (*drive.File, error) {
 	if e := required(in.FileID); e != nil {
 		return nil, e
@@ -394,6 +403,7 @@ func (s *Service) Copy(ctx context.Context, a core.Access, in CopyInput) (*drive
 	out, e := c.Files.Copy(in.FileID, f).SupportsAllDrives(true).Fields("*").Context(ctx).Do()
 	return clean(out), e
 }
+
 func (s *Service) Rename(ctx context.Context, a core.Access, in RenameInput) (*drive.File, error) {
 	if e := required(in.FileID, in.Name); e != nil {
 		return nil, e
@@ -405,6 +415,7 @@ func (s *Service) Rename(ctx context.Context, a core.Access, in RenameInput) (*d
 	f, e := c.Files.Update(in.FileID, &drive.File{Name: in.Name}).SupportsAllDrives(true).Fields("*").Context(ctx).Do()
 	return clean(f), e
 }
+
 func (s *Service) Move(ctx context.Context, a core.Access, in MoveInput) (*drive.File, error) {
 	if e := required(in.FileID, in.Parent); e != nil {
 		return nil, e
@@ -420,6 +431,7 @@ func (s *Service) Move(ctx context.Context, a core.Access, in MoveInput) (*drive
 	f, e := c.Files.Update(in.FileID, &drive.File{}).AddParents(in.Parent).RemoveParents(strings.Join(old.Parents, ",")).SupportsAllDrives(true).Fields("*").Context(ctx).Do()
 	return clean(f), e
 }
+
 func (s *Service) Delete(ctx context.Context, a core.Access, in DeleteInput) (Result, error) {
 	if e := required(in.FileID); e != nil {
 		return Result{}, e
@@ -435,6 +447,7 @@ func (s *Service) Delete(ctx context.Context, a core.Access, in DeleteInput) (Re
 	}
 	return Result{Success: e == nil}, e
 }
+
 func (s *Service) Permissions(ctx context.Context, a core.Access, in PermissionsInput) (registry.Page[*drive.Permission], error) {
 	out := registry.Page[*drive.Permission]{Items: []*drive.Permission{}}
 	if e := required(in.FileID); e != nil {
@@ -466,6 +479,7 @@ func (s *Service) Permissions(ctx context.Context, a core.Access, in Permissions
 	out.Complete = page.NextPageToken == ""
 	return out, nil
 }
+
 func (s *Service) Share(ctx context.Context, a core.Access, in ShareInput) (*drive.Permission, error) {
 	normalized, e := in.normalized()
 	if e != nil {
@@ -490,6 +504,7 @@ func (s *Service) Share(ctx context.Context, a core.Access, in ShareInput) (*dri
 	}
 	return call.Do()
 }
+
 func (s *Service) Unshare(ctx context.Context, a core.Access, in UnshareInput) (Result, error) {
 	if e := required(in.FileID, in.PermissionID); e != nil {
 		return Result{}, e
@@ -501,6 +516,7 @@ func (s *Service) Unshare(ctx context.Context, a core.Access, in UnshareInput) (
 	e = c.Permissions.Delete(in.FileID, in.PermissionID).SupportsAllDrives(true).Context(ctx).Do()
 	return Result{Success: e == nil}, e
 }
+
 func (s *Service) Shortcut(ctx context.Context, a core.Access, in ShortcutInput) (*drive.File, error) {
 	if e := required(in.TargetID); e != nil {
 		return nil, e
@@ -577,6 +593,7 @@ func (s *Service) URL(ctx context.Context, a core.Access, in URLInput) (URLResul
 	}
 	return out, nil
 }
+
 func (s *Service) Drives(ctx context.Context, a core.Access, in ListInput) (registry.Page[*drive.Drive], error) {
 	out := registry.Page[*drive.Drive]{Items: []*drive.Drive{}}
 	if in.Page != "" && in.PageToken != "" && in.Page != in.PageToken {
@@ -618,8 +635,8 @@ func (s *Service) Drives(ctx context.Context, a core.Access, in ListInput) (regi
 		}
 		token = p.NextPageToken
 	}
-
 }
+
 func (s *Service) Register(r *registry.Registry) error {
 	d := func(id, effect, description string) registry.Descriptor {
 		return registry.Descriptor{ID: id, Name: strings.NewReplacer(".", "_", "-", "_").Replace(id), Product: "drive", Effect: effect, Description: description, Sources: []string{id}, Preflight: func(ctx context.Context, a core.Access) error {
@@ -775,6 +792,7 @@ func (in SearchInput) Validate() error {
 	}
 	return nil
 }
+
 func (in ListInput) Validate() error {
 	if in.All && in.Parent != "" {
 		return invalid("all and parent are mutually exclusive")

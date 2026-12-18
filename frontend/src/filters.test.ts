@@ -41,7 +41,7 @@ describe("permission catalog filtering", () => {
         {
           field: "name",
           operator: "contains",
-          value: { type: "string", value: "PAC" },
+          value: { type: "string", value: "INV" },
         },
         {
           field: "status",

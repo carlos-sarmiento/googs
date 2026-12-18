@@ -2,11 +2,13 @@ package gmail
 
 import (
 	"context"
-	"github.com/carlos-sarmiento/googs/internal/core"
-	"github.com/carlos-sarmiento/googs/internal/registry"
+	"net/mail"
+
 	api "google.golang.org/api/gmail/v1"
 	gapi "google.golang.org/api/googleapi"
-	"net/mail"
+
+	"github.com/carlos-sarmiento/googs/internal/core"
+	"github.com/carlos-sarmiento/googs/internal/registry"
 )
 
 type ImportInput struct {
@@ -28,6 +30,7 @@ func (in ImportInput) Validate() error {
 	}
 	return invalid("internal_date_source must be dateHeader or receivedTime")
 }
+
 func (s *Service) Import(ctx context.Context, a core.Access, in ImportInput) (out Message, retErr error) {
 	dispatched := false
 	defer func() {

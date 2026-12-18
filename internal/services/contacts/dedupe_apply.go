@@ -5,12 +5,14 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"github.com/carlos-sarmiento/googs/internal/googleapi"
-	"github.com/carlos-sarmiento/googs/internal/registry"
-	"google.golang.org/api/people/v1"
 	"reflect"
 	"sort"
 	"strings"
+
+	"google.golang.org/api/people/v1"
+
+	"github.com/carlos-sarmiento/googs/internal/googleapi"
+	"github.com/carlos-sarmiento/googs/internal/registry"
 )
 
 const contactsDedupeContactSource = "READ_SOURCE_TYPE_CONTACT"
@@ -59,6 +61,7 @@ type contactsDedupeApplyResult struct {
 func contactsDedupeApplyReadMask() string {
 	return strings.Join(append(append([]string{}, contactsDedupeMutableFields...), "coverPhotos", "metadata", "photos", "skills"), ",")
 }
+
 func prepareContactsDedupeApply(
 	ctx context.Context,
 	svc *people.Service,
@@ -79,6 +82,7 @@ func prepareContactsDedupeApply(
 	}
 	return plans, nil
 }
+
 func refreshContactsDedupeGroup(
 	ctx context.Context,
 	svc *people.Service,
@@ -108,6 +112,7 @@ func refreshContactsDedupeGroup(
 	}
 	return freshGroups[0], nil
 }
+
 func buildContactsDedupeApplyPlan(group contactsDedupeGroup) (contactsDedupeApplyPlan, error) {
 	if group.Primary == nil {
 		return contactsDedupeApplyPlan{}, fmt.Errorf("duplicate group has no primary contact")
@@ -156,6 +161,7 @@ func buildContactsDedupeApplyPlan(group contactsDedupeGroup) (contactsDedupeAppl
 		Delete:       append([]*people.Person(nil), ordered[1:]...),
 	}, nil
 }
+
 func mergeContactsDedupeFields(dst *people.Person, members []*people.Person) error {
 	var err error
 	if dst.Addresses, err = mergeContactsDedupeItems(contactFieldSlices(members, func(p *people.Person) []*people.Address { return p.Addresses })...); err != nil {
@@ -238,6 +244,7 @@ func mergeContactsDedupeFields(dst *people.Person, members []*people.Person) err
 	}
 	return nil
 }
+
 func contactFieldSlices[T any](members []*people.Person, field func(*people.Person) []*T) [][]*T {
 	out := make([][]*T, 0, len(members))
 	for _, member := range members {
@@ -245,6 +252,7 @@ func contactFieldSlices[T any](members []*people.Person, field func(*people.Pers
 	}
 	return out
 }
+
 func mergeContactsDedupeSingleton[T any](field string, lists ...[]*T) ([]*T, error) {
 	merged, err := mergeContactsDedupeItems(lists...)
 	if err != nil {
@@ -255,9 +263,11 @@ func mergeContactsDedupeSingleton[T any](field string, lists ...[]*T) ([]*T, err
 	}
 	return merged, nil
 }
+
 func mergeContactsDedupeItems[T any](lists ...[]*T) ([]*T, error) {
 	return mergeContactsDedupeKeyedItems[T](nil, lists...)
 }
+
 func mergeContactsDedupeKeyedItems[T any](keyFn func(*T) string, lists ...[]*T) ([]*T, error) {
 	var out []*T
 	seen := map[string]bool{}
@@ -282,6 +292,7 @@ func mergeContactsDedupeKeyedItems[T any](keyFn func(*T) string, lists ...[]*T) 
 	}
 	return out, nil
 }
+
 func cleanContactsDedupeItem[T any](item *T) (*T, string, error) {
 	data, err := json.Marshal(item)
 	if err != nil {
@@ -303,6 +314,7 @@ func cleanContactsDedupeItem[T any](item *T) (*T, string, error) {
 	}
 	return &clean, string(cleanData), nil
 }
+
 func cloneContactPerson(person *people.Person) (*people.Person, error) {
 	data, err := json.Marshal(person)
 	if err != nil {
@@ -314,6 +326,7 @@ func cloneContactPerson(person *people.Person) (*people.Person, error) {
 	}
 	return &clone, nil
 }
+
 func clearNonMutableContactFields(person *people.Person) {
 	if person == nil {
 		return
@@ -345,6 +358,7 @@ func clearNonMutableContactFields(person *people.Person) {
 	person.ForceSendFields = filter(person.ForceSendFields)
 	person.NullFields = filter(person.NullFields)
 }
+
 func populatedContactsDedupeFields(person *people.Person) []string {
 	value := reflect.ValueOf(person)
 	if !value.IsValid() || value.IsNil() {
@@ -362,6 +376,7 @@ func populatedContactsDedupeFields(person *people.Person) []string {
 	sort.Strings(fields)
 	return fields
 }
+
 func hasContactPhoto(person *people.Person) bool {
 	if person == nil {
 		return false
@@ -373,6 +388,7 @@ func hasContactPhoto(person *people.Person) bool {
 	}
 	return false
 }
+
 func applyContactsDedupePlans(
 	ctx context.Context,
 	svc *people.Service,
@@ -413,6 +429,7 @@ func applyContactsDedupePlans(
 	}
 	return result, nil
 }
+
 func recheckContactsDedupeDelete(ctx context.Context, svc *people.Service, contacts []*people.Person) ([]string, error) {
 	resources := make([]string, 0, len(contacts))
 	for _, contact := range contacts {
@@ -436,6 +453,7 @@ func recheckContactsDedupeDelete(ctx context.Context, svc *people.Service, conta
 	}
 	return resources, nil
 }
+
 func contactsDedupeDeleteCount(plans []contactsDedupeApplyPlan) int {
 	total := 0
 	for _, plan := range plans {
@@ -443,9 +461,11 @@ func contactsDedupeDeleteCount(plans []contactsDedupeApplyPlan) int {
 	}
 	return total
 }
+
 func contactsDedupeApplyAction(groups, contacts int) string {
 	return fmt.Sprintf("merge %d duplicate contact group(s) and delete %d redundant contact(s)", groups, contacts)
 }
+
 func contactsDedupeApplyPayload(scanned int, plans []contactsDedupeApplyPlan) map[string]any {
 	groups := make([]map[string]any, 0, len(plans))
 	for _, plan := range plans {

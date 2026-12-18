@@ -55,6 +55,7 @@ func TestPartialOutcomePersistsErrorReceiptAndNeverReexecutes(t *testing.T) {
 		t.Fatal("partial mutation repeated", calls)
 	}
 }
+
 func TestPartialReceiptsAreBoundToFullMutationIdentity(t *testing.T) {
 	store, e := Open(filepath.Join(t.TempDir(), "ledger.sqlite"), 7*24*time.Hour, 100)
 	if e != nil {

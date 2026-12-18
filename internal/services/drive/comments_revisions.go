@@ -5,9 +5,10 @@ import (
 	"strings"
 	"time"
 
+	"google.golang.org/api/drive/v3"
+
 	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/carlos-sarmiento/googs/internal/registry"
-	"google.golang.org/api/drive/v3"
 )
 
 type FilePageInput struct {
@@ -27,6 +28,7 @@ func (in FilePageInput) Validate() error {
 	}
 	return nil
 }
+
 func filePages[T any](ctx context.Context, in FilePageInput, fetch func(string, int64) ([]T, string, error)) (registry.Page[T], error) {
 	out := registry.Page[T]{Items: []T{}}
 	token := in.Page
@@ -178,6 +180,7 @@ func (s *Service) Comments(ctx context.Context, a core.Access, in CommentsInput)
 		return p.Comments, p.NextPageToken, nil
 	})
 }
+
 func (s *Service) Comment(ctx context.Context, a core.Access, in CommentInput) (*drive.Comment, error) {
 	c, e := s.client(ctx, a.Account, false)
 	if e != nil {
@@ -185,6 +188,7 @@ func (s *Service) Comment(ctx context.Context, a core.Access, in CommentInput) (
 	}
 	return c.Comments.Get(in.FileID, in.CommentID).Fields("*").Context(ctx).Do()
 }
+
 func (s *Service) CreateComment(ctx context.Context, a core.Access, in CommentCreateInput) (*drive.Comment, error) {
 	c, e := s.client(ctx, a.Account, true)
 	if e != nil {
@@ -196,6 +200,7 @@ func (s *Service) CreateComment(ctx context.Context, a core.Access, in CommentCr
 	}
 	return c.Comments.Create(in.FileID, comment).Fields("*").Context(ctx).Do()
 }
+
 func (s *Service) UpdateComment(ctx context.Context, a core.Access, in CommentUpdateInput) (*drive.Comment, error) {
 	c, e := s.client(ctx, a.Account, true)
 	if e != nil {
@@ -203,6 +208,7 @@ func (s *Service) UpdateComment(ctx context.Context, a core.Access, in CommentUp
 	}
 	return c.Comments.Update(in.FileID, in.CommentID, &drive.Comment{Content: in.Content}).Fields("*").Context(ctx).Do()
 }
+
 func (s *Service) DeleteComment(ctx context.Context, a core.Access, in CommentDeleteInput) (Result, error) {
 	c, e := s.client(ctx, a.Account, true)
 	if e != nil {
@@ -211,6 +217,7 @@ func (s *Service) DeleteComment(ctx context.Context, a core.Access, in CommentDe
 	e = c.Comments.Delete(in.FileID, in.CommentID).Context(ctx).Do()
 	return Result{Success: e == nil}, e
 }
+
 func (s *Service) Reply(ctx context.Context, a core.Access, in ReplyInput) (*drive.Reply, error) {
 	c, e := s.client(ctx, a.Account, true)
 	if e != nil {
@@ -218,12 +225,15 @@ func (s *Service) Reply(ctx context.Context, a core.Access, in ReplyInput) (*dri
 	}
 	return c.Replies.Create(in.FileID, in.CommentID, &drive.Reply{Content: in.Content, Action: in.Action}).Fields("*").Context(ctx).Do()
 }
+
 func (s *Service) ResolveComment(ctx context.Context, a core.Access, in ResolveInput) (*drive.Reply, error) {
 	return s.Reply(ctx, a, ReplyInput{CommentDeleteInput: in.CommentDeleteInput, Content: in.Message, Action: "resolve"})
 }
+
 func (s *Service) ReopenComment(ctx context.Context, a core.Access, in ResolveInput) (*drive.Reply, error) {
 	return s.Reply(ctx, a, ReplyInput{CommentDeleteInput: in.CommentDeleteInput, Content: in.Message, Action: "reopen"})
 }
+
 func (s *Service) Revisions(ctx context.Context, a core.Access, in FilePageInput) (registry.Page[*drive.Revision], error) {
 	if in.Max == 0 {
 		in.Max = 200
@@ -243,6 +253,7 @@ func (s *Service) Revisions(ctx context.Context, a core.Access, in FilePageInput
 		return p.Revisions, p.NextPageToken, nil
 	})
 }
+
 func (s *Service) Revision(ctx context.Context, a core.Access, in RevisionInput) (*drive.Revision, error) {
 	c, e := s.client(ctx, a.Account, false)
 	if e != nil {
@@ -254,12 +265,14 @@ func (s *Service) Revision(ctx context.Context, a core.Access, in RevisionInput)
 	}
 	return v, e
 }
+
 func (s *Service) descriptor(id, effect, description string) registry.Descriptor {
 	return registry.Descriptor{ID: id, Name: strings.NewReplacer(".", "_", "-", "_").Replace(id), Product: "drive", Effect: effect, Description: description, Sources: []string{id}, MutatesProvider: effect != "read", Preflight: func(ctx context.Context, a core.Access) error {
 		_, e := s.client(ctx, a.Account, effect != "read")
 		return e
 	}}
 }
+
 func (s *Service) registerCommentsRevisions(r *registry.Registry) error {
 	d := s.descriptor
 	calls := []func() error{

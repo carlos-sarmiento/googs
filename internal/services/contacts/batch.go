@@ -5,9 +5,10 @@ import (
 	"sort"
 	"strings"
 
+	"google.golang.org/api/people/v1"
+
 	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/carlos-sarmiento/googs/internal/registry"
-	"google.golang.org/api/people/v1"
 )
 
 type BatchGetInput struct {
@@ -65,6 +66,7 @@ func (in BatchCreateInput) Validate() error {
 	}
 	return nil
 }
+
 func (in BatchUpdateInput) Validate() error {
 	if in.UploadID != "" {
 		if len(in.Contacts) > 0 {
@@ -115,6 +117,7 @@ func batchPlans(n, limit int) BatchResult {
 	}
 	return r
 }
+
 func finishBatch(r *BatchResult, index int, persons []*people.PersonResponse, err error, expectPeople ...bool) bool {
 	o := &r.Batches[index]
 	o.People = persons
@@ -170,6 +173,7 @@ func finishBatch(r *BatchResult, index int, persons []*people.PersonResponse, er
 	r.Complete = r.Completed == r.Requested
 	return true
 }
+
 func (s *Service) BatchGet(ctx context.Context, a core.Access, in BatchGetInput) (BatchResult, error) {
 	if e := in.Validate(); e != nil {
 		return BatchResult{}, core.BeforeEffect(e)
@@ -192,6 +196,7 @@ func (s *Service) BatchGet(ctx context.Context, a core.Access, in BatchGetInput)
 	}
 	return r, nil
 }
+
 func (s *Service) batchCreate(ctx context.Context, a core.Access, in BatchCreateInput) (BatchResult, error) {
 	if e := in.Validate(); e != nil {
 		return BatchResult{}, core.BeforeEffect(e)
@@ -221,6 +226,7 @@ func (s *Service) batchCreate(ctx context.Context, a core.Access, in BatchCreate
 	}
 	return r, nil
 }
+
 func (s *Service) BatchDelete(ctx context.Context, a core.Access, in BatchDeleteInput) (BatchResult, error) {
 	if e := in.Validate(); e != nil {
 		return BatchResult{}, core.BeforeEffect(e)
@@ -240,6 +246,7 @@ func (s *Service) BatchDelete(ctx context.Context, a core.Access, in BatchDelete
 	}
 	return r, nil
 }
+
 func (s *Service) batchUpdate(ctx context.Context, a core.Access, in BatchUpdateInput) (BatchResult, error) {
 	if e := in.Validate(); e != nil {
 		return BatchResult{}, core.BeforeEffect(e)
@@ -285,6 +292,7 @@ func (s *Service) batchUpdate(ctx context.Context, a core.Access, in BatchUpdate
 	}
 	return r, nil
 }
+
 func (s *Service) registerBatch(r *registry.Registry, d func(string, string, string) registry.Descriptor) error {
 	for _, f := range []func() error{
 		func() error {

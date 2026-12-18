@@ -17,9 +17,11 @@ import (
 	"github.com/carlos-sarmiento/googs/internal/transfers"
 )
 
-const PickerScope = "https://www.googleapis.com/auth/photospicker.mediaitems.readonly"
-const ReadScope = "https://www.googleapis.com/auth/photoslibrary.readonly.appcreateddata"
-const WriteScope = "https://www.googleapis.com/auth/photoslibrary.appendonly"
+const (
+	PickerScope = "https://www.googleapis.com/auth/photospicker.mediaitems.readonly"
+	ReadScope   = "https://www.googleapis.com/auth/photoslibrary.readonly.appcreateddata"
+	WriteScope  = "https://www.googleapis.com/auth/photoslibrary.appendonly"
+)
 
 type Service struct {
 	Accounts       accounts.Provider
@@ -35,6 +37,7 @@ func (s *Service) picker(a core.Account) (*googleapi.PhotosPickerClient, error) 
 	}
 	return googleapi.NewPhotosPickerClient(c, s.PickerOptions...), nil
 }
+
 func (s *Service) library(a core.Account, write bool) (*googleapi.PhotosClient, error) {
 	scope := ReadScope
 	if write {
@@ -89,18 +92,21 @@ type LibraryListInput struct {
 	Page      string `json:"page,omitempty"`
 	AllPages  bool   `json:"all_pages,omitempty"`
 }
-type AlbumListInput struct{ LibraryListInput }
-type SearchInput struct {
-	LibraryListInput
-	AlbumID         string `json:"album_id,omitempty"`
-	Album           string `json:"album,omitempty"`
-	Order           string `json:"order,omitempty"`
-	MediaType       string `json:"media_type,omitempty"`
-	StartDate       string `json:"start_date,omitempty"`
-	EndDate         string `json:"end_date,omitempty"`
-	IncludeArchived bool   `json:"include_archived,omitempty"`
-	OrderBy         string `json:"order_by,omitempty"`
-}
+type (
+	AlbumListInput struct{ LibraryListInput }
+	SearchInput    struct {
+		LibraryListInput
+		AlbumID         string `json:"album_id,omitempty"`
+		Album           string `json:"album,omitempty"`
+		Order           string `json:"order,omitempty"`
+		MediaType       string `json:"media_type,omitempty"`
+		StartDate       string `json:"start_date,omitempty"`
+		EndDate         string `json:"end_date,omitempty"`
+		IncludeArchived bool   `json:"include_archived,omitempty"`
+		OrderBy         string `json:"order_by,omitempty"`
+	}
+)
+
 type AlbumCreateInput struct {
 	registry.MutationInput
 	Title string `json:"title"`
@@ -133,6 +139,7 @@ func pageSize(n int64) (int64, error) {
 	}
 	return n, nil
 }
+
 func (s *Service) Create(ctx context.Context, a core.Access, in CreateInput) (*googleapi.PhotosPickerSession, error) {
 	if in.MaxItems < 0 || in.MaxItems > 2000 {
 		return nil, invalid("max_items must be 0 through 2000")
@@ -143,6 +150,7 @@ func (s *Service) Create(ctx context.Context, a core.Access, in CreateInput) (*g
 	}
 	return c.CreateSession(ctx, in.MaxItems)
 }
+
 func (s *Service) GetSession(ctx context.Context, a core.Access, in SessionInput) (*googleapi.PhotosPickerSession, error) {
 	c, e := s.picker(a.Account)
 	if e != nil {
@@ -150,6 +158,7 @@ func (s *Service) GetSession(ctx context.Context, a core.Access, in SessionInput
 	}
 	return c.GetSession(ctx, in.SessionID)
 }
+
 func (s *Service) Delete(ctx context.Context, a core.Access, in DeleteInput) (Deleted, error) {
 	c, e := s.picker(a.Account)
 	if e != nil {
@@ -158,6 +167,7 @@ func (s *Service) Delete(ctx context.Context, a core.Access, in DeleteInput) (De
 	e = c.DeleteSession(ctx, in.SessionID)
 	return Deleted{Deleted: e == nil}, e
 }
+
 func (s *Service) Wait(ctx context.Context, a core.Access, in WaitInput) (*googleapi.PhotosPickerSession, error) {
 	if in.TimeoutMS < 0 || in.TimeoutMS > 1800000 {
 		return nil, invalid("timeout_ms must be 0 through 1800000")
@@ -212,6 +222,7 @@ func (s *Service) Wait(ctx context.Context, a core.Access, in WaitInput) (*googl
 		}
 	}
 }
+
 func (s *Service) List(ctx context.Context, a core.Access, in ListInput) (registry.Page[*googleapi.PhotosPickerMediaItem], error) {
 	out := registry.Page[*googleapi.PhotosPickerMediaItem]{Items: []*googleapi.PhotosPickerMediaItem{}}
 	n, e := pageSize(in.PageSize)
@@ -250,6 +261,7 @@ func (s *Service) List(ctx context.Context, a core.Access, in ListInput) (regist
 		token = p.NextPageToken
 	}
 }
+
 func safeName(name string) string {
 	if name == "" || strings.ContainsAny(name, "/\\\r\n\x00") || name == "." || name == ".." {
 		return "media"
@@ -304,12 +316,14 @@ func (s *Service) Download(ctx context.Context, a core.Access, in DownloadInput)
 		return nil, errors.New("download failed")
 	})
 }
+
 func stripItem(item *googleapi.PhotosMediaItem) *googleapi.PhotosMediaItem {
 	if item != nil {
 		item.BaseURL = ""
 	}
 	return item
 }
+
 func (s *Service) Get(ctx context.Context, a core.Access, in GetInput) (*googleapi.PhotosMediaItem, error) {
 	c, e := s.library(a.Account, false)
 	if e != nil {
@@ -318,6 +332,7 @@ func (s *Service) Get(ctx context.Context, a core.Access, in GetInput) (*googlea
 	item, e := c.GetMediaItem(ctx, in.MediaItemID)
 	return stripItem(item), e
 }
+
 func (s *Service) LibraryDownload(ctx context.Context, a core.Access, in LibraryDownloadInput) (transfers.Metadata, error) {
 	c, e := s.library(a.Account, false)
 	if e != nil {
@@ -351,6 +366,7 @@ func (s *Service) LibraryDownload(ctx context.Context, a core.Access, in Library
 		return resp.Body, nil
 	})
 }
+
 func (s *Service) ListLibrary(ctx context.Context, a core.Access, in LibraryListInput) (registry.Page[*googleapi.PhotosMediaItem], error) {
 	var err error
 	in, err = in.normalized()
@@ -365,6 +381,7 @@ func (s *Service) ListLibrary(ctx context.Context, a core.Access, in LibraryList
 		return c.ListMediaItems(ctx, googleapi.PhotosListOptions{PageSize: n, PageToken: token})
 	})
 }
+
 func parseDate(raw string) (*googleapi.PhotosDate, error) {
 	if raw == "" {
 		return nil, nil
@@ -375,6 +392,7 @@ func parseDate(raw string) (*googleapi.PhotosDate, error) {
 	}
 	return &googleapi.PhotosDate{Year: v.Year(), Month: int(v.Month()), Day: v.Day()}, nil
 }
+
 func (s *Service) Search(ctx context.Context, a core.Access, in SearchInput) (registry.Page[*googleapi.PhotosMediaItem], error) {
 	var out registry.Page[*googleapi.PhotosMediaItem]
 	var e error
@@ -398,6 +416,7 @@ func (s *Service) Search(ctx context.Context, a core.Access, in SearchInput) (re
 		return c.SearchMediaItems(ctx, googleapi.PhotosSearchOptions{PageSize: n, PageToken: token, AlbumID: in.AlbumID, MediaType: in.MediaType, StartDate: start, EndDate: end, IncludeArchivedMedia: in.IncludeArchived, OrderBy: in.OrderBy})
 	})
 }
+
 func libraryPages(ctx context.Context, in LibraryListInput, fetch func(string, int64) (*googleapi.PhotosMediaItemsResponse, error)) (registry.Page[*googleapi.PhotosMediaItem], error) {
 	out := registry.Page[*googleapi.PhotosMediaItem]{Items: []*googleapi.PhotosMediaItem{}}
 	n, e := pageSize(in.PageSize)
@@ -432,6 +451,7 @@ func libraryPages(ctx context.Context, in LibraryListInput, fetch func(string, i
 		token = p.NextPageToken
 	}
 }
+
 func (s *Service) CreateAlbum(ctx context.Context, a core.Access, in AlbumCreateInput) (*googleapi.PhotosAlbum, error) {
 	if strings.TrimSpace(in.Title) == "" {
 		return nil, invalid("title is required")
@@ -446,6 +466,7 @@ func (s *Service) CreateAlbum(ctx context.Context, a core.Access, in AlbumCreate
 	}
 	return album, e
 }
+
 func (s *Service) ListAlbums(ctx context.Context, a core.Access, input AlbumListInput) (registry.Page[*googleapi.PhotosAlbum], error) {
 	out := registry.Page[*googleapi.PhotosAlbum]{Items: []*googleapi.PhotosAlbum{}}
 	if e := input.Validate(); e != nil {
@@ -488,6 +509,7 @@ func (s *Service) ListAlbums(ctx context.Context, a core.Access, input AlbumList
 		token = p.NextPageToken
 	}
 }
+
 func (s *Service) Upload(ctx context.Context, a core.Access, in UploadInput) (UploadResult, error) {
 	out := UploadResult{Items: []Uploaded{}}
 	if len(in.UploadIDs) == 0 || len(in.UploadIDs) > 50 || len([]rune(in.Description)) > 1000 {
@@ -551,6 +573,7 @@ func (s *Service) Upload(ctx context.Context, a core.Access, in UploadInput) (Up
 	}
 	return out, nil
 }
+
 func (s *Service) Register(r *registry.Registry) error {
 	d := func(id, effect, description string) registry.Descriptor {
 		return registry.Descriptor{ID: id, Name: strings.ReplaceAll(id, ".", "_"), Product: "photos", Effect: effect, Description: description, Sources: []string{id}, Preflight: func(ctx context.Context, a core.Access) error {
@@ -619,12 +642,14 @@ func (in CreateInput) Validate() error {
 	}
 	return nil
 }
+
 func (in SessionInput) Validate() error {
 	if strings.TrimSpace(in.SessionID) == "" || len(in.SessionID) > 2048 {
 		return invalid("session_id is required")
 	}
 	return nil
 }
+
 func (in WaitInput) Validate() error {
 	if e := in.SessionInput.Validate(); e != nil {
 		return e
@@ -634,6 +659,7 @@ func (in WaitInput) Validate() error {
 	}
 	return nil
 }
+
 func (in ListInput) Validate() error {
 	if e := in.SessionInput.Validate(); e != nil {
 		return e
@@ -641,6 +667,7 @@ func (in ListInput) Validate() error {
 	_, e := pageSize(in.PageSize)
 	return e
 }
+
 func (in DownloadInput) Validate() error {
 	if e := in.SessionInput.Validate(); e != nil {
 		return e
@@ -680,6 +707,7 @@ func (in LibraryListInput) normalized() (LibraryListInput, error) {
 	_, e := pageSize(in.PageSize)
 	return in, e
 }
+
 func (in AlbumListInput) Validate() error {
 	n, e := in.LibraryListInput.normalized()
 	if e != nil {
@@ -752,12 +780,14 @@ func (in SearchInput) normalized() (SearchInput, error) {
 	}
 	return in, nil
 }
+
 func (in AlbumCreateInput) Validate() error {
 	if strings.TrimSpace(in.Title) == "" || len([]rune(in.Title)) > 500 {
 		return invalid("album title must contain 1 through 500 characters")
 	}
 	return nil
 }
+
 func (in UploadInput) Validate() error {
 	if len(in.UploadIDs) == 0 || len(in.UploadIDs) > 50 || len([]rune(in.Description)) > 1000 {
 		return invalid("upload requires 1 through 50 files and at most 1000 description characters")

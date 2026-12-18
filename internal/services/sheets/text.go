@@ -2,12 +2,14 @@ package sheets
 
 import (
 	"context"
+	"strings"
+	"unicode/utf16"
+
+	api "google.golang.org/api/sheets/v4"
+
 	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/carlos-sarmiento/googs/internal/registry"
 	"github.com/carlos-sarmiento/googs/internal/sheetsa1"
-	api "google.golang.org/api/sheets/v4"
-	"strings"
-	"unicode/utf16"
 )
 
 type NoteInput struct {
@@ -28,6 +30,7 @@ func (in NoteInput) Validate() error {
 	}
 	return nil
 }
+
 func (s *Service) Note(ctx context.Context, a core.Access, in NoteInput) (out *PlannedBatch, err error) {
 	if e := in.Validate(); e != nil {
 		return nil, core.BeforeEffect(e)
@@ -144,6 +147,7 @@ func (in LinksInput) specs() ([]LinkCell, error) {
 	}
 	return cells, nil
 }
+
 func (in LinksInput) Validate() error {
 	if e := required(in.SpreadsheetID); e != nil {
 		return e
@@ -151,6 +155,7 @@ func (in LinksInput) Validate() error {
 	_, e := in.specs()
 	return e
 }
+
 func (s *Service) Links(ctx context.Context, a core.Access, in LinksInput) (out *PlannedBatch, err error) {
 	if e := in.Validate(); e != nil {
 		return nil, core.BeforeEffect(e)

@@ -3,10 +3,11 @@ package calendar
 import (
 	"context"
 	"encoding/json"
-	gcal "google.golang.org/api/calendar/v3"
 	"net/http"
 	"strings"
 	"testing"
+
+	gcal "google.golang.org/api/calendar/v3"
 
 	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/carlos-sarmiento/googs/internal/registry"
@@ -40,6 +41,7 @@ func TestAliasesPersistAndRemainAccountBound(t *testing.T) {
 		t.Fatal("alias setup mutated Google")
 	}
 }
+
 func TestSpecialCalendarToolsRequireWrite(t *testing.T) {
 	r := registry.New()
 	s := &Service{}
@@ -56,6 +58,7 @@ func TestSpecialCalendarToolsRequireWrite(t *testing.T) {
 		t.Fatal("missing Calendar source paths", len(r.List()))
 	}
 }
+
 func TestSingleScopeFindsMovedInstanceByOriginalStart(t *testing.T) {
 	patched := ""
 	s := fixture(t, func(w http.ResponseWriter, r *http.Request) {
@@ -81,6 +84,7 @@ func TestSingleScopeFindsMovedInstanceByOriginalStart(t *testing.T) {
 		t.Fatal("patched wrong recurrence target", patched)
 	}
 }
+
 func TestFutureDeleteOnlyTruncatesParentWithETag(t *testing.T) {
 	patches := 0
 	s := fixture(t, func(w http.ResponseWriter, r *http.Request) {
@@ -112,6 +116,7 @@ func TestFutureDeleteOnlyTruncatesParentWithETag(t *testing.T) {
 		t.Fatal(result, e, patches)
 	}
 }
+
 func TestFutureSplitCreatesNewSeriesBeforeProtectedTruncation(t *testing.T) {
 	methods := []string{}
 	newID := ""
@@ -198,6 +203,7 @@ func TestTeamExpandsNestedGroupCyclesAndDeduplicatesEvents(t *testing.T) {
 		t.Fatal("team freebusy incomplete", result, e)
 	}
 }
+
 func TestExtendedFieldsRetainZeroReminderAndClearAttachments(t *testing.T) {
 	event, e := fields(EventFields{ExtendedFields: ExtendedFields{Reminder: []string{"popup:0"}, Attachment: []string{}, RRule: []string{"RRULE:FREQ=DAILY"}, PrivateProp: []string{"key=value"}}}, "request")
 	if e != nil {

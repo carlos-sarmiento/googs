@@ -6,6 +6,11 @@ import (
 	"encoding/json"
 	"io"
 	"strings"
+	"unicode/utf16"
+
+	api "google.golang.org/api/docs/v1"
+	"google.golang.org/api/drive/v3"
+	"google.golang.org/api/option"
 
 	"github.com/carlos-sarmiento/googs/internal/accounts"
 	"github.com/carlos-sarmiento/googs/internal/core"
@@ -14,10 +19,6 @@ import (
 	"github.com/carlos-sarmiento/googs/internal/docsmarkdown"
 	"github.com/carlos-sarmiento/googs/internal/registry"
 	"github.com/carlos-sarmiento/googs/internal/transfers"
-	api "google.golang.org/api/docs/v1"
-	"google.golang.org/api/drive/v3"
-	"google.golang.org/api/option"
-	"unicode/utf16"
 )
 
 type Service struct {
@@ -42,6 +43,7 @@ func (s *Service) client(ctx context.Context, a core.Account, write bool) (*api.
 	}
 	return api.NewService(ctx, opts...)
 }
+
 func (s *Service) drive(ctx context.Context, a core.Account, write bool) (*drive.Service, error) {
 	scope := drive.DriveReadonlyScope
 	if write {
@@ -307,6 +309,7 @@ func (in ExportInput) Validate() error {
 	}
 	return nil
 }
+
 func flatten(tabs []*api.Tab) []*api.Tab {
 	var result []*api.Tab
 	for _, t := range tabs {
@@ -317,6 +320,7 @@ func flatten(tabs []*api.Tab) []*api.Tab {
 	}
 	return result
 }
+
 func selectTab(doc *api.Document, selector string) (*api.DocumentTab, *api.TabProperties, error) {
 	tabs := flatten(doc.Tabs)
 	if len(tabs) == 0 {
@@ -347,6 +351,7 @@ func selectTab(doc *api.Document, selector string) (*api.DocumentTab, *api.TabPr
 	}
 	return matched.DocumentTab, matched.TabProperties, nil
 }
+
 func bodyText(content []*api.StructuralElement) string {
 	var b strings.Builder
 	for _, el := range content {
@@ -377,12 +382,14 @@ func bodyText(content []*api.StructuralElement) string {
 	}
 	return b.String()
 }
+
 func info(p *api.TabProperties) TabInfo {
 	if p == nil {
 		return TabInfo{}
 	}
 	return TabInfo{ID: p.TabId, Title: p.Title, ParentID: p.ParentTabId, Index: p.Index}
 }
+
 func (s *Service) Raw(ctx context.Context, a core.Access, in GetInput) (*api.Document, error) {
 	c, e := s.client(ctx, a.Account, false)
 	if e != nil {
@@ -413,6 +420,7 @@ type CatInput struct {
 func (s *Service) Get(ctx context.Context, a core.Access, in GetInput) (ReadResult, error) {
 	return s.Cat(ctx, a, CatInput{GetInput: in})
 }
+
 func (s *Service) Cat(ctx context.Context, a core.Access, in CatInput) (ReadResult, error) {
 	out := ReadResult{DocumentID: in.DocumentID, Complete: true, Tabs: []ReadTab{}}
 	if in.Raw {
@@ -482,6 +490,7 @@ func (s *Service) Tabs(ctx context.Context, a core.Access, in GetInput) (TabList
 	}
 	return TabList{Tabs: out}, nil
 }
+
 func (s *Service) Batch(ctx context.Context, a core.Access, in BatchInput) (*api.BatchUpdateDocumentResponse, error) {
 	if e := in.Validate(); e != nil {
 		return nil, e
@@ -496,6 +505,7 @@ func (s *Service) Batch(ctx context.Context, a core.Access, in BatchInput) (*api
 	}
 	return c.Documents.BatchUpdate(in.DocumentID, request).Context(ctx).Do()
 }
+
 func (s *Service) writeInline(ctx context.Context, a core.Access, in WriteInput) (out *api.BatchUpdateDocumentResponse, err error) {
 	attempted := false
 	defer func() {
@@ -642,9 +652,11 @@ func (s *Service) writeInline(ctx context.Context, a core.Access, in WriteInput)
 	}
 	return out, nil
 }
+
 func (s *Service) Clear(ctx context.Context, a core.Access, in ClearInput) (*api.BatchUpdateDocumentResponse, error) {
 	return s.Write(ctx, a, WriteInput{MutationInput: in.MutationInput, DocumentID: in.DocumentID, Tab: in.Tab, Replace: true, RequiredRevisionID: in.RequiredRevisionID})
 }
+
 func (s *Service) createEmpty(ctx context.Context, a core.Access, in CreateInput) (*api.Document, error) {
 	if e := in.Validate(); e != nil {
 		return nil, core.BeforeEffect(e)
@@ -678,6 +690,7 @@ func (s *Service) createEmpty(ctx context.Context, a core.Access, in CreateInput
 	}
 	return doc, nil
 }
+
 func (s *Service) Copy(ctx context.Context, a core.Access, in CopyInput) (*drive.File, error) {
 	c, e := s.drive(ctx, a.Account, true)
 	if e != nil {
@@ -689,6 +702,7 @@ func (s *Service) Copy(ctx context.Context, a core.Access, in CopyInput) (*drive
 	}
 	return c.Files.Copy(in.DocumentID, f).SupportsAllDrives(true).Fields("id,name,mimeType,webViewLink").Context(ctx).Do()
 }
+
 func (s *Service) replaceAll(ctx context.Context, a core.Access, in ReplaceInput) (*api.BatchUpdateDocumentResponse, error) {
 	request := &api.ReplaceAllTextRequest{ContainsText: &api.SubstringMatchCriteria{Text: in.Find, MatchCase: in.MatchCase}, ReplaceText: in.Replace}
 	if in.Tab != "" {
@@ -773,6 +787,7 @@ func (s *Service) Find(ctx context.Context, a core.Access, in FindInput) (FindRe
 	}
 	return FindResult{Matches: result, Segment: in.Segment, RevisionID: doc.RevisionId}, nil
 }
+
 func (s *Service) Export(ctx context.Context, a core.Access, in ExportInput) (transfers.Metadata, error) {
 	if e := in.Validate(); e != nil {
 		return transfers.Metadata{}, e
@@ -799,6 +814,7 @@ func (s *Service) Export(ctx context.Context, a core.Access, in ExportInput) (tr
 		return resp.Body, nil
 	})
 }
+
 func (s *Service) descriptor(id, name, effect, description string) registry.Descriptor {
 	if name == "" {
 		name = strings.NewReplacer(".", "_", "-", "_").Replace(id)
@@ -819,6 +835,7 @@ func (s *Service) descriptor(id, name, effect, description string) registry.Desc
 	}
 	return embeddedDescriptor(registry.Descriptor{ID: id, Name: name, Product: "docs", Effect: effect, Description: description, Sources: sources, MutatesProvider: effect != "read", Preflight: func(ctx context.Context, a core.Access) error { _, e := s.Accounts.Client(a.Account, scope); return e }})
 }
+
 func (s *Service) Register(r *registry.Registry) error {
 	adds := []func() error{
 		func() error {

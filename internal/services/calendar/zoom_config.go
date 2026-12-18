@@ -33,12 +33,14 @@ func (s *zoomTokens) LoadCachedToken(_ string) (zoom.CachedToken, error) {
 	defer s.mu.Unlock()
 	return s.token, nil
 }
+
 func (s *zoomTokens) StoreCachedToken(_ string, t zoom.CachedToken) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.token = t
 	return nil
 }
+
 func NewZoomClients(config map[string]ZoomConfig) (map[string]ZoomClient, error) {
 	out := map[string]ZoomClient{}
 	for alias, c := range config {

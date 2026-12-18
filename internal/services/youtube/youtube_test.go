@@ -8,9 +8,10 @@ import (
 	"strings"
 	"testing"
 
+	yt "google.golang.org/api/youtube/v3"
+
 	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/carlos-sarmiento/googs/internal/registry"
-	yt "google.golang.org/api/youtube/v3"
 )
 
 type provider struct {
@@ -22,6 +23,7 @@ func (p *provider) Client(_ core.Account, scopes ...string) (*http.Client, error
 	p.scopes = append(p.scopes, scopes...)
 	return p.client, nil
 }
+
 func TestYouTubeNativeWorkflowAndScope(t *testing.T) {
 	calls := 0
 	postCount := 0
@@ -121,6 +123,7 @@ func TestYouTubeNativeWorkflowAndScope(t *testing.T) {
 		t.Fatal("wrong workflow request counts", calls, postCount)
 	}
 }
+
 func TestAmbiguousPlaylistRemovalDoesNotDelete(t *testing.T) {
 	deleted := false
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -137,6 +140,7 @@ func TestAmbiguousPlaylistRemovalDoesNotDelete(t *testing.T) {
 		t.Fatal("ambiguous occurrence was deleted")
 	}
 }
+
 func TestYouTubeValidationAndReadOnlyRegistration(t *testing.T) {
 	s := Service{}
 	r := registry.New()

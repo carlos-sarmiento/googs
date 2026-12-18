@@ -2,9 +2,11 @@ package sheets
 
 import (
 	"encoding/json"
-	"github.com/carlos-sarmiento/googs/internal/sheetsformat"
-	api "google.golang.org/api/sheets/v4"
 	"strings"
+
+	api "google.golang.org/api/sheets/v4"
+
+	"github.com/carlos-sarmiento/googs/internal/sheetsformat"
 )
 
 func normalizeRequest(id string, r *api.Request) error {

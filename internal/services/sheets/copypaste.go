@@ -2,10 +2,12 @@ package sheets
 
 import (
 	"context"
+	"strings"
+
+	api "google.golang.org/api/sheets/v4"
+
 	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/carlos-sarmiento/googs/internal/registry"
-	api "google.golang.org/api/sheets/v4"
-	"strings"
 )
 
 type CopyPasteInput struct {
@@ -41,6 +43,7 @@ func (in CopyPasteInput) Validate() error {
 	_, e := pasteType(in.Type)
 	return e
 }
+
 func pasteType(v string) (string, error) {
 	v = strings.TrimPrefix(strings.ToUpper(strings.TrimSpace(v)), "PASTE_")
 	if v == "" {
@@ -52,6 +55,7 @@ func pasteType(v string) (string, error) {
 	}
 	return "", invalid("invalid paste type")
 }
+
 func (s *Service) CopyPaste(ctx context.Context, a core.Access, in CopyPasteInput) (*api.BatchUpdateSpreadsheetResponse, error) {
 	if e := in.Validate(); e != nil {
 		return nil, core.BeforeEffect(e)

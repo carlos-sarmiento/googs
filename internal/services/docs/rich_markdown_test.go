@@ -15,14 +15,16 @@ import (
 	"testing"
 	"unicode/utf16"
 
-	"github.com/carlos-sarmiento/googs/internal/core"
 	api "google.golang.org/api/docs/v1"
+
+	"github.com/carlos-sarmiento/googs/internal/core"
 )
 
 func paragraph(index int64, text string) *api.StructuralElement {
 	end := index + int64(len(utf16.Encode([]rune(text))))
 	return &api.StructuralElement{StartIndex: index, EndIndex: end, Paragraph: &api.Paragraph{Elements: []*api.ParagraphElement{{StartIndex: index, EndIndex: end, TextRun: &api.TextRun{Content: text}}}}}
 }
+
 func TestMarkdownTableAndImageMultiPassRevisions(t *testing.T) {
 	for _, failStage := range []int{-1, 2, 3} {
 		t.Run(fmt.Sprint(failStage), func(t *testing.T) {
@@ -127,6 +129,7 @@ func TestMarkdownTableAndImageMultiPassRevisions(t *testing.T) {
 		})
 	}
 }
+
 func TestRichWritePreflightsInvalidImageAndTableContent(t *testing.T) {
 	for _, text := range []string{"![x](file:///tmp/x)", "![x](https://example.com/x){width=-1}", "![x](https://example.com/x){width=NaN}"} {
 		if _, e := prepareRich(text); e == nil {

@@ -13,13 +13,14 @@ import (
 	"net/url"
 	"strings"
 
+	"google.golang.org/api/drive/v3"
+	"google.golang.org/api/option"
+	api "google.golang.org/api/slides/v1"
+
 	"github.com/carlos-sarmiento/googs/internal/accounts"
 	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/carlos-sarmiento/googs/internal/registry"
 	"github.com/carlos-sarmiento/googs/internal/transfers"
-	"google.golang.org/api/drive/v3"
-	"google.golang.org/api/option"
-	api "google.golang.org/api/slides/v1"
 )
 
 type Service struct {
@@ -43,6 +44,7 @@ func (s *Service) client(ctx context.Context, a core.Account, write bool) (*api.
 	}
 	return api.NewService(ctx, opts...)
 }
+
 func (s *Service) drive(ctx context.Context, a core.Account, write bool) (*drive.Service, error) {
 	scope := drive.DriveReadonlyScope
 	if write {
@@ -294,6 +296,7 @@ func (in ThumbnailInput) Validate() error {
 	}
 	return nil
 }
+
 func textElements(elements []*api.TextElement) string {
 	var b strings.Builder
 	for _, el := range elements {
@@ -305,6 +308,7 @@ func textElements(elements []*api.TextElement) string {
 	}
 	return b.String()
 }
+
 func pageText(elements []*api.PageElement) string {
 	var b strings.Builder
 	for _, el := range elements {
@@ -333,6 +337,7 @@ func pageText(elements []*api.PageElement) string {
 	}
 	return b.String()
 }
+
 func summarize(p *api.Page, index int) SlideSummary {
 	r := SlideSummary{ID: p.ObjectId, Index: index, Text: pageText(p.PageElements)}
 	if p.SlideProperties != nil {
@@ -343,6 +348,7 @@ func summarize(p *api.Page, index int) SlideSummary {
 	}
 	return r
 }
+
 func (s *Service) Get(ctx context.Context, a core.Access, in GetInput) (*api.Presentation, error) {
 	c, e := s.client(ctx, a.Account, false)
 	if e != nil {
@@ -350,6 +356,7 @@ func (s *Service) Get(ctx context.Context, a core.Access, in GetInput) (*api.Pre
 	}
 	return c.Presentations.Get(in.PresentationID).Context(ctx).Do()
 }
+
 func (s *Service) List(ctx context.Context, a core.Access, in GetInput) (SlideList, error) {
 	out := SlideList{PresentationID: in.PresentationID, Slides: []SlideSummary{}}
 	p, e := s.Get(ctx, a, in)
@@ -364,6 +371,7 @@ func (s *Service) List(ctx context.Context, a core.Access, in GetInput) (SlideLi
 	}
 	return out, nil
 }
+
 func (s *Service) Read(ctx context.Context, a core.Access, in PageInput) (ReadResult, error) {
 	p, e := s.Get(ctx, a, in.GetInput)
 	if e != nil {
@@ -381,6 +389,7 @@ func (s *Service) Read(ctx context.Context, a core.Access, in PageInput) (ReadRe
 	}
 	return ReadResult{}, core.E("not_found", 404, "slide not found in presentation")
 }
+
 func (s *Service) Batch(ctx context.Context, a core.Access, in BatchInput) (*api.BatchUpdatePresentationResponse, error) {
 	if e := in.Validate(); e != nil {
 		return nil, e
@@ -395,6 +404,7 @@ func (s *Service) Batch(ctx context.Context, a core.Access, in BatchInput) (*api
 	}
 	return c.Presentations.BatchUpdate(in.PresentationID, body).Context(ctx).Do()
 }
+
 func (s *Service) Create(ctx context.Context, a core.Access, in CreateInput) (*api.Presentation, error) {
 	if e := in.Validate(); e != nil {
 		return nil, core.BeforeEffect(e)
@@ -439,6 +449,7 @@ func (s *Service) Create(ctx context.Context, a core.Access, in CreateInput) (*a
 	}
 	return created, nil
 }
+
 func (s *Service) Copy(ctx context.Context, a core.Access, in CopyInput) (*drive.File, error) {
 	c, e := s.drive(ctx, a.Account, true)
 	if e != nil {
@@ -450,21 +461,27 @@ func (s *Service) Copy(ctx context.Context, a core.Access, in CopyInput) (*drive
 	}
 	return c.Files.Copy(in.PresentationID, f).SupportsAllDrives(true).Fields("id,name,mimeType,webViewLink").Context(ctx).Do()
 }
+
 func (s *Service) Delete(ctx context.Context, a core.Access, in DeleteInput) (*api.BatchUpdatePresentationResponse, error) {
 	return s.Batch(ctx, a, BatchInput{MutationInput: in.MutationInput, PresentationID: in.PresentationID, Requests: []*api.Request{{DeleteObject: &api.DeleteObjectRequest{ObjectId: in.SlideID}}}})
 }
+
 func (s *Service) Move(ctx context.Context, a core.Access, in MoveInput) (*api.BatchUpdatePresentationResponse, error) {
 	return s.Batch(ctx, a, BatchInput{MutationInput: in.MutationInput, PresentationID: in.PresentationID, Requests: []*api.Request{{UpdateSlidesPosition: &api.UpdateSlidesPositionRequest{SlideObjectIds: []string{in.SlideID}, InsertionIndex: in.ToIndex}}}})
 }
+
 func (s *Service) Skip(ctx context.Context, a core.Access, in DeleteInput) (*api.BatchUpdatePresentationResponse, error) {
 	return s.skip(ctx, a, in, true)
 }
+
 func (s *Service) Unskip(ctx context.Context, a core.Access, in DeleteInput) (*api.BatchUpdatePresentationResponse, error) {
 	return s.skip(ctx, a, in, false)
 }
+
 func (s *Service) skip(ctx context.Context, a core.Access, in DeleteInput, value bool) (*api.BatchUpdatePresentationResponse, error) {
 	return s.Batch(ctx, a, BatchInput{MutationInput: in.MutationInput, PresentationID: in.PresentationID, Requests: []*api.Request{{UpdateSlideProperties: &api.UpdateSlidePropertiesRequest{ObjectId: in.SlideID, SlideProperties: &api.SlideProperties{IsSkipped: value, ForceSendFields: []string{"IsSkipped"}}, Fields: "isSkipped"}}}})
 }
+
 func (s *Service) Text(ctx context.Context, a core.Access, in TextInput) (any, error) {
 	var cell *api.TableCellLocation
 	if in.Row != nil {
@@ -523,6 +540,7 @@ func (s *Service) Text(ctx context.Context, a core.Access, in TextInput) (any, e
 	}
 	return s.Batch(ctx, a, BatchInput{MutationInput: in.mutation(), PresentationID: in.PresentationID, Requests: reqs, RequiredRevisionID: in.RequiredRevisionID})
 }
+
 func (in NotesInput) Validate() error {
 	if e := in.DeleteInput.Validate(); e != nil {
 		return e
@@ -532,6 +550,7 @@ func (in NotesInput) Validate() error {
 	}
 	return nil
 }
+
 func (s *Service) Notes(ctx context.Context, a core.Access, in NotesInput) (*api.BatchUpdatePresentationResponse, error) {
 	if e := in.Validate(); e != nil {
 		return nil, core.BeforeEffect(e)
@@ -547,6 +566,7 @@ func (s *Service) Notes(ctx context.Context, a core.Access, in NotesInput) (*api
 	}
 	return s.notes(ctx, a, in)
 }
+
 func (s *Service) notes(ctx context.Context, a core.Access, in NotesInput) (*api.BatchUpdatePresentationResponse, error) {
 	c, e := s.client(ctx, a.Account, true)
 	if e != nil {
@@ -594,6 +614,7 @@ func (s *Service) notes(ctx context.Context, a core.Access, in NotesInput) (*api
 	}
 	return nil, core.E("not_found", 404, "slide not found")
 }
+
 func (s *Service) Replace(ctx context.Context, a core.Access, in ReplaceInput) (*api.BatchUpdatePresentationResponse, error) {
 	if e := in.Validate(); e != nil {
 		return nil, core.BeforeEffect(e)
@@ -638,6 +659,7 @@ func (s *Service) Replace(ctx context.Context, a core.Access, in ReplaceInput) (
 	}
 	return s.Batch(ctx, a, BatchInput{MutationInput: in.MutationInput, PresentationID: in.PresentationID, RequiredRevisionID: in.RequiredRevisionID, Requests: reqs})
 }
+
 func (s *Service) Export(ctx context.Context, a core.Access, in ExportInput) (transfers.Metadata, error) {
 	if e := in.Validate(); e != nil {
 		return transfers.Metadata{}, e
@@ -658,6 +680,7 @@ func (s *Service) Export(ctx context.Context, a core.Access, in ExportInput) (tr
 		return resp.Body, nil
 	})
 }
+
 func (s *Service) Thumbnail(ctx context.Context, a core.Access, in ThumbnailInput) (transfers.Metadata, error) {
 	if e := in.Validate(); e != nil {
 		return transfers.Metadata{}, e
@@ -721,6 +744,7 @@ func (s *Service) Thumbnail(ctx context.Context, a core.Access, in ThumbnailInpu
 		return resp.Body, nil
 	})
 }
+
 func (s *Service) descriptor(id, name, effect, description string) registry.Descriptor {
 	if name == "" {
 		name = strings.NewReplacer(".", "_", "-", "_").Replace(id)
@@ -741,6 +765,7 @@ func (s *Service) descriptor(id, name, effect, description string) registry.Desc
 	}
 	return registry.Descriptor{ID: id, Name: name, Product: "slides", Effect: effect, Description: description, Sources: sources, MutatesProvider: effect != "read", AcceptsUpload: id == "slides.update-notes", Preflight: func(ctx context.Context, a core.Access) error { _, e := s.Accounts.Client(a.Account, scope); return e }}
 }
+
 func (s *Service) Register(r *registry.Registry) error {
 	adds := []func() error{
 		func() error {

@@ -15,11 +15,12 @@ import (
 	"testing"
 	"time"
 
+	api "google.golang.org/api/docs/v1"
+	"google.golang.org/api/drive/v3"
+
 	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/carlos-sarmiento/googs/internal/registry"
 	"github.com/carlos-sarmiento/googs/internal/transfers"
-	api "google.golang.org/api/docs/v1"
-	"google.golang.org/api/drive/v3"
 )
 
 func transferStore(t *testing.T) (*transfers.Store, core.Access) {
@@ -31,6 +32,7 @@ func transferStore(t *testing.T) (*transfers.Store, core.Access) {
 	t.Cleanup(func() { store.Close() })
 	return store, core.Access{Principal: core.Principal{AgentID: "agent", SessionFingerprint: "session"}, Account: core.Account{Subject: "123"}, ExpiresAt: time.Now().Add(time.Hour)}
 }
+
 func stageText(t *testing.T, s *transfers.Store, a core.Access, text string) string {
 	t.Helper()
 	sum := sha256.Sum256([]byte(text))
@@ -44,6 +46,7 @@ func stageText(t *testing.T, s *transfers.Store, a core.Access, text string) str
 	}
 	return m.ID
 }
+
 func TestStagedTextWriteLifecycle(t *testing.T) {
 	for _, tc := range []struct {
 		name, text string
@@ -86,6 +89,7 @@ func TestStagedTextWriteLifecycle(t *testing.T) {
 		})
 	}
 }
+
 func TestCreateParentAndPageless(t *testing.T) {
 	var file drive.File
 	var batch api.BatchUpdateDocumentRequest
@@ -115,6 +119,7 @@ func TestCreateParentAndPageless(t *testing.T) {
 		t.Fatal("pageless missing")
 	}
 }
+
 func TestTabExportTransfersOnlySelectedTab(t *testing.T) {
 	store, a := transferStore(t)
 	body := []byte("# nested export\n")

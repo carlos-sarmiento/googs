@@ -81,6 +81,7 @@ func TestReplyMovesRecipientsQuotesInlineImagesAndPlacesSignature(t *testing.T) 
 		})
 	}
 }
+
 func TestMissingQuotedInlineImagesRequireExplicitDraftPlaceholder(t *testing.T) {
 	for _, policy := range []string{"error", "placeholder"} {
 		t.Run(policy, func(t *testing.T) {
@@ -122,6 +123,7 @@ func TestMissingQuotedInlineImagesRequireExplicitDraftPlaceholder(t *testing.T) 
 		})
 	}
 }
+
 func TestReplyToOwnSentMessageUsesOriginalRecipients(t *testing.T) {
 	lists, e := moveReplyRecipients([]string{"To <to@example.test>"}, []string{"Cc <cc@example.test>"}, "", "", "to@example.test", []string{"Cc <cc@example.test>"}, map[string]bool{"sender@example.test": true})
 	if e != nil || len(lists[0]) != 0 || len(lists[1]) != 0 || len(lists[2]) != 1 {
@@ -166,6 +168,7 @@ func TestComposeReplyAllAndQuoteContext(t *testing.T) {
 		t.Fatal(plain)
 	}
 }
+
 func TestForwardStagedNoteSignatureBeforeOriginalAndSkipAttachments(t *testing.T) {
 	for _, skip := range []bool{false, true} {
 		t.Run(map[bool]string{false: "preserve", true: "skip"}[skip], func(t *testing.T) {

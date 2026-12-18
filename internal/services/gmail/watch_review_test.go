@@ -129,6 +129,7 @@ func TestWatchHookPersistenceHistoryFilteringSecretsAndFailure(t *testing.T) {
 		t.Fatal("explicit false not persisted")
 	}
 }
+
 func TestWatchHookValidationAndRedirectSafety(t *testing.T) {
 	bad := "http://example.test/hook"
 	if e := (WatchInput{Topic: "projects/p/topics/t", WatchHookInput: WatchHookInput{HookURL: &bad}}).Validate(); e == nil {

@@ -10,9 +10,10 @@ import (
 	"strings"
 	"testing"
 
+	api "google.golang.org/api/docs/v1"
+
 	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/carlos-sarmiento/googs/internal/registry"
-	api "google.golang.org/api/docs/v1"
 )
 
 func TestNativePlacementPlansAndAtomicWrites(t *testing.T) {

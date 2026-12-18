@@ -11,8 +11,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/carlos-sarmiento/googs/internal/core"
 	api "google.golang.org/api/docs/v1"
+
+	"github.com/carlos-sarmiento/googs/internal/core"
 )
 
 const compositeDoc = `{"documentId":"doc","revisionId":"r1","tabs":[{"documentTab":{"body":{"content":[{"startIndex":0,"endIndex":1,"sectionBreak":{}},{"startIndex":1,"endIndex":12,"paragraph":{"elements":[{"startIndex":1,"endIndex":12,"textRun":{"content":"😀abc abc\n"}}]}}]},"headers":{"h":{"content":[{"startIndex":0,"endIndex":2,"paragraph":{"elements":[{"startIndex":0,"endIndex":2,"textRun":{"content":"x\n"}}]}}]}}},"tabProperties":{"tabId":"t","title":"Main"}}]}`

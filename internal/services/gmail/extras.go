@@ -11,12 +11,13 @@ import (
 	"strconv"
 	"strings"
 
+	api "google.golang.org/api/gmail/v1"
+
 	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/carlos-sarmiento/googs/internal/gmailcontent"
 	"github.com/carlos-sarmiento/googs/internal/mailmime"
 	"github.com/carlos-sarmiento/googs/internal/registry"
 	"github.com/carlos-sarmiento/googs/internal/transfers"
-	api "google.golang.org/api/gmail/v1"
 )
 
 type ExportFiltersInput struct {
@@ -31,6 +32,7 @@ func (in ExportFiltersInput) Validate() error {
 	}
 	return invalid("filter export format must be json or xml")
 }
+
 func (s *Service) ExportFilters(ctx context.Context, a core.Access, in ExportFiltersInput) (transfers.Metadata, error) {
 	c, e := s.client(ctx, a.Account, api.GmailSettingsBasicScope)
 	if e != nil {
@@ -181,6 +183,7 @@ func (in ForwardInput) Validate() error {
 	}
 	return (ComposeInput{ComposeOptions: in.ComposeOptions, To: in.To, CC: in.CC, BCC: in.BCC, From: in.From, Subject: "forward", Body: in.Note, BodyHTML: in.NoteHTML, BodyUploadID: in.NoteUploadID, BodyHTMLUploadID: in.NoteHTMLUploadID}).Validate()
 }
+
 func (s *Service) forward(ctx context.Context, a core.Access, in ForwardInput, send bool) (value any, retErr error) {
 	if e := in.Validate(); e != nil {
 		return nil, core.BeforeEffect(e)
@@ -201,6 +204,7 @@ func (s *Service) forward(ctx context.Context, a core.Access, in ForwardInput, s
 	in.Note, in.NoteHTML, in.ComposeOptions = content.Body, content.BodyHTML, content.ComposeOptions
 	return s.forwardResolved(ctx, a, in, send)
 }
+
 func (s *Service) forwardResolved(ctx context.Context, a core.Access, in ForwardInput, send bool) (value any, retErr error) {
 	callingWrite := false
 	defer func() {
@@ -352,6 +356,7 @@ func (s *Service) AutoReply(ctx context.Context, a core.Access, in AutoReplyInpu
 	}
 	return s.autoReplyResolved(ctx, a, in)
 }
+
 func (s *Service) autoReplyResolved(ctx context.Context, a core.Access, in AutoReplyInput) (out AutoReplyResult, retErr error) {
 	mutated := false
 	defer func() {

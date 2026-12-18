@@ -2,9 +2,11 @@ package docs
 
 import (
 	"context"
-	"github.com/carlos-sarmiento/googs/internal/core"
-	api "google.golang.org/api/docs/v1"
 	"strings"
+
+	api "google.golang.org/api/docs/v1"
+
+	"github.com/carlos-sarmiento/googs/internal/core"
 )
 
 type SectionColumnsInput struct {
@@ -25,6 +27,7 @@ func (in SectionColumnsInput) separator() (string, error) {
 	}
 	return "", invalid("separator must be none or between")
 }
+
 func (in SectionColumnsInput) Validate() error {
 	if e := required(in.DocumentID); e != nil {
 		return e
@@ -38,6 +41,7 @@ func (in SectionColumnsInput) Validate() error {
 	_, e := in.separator()
 	return e
 }
+
 func (s *Service) SectionColumns(ctx context.Context, a core.Access, in SectionColumnsInput) (*PlannedDocBatch, error) {
 	if e := in.Validate(); e != nil {
 		return nil, core.BeforeEffect(e)

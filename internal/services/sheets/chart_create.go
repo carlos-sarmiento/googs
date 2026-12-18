@@ -3,10 +3,12 @@ package sheets
 import (
 	"context"
 	"encoding/json"
+
+	api "google.golang.org/api/sheets/v4"
+
 	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/carlos-sarmiento/googs/internal/registry"
 	"github.com/carlos-sarmiento/googs/internal/sheetschart"
-	api "google.golang.org/api/sheets/v4"
 )
 
 type ChartCreateInput struct {
@@ -53,6 +55,7 @@ func (in ChartCreateInput) Validate() error {
 	}
 	return nil
 }
+
 func (s *Service) ChartCreate(ctx context.Context, a core.Access, in ChartCreateInput) (out *PlannedBatch, err error) {
 	if e := in.Validate(); e != nil {
 		return nil, core.BeforeEffect(e)

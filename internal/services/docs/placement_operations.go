@@ -5,10 +5,11 @@ import (
 	"strings"
 	"unicode/utf16"
 
+	api "google.golang.org/api/docs/v1"
+
 	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/carlos-sarmiento/googs/internal/docsedit"
 	"github.com/carlos-sarmiento/googs/internal/registry"
-	api "google.golang.org/api/docs/v1"
 )
 
 type PlacementMutationInput struct {
@@ -25,6 +26,7 @@ func (in PlacementMutationInput) Validate() error {
 	}
 	return in.InsertPlacement.validate("")
 }
+
 func (s *Service) placementSnapshot(ctx context.Context, a core.Access, in PlacementMutationInput) (*api.Document, *api.DocumentTab, string, docsedit.ResolvedPlacement, error) {
 	if e := in.Validate(); e != nil {
 		return nil, nil, "", docsedit.ResolvedPlacement{}, core.BeforeEffect(e)
@@ -40,6 +42,7 @@ func (s *Service) placementSnapshot(ctx context.Context, a core.Access, in Place
 	}
 	return doc, tab, id, place, nil
 }
+
 func (s *Service) finishPlacement(ctx context.Context, a core.Access, in PlacementMutationInput, doc *api.Document, reqs []*api.Request) (*PlannedDocBatch, error) {
 	revision := in.RequiredRevisionID
 	if revision == "" {
@@ -47,6 +50,7 @@ func (s *Service) finishPlacement(ctx context.Context, a core.Access, in Placeme
 	}
 	return s.finishRequests(ctx, a, in.DocumentID, in.mutation(), reqs, revision, in.PlanOnly)
 }
+
 func locationInTable(tab *api.DocumentTab, index int64) bool {
 	for _, el := range tab.Body.Content {
 		if el != nil && el.Table != nil && el.StartIndex <= index && index < el.EndIndex {
@@ -55,6 +59,7 @@ func locationInTable(tab *api.DocumentTab, index int64) bool {
 	}
 	return false
 }
+
 func (s *Service) InsertPageBreak(ctx context.Context, a core.Access, in PlacementMutationInput) (*PlannedDocBatch, error) {
 	doc, tab, id, p, e := s.placementSnapshot(ctx, a, in)
 	if e != nil {
@@ -81,6 +86,7 @@ func (in SectionBreakInput) Validate() error {
 	}
 	return invalid("type must be next-page or continuous")
 }
+
 func (s *Service) InsertSectionBreak(ctx context.Context, a core.Access, in SectionBreakInput) (*PlannedDocBatch, error) {
 	if e := in.Validate(); e != nil {
 		return nil, core.BeforeEffect(e)
@@ -110,6 +116,7 @@ func (in PersonInsertInput) Validate() error {
 	}
 	return in.PlacementMutationInput.Validate()
 }
+
 func (s *Service) InsertPerson(ctx context.Context, a core.Access, in PersonInsertInput) (*PlannedDocBatch, error) {
 	if e := in.Validate(); e != nil {
 		return nil, core.BeforeEffect(e)
@@ -149,6 +156,7 @@ func (in RangeMutationInput) Validate() error {
 	}
 	return nil
 }
+
 func (s *Service) resolveRange(ctx context.Context, a core.Access, in RangeMutationInput) (*api.Document, *api.DocumentTab, *api.Range, error) {
 	if e := in.Validate(); e != nil {
 		return nil, nil, nil, core.BeforeEffect(e)
@@ -183,6 +191,7 @@ func (s *Service) resolveRange(ctx context.Context, a core.Access, in RangeMutat
 	}
 	return doc, tab, &api.Range{StartIndex: start, EndIndex: end, TabId: id, SegmentId: in.Segment, ForceSendFields: []string{"StartIndex"}}, nil
 }
+
 func (s *Service) DeleteContent(ctx context.Context, a core.Access, in RangeMutationInput) (*PlannedDocBatch, error) {
 	doc, _, span, e := s.resolveRange(ctx, a, in)
 	if e != nil {
@@ -205,6 +214,7 @@ func (in NamedCreateInput) Validate() error {
 	}
 	return in.RangeMutationInput.Validate()
 }
+
 func (s *Service) CreateNamedRange(ctx context.Context, a core.Access, in NamedCreateInput) (*PlannedDocBatch, error) {
 	if e := in.Validate(); e != nil {
 		return nil, core.BeforeEffect(e)
@@ -250,6 +260,7 @@ func (in NamedReplaceInput) Validate() error {
 	_, e := (InsertPlacement{Tab: in.Tab, TabID: in.TabID}).selector()
 	return e
 }
+
 func (s *Service) ReplaceNamedRange(ctx context.Context, a core.Access, in NamedReplaceInput) (*api.BatchUpdateDocumentResponse, error) {
 	if e := in.Validate(); e != nil {
 		return nil, core.BeforeEffect(e)

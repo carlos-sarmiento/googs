@@ -14,10 +14,11 @@ import (
 	"testing"
 	"time"
 
+	api "google.golang.org/api/gmail/v1"
+
 	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/carlos-sarmiento/googs/internal/registry"
 	"github.com/carlos-sarmiento/googs/internal/transfers"
-	api "google.golang.org/api/gmail/v1"
 )
 
 func rotatingAttachments(t *testing.T) (*Service, func() int) {

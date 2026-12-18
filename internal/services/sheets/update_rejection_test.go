@@ -6,15 +6,16 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"fmt"
-	"github.com/carlos-sarmiento/googs/internal/core"
-	"github.com/carlos-sarmiento/googs/internal/ledger"
-	"github.com/carlos-sarmiento/googs/internal/transfers"
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/carlos-sarmiento/googs/internal/core"
+	"github.com/carlos-sarmiento/googs/internal/ledger"
+	"github.com/carlos-sarmiento/googs/internal/transfers"
 )
 
 func TestValuesUpdateRejectsInvalidRangeWithoutLosingReplaySafety(t *testing.T) {

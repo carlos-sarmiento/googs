@@ -63,6 +63,7 @@ func TestSearchCompatibilityAndProviderOrdering(t *testing.T) {
 		t.Fatalf("unsafe or incomplete result: %+v", page)
 	}
 }
+
 func TestSearchRejectsIncompatibleFieldsBeforeProvider(t *testing.T) {
 	s := Service{}
 	r := registry.New()
@@ -89,6 +90,7 @@ func TestSearchRejectsIncompatibleFieldsBeforeProvider(t *testing.T) {
 		t.Fatal("album size >50 accepted")
 	}
 }
+
 func TestRepeatedLibraryPageTokenIsAnError(t *testing.T) {
 	_, err := libraryPages(context.Background(), LibraryListInput{AllPages: true}, func(string, int64) (*googleapi.PhotosMediaItemsResponse, error) {
 		return &googleapi.PhotosMediaItemsResponse{NextPageToken: "repeated"}, nil

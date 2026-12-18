@@ -8,11 +8,12 @@ import (
 	"strings"
 	"time"
 
+	gcal "google.golang.org/api/calendar/v3"
+	"google.golang.org/api/googleapi"
+
 	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/carlos-sarmiento/googs/internal/registry"
 	"github.com/carlos-sarmiento/googs/internal/timeparse"
-	gcal "google.golang.org/api/calendar/v3"
-	"google.golang.org/api/googleapi"
 )
 
 type EventFields struct {
@@ -234,6 +235,7 @@ func sendMode(s string) error {
 	}
 	return invalid("send_updates must be all, externalOnly, or none")
 }
+
 func eventTime(value, zone string, allDay bool) (*gcal.EventDateTime, error) {
 	if allDay {
 		if _, e := timeparse.ParseDate(value); e != nil {
@@ -255,6 +257,7 @@ func eventTime(value, zone string, allDay bool) (*gcal.EventDateTime, error) {
 	}
 	return &gcal.EventDateTime{DateTime: v.Time.Format(time.RFC3339), TimeZone: zone}, nil
 }
+
 func fields(in EventFields, requestID string) (*gcal.Event, error) {
 	if e := in.Validate(); e != nil {
 		return nil, e
@@ -383,6 +386,7 @@ func fields(in EventFields, requestID string) (*gcal.Event, error) {
 	}
 	return event, nil
 }
+
 func (s *Service) create(ctx context.Context, a core.Access, in CreateInput) (*gcal.Event, error) {
 	if e := in.Validate(); e != nil {
 		return nil, core.BeforeEffect(e)
@@ -411,6 +415,7 @@ func (s *Service) create(ctx context.Context, a core.Access, in CreateInput) (*g
 	}
 	return call.Do()
 }
+
 func (s *Service) update(ctx context.Context, a core.Access, in UpdateInput) (*gcal.Event, error) {
 	if e := in.Validate(); e != nil {
 		return nil, core.BeforeEffect(e)
@@ -508,6 +513,7 @@ func (s *Service) update(ctx context.Context, a core.Access, in UpdateInput) (*g
 	result, err := call.Do()
 	return result, firstGuardedWriteError(err, etag != "")
 }
+
 func (s *Service) Delete(ctx context.Context, a core.Access, in DeleteInput) (Deleted, error) {
 	if in.Scope == "" {
 		in.Scope = "all"
@@ -525,6 +531,7 @@ func (s *Service) Delete(ctx context.Context, a core.Access, in DeleteInput) (De
 	}
 	return s.deleteScoped(ctx, c, id, in)
 }
+
 func (s *Service) Move(ctx context.Context, a core.Access, in MoveInput) (*gcal.Event, error) {
 	if e := in.Validate(); e != nil {
 		return nil, core.BeforeEffect(e)
@@ -550,6 +557,7 @@ func (s *Service) Move(ctx context.Context, a core.Access, in MoveInput) (*gcal.
 	}
 	return call.Do()
 }
+
 func (s *Service) Respond(ctx context.Context, a core.Access, in RespondInput) (*gcal.Event, error) {
 	if e := in.Validate(); e != nil {
 		return nil, core.BeforeEffect(e)
@@ -624,6 +632,7 @@ func (in CalendarMutationInput) Validate() error {
 	}
 	return nil
 }
+
 func calendarBody(in CalendarMutationInput) *gcal.Calendar {
 	p := &gcal.Calendar{}
 	for _, v := range []struct {
@@ -638,6 +647,7 @@ func calendarBody(in CalendarMutationInput) *gcal.Calendar {
 	}
 	return p
 }
+
 func (s *Service) CreateCalendar(ctx context.Context, a core.Access, in CalendarMutationInput) (*gcal.Calendar, error) {
 	if e := in.Validate(); e != nil {
 		return nil, core.BeforeEffect(e)
@@ -651,6 +661,7 @@ func (s *Service) CreateCalendar(ctx context.Context, a core.Access, in Calendar
 	}
 	return c.Calendars.Insert(calendarBody(in)).Context(ctx).Do()
 }
+
 func (s *Service) UpdateCalendar(ctx context.Context, a core.Access, in CalendarMutationInput) (*gcal.Calendar, error) {
 	if e := in.Validate(); e != nil {
 		return nil, core.BeforeEffect(e)
@@ -665,6 +676,7 @@ func (s *Service) UpdateCalendar(ctx context.Context, a core.Access, in Calendar
 	}
 	return c.Calendars.Patch(id, calendarBody(in)).Context(ctx).Do()
 }
+
 func (s *Service) DeleteCalendar(ctx context.Context, a core.Access, in CalendarMutationInput) (Deleted, error) {
 	if e := nonempty(in.CalendarID); e != nil {
 		return Deleted{}, core.BeforeEffect(e)
@@ -711,6 +723,7 @@ func (s *Service) Subscribe(ctx context.Context, a core.Access, in SubscriptionI
 	}
 	return c.CalendarList.Insert(p).Context(ctx).Do()
 }
+
 func (s *Service) Unsubscribe(ctx context.Context, a core.Access, in SubscriptionInput) (Deleted, error) {
 	if e := in.Validate(); e != nil {
 		return Deleted{}, core.BeforeEffect(e)
@@ -726,6 +739,7 @@ func (s *Service) Unsubscribe(ctx context.Context, a core.Access, in Subscriptio
 	e = c.CalendarList.Delete(id).Context(ctx).Do()
 	return Deleted{e == nil}, e
 }
+
 func (s *Service) registerMutations(r *registry.Registry, d func(string, string, string) registry.Descriptor) error {
 	for _, f := range []func() error{
 		func() error {

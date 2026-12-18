@@ -2,12 +2,13 @@ package cmd
 
 import (
 	"encoding/json"
-	"github.com/mark3labs/mcp-go/mcp"
 	"net/http"
 	"net/http/httptest"
 	"reflect"
 	"strings"
 	"testing"
+
+	"github.com/mark3labs/mcp-go/mcp"
 )
 
 func calendarRoutingRequest(args map[string]any) mcp.CallToolRequest {
@@ -58,10 +59,13 @@ func TestCalendarRoutingInvalidInputs(t *testing.T) {
 		}
 	}
 	for _, args := range []map[string]any{
-		{"origin": "home"}, {"origin": " ", "destination": "clinic"},
-		{"origin": 123, "destination": "clinic"}, {"origin": "home", "destination": "clinic", "mode": "transit"},
+		{"origin": "home"},
+		{"origin": " ", "destination": "clinic"},
+		{"origin": 123, "destination": "clinic"},
+		{"origin": "home", "destination": "clinic", "mode": "transit"},
 		{"origin": "home", "destination": "clinic", "argv": []string{}},
-		{"origin": "home\n--unsafe", "destination": "clinic"}, {"origin": strings.Repeat("x", 601), "destination": "clinic"},
+		{"origin": "home\n--unsafe", "destination": "clinic"},
+		{"origin": strings.Repeat("x", 601), "destination": "clinic"},
 	} {
 		if _, err := mcpMapsDirectionsTool().BuildArgs(calendarRoutingRequest(args)); err == nil {
 			t.Fatalf("accepted route inputs: %v", args)

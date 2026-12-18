@@ -5,12 +5,14 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
-	"github.com/carlos-sarmiento/googs/internal/core"
-	api "google.golang.org/api/docs/v1"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
+
+	api "google.golang.org/api/docs/v1"
+
+	"github.com/carlos-sarmiento/googs/internal/core"
 )
 
 func TestFindReplaceFirstEmptyAndMarkdownUseExactRevision(t *testing.T) {

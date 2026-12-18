@@ -9,10 +9,11 @@ import (
 	"reflect"
 	"testing"
 
+	"google.golang.org/api/people/v1"
+
 	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/carlos-sarmiento/googs/internal/parity"
 	"github.com/carlos-sarmiento/googs/internal/registry"
-	"google.golang.org/api/people/v1"
 )
 
 func TestRawContactResolvesEveryPageAndRetainsProviderJSON(t *testing.T) {

@@ -3,10 +3,12 @@ package docs
 import (
 	"context"
 	"encoding/json"
+	"strings"
+
+	api "google.golang.org/api/docs/v1"
+
 	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/carlos-sarmiento/googs/internal/registry"
-	api "google.golang.org/api/docs/v1"
-	"strings"
 )
 
 type PlanMutationInput struct {
@@ -50,6 +52,7 @@ func (s *Service) plannedDescriptor(id, name, effect, description string) regist
 	}
 	return d
 }
+
 func (s *Service) finishRequests(ctx context.Context, a core.Access, id string, mutation registry.MutationInput, requests []*api.Request, revision string, planOnly bool) (*PlannedDocBatch, error) {
 	if planOnly {
 		return &PlannedDocBatch{DocumentID: id, Requests: requests, RequiredRevisionID: revision}, nil

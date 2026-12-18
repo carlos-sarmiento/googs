@@ -46,7 +46,7 @@ func TestStrictConfiguration(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			path := filepath.Join(t.TempDir(), "config.yaml")
-			if err := os.WriteFile(path, []byte(tc.data), 0600); err != nil {
+			if err := os.WriteFile(path, []byte(tc.data), 0o600); err != nil {
 				t.Fatal(err)
 			}
 			c, err := Load(path)
@@ -76,7 +76,7 @@ func TestServiceAudienceConfiguration(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			data := strings.Replace(validConfig, "nebartva:\n", "nebartva:\n  "+tc.field+"\n", 1)
 			path := filepath.Join(t.TempDir(), "config.yaml")
-			if err := os.WriteFile(path, []byte(data), 0600); err != nil {
+			if err := os.WriteFile(path, []byte(data), 0o600); err != nil {
 				t.Fatal(err)
 			}
 			c, err := Load(path)
@@ -110,7 +110,7 @@ func TestParseDuration(t *testing.T) {
 func TestDurationKeys(t *testing.T) {
 	load := func(extra string) (Config, error) {
 		path := filepath.Join(t.TempDir(), "config.yaml")
-		if err := os.WriteFile(path, []byte(validConfig+extra), 0600); err != nil {
+		if err := os.WriteFile(path, []byte(validConfig+extra), 0o600); err != nil {
 			t.Fatal(err)
 		}
 		return Load(path)
@@ -131,7 +131,7 @@ func TestDurationKeys(t *testing.T) {
 	}
 	nested := strings.Replace(validConfig, "  validation_token:", "  timeout: 10s\n  validation_token:", 1)
 	path := filepath.Join(t.TempDir(), "config.yaml")
-	if err := os.WriteFile(path, []byte(nested), 0600); err != nil {
+	if err := os.WriteFile(path, []byte(nested), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	if c, err = Load(path); err != nil || c.Nebartva.Timeout != 10*time.Second {
@@ -159,7 +159,7 @@ func TestDurationKeys(t *testing.T) {
 		if timeout == "timeout_seconds" {
 			data = strings.Replace(validConfig, "  validation_token:", "  timeout_seconds: 5\n  validation_token:", 1)
 		}
-		if err := os.WriteFile(path, []byte(data), 0600); err != nil {
+		if err := os.WriteFile(path, []byte(data), 0o600); err != nil {
 			t.Fatal(err)
 		}
 		if _, err := Load(path); err == nil {

@@ -7,8 +7,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/carlos-sarmiento/googs/internal/core"
 	"google.golang.org/api/people/v1"
+
+	"github.com/carlos-sarmiento/googs/internal/core"
 )
 
 func TestBatchCreateTruncatedResponseNeverCompletes(t *testing.T) {
@@ -33,6 +34,7 @@ func TestBatchCreateTruncatedResponseNeverCompletes(t *testing.T) {
 		t.Fatal("input positions missing for reconciliation")
 	}
 }
+
 func TestBatchGetRejectsEmptyDuplicateAndWrongResourceResponses(t *testing.T) {
 	for _, body := range []string{`{}`, `{"responses":[{"person":{"resourceName":"people/a"}},{"person":{"resourceName":"people/a"}}]}`, `{"responses":[{"requestedResourceName":"people/a","person":{"resourceName":"people/wrong"}},{"person":{"resourceName":"people/b"}}]}`} {
 		t.Run(body, func(t *testing.T) {
@@ -47,12 +49,14 @@ func TestBatchGetRejectsEmptyDuplicateAndWrongResourceResponses(t *testing.T) {
 		})
 	}
 }
+
 func TestDedupeDeleteRecheckBindsReturnedPersonIdentity(t *testing.T) {
 	_, err := validateContactsBatchGet([]string{"people/a"}, &people.GetPeopleResponse{Responses: []*people.PersonResponse{{RequestedResourceName: "people/a", Person: &people.Person{ResourceName: "people/b"}}}})
 	if err == nil {
 		t.Fatal("different resource accepted under requested name")
 	}
 }
+
 func TestFlattenedEditPreservesUnmodifiedNameAndOrganizations(t *testing.T) {
 	var submitted people.Person
 	s, _ := fixture(t, func(w http.ResponseWriter, r *http.Request) {
@@ -77,6 +81,7 @@ func TestFlattenedEditPreservesUnmodifiedNameAndOrganizations(t *testing.T) {
 		t.Fatal("unmodified organization data lost", submitted.Organizations)
 	}
 }
+
 func TestGetRejectsConflictingSelectors(t *testing.T) {
 	if err := (GetInput{ResourceName: "people/a", Identifier: "b@example.test"}).Validate(); err == nil || !strings.Contains(err.Error(), "conflicts") {
 		t.Fatal("ambiguous selectors accepted", err)
@@ -113,6 +118,7 @@ func TestExportNameSelectionAndAmbiguity(t *testing.T) {
 		})
 	}
 }
+
 func TestExportPageRequiresAll(t *testing.T) {
 	for _, in := range []ExportInput{{Selector: "Ada", Page: "token"}, {Query: "Ada", Page: "token"}} {
 		if in.Validate() == nil {

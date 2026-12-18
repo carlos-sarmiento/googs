@@ -4,10 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"github.com/carlos-sarmiento/googs/internal/docsedit"
-	"github.com/carlos-sarmiento/googs/internal/strictjson"
-	driveapi "google.golang.org/api/drive/v3"
-	googleapi "google.golang.org/api/googleapi"
 	"image"
 	_ "image/gif"
 	_ "image/jpeg"
@@ -17,9 +13,16 @@ import (
 	"net/url"
 	"strings"
 
+	driveapi "google.golang.org/api/drive/v3"
+	googleapi "google.golang.org/api/googleapi"
+
+	"github.com/carlos-sarmiento/googs/internal/docsedit"
+	"github.com/carlos-sarmiento/googs/internal/strictjson"
+
+	api "google.golang.org/api/docs/v1"
+
 	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/carlos-sarmiento/googs/internal/registry"
-	api "google.golang.org/api/docs/v1"
 )
 
 type ImageInput struct {
@@ -208,6 +211,7 @@ func (s *Service) prepareImageSource(ctx context.Context, a core.Access, in Imag
 	source.result.PublicSharingRequested = false
 	return source, nil
 }
+
 func (s *Service) finishImage(a core.Access, in ImageInput, source *imageSource, response *api.BatchUpdateDocumentResponse, err error) (*ImageResult, error) {
 	source.revoke()
 	if err != nil {
@@ -224,6 +228,7 @@ func (s *Service) finishImage(a core.Access, in ImageInput, source *imageSource,
 	}
 	return source.result, nil
 }
+
 func (s *Service) InsertImage(ctx context.Context, a core.Access, in ImageInput) (*ImageResult, error) {
 	if e := in.Validate(); e != nil {
 		return nil, core.BeforeEffect(e)
@@ -297,6 +302,7 @@ func (s *Service) InsertImage(ctx context.Context, a core.Access, in ImageInput)
 	result, e := s.Batch(ctx, a, BatchInput{MutationInput: in.MutationInput, DocumentID: in.DocumentID, RequiredRevisionID: l.document.RevisionId, Requests: requests})
 	return s.finishImage(a, in, source, result, e)
 }
+
 func (s *Service) ReplaceImage(ctx context.Context, a core.Access, in ImageInput) (*ImageResult, error) {
 	if e := in.Validate(); e != nil {
 		return nil, core.BeforeEffect(e)
@@ -345,6 +351,7 @@ func (s *Service) ReplaceImage(ctx context.Context, a core.Access, in ImageInput
 	result, e := s.Batch(ctx, a, BatchInput{MutationInput: in.MutationInput, DocumentID: in.DocumentID, RequiredRevisionID: l.document.RevisionId, Requests: []*api.Request{{ReplaceImage: &api.ReplaceImageRequest{ImageObjectId: id, Uri: source.uri, ImageReplaceMethod: "CENTER_CROP", TabId: l.id}}}})
 	return s.finishImage(a, in, source, result, e)
 }
+
 func (s *Service) registerImages(r *registry.Registry) error {
 	for _, entry := range []struct {
 		id string

@@ -9,20 +9,23 @@ import (
 	"testing"
 	"time"
 
+	gcal "google.golang.org/api/calendar/v3"
+
 	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/carlos-sarmiento/googs/internal/registry"
-	gcal "google.golang.org/api/calendar/v3"
 )
 
 type fixtureProvider struct{ client *http.Client }
 
 func (p fixtureProvider) Client(core.Account, ...string) (*http.Client, error) { return p.client, nil }
+
 func fixture(t *testing.T, h http.HandlerFunc) *Service {
 	t.Helper()
 	server := httptest.NewServer(h)
 	t.Cleanup(server.Close)
 	return &Service{Accounts: fixtureProvider{server.Client()}, Endpoint: server.URL + "/"}
 }
+
 func TestCompactCreateAndExplicitUpdateClear(t *testing.T) {
 	calls := 0
 	s := fixture(t, func(w http.ResponseWriter, r *http.Request) {
@@ -66,6 +69,7 @@ func TestCompactCreateAndExplicitUpdateClear(t *testing.T) {
 		t.Fatal("compact get name missing")
 	}
 }
+
 func TestAmbiguousCalendarCannotReceiveMutation(t *testing.T) {
 	writes := 0
 	s := fixture(t, func(w http.ResponseWriter, r *http.Request) {
@@ -81,6 +85,7 @@ func TestAmbiguousCalendarCannotReceiveMutation(t *testing.T) {
 		t.Fatal("ambiguous calendar mutation was accepted")
 	}
 }
+
 func TestEventsPaginationAndTimezoneRange(t *testing.T) {
 	pages := 0
 	s := fixture(t, func(w http.ResponseWriter, r *http.Request) {
@@ -111,6 +116,7 @@ func TestEventsPaginationAndTimezoneRange(t *testing.T) {
 		t.Fatalf("%+v pages=%d", result, pages)
 	}
 }
+
 func TestRespondUsesSelfAttendeeAndETag(t *testing.T) {
 	s := fixture(t, func(w http.ResponseWriter, r *http.Request) {
 		if r.Method == "GET" {
@@ -133,6 +139,7 @@ func TestRespondUsesSelfAttendeeAndETag(t *testing.T) {
 		t.Fatal(e)
 	}
 }
+
 func TestContextCancellationReachesProvider(t *testing.T) {
 	started := make(chan struct{})
 	s := fixture(t, func(w http.ResponseWriter, r *http.Request) { close(started); <-r.Context().Done() })

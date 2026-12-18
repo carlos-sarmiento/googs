@@ -5,11 +5,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/carlos-sarmiento/googs/internal/core"
-	"github.com/carlos-sarmiento/googs/internal/registry"
 	api "google.golang.org/api/gmail/v1"
 	"google.golang.org/api/option"
 	people "google.golang.org/api/people/v1"
+
+	"github.com/carlos-sarmiento/googs/internal/core"
+	"github.com/carlos-sarmiento/googs/internal/registry"
 )
 
 type SearchResult[T any] struct {
@@ -28,6 +29,7 @@ func searchLocation(zone string, local bool) (*time.Location, error) {
 	}
 	return location, nil
 }
+
 func countQuery(ctx context.Context, c *api.Service, query string, threads, spam bool) (int64, bool, error) {
 	var count int64
 	token := ""
@@ -161,6 +163,7 @@ func (s *Service) SearchThreads(ctx context.Context, a core.Access, in ThreadSea
 	}
 	return out, nil
 }
+
 func (s *Service) fromContact(ctx context.Context, a core.Access, selector string) (string, error) {
 	client, e := s.Accounts.Client(a.Account, people.ContactsReadonlyScope)
 	if e != nil {

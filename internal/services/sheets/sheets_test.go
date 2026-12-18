@@ -26,6 +26,7 @@ func (p *provider) Client(_ core.Account, scopes ...string) (*http.Client, error
 	p.scopes = append(p.scopes, scopes...)
 	return p.client, nil
 }
+
 func TestNativeReadWriteAndTypedBatch(t *testing.T) {
 	var method, path string
 	var body map[string]any
@@ -74,6 +75,7 @@ func TestNativeReadWriteAndTypedBatch(t *testing.T) {
 		t.Fatal("arbitrary deletion available under write grant")
 	}
 }
+
 func TestInvalidValuesRejectedBeforeProvider(t *testing.T) {
 	s := Service{}
 	r := registry.New()
@@ -87,6 +89,7 @@ func TestInvalidValuesRejectedBeforeProvider(t *testing.T) {
 		}
 	}
 }
+
 func TestExportBytesOutsideMCP(t *testing.T) {
 	data := []byte{0, 255, 1, 128, 2}
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

@@ -8,14 +8,16 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"github.com/carlos-sarmiento/googs/internal/core"
-	api "google.golang.org/api/docs/v1"
 	"io"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
 	"unicode/utf16"
+
+	api "google.golang.org/api/docs/v1"
+
+	"github.com/carlos-sarmiento/googs/internal/core"
 )
 
 func TestUpdateMarkdownTableAndImageMultiPassRevisions(t *testing.T) {

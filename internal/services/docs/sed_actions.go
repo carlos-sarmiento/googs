@@ -1,10 +1,12 @@
 package docs
 
 import (
+	"unicode/utf16"
+
+	api "google.golang.org/api/docs/v1"
+
 	"github.com/carlos-sarmiento/googs/internal/docsedit"
 	"github.com/carlos-sarmiento/googs/internal/docssed"
-	api "google.golang.org/api/docs/v1"
-	"unicode/utf16"
 )
 
 func sedActionRequests(action docssed.MatchAction, tab string) ([]*api.Request, error) {

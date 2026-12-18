@@ -5,10 +5,11 @@ import (
 	"encoding/json"
 	"strings"
 
+	gcal "google.golang.org/api/calendar/v3"
+
 	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/carlos-sarmiento/googs/internal/registry"
 	"github.com/carlos-sarmiento/googs/internal/strictjson"
-	gcal "google.golang.org/api/calendar/v3"
 )
 
 type SettingsInput struct {
@@ -25,6 +26,7 @@ type SettingsInput struct {
 func (in SettingsInput) mutation() CalendarMutationInput {
 	return CalendarMutationInput{MutationInput: registry.MutationInput{AccountInput: in.AccountInput, RequestID: in.RequestID}, CalendarID: in.CalendarID, Summary: in.Summary, Description: in.Description, Location: in.Location, Timezone: in.Timezone}
 }
+
 func (in SettingsInput) Validate() error {
 	changes := in.Summary != nil || in.Description != nil || in.Location != nil || in.Timezone != nil
 	if in.Check && changes {
@@ -76,6 +78,7 @@ func (s *Service) Settings(ctx context.Context, a core.Access, in SettingsInput)
 	tz, listTZ := strings.TrimSpace(cal.TimeZone), strings.TrimSpace(entry.TimeZone)
 	return SettingsResult{Comparison: &SettingsComparison{CalendarID: id, CalendarSummary: cal.Summary, CalendarTimezone: tz, CalendarListSummary: entry.Summary, CalendarListTimezone: listTZ, TimezonesMatch: tz == listTZ}}, nil
 }
+
 func (s *Service) registerSettings(r *registry.Registry) error {
 	d := registry.Descriptor{ID: "calendar.update-calendar", Name: "calendar_update_calendar", Product: "calendar", Effect: "read", Description: "Compare calendar and subscription settings with check, or patch calendar settings. Writes require request_id and write authorization.", Sources: []string{"calendar.update-calendar"}, MutatesProvider: true}
 	d.Resolve = func(raw json.RawMessage) (string, string, error) {

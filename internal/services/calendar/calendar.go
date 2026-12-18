@@ -3,19 +3,21 @@ package calendar
 
 import (
 	"context"
-	gapi "google.golang.org/api/googleapi"
 	"sort"
 	"strings"
 	"sync"
 	"time"
+
+	gapi "google.golang.org/api/googleapi"
+
+	gcal "google.golang.org/api/calendar/v3"
+	"google.golang.org/api/option"
 
 	"github.com/carlos-sarmiento/googs/internal/accounts"
 	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/carlos-sarmiento/googs/internal/googleapi"
 	"github.com/carlos-sarmiento/googs/internal/registry"
 	"github.com/carlos-sarmiento/googs/internal/timeparse"
-	gcal "google.golang.org/api/calendar/v3"
-	"google.golang.org/api/option"
 )
 
 type Service struct {
@@ -37,6 +39,7 @@ func (s *Service) now() time.Time {
 	}
 	return time.Now()
 }
+
 func (s *Service) client(ctx context.Context, a core.Account, write bool) (*gcal.Service, error) {
 	scope := gcal.CalendarReadonlyScope
 	if write {
@@ -62,6 +65,7 @@ func bounded(n, def, max int64) (int64, error) {
 	}
 	return n, nil
 }
+
 func nonempty(values ...string) error {
 	for _, s := range values {
 		if strings.TrimSpace(s) == "" || len(s) > 4096 || strings.ContainsAny(s, "\x00\r\n") {
@@ -220,6 +224,7 @@ func (s *Service) Calendars(ctx context.Context, a core.Access, in ListInput) (r
 	}
 	return calendarPages(ctx, c, in)
 }
+
 func calendarPages(ctx context.Context, c *gcal.Service, in ListInput) (registry.Page[*gcal.CalendarListEntry], error) {
 	out := registry.Page[*gcal.CalendarListEntry]{Items: []*gcal.CalendarListEntry{}}
 	n, e := bounded(in.Max, 100, 250)
@@ -289,6 +294,7 @@ func resolve(ctx context.Context, c *gcal.Service, id string) (string, error) {
 	}
 	return match, nil
 }
+
 func (s *Service) Event(ctx context.Context, a core.Access, in EventInput) (*gcal.Event, error) {
 	if e := in.Validate(); e != nil {
 		return nil, e
@@ -307,6 +313,7 @@ func (s *Service) Event(ctx context.Context, a core.Access, in EventInput) (*gca
 	}
 	return call.Do()
 }
+
 func location(ctx context.Context, c *gcal.Service, id, tz string) (*time.Location, error) {
 	if tz == "" {
 		cal, e := c.Calendars.Get(id).Context(ctx).Do()
@@ -324,6 +331,7 @@ func location(ctx context.Context, c *gcal.Service, id, tz string) (*time.Locati
 	}
 	return loc, nil
 }
+
 func (s *Service) window(in EventsInput, loc *time.Location) (string, string, error) {
 	now := s.now().In(loc)
 	mid := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, loc)
@@ -385,6 +393,7 @@ func (s *Service) window(in EventsInput, loc *time.Location) (string, string, er
 	}
 	return from, to, nil
 }
+
 func (s *Service) Events(ctx context.Context, a core.Access, in EventsInput) (EventsResult, error) {
 	out := EventsResult{Items: []ListedEvent{}, NextPageTokens: map[string]string{}, Complete: true}
 	if e := in.Validate(); e != nil {
@@ -526,6 +535,7 @@ func (s *Service) Events(ctx context.Context, a core.Access, in EventsInput) (Ev
 	}
 	return out, nil
 }
+
 func (s *Service) Search(ctx context.Context, a core.Access, in EventsInput) (EventsResult, error) {
 	if strings.TrimSpace(in.Query) == "" {
 		return EventsResult{}, invalid("query is required")
@@ -543,6 +553,7 @@ func (s *Service) Search(ctx context.Context, a core.Access, in EventsInput) (Ev
 	}
 	return s.Events(ctx, a, in)
 }
+
 func (s *Service) Changed(ctx context.Context, a core.Access, in EventsInput) (EventsResult, error) {
 	if in.Since == "" {
 		in.Since = "720h"
@@ -569,6 +580,7 @@ func (s *Service) Changed(ctx context.Context, a core.Access, in EventsInput) (E
 	}
 	return result, nil
 }
+
 func (s *Service) ACL(ctx context.Context, a core.Access, in ACLInput) (registry.Page[*gcal.AclRule], error) {
 	out := registry.Page[*gcal.AclRule]{Items: []*gcal.AclRule{}}
 	c, e := s.client(ctx, a.Account, false)
@@ -609,6 +621,7 @@ func (s *Service) ACL(ctx context.Context, a core.Access, in ACLInput) (registry
 		token = p.NextPageToken
 	}
 }
+
 func (s *Service) Colors(ctx context.Context, a core.Access, _ registry.AccountInput) (*gcal.Colors, error) {
 	c, e := s.client(ctx, a.Account, false)
 	if e != nil {
@@ -641,6 +654,7 @@ func (in FreeBusyInput) Validate() error {
 	}
 	return nil
 }
+
 func (s *Service) FreeBusy(ctx context.Context, a core.Access, in FreeBusyInput) (*gcal.FreeBusyResponse, error) {
 	if err := in.Validate(); err != nil {
 		return nil, err
@@ -815,6 +829,7 @@ func localEventTime(value *gcal.EventDateTime, loc *time.Location) (string, stri
 	parsed = parsed.In(loc)
 	return parsed.Format(time.RFC3339Nano), parsed.Weekday().String()
 }
+
 func sortListedEvents(items []ListedEvent, key, order string) {
 	if key == "" {
 		return

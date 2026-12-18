@@ -2,10 +2,11 @@ package docs
 
 import (
 	"encoding/json"
-	"github.com/carlos-sarmiento/googs/internal/parity"
-	"github.com/carlos-sarmiento/googs/internal/registry"
 	"os"
 	"testing"
+
+	"github.com/carlos-sarmiento/googs/internal/parity"
+	"github.com/carlos-sarmiento/googs/internal/registry"
 )
 
 func TestDocsPlacementFieldReviewsMatchSchemas(t *testing.T) {

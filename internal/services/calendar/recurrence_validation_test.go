@@ -2,9 +2,11 @@ package calendar
 
 import (
 	"context"
-	"github.com/carlos-sarmiento/googs/internal/core"
-	gcal "google.golang.org/api/calendar/v3"
 	"testing"
+
+	gcal "google.golang.org/api/calendar/v3"
+
+	"github.com/carlos-sarmiento/googs/internal/core"
 )
 
 func TestRecurringCreateRequiresTimezonesBeforeAnyProviderEffect(t *testing.T) {

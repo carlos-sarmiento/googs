@@ -11,10 +11,11 @@ import (
 	"strconv"
 	"strings"
 
+	gcal "google.golang.org/api/calendar/v3"
+
 	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/carlos-sarmiento/googs/internal/registry"
 	"github.com/carlos-sarmiento/googs/internal/strictjson"
-	gcal "google.golang.org/api/calendar/v3"
 )
 
 type AliasInput struct {
@@ -50,6 +51,7 @@ func (s *Service) aliasPath(a core.Account) (string, error) {
 	sum := sha256.Sum256([]byte(a.Subject))
 	return filepath.Join(s.StateDirectory, "aliases-"+hex.EncodeToString(sum[:])+".json"), nil
 }
+
 func (s *Service) readAliases(a core.Account) (map[string]string, error) {
 	if s.StateDirectory == "" {
 		return map[string]string{}, nil
@@ -74,6 +76,7 @@ func (s *Service) readAliases(a core.Account) (map[string]string, error) {
 	}
 	return out, nil
 }
+
 func (s *Service) saveAliases(a core.Account, aliases map[string]string) error {
 	path, e := s.aliasPath(a)
 	if e != nil {
@@ -89,7 +92,7 @@ func (s *Service) saveAliases(a core.Account, aliases map[string]string) error {
 	if len(b) > 1<<20 {
 		return core.E("quota_exceeded", 429, "calendar alias store exceeds size limit")
 	}
-	if e = os.MkdirAll(s.StateDirectory, 0700); e != nil {
+	if e = os.MkdirAll(s.StateDirectory, 0o700); e != nil {
 		return e
 	}
 	f, e := os.CreateTemp(s.StateDirectory, ".aliases-*")
@@ -117,12 +120,14 @@ func (s *Service) saveAliases(a core.Account, aliases map[string]string) error {
 	defer dir.Close()
 	return dir.Sync()
 }
+
 func (s *Service) Aliases(ctx context.Context, a core.Access, _ registry.AccountInput) (AliasesResult, error) {
 	s.aliasMu.Lock()
 	defer s.aliasMu.Unlock()
 	m, e := s.readAliases(a.Account)
 	return AliasesResult{Aliases: m}, e
 }
+
 func (s *Service) SetAlias(ctx context.Context, a core.Access, in AliasInput) (AliasesResult, error) {
 	if e := in.Validate(); e != nil {
 		return AliasesResult{}, e
@@ -159,6 +164,7 @@ func (s *Service) SetAlias(ctx context.Context, a core.Access, in AliasInput) (A
 	e = s.saveAliases(a.Account, m)
 	return AliasesResult{Aliases: m}, e
 }
+
 func (s *Service) UnsetAlias(ctx context.Context, a core.Access, in AliasInput) (AliasesResult, error) {
 	if e := in.Validate(); e != nil {
 		return AliasesResult{}, e
@@ -173,6 +179,7 @@ func (s *Service) UnsetAlias(ctx context.Context, a core.Access, in AliasInput) 
 	e = s.saveAliases(a.Account, m)
 	return AliasesResult{Aliases: m}, e
 }
+
 func (s *Service) resolve(ctx context.Context, c *gcal.Service, a core.Account, id string) (string, error) {
 	s.aliasMu.Lock()
 	aliases, e := s.readAliases(a)
@@ -198,6 +205,7 @@ func (s *Service) resolve(ctx context.Context, c *gcal.Service, a core.Account, 
 	}
 	return resolve(ctx, c, id)
 }
+
 func (s *Service) registerAliases(r *registry.Registry, d func(string, string, string) registry.Descriptor) error {
 	list := d("calendar.alias.list", "read", "List persisted aliases for the selected Google account.")
 	list.Preflight = nil

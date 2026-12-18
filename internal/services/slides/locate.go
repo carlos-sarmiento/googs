@@ -3,11 +3,13 @@ package slides
 
 import (
 	"context"
-	"github.com/carlos-sarmiento/googs/internal/core"
-	"google.golang.org/api/slides/v1"
 	"regexp"
 	"strings"
 	"unicode/utf16"
+
+	"google.golang.org/api/slides/v1"
+
+	"github.com/carlos-sarmiento/googs/internal/core"
 )
 
 type LocateInput struct {

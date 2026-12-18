@@ -12,13 +12,14 @@ import (
 	"unicode"
 	"unicode/utf8"
 
+	"github.com/google/uuid"
+	"google.golang.org/api/drive/v3"
+	gapi "google.golang.org/api/googleapi"
+
 	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/carlos-sarmiento/googs/internal/registry"
 	"github.com/carlos-sarmiento/googs/internal/strictjson"
 	"github.com/carlos-sarmiento/googs/internal/transfers"
-	"github.com/google/uuid"
-	"google.golang.org/api/drive/v3"
-	gapi "google.golang.org/api/googleapi"
 )
 
 type ManifestEntry struct {
@@ -250,6 +251,7 @@ func (s *Service) Sync(ctx context.Context, a core.Access, in SyncInput) (SyncRe
 	}
 	return out, nil
 }
+
 func (s *Service) registerSync(r *registry.Registry) error {
 	d := s.descriptor("drive.sync.push", "read", "Preview or apply an owned-upload manifest to a Drive folder. Never deletes remote files; partial outcomes are explicit.")
 	d.AcceptsUpload = true

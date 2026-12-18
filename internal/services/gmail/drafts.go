@@ -13,12 +13,13 @@ import (
 	"strings"
 	"time"
 
+	api "google.golang.org/api/gmail/v1"
+
 	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/carlos-sarmiento/googs/internal/gmailcontent"
 	"github.com/carlos-sarmiento/googs/internal/mailmime"
 	"github.com/carlos-sarmiento/googs/internal/registry"
 	"github.com/carlos-sarmiento/googs/internal/transfers"
-	api "google.golang.org/api/gmail/v1"
 )
 
 const (
@@ -168,6 +169,7 @@ func (in *DraftUpdateInput) UnmarshalJSON(data []byte) error {
 	}
 	return nil
 }
+
 func (in ComposeInput) omitted(field, value string) bool {
 	if in.present != nil {
 		return !in.present[field]
@@ -184,6 +186,7 @@ func (in DraftUpdateInput) Validate() error {
 	}
 	return revisionValid(in.ExpectedRevision)
 }
+
 func revisionValid(v string) error {
 	b, e := hex.DecodeString(v)
 	if e != nil || len(b) != 32 || v != strings.ToLower(v) {
@@ -239,6 +242,7 @@ func (in DraftUploadInput) Validate() error {
 	}
 	return nil
 }
+
 func (s *Service) ListDrafts(ctx context.Context, a core.Access, in ListInput) (registry.Page[*api.Draft], error) {
 	c, e := s.client(ctx, a.Account, api.GmailReadonlyScope)
 	if e != nil {
@@ -253,6 +257,7 @@ func (s *Service) ListDrafts(ctx context.Context, a core.Access, in ListInput) (
 		return p.Drafts, p.NextPageToken, nil
 	})
 }
+
 func draftRaw(ctx context.Context, c *api.Service, id string) ([]byte, string, error) {
 	d, e := c.Users.Drafts.Get("me", id).Format("raw").Context(ctx).Do()
 	if e != nil {
@@ -267,6 +272,7 @@ func draftRaw(ctx context.Context, c *api.Service, id string) ([]byte, string, e
 	}
 	return raw, d.Message.ThreadId, e
 }
+
 func draftMetadata(id string, raw []byte) (Draft, error) {
 	at, e := collectUploadAttachmentMetadata(raw)
 	if e != nil {
@@ -274,6 +280,7 @@ func draftMetadata(id string, raw []byte) (Draft, error) {
 	}
 	return Draft{DraftID: id, Revision: sha256Hex(raw), Attachments: at}, nil
 }
+
 func (s *Service) GetDraft(ctx context.Context, a core.Access, in DraftInput) (Draft, error) {
 	c, e := s.client(ctx, a.Account, api.GmailReadonlyScope)
 	if e != nil {
@@ -312,6 +319,7 @@ func (s *Service) GetDraft(ctx context.Context, a core.Access, in DraftInput) (D
 	}
 	return Draft{DraftID: d.Id, Message: &v}, nil
 }
+
 func (s *Service) DeleteDraft(ctx context.Context, a core.Access, in DraftMutation) (map[string]bool, error) {
 	c, e := s.client(ctx, a.Account, api.GmailComposeScope)
 	if e != nil {
@@ -320,6 +328,7 @@ func (s *Service) DeleteDraft(ctx context.Context, a core.Access, in DraftMutati
 	e = c.Users.Drafts.Delete("me", in.DraftID).Context(ctx).Do()
 	return map[string]bool{"deleted": e == nil}, e
 }
+
 func (s *Service) SendDraft(ctx context.Context, a core.Access, in DraftMutation) (Message, error) {
 	c, e := s.client(ctx, a.Account, api.GmailComposeScope)
 	if e != nil {
@@ -368,6 +377,7 @@ func (s *Service) claim(a core.Access, ids []string, operation string) ([]mailmi
 	}
 	return out, finish, nil
 }
+
 func compose(a core.Access, in ComposeInput, attachments []mailmime.Attachment, inReplyTo, references string) ([]byte, error) {
 	to, e := parseAddresses(in.To)
 	if e != nil {
@@ -394,6 +404,7 @@ func compose(a core.Access, in ComposeInput, attachments []mailmime.Attachment, 
 	}
 	return raw, nil
 }
+
 func (s *Service) writeMessage(ctx context.Context, a core.Access, in ComposeInput, operation, draftID, expected string, send bool) (value any, retErr error) {
 	if (!send || operation != "gmail.send") && (in.Track || in.TrackSplit) {
 		return nil, core.BeforeEffect(invalid("tracking is available only for gmail.send"))
@@ -640,21 +651,25 @@ func (s *Service) writeMessage(ctx context.Context, a core.Access, in ComposeInp
 	success = e == nil
 	return result, e
 }
+
 func (s *Service) CreateDraft(ctx context.Context, a core.Access, in ComposeInput) (any, error) {
 	return s.writeMessage(ctx, a, in, "gmail.drafts.create", "", "", false)
 }
+
 func (s *Service) UpdateDraft(ctx context.Context, a core.Access, in DraftUpdateInput) (any, error) {
 	in.ComposeInput.present = in.present
 	in.ComposeInput.clearAttachments = in.ClearAttachments
 	in.ComposeInput.clearReplyContext = in.ClearReplyContext
 	return s.writeMessage(ctx, a, in.ComposeInput, "gmail.drafts.update", in.DraftID, in.ExpectedRevision, false)
 }
+
 func (s *Service) Send(ctx context.Context, a core.Access, in ComposeInput) (any, error) {
 	if in.RawUploadID == "" && in.ReplyToMessageID == "" && in.ThreadID == "" && strings.TrimSpace(in.To+in.CC+in.BCC) == "" {
 		return nil, invalid("sending requires at least one recipient")
 	}
 	return s.writeMessage(ctx, a, in, "gmail.send", "", "", true)
 }
+
 func (s *Service) UploadDraft(ctx context.Context, a core.Access, in DraftUploadInput) (value any, retErr error) {
 	if in.DraftID == "" {
 		return s.writeMessage(ctx, a, ComposeInput{MutationInput: in.MutationInput, To: *in.To, Subject: *in.Subject, Body: *in.Body, UploadIDs: in.UploadIDs}, "gmail.drafts.upload", "", "", false)

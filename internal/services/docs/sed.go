@@ -3,13 +3,14 @@ package docs
 import (
 	"context"
 	"errors"
-	"github.com/carlos-sarmiento/googs/internal/core"
-	"github.com/carlos-sarmiento/googs/internal/docssed"
-	"github.com/carlos-sarmiento/googs/internal/registry"
 	"io"
 	"sort"
 	"strings"
 	"unicode/utf8"
+
+	"github.com/carlos-sarmiento/googs/internal/core"
+	"github.com/carlos-sarmiento/googs/internal/docssed"
+	"github.com/carlos-sarmiento/googs/internal/registry"
 )
 
 type SedInput struct {
@@ -51,6 +52,7 @@ func (in SedInput) parsed() ([]docssed.Expression, error) {
 	}
 	return out, nil
 }
+
 func (in SedInput) Validate() error {
 	if e := required(in.DocumentID); e != nil {
 		return e

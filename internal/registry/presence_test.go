@@ -6,9 +6,10 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/carlos-sarmiento/googs/internal/core"
 	"google.golang.org/api/googleapi"
 	"google.golang.org/api/sheets/v4"
+
+	"github.com/carlos-sarmiento/googs/internal/core"
 )
 
 func TestSDKExplicitZeroFalseEmptyAndNullSurviveInvocation(t *testing.T) {

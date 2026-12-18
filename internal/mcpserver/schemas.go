@@ -5,10 +5,11 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/google/jsonschema-go/jsonschema"
+
 	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/carlos-sarmiento/googs/internal/registry"
 	"github.com/carlos-sarmiento/googs/internal/transfers"
-	"github.com/google/jsonschema-go/jsonschema"
 )
 
 func toolSchemas(d registry.Descriptor, accounts map[string]core.Account, operations []registry.Descriptor, product string) (json.RawMessage, json.RawMessage, error) {

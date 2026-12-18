@@ -9,9 +9,10 @@ import (
 	"strings"
 	"testing"
 
+	api "google.golang.org/api/sheets/v4"
+
 	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/carlos-sarmiento/googs/internal/registry"
-	api "google.golang.org/api/sheets/v4"
 )
 
 func TestPlannedNativeMutationsComposeAtomically(t *testing.T) {

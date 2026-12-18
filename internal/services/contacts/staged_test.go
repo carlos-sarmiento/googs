@@ -27,6 +27,7 @@ func stagedContactInput(t *testing.T, s *Service, a core.Access, op, data string
 	}
 	return m.ID
 }
+
 func TestStagedContactUpdatesGroupMasksWithoutErasingOmittedFields(t *testing.T) {
 	for _, mode := range []string{"success", "invalid", "partial"} {
 		t.Run(mode, func(t *testing.T) {

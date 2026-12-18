@@ -2,13 +2,15 @@ package docs
 
 import (
 	"fmt"
-	"github.com/carlos-sarmiento/googs/internal/docssed"
-	api "google.golang.org/api/docs/v1"
 	"net/url"
 	"strconv"
 	"strings"
 	"time"
 	"unicode/utf16"
+
+	api "google.golang.org/api/docs/v1"
+
+	"github.com/carlos-sarmiento/googs/internal/docssed"
 )
 
 func sedPrepareBrace(action docssed.MatchAction, l loaded) (docssed.MatchAction, []*api.Request, []string, error) {

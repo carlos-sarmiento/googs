@@ -3,12 +3,13 @@ package sheets
 import (
 	"context"
 	"encoding/json"
-	"github.com/carlos-sarmiento/googs/internal/parity"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"strings"
 	"testing"
+
+	"github.com/carlos-sarmiento/googs/internal/parity"
 
 	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/carlos-sarmiento/googs/internal/registry"

@@ -5,9 +5,10 @@ import (
 	"fmt"
 	"strings"
 
+	api "google.golang.org/api/gmail/v1"
+
 	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/carlos-sarmiento/googs/internal/registry"
-	api "google.golang.org/api/gmail/v1"
 )
 
 type LabelInput struct {
@@ -65,6 +66,7 @@ func (in LabelStyleInput) Validate() error {
 	}
 	return nil
 }
+
 func labelID(ctx context.Context, c *api.Service, value string) (string, error) {
 	p, e := c.Users.Labels.List("me").Context(ctx).Do()
 	if e != nil {
@@ -89,6 +91,7 @@ func labelID(ctx context.Context, c *api.Service, value string) (string, error) 
 	}
 	return found, nil
 }
+
 func (s *Service) ListLabels(ctx context.Context, a core.Access, in registry.AccountInput) (*api.ListLabelsResponse, error) {
 	c, e := s.client(ctx, a.Account, api.GmailReadonlyScope)
 	if e != nil {
@@ -96,6 +99,7 @@ func (s *Service) ListLabels(ctx context.Context, a core.Access, in registry.Acc
 	}
 	return c.Users.Labels.List("me").Context(ctx).Do()
 }
+
 func (s *Service) GetLabel(ctx context.Context, a core.Access, in LabelInput) (*api.Label, error) {
 	c, e := s.client(ctx, a.Account, api.GmailReadonlyScope)
 	if e != nil {
@@ -107,6 +111,7 @@ func (s *Service) GetLabel(ctx context.Context, a core.Access, in LabelInput) (*
 	}
 	return c.Users.Labels.Get("me", id).Context(ctx).Do()
 }
+
 func (s *Service) CreateLabel(ctx context.Context, a core.Access, in LabelCreateInput) (*api.Label, error) {
 	c, e := s.client(ctx, a.Account, api.GmailLabelsScope)
 	if e != nil {
@@ -114,6 +119,7 @@ func (s *Service) CreateLabel(ctx context.Context, a core.Access, in LabelCreate
 	}
 	return c.Users.Labels.Create("me", &api.Label{Name: in.Name}).Context(ctx).Do()
 }
+
 func (s *Service) DeleteLabel(ctx context.Context, a core.Access, in LabelMutation) (map[string]bool, error) {
 	c, e := s.client(ctx, a.Account, api.GmailLabelsScope)
 	if e != nil {
@@ -126,6 +132,7 @@ func (s *Service) DeleteLabel(ctx context.Context, a core.Access, in LabelMutati
 	e = c.Users.Labels.Delete("me", id).Context(ctx).Do()
 	return map[string]bool{"deleted": e == nil}, e
 }
+
 func (s *Service) RenameLabel(ctx context.Context, a core.Access, in LabelRenameInput) (*api.Label, error) {
 	c, e := s.client(ctx, a.Account, api.GmailLabelsScope)
 	if e != nil {
@@ -137,6 +144,7 @@ func (s *Service) RenameLabel(ctx context.Context, a core.Access, in LabelRename
 	}
 	return c.Users.Labels.Patch("me", id, &api.Label{Name: in.Name}).Context(ctx).Do()
 }
+
 func (s *Service) StyleLabel(ctx context.Context, a core.Access, in LabelStyleInput) (*api.Label, error) {
 	c, e := s.client(ctx, a.Account, api.GmailLabelsScope)
 	if e != nil {
@@ -208,6 +216,7 @@ func (in ThreadModifyInput) Validate() error {
 	}
 	return nil
 }
+
 func resolveLabels(ctx context.Context, c *api.Service, values []string) ([]string, error) {
 	out := []string{}
 	seen := map[string]bool{}
@@ -223,6 +232,7 @@ func resolveLabels(ctx context.Context, c *api.Service, values []string) ([]stri
 	}
 	return out, nil
 }
+
 func (s *Service) Modify(ctx context.Context, a core.Access, in ModifyInput) (map[string]bool, error) {
 	c, e := s.client(ctx, a.Account, api.GmailModifyScope)
 	if e != nil {
@@ -239,6 +249,7 @@ func (s *Service) Modify(ctx context.Context, a core.Access, in ModifyInput) (ma
 	e = c.Users.Messages.BatchModify("me", &api.BatchModifyMessagesRequest{Ids: in.MessageIDs, AddLabelIds: add, RemoveLabelIds: remove}).Context(ctx).Do()
 	return map[string]bool{"modified": e == nil}, e
 }
+
 func (s *Service) ModifyThread(ctx context.Context, a core.Access, in ThreadModifyInput) (Thread, error) {
 	c, e := s.client(ctx, a.Account, api.GmailModifyScope)
 	if e != nil {
@@ -262,6 +273,7 @@ func (s *Service) ModifyThread(ctx context.Context, a core.Access, in ThreadModi
 	}
 	return out, nil
 }
+
 func (s *Service) BatchDelete(ctx context.Context, a core.Access, in BatchDeleteInput) (map[string]bool, error) {
 	c, e := s.client(ctx, a.Account, api.MailGoogleComScope)
 	if e != nil {
@@ -298,6 +310,7 @@ func (in BulkInput) Validate() error {
 	_, e := pageSize(in.Max)
 	return e
 }
+
 func (s *Service) bulk(ctx context.Context, a core.Access, in BulkInput, add, remove []string) (map[string]any, error) {
 	if e := in.Validate(); e != nil {
 		return nil, core.BeforeEffect(e)

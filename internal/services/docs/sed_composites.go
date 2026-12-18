@@ -7,10 +7,11 @@ import (
 	"sort"
 	"strings"
 
+	api "google.golang.org/api/docs/v1"
+
 	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/carlos-sarmiento/googs/internal/docsedit"
 	"github.com/carlos-sarmiento/googs/internal/docssed"
-	api "google.golang.org/api/docs/v1"
 )
 
 type sedCompositeRun struct {
@@ -43,6 +44,7 @@ func (r *sedCompositeRun) apply(requests []*api.Request) (*api.BatchUpdateDocume
 	}
 	return out, nil
 }
+
 func (r *sedCompositeRun) refresh() (loaded, error) {
 	if r.revision == "" {
 		return loaded{}, richFailure("sed provider revision acknowledgement")
@@ -53,6 +55,7 @@ func (r *sedCompositeRun) refresh() (loaded, error) {
 	}
 	return l, nil
 }
+
 func sedFootnote(action docssed.MatchAction) bool {
 	for _, format := range action.Replacement.Formats {
 		if format == "footnote" {
@@ -61,6 +64,7 @@ func sedFootnote(action docssed.MatchAction) bool {
 	}
 	return false
 }
+
 func sedCompositeActions(l loaded, exp docssed.Expression) ([]docssed.MatchAction, error) {
 	segment := l.segment
 	if exp.Address != nil {
@@ -390,6 +394,7 @@ func (s *Service) sedComposite(ctx context.Context, a core.Access, in SedInput, 
 	}
 	return count, true, nil
 }
+
 func (r *sedCompositeRun) createTable(action docssed.MatchAction, spec docssed.TableCreateSpec) error {
 	var requests []*api.Request
 	if action.EndIndex > action.StartIndex {
@@ -439,6 +444,7 @@ func (r *sedCompositeRun) createTable(action docssed.MatchAction, spec docssed.T
 	_, e = r.apply(requests)
 	return e
 }
+
 func sedSelectedImages(images []docssed.DocumentImage, ref *docssed.ImageReference) []docssed.DocumentImage {
 	if ref.AllImages {
 		return images

@@ -8,9 +8,10 @@ import (
 	"strings"
 	"unicode/utf8"
 
+	"google.golang.org/api/people/v1"
+
 	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/carlos-sarmiento/googs/internal/registry"
-	"google.golang.org/api/people/v1"
 )
 
 func (s *Service) loadJSON(a core.Access, id, operation string, out any) error {
@@ -38,6 +39,7 @@ func (s *Service) loadJSON(a core.Access, id, operation string, out any) error {
 	}
 	return nil
 }
+
 func (s *Service) finishJSON(a core.Access, id string, complete bool, err error) error {
 	if id == "" {
 		return err
@@ -49,6 +51,7 @@ func (s *Service) finishJSON(a core.Access, id string, complete bool, err error)
 	}
 	return err
 }
+
 func (s *Service) BatchCreate(ctx context.Context, a core.Access, in BatchCreateInput) (BatchResult, error) {
 	if err := in.Validate(); err != nil {
 		return BatchResult{}, core.BeforeEffect(err)
@@ -63,6 +66,7 @@ func (s *Service) BatchCreate(ctx context.Context, a core.Access, in BatchCreate
 	out, err := s.batchCreate(ctx, a, in)
 	return out, s.finishJSON(a, id, out.Complete, err)
 }
+
 func (s *Service) BatchUpdate(ctx context.Context, a core.Access, in BatchUpdateInput) (BatchResult, error) {
 	if err := in.Validate(); err != nil {
 		return BatchResult{}, core.BeforeEffect(err)
@@ -77,6 +81,7 @@ func (s *Service) BatchUpdate(ctx context.Context, a core.Access, in BatchUpdate
 	out, err := s.groupedBatchUpdate(ctx, a, in)
 	return out, s.finishJSON(a, id, out.Complete, err)
 }
+
 func (s *Service) groupedBatchUpdate(ctx context.Context, a core.Access, in BatchUpdateInput) (BatchResult, error) {
 	if err := in.Validate(); err != nil {
 		return BatchResult{}, core.BeforeEffect(err)
@@ -123,6 +128,7 @@ func (s *Service) groupedBatchUpdate(ctx context.Context, a core.Access, in Batc
 	out.Complete = out.Completed == out.Requested
 	return out, nil
 }
+
 func (s *Service) Update(ctx context.Context, a core.Access, in UpdateInput) (*people.Person, error) {
 	if err := in.Validate(); err != nil {
 		return nil, core.BeforeEffect(err)

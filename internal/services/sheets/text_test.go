@@ -6,14 +6,16 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
-	"github.com/carlos-sarmiento/googs/internal/core"
-	"github.com/carlos-sarmiento/googs/internal/transfers"
-	api "google.golang.org/api/sheets/v4"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
 	"time"
+
+	api "google.golang.org/api/sheets/v4"
+
+	"github.com/carlos-sarmiento/googs/internal/core"
+	"github.com/carlos-sarmiento/googs/internal/transfers"
 )
 
 func TestNoteUploadsAndRichLinksAreAtomicAndClearStaleLinks(t *testing.T) {

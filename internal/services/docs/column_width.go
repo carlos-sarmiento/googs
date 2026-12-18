@@ -2,8 +2,10 @@ package docs
 
 import (
 	"context"
-	"github.com/carlos-sarmiento/googs/internal/core"
+
 	api "google.golang.org/api/docs/v1"
+
+	"github.com/carlos-sarmiento/googs/internal/core"
 )
 
 type ColumnWidthInput struct {
@@ -33,6 +35,7 @@ func (in ColumnWidthInput) Validate() error {
 	}
 	return nil
 }
+
 func (s *Service) ColumnWidth(ctx context.Context, a core.Access, in ColumnWidthInput) (*PlannedDocBatch, error) {
 	if e := in.Validate(); e != nil {
 		return nil, core.BeforeEffect(e)

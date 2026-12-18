@@ -8,8 +8,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/carlos-sarmiento/googs/internal/core"
 	api "google.golang.org/api/sheets/v4"
+
+	"github.com/carlos-sarmiento/googs/internal/core"
 )
 
 const dropdownBook = `{"sheets":[{"properties":{"sheetId":2,"title":"Tab","gridProperties":{"rowCount":20,"columnCount":10}},"tables":[{"tableId":"table","range":{"sheetId":2,"startRowIndex":0,"endRowIndex":4,"startColumnIndex":0,"endColumnIndex":2},"columnProperties":[{"columnIndex":0,"columnName":"Choice","columnType":"DROPDOWN","dataValidationRule":{"condition":{"type":"ONE_OF_LIST","values":[{"userEnteredValue":"old"}]}}},{"columnIndex":1,"columnName":"Keep","columnType":"TEXT"}]}]}]}`

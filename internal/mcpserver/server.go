@@ -15,6 +15,10 @@ import (
 	"sync"
 	"time"
 
+	ftmcpgo "github.com/carlos-sarmiento/nebartva/pkg/filetransfers/mcpgo"
+	"github.com/mark3labs/mcp-go/mcp"
+	sdk "github.com/mark3labs/mcp-go/server"
+
 	"github.com/carlos-sarmiento/googs/internal/apitokens"
 	"github.com/carlos-sarmiento/googs/internal/browserauth"
 	"github.com/carlos-sarmiento/googs/internal/buildversion"
@@ -24,9 +28,6 @@ import (
 	"github.com/carlos-sarmiento/googs/internal/registry"
 	"github.com/carlos-sarmiento/googs/internal/strictjson"
 	"github.com/carlos-sarmiento/googs/internal/transfers"
-	ftmcpgo "github.com/carlos-sarmiento/nebartva/pkg/filetransfers/mcpgo"
-	"github.com/mark3labs/mcp-go/mcp"
-	sdk "github.com/mark3labs/mcp-go/server"
 )
 
 type verifiedArgumentsKey struct{}

@@ -2,9 +2,10 @@ package sheets
 
 import (
 	"encoding/csv"
-	"github.com/carlos-sarmiento/googs/internal/core"
 	"io"
 	"strings"
+
+	"github.com/carlos-sarmiento/googs/internal/core"
 )
 
 // readInput accepts only owned staged handles. JSON input is bounded separately

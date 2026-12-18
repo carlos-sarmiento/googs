@@ -19,6 +19,7 @@ import (
 func owner() core.Access {
 	return core.Access{Principal: core.Principal{AgentID: "agent", SessionFingerprint: "session"}, Account: core.Account{Subject: "123"}, ExpiresAt: time.Now().Add(time.Hour)}
 }
+
 func openStore(t *testing.T) *Store {
 	t.Helper()
 	s, e := Open(t.TempDir(), "https://googs.example", DefaultLimits())
@@ -75,6 +76,7 @@ func TestUploadOwnershipDigestAndClaim(t *testing.T) {
 		t.Fatal(e)
 	}
 }
+
 func waitReady(t *testing.T, s *Store, id string, a core.Access) Metadata {
 	t.Helper()
 	deadline := time.Now().Add(3 * time.Second)
@@ -94,6 +96,7 @@ func waitReady(t *testing.T, s *Store, id string, a core.Access) Metadata {
 	t.Fatal("download did not complete")
 	return Metadata{}
 }
+
 func TestDownloadBinaryRestartAndIsolation(t *testing.T) {
 	dir := filepath.Join(t.TempDir(), "transfers")
 	s, e := Open(dir, "https://googs.example", DefaultLimits())
@@ -131,6 +134,7 @@ func TestDownloadBinaryRestartAndIsolation(t *testing.T) {
 		t.Fatal("binary changed across restart")
 	}
 }
+
 func TestDownloadLimitAndExpiry(t *testing.T) {
 	l := DefaultLimits()
 	l.MaxFile = 4
@@ -163,6 +167,7 @@ func TestDownloadLimitAndExpiry(t *testing.T) {
 		t.Fatal("partial download available")
 	}
 }
+
 func TestUploadChunksAndReplay(t *testing.T) {
 	s := openStore(t)
 	a := owner()
@@ -240,6 +245,7 @@ func TestRecoveryRejectsMissingReadyFile(t *testing.T) {
 		t.Fatalf("missing bytes advertised as %s", got.Status)
 	}
 }
+
 func TestCloseRacesDownloadAdmission(t *testing.T) {
 	s := openStore(t)
 	var wg sync.WaitGroup
@@ -329,8 +335,10 @@ func TestSizedDownloadMismatchAndKnownZero(t *testing.T) {
 		data  string
 		valid bool
 	}{
-		{"short", 4, "123", false}, {"overlong", 2, "123", false},
-		{"known-empty", 0, "", true}, {"false-empty", 0, "x", false},
+		{"short", 4, "123", false},
+		{"overlong", 2, "123", false},
+		{"known-empty", 0, "", true},
+		{"false-empty", 0, "x", false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			s := openStore(t)

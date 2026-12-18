@@ -4,9 +4,10 @@ import (
 	"context"
 	"strings"
 
+	api "google.golang.org/api/sheets/v4"
+
 	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/carlos-sarmiento/googs/internal/registry"
-	api "google.golang.org/api/sheets/v4"
 )
 
 // RequestInput keeps provider request types explicit in discovery. These typed
@@ -34,6 +35,7 @@ func (in RequestInput[T]) Validate() error {
 
 	return nil
 }
+
 func addRequest[T any](r *registry.Registry, s *Service, id, effect, description string, makeRequest func(*T) *api.Request) error {
 	return registry.Add(r, s.descriptor(id, "", effect, description+" Set plan_only to return requests without changing Google; collect planned requests and submit them together using sheets_batch_request for one atomic mutation. Planning results are replayable with their mutation request ID."), func(ctx context.Context, a core.Access, in RequestInput[T]) (*PlannedBatch, error) {
 		if e := in.Validate(); e != nil {
@@ -114,6 +116,7 @@ func addRequest[T any](r *registry.Registry, s *Service, id, effect, description
 		return &PlannedBatch{SpreadsheetID: in.SpreadsheetID, Response: response, Applied: true}, nil
 	})
 }
+
 func (s *Service) registerOperations(r *registry.Registry) error {
 	adds := []func() error{
 		func() error {

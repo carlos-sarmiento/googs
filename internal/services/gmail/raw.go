@@ -6,9 +6,10 @@ import (
 	"encoding/json"
 	"io"
 
+	api "google.golang.org/api/gmail/v1"
+
 	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/carlos-sarmiento/googs/internal/transfers"
-	api "google.golang.org/api/gmail/v1"
 )
 
 type RawInput struct {

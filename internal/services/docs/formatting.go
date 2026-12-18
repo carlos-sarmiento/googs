@@ -2,12 +2,14 @@ package docs
 
 import (
 	"context"
+	"strings"
+
+	api "google.golang.org/api/docs/v1"
+
 	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/carlos-sarmiento/googs/internal/docsedit"
 	"github.com/carlos-sarmiento/googs/internal/docsformat"
 	"github.com/carlos-sarmiento/googs/internal/registry"
-	api "google.golang.org/api/docs/v1"
-	"strings"
 )
 
 type FormatOptions struct {
@@ -130,6 +132,7 @@ func (in LayoutInput) mode() (string, error) {
 	}
 	return "", invalid("layout must be pageless, pages, or paged")
 }
+
 func (in LayoutInput) Validate() error {
 	if err := required(in.DocumentID); err != nil {
 		return err
@@ -157,6 +160,7 @@ func formatBody(tab *api.DocumentTab, segment string) (*api.Body, error) {
 	}
 	return nil, core.E("not_found", 404, "document segment not found")
 }
+
 func styleSegment(requests []*api.Request, segment string) {
 	for _, r := range requests {
 		if r.UpdateTextStyle != nil {
@@ -173,6 +177,7 @@ func styleSegment(requests []*api.Request, segment string) {
 		}
 	}
 }
+
 func (s *Service) Format(ctx context.Context, a core.Access, in FormatInput) (*PlannedDocBatch, error) {
 	if err := in.Validate(); err != nil {
 		return nil, core.BeforeEffect(err)
@@ -241,6 +246,7 @@ func (s *Service) Format(ctx context.Context, a core.Access, in FormatInput) (*P
 	}
 	return s.finishFormat(ctx, a, in.AccountInput, in.RequestID, in.DocumentID, revision, in.PlanOnly, requests)
 }
+
 func (s *Service) PageLayout(ctx context.Context, a core.Access, in LayoutInput) (*PlannedDocBatch, error) {
 	if err := in.Validate(); err != nil {
 		return nil, core.BeforeEffect(err)
@@ -268,6 +274,7 @@ func (s *Service) PageLayout(ctx context.Context, a core.Access, in LayoutInput)
 	}
 	return s.finishFormat(ctx, a, in.AccountInput, in.RequestID, in.DocumentID, revision, in.PlanOnly, []*api.Request{{UpdateDocumentStyle: request}})
 }
+
 func (s *Service) finishFormat(ctx context.Context, a core.Access, account registry.AccountInput, requestID, id, revision string, plan bool, requests []*api.Request) (*PlannedDocBatch, error) {
 	if revision == "" {
 		return nil, core.BeforeEffect(core.E("provider_error", 502, "revision required for safe formatting"))

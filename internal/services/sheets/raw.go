@@ -8,11 +8,12 @@ import (
 	"net/url"
 	"strings"
 
+	gapi "google.golang.org/api/googleapi"
+	api "google.golang.org/api/sheets/v4"
+
 	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/carlos-sarmiento/googs/internal/registry"
 	"github.com/carlos-sarmiento/googs/internal/strictjson"
-	gapi "google.golang.org/api/googleapi"
-	api "google.golang.org/api/sheets/v4"
 )
 
 type RawInput struct {

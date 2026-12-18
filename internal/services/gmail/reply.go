@@ -6,11 +6,12 @@ import (
 	"html"
 	"strings"
 
+	api "google.golang.org/api/gmail/v1"
+
 	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/carlos-sarmiento/googs/internal/gmailcontent"
 	"github.com/carlos-sarmiento/googs/internal/mailmime"
 	"github.com/carlos-sarmiento/googs/internal/registry"
-	api "google.golang.org/api/gmail/v1"
 )
 
 type ReplyInput struct {
@@ -48,6 +49,7 @@ func (in ReplyInput) Validate() error {
 	}
 	return (ComposeInput{ComposeOptions: in.ComposeOptions, To: in.To, CC: in.CC, BCC: in.BCC, From: in.From, Subject: subject, Body: in.Body, BodyHTML: in.BodyHTML, BodyUploadID: in.BodyUploadID, BodyHTMLUploadID: in.BodyHTMLUploadID, UploadIDs: in.UploadIDs}).Validate()
 }
+
 func (s *Service) reply(ctx context.Context, a core.Access, in ReplyInput, all, send bool) (value any, retErr error) {
 	if e := in.Validate(); e != nil {
 		return nil, core.BeforeEffect(e)
@@ -68,6 +70,7 @@ func (s *Service) reply(ctx context.Context, a core.Access, in ReplyInput, all, 
 	in.Body, in.BodyHTML, in.ComposeOptions = content.Body, content.BodyHTML, content.ComposeOptions
 	return s.replyResolved(ctx, a, in, all, send)
 }
+
 func replyOperation(all, send bool) string {
 	operation := "gmail.drafts.reply"
 	if send {
@@ -78,6 +81,7 @@ func replyOperation(all, send bool) string {
 	}
 	return operation
 }
+
 func (s *Service) replyResolved(ctx context.Context, a core.Access, in ReplyInput, all, send bool) (value any, retErr error) {
 	callingWrite := false
 	defer func() {

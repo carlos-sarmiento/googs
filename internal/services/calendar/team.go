@@ -5,11 +5,12 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/carlos-sarmiento/googs/internal/core"
-	"github.com/carlos-sarmiento/googs/internal/registry"
 	gcal "google.golang.org/api/calendar/v3"
 	"google.golang.org/api/cloudidentity/v1"
 	"google.golang.org/api/option"
+
+	"github.com/carlos-sarmiento/googs/internal/core"
+	"github.com/carlos-sarmiento/googs/internal/registry"
 )
 
 type TeamInput struct {
@@ -121,6 +122,7 @@ func (s *Service) groupMembers(ctx context.Context, a core.Account, email string
 	sort.Strings(out)
 	return out, nil
 }
+
 func (s *Service) Team(ctx context.Context, a core.Access, in TeamInput) (TeamResult, error) {
 	if in.Max == 0 {
 		in.Max = 100
@@ -206,6 +208,7 @@ func (s *Service) Team(ctx context.Context, a core.Access, in TeamInput) (TeamRe
 	}
 	return out, nil
 }
+
 func (s *Service) registerTeam(r *registry.Registry, d func(string, string, string) registry.Descriptor) error {
 	desc := d("calendar.team", "read", "Read calendars for every recursively expanded Google Group user member, with explicit completeness and optional deduplication or freebusy.")
 	desc.Preflight = func(ctx context.Context, a core.Access) error {

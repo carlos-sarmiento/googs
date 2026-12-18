@@ -2,9 +2,11 @@ package sheets
 
 import (
 	"encoding/json"
-	"github.com/carlos-sarmiento/googs/internal/registry"
-	schema "github.com/google/jsonschema-go/jsonschema"
 	"testing"
+
+	schema "github.com/google/jsonschema-go/jsonschema"
+
+	"github.com/carlos-sarmiento/googs/internal/registry"
 )
 
 func TestRawOutputSchemaAcceptsArbitraryJSON(t *testing.T) {

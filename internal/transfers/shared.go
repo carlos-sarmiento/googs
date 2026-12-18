@@ -11,27 +11,30 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"os"
 	"path/filepath"
 	"strings"
 	"sync"
 	"time"
 
+	ft "github.com/carlos-sarmiento/nebartva/pkg/filetransfers"
+
 	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/carlos-sarmiento/googs/internal/registry"
 	"github.com/carlos-sarmiento/googs/internal/strictjson"
 	"github.com/carlos-sarmiento/googs/internal/transferbinding"
-	ft "github.com/carlos-sarmiento/nebartva/pkg/filetransfers"
 )
 
-type sharedDescriptor = ft.Descriptor
-type sharedAuthorization struct {
-	Account string `json:"account"`
-	Subject string `json:"subject"`
-	Profile string `json:"profile"`
-	Product string `json:"product"`
-	Effect  string `json:"effect"`
-}
+type (
+	sharedDescriptor    = ft.Descriptor
+	sharedAuthorization struct {
+		Account string `json:"account"`
+		Subject string `json:"subject"`
+		Profile string `json:"profile"`
+		Product string `json:"product"`
+		Effect  string `json:"effect"`
+	}
+)
+
 type sharedClaim struct {
 	ctx        context.Context
 	access     core.Access
@@ -70,6 +73,7 @@ func (r record) MarshalJSON() ([]byte, error) {
 		ExpectedSize                        *int64 `json:",omitempty"`
 	}{plainMetadata(r.Metadata), r.Owner, r.Subject, r.Operation, r.Product, r.Effect, r.Reserved, r.ExpectedSize})
 }
+
 func (m Metadata) MarshalJSON() ([]byte, error) {
 	if m.canonical != nil {
 		return json.Marshal(m.canonical)
@@ -77,9 +81,11 @@ func (m Metadata) MarshalJSON() ([]byte, error) {
 	type plain Metadata
 	return json.Marshal(plain(m))
 }
+
 func sharedAccess(a core.Access) ft.Access {
 	return ft.Access{AgentID: a.Principal.OwnerID(), Session: a.Principal.OwnerScope(), GrantDeadline: a.ExpiresAt}
 }
+
 func sharedMetadata(d ft.Descriptor) Metadata {
 	m := Metadata{canonical: &d, ID: d.TransferID, Direction: d.Direction, Status: d.Status, Filename: d.Filename, MIMEType: d.MIMEType, ExpiresAt: d.ExpiresAt, URL: d.URL}
 	if d.SizeBytes != nil {
@@ -93,6 +99,7 @@ func sharedMetadata(d ft.Descriptor) Metadata {
 	}
 	return m
 }
+
 func (s *Store) Shared() *ft.Store {
 	if s == nil || s.shared == nil {
 		return nil
@@ -107,7 +114,8 @@ func OpenForShared(directory, origin string, limits Limits) (*Store, error) {
 	if limits.MaxFile < 1 || limits.MaxTotal < limits.MaxFile || limits.MaxOwner < limits.MaxFile || limits.MaxOwner > limits.MaxTotal || limits.MaxActive < 1 || limits.MaxOwnerActive < 1 || limits.MaxOwnerActive > limits.MaxActive || limits.Concurrency < 1 || limits.TTL <= 0 || limits.Timeout <= 0 {
 		return nil, errors.New("invalid transfer limits")
 	}
-	if err := os.MkdirAll(directory, 0700); err != nil {
+	directory, err := realDirectory(directory)
+	if err != nil {
 		return nil, err
 	}
 	// Retain the Store lifecycle and deny legacy lookups even before EnableShared.
@@ -180,6 +188,7 @@ func (s *Store) EnableShared(reg *registry.Registry, accounts map[string]core.Ac
 	s.shared = state
 	return nil
 }
+
 func (s *Store) SharedRegistration(authorize ft.MCPAuthorizer, product string, readonly bool) *ft.Registration {
 	if s.shared == nil {
 		return nil
@@ -197,6 +206,7 @@ func (s *Store) SharedRegistration(authorize ft.MCPAuthorizer, product string, r
 	}
 	return &ft.Registration{Store: s.shared.store, Operations: ops, Authorize: authorize, Access: access, Upload: !readonly && len(ops) > 0, Download: true}
 }
+
 func (s *Store) SharedRequirement(binding *ft.OperationBinding) (core.Account, string, string, error) {
 	if binding == nil {
 		return core.Account{}, "", "", nil
@@ -308,6 +318,7 @@ func (s *Store) consumerBinding(id string, a core.Access, operation string) (ft.
 	op := s.shared.operations["googs.upload."+desc.ID]
 	return op.Resolve(a.TransferContext, raw)
 }
+
 func (s *Store) sharedOpenUpload(id string, a core.Access, operation string) (io.ReadSeekCloser, Metadata, error) {
 	b, err := s.consumerBinding(id, a, operation)
 	if err != nil {
@@ -367,6 +378,7 @@ func (s *Store) sharedOpenUpload(id string, a core.Access, operation string) (io
 		return nil, Metadata{}, ctx.Err()
 	}
 }
+
 func (s *Store) sharedFinishUpload(id string, a core.Access, success, noEffect bool) error {
 	s.shared.mu.Lock()
 	claim := s.shared.claims[id]
@@ -416,6 +428,7 @@ func (s *Store) sharedFinishUpload(id string, a core.Access, success, noEffect b
 	<-claim.done
 	return claim.resultErr
 }
+
 func sameCanonicalJSON(a, b json.RawMessage) bool {
 	var left, right any
 	decoder := json.NewDecoder(bytes.NewReader(a))
@@ -507,6 +520,7 @@ func (r *exactReadCloser) Read(p []byte) (int, error) {
 	}
 	return n, err
 }
+
 func (s *Store) sharedProviderURL(id string, a core.Access, operation string) (string, func(), error) {
 	m, err := s.Status(id, a)
 	if err != nil {
@@ -546,6 +560,7 @@ func (s *Store) sharedProviderURL(id string, a core.Access, operation string) (s
 	revoke := func() { s.shared.mu.Lock(); delete(s.shared.providers, key); s.shared.mu.Unlock() }
 	return s.publicURL + "/mcp/transfers/provider/" + token, revoke, nil
 }
+
 func (s *Store) sharedOpenProvider(token string) (io.ReadSeekCloser, Metadata, error) {
 	if len(token) != 43 {
 		return nil, Metadata{}, notFound()

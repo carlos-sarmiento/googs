@@ -5,11 +5,12 @@ import (
 	"context"
 	"strings"
 
+	"google.golang.org/api/option"
+	yt "google.golang.org/api/youtube/v3"
+
 	"github.com/carlos-sarmiento/googs/internal/accounts"
 	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/carlos-sarmiento/googs/internal/registry"
-	"google.golang.org/api/option"
-	yt "google.golang.org/api/youtube/v3"
 )
 
 type Service struct {
@@ -60,6 +61,7 @@ func (in PageInput) Validate() error {
 	}
 	return nil
 }
+
 func (in PageInput) size() int64 {
 	if in.Max == 0 {
 		return 25
@@ -156,8 +158,10 @@ type VideosInput struct {
 	Parts    []string `json:"parts,omitempty"`
 }
 
-var defaultParts = []string{"snippet", "contentDetails", "statistics"}
-var allParts = []string{"contentDetails", "id", "liveStreamingDetails", "localizations", "paidProductPlacementDetails", "player", "recordingDetails", "snippet", "statistics", "status", "topicDetails"}
+var (
+	defaultParts = []string{"snippet", "contentDetails", "statistics"}
+	allParts     = []string{"contentDetails", "id", "liveStreamingDetails", "localizations", "paidProductPlacementDetails", "player", "recordingDetails", "snippet", "statistics", "status", "topicDetails"}
+)
 
 func (in VideosInput) Validate() error {
 	count := 0
@@ -182,6 +186,7 @@ func (in VideosInput) Validate() error {
 	}
 	return in.PageInput.Validate()
 }
+
 func pages[T any](ctx context.Context, in PageInput, fetch func(string, int64) ([]T, string, error)) (registry.Page[T], error) {
 	out := registry.Page[T]{Items: []T{}}
 	token := in.Page
@@ -210,6 +215,7 @@ func pages[T any](ctx context.Context, in PageInput, fetch func(string, int64) (
 		token = next
 	}
 }
+
 func (s *Service) Search(ctx context.Context, a core.Access, in SearchInput) (registry.Page[*yt.SearchResult], error) {
 	c, e := s.client(ctx, a.Account, false, false)
 	if e != nil {
@@ -238,6 +244,7 @@ func (s *Service) Search(ctx context.Context, a core.Access, in SearchInput) (re
 		return p.Items, p.NextPageToken, nil
 	})
 }
+
 func (s *Service) Channels(ctx context.Context, a core.Access, in ChannelsInput) (registry.Page[*yt.Channel], error) {
 	c, e := s.client(ctx, a.Account, false, in.Mine)
 	if e != nil {
@@ -257,6 +264,7 @@ func (s *Service) Channels(ctx context.Context, a core.Access, in ChannelsInput)
 		return p.Items, p.NextPageToken, nil
 	})
 }
+
 func (s *Service) Playlists(ctx context.Context, a core.Access, in ChannelInput) (registry.Page[*yt.Playlist], error) {
 	c, e := s.client(ctx, a.Account, false, in.Mine)
 	if e != nil {
@@ -276,6 +284,7 @@ func (s *Service) Playlists(ctx context.Context, a core.Access, in ChannelInput)
 		return p.Items, p.NextPageToken, nil
 	})
 }
+
 func (s *Service) Activities(ctx context.Context, a core.Access, in ChannelInput) (registry.Page[*yt.Activity], error) {
 	c, e := s.client(ctx, a.Account, false, in.Mine)
 	if e != nil {
@@ -295,6 +304,7 @@ func (s *Service) Activities(ctx context.Context, a core.Access, in ChannelInput
 		return p.Items, p.NextPageToken, nil
 	})
 }
+
 func (s *Service) Items(ctx context.Context, a core.Access, in ItemsInput) (registry.Page[*yt.PlaylistItem], error) {
 	if in.Max == 0 {
 		in.Max = 50
@@ -312,6 +322,7 @@ func (s *Service) Items(ctx context.Context, a core.Access, in ItemsInput) (regi
 		return p.Items, p.NextPageToken, nil
 	})
 }
+
 func (s *Service) Subscriptions(ctx context.Context, a core.Access, in PageInput) (registry.Page[*yt.Subscription], error) {
 	if in.Max == 0 {
 		in.Max = 50
@@ -328,6 +339,7 @@ func (s *Service) Subscriptions(ctx context.Context, a core.Access, in PageInput
 		return p.Items, p.NextPageToken, nil
 	})
 }
+
 func (s *Service) Comments(ctx context.Context, a core.Access, in CommentsInput) (registry.Page[*yt.CommentThread], error) {
 	c, e := s.client(ctx, a.Account, s.Key == "", s.Key == "")
 	if e != nil {
@@ -347,6 +359,7 @@ func (s *Service) Comments(ctx context.Context, a core.Access, in CommentsInput)
 		return p.Items, p.NextPageToken, nil
 	})
 }
+
 func (s *Service) Videos(ctx context.Context, a core.Access, in VideosInput) (registry.Page[*yt.Video], error) {
 	c, e := s.client(ctx, a.Account, false, in.MyRating != "")
 	if e != nil {

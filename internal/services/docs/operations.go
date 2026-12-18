@@ -2,9 +2,11 @@ package docs
 
 import (
 	"context"
+
+	api "google.golang.org/api/docs/v1"
+
 	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/carlos-sarmiento/googs/internal/registry"
-	api "google.golang.org/api/docs/v1"
 )
 
 type RequestInput[T any] struct {
@@ -24,6 +26,7 @@ func (in RequestInput[T]) Validate() error {
 	}
 	return nil
 }
+
 func addRequest[T any](r *registry.Registry, s *Service, id, effect string, aliases []string, build func(*T) *api.Request) error {
 	d := s.plannedDescriptor("docs."+id, "", effect, "Apply a typed native "+id+" request with explicit document locations and an optional revision guard.")
 	d.Sources = append(d.Sources, aliases...)
@@ -31,6 +34,7 @@ func addRequest[T any](r *registry.Registry, s *Service, id, effect string, alia
 		return s.finishRequests(ctx, a, in.DocumentID, in.mutation(), []*api.Request{build(in.Request)}, in.RequiredRevisionID, in.PlanOnly)
 	})
 }
+
 func (s *Service) registerOperations(r *registry.Registry) error {
 	adds := []func() error{
 		func() error {

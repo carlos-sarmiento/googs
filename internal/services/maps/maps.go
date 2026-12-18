@@ -34,6 +34,7 @@ func invalid(s string) error { return core.E("invalid_argument", 400, s) }
 func bounded(s string, max int) bool {
 	return strings.TrimSpace(s) != "" && len([]rune(s)) <= max && !strings.ContainsAny(s, "\x00\r\n")
 }
+
 func mode(s string) error {
 	switch s {
 	case "", "driving", "walking", "bicycling", "transit":
@@ -113,6 +114,7 @@ func coordinates(lat, lng float64) error {
 	}
 	return nil
 }
+
 func (in ReverseInput) Validate() error {
 	if e := coordinates(in.Latitude, in.Longitude); e != nil {
 		return e
@@ -216,15 +218,19 @@ type PlacesResult struct {
 func (s *Service) Directions(ctx context.Context, _ core.Access, in DirectionsInput) (*googleapi.MapsDirectionsResponse, error) {
 	return googleapi.NewRoutesClient(s.Key, s.RoutesOptions...).Directions(ctx, in.Origin, in.Destination, googleapi.MapsDirectionsOptions{Mode: in.Mode, Language: in.Language, Region: in.Region})
 }
+
 func (s *Service) Distance(ctx context.Context, _ core.Access, in DistanceInput) (*googleapi.MapsDistanceMatrixResponse, error) {
 	return googleapi.NewMapsClient(s.Key, s.MapsOptions...).DistanceMatrix(ctx, in.Origins, in.Destinations, googleapi.MapsDistanceMatrixOptions{Mode: in.Mode, Units: in.Units, Language: in.Language, Region: in.Region})
 }
+
 func (s *Service) Geocode(ctx context.Context, _ core.Access, in GeocodeInput) (*googleapi.MapsGeocodeResponse, error) {
 	return googleapi.NewMapsClient(s.Key, s.MapsOptions...).Geocode(ctx, in.Address, googleapi.MapsGeocodeOptions{Language: in.Language, Region: in.Region})
 }
+
 func (s *Service) Reverse(ctx context.Context, _ core.Access, in ReverseInput) (*googleapi.MapsGeocodeResponse, error) {
 	return googleapi.NewMapsClient(s.Key, s.MapsOptions...).ReverseGeocode(ctx, fmt.Sprintf("%g,%g", in.Latitude, in.Longitude), googleapi.MapsGeocodeOptions{Language: in.Language, Region: in.Region})
 }
+
 func (s *Service) Search(ctx context.Context, _ core.Access, in SearchInput) (PlacesResult, error) {
 	circle, e := in.Circle.circle(false)
 	if e != nil {
@@ -240,6 +246,7 @@ func (s *Service) Search(ctx context.Context, _ core.Access, in SearchInput) (Pl
 	}
 	return PlacesResult{Places: places}, e
 }
+
 func (s *Service) Nearby(ctx context.Context, _ core.Access, in NearbyInput) (PlacesResult, error) {
 	circle, e := in.Circle.circle(true)
 	if e != nil {
@@ -255,9 +262,11 @@ func (s *Service) Nearby(ctx context.Context, _ core.Access, in NearbyInput) (Pl
 	}
 	return PlacesResult{Places: places}, e
 }
+
 func (s *Service) Details(ctx context.Context, _ core.Access, in DetailsInput) (*googleapi.PlaceResult, error) {
 	return googleapi.NewPlacesClient(s.Key, s.PlacesOptions...).PlaceDetails(ctx, in.PlaceID, googleapi.PlaceDetailOptions{PlacesLookupOptions: googleapi.PlacesLookupOptions{LanguageCode: in.Language, RegionCode: in.Region}, IncludeReviews: in.IncludeReviews}, time.Now())
 }
+
 func (s *Service) Register(r *registry.Registry) error {
 	descriptor := func(id, name, description string) registry.Descriptor {
 		return registry.Descriptor{ID: id, Name: name, Product: "maps", Effect: "read", Description: description, Sources: []string{id}, Preflight: func(context.Context, core.Access) error {

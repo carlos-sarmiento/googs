@@ -5,12 +5,13 @@ import (
 	"strings"
 	"unicode/utf16"
 
+	api "google.golang.org/api/docs/v1"
+
 	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/carlos-sarmiento/googs/internal/docsedit"
 	"github.com/carlos-sarmiento/googs/internal/docsmarkdown"
 	"github.com/carlos-sarmiento/googs/internal/docssed"
 	"github.com/carlos-sarmiento/googs/internal/registry"
-	api "google.golang.org/api/docs/v1"
 )
 
 type UpdateInput struct {
@@ -39,6 +40,7 @@ func (in UpdateInput) placement() (docsedit.Placement, error) {
 	}
 	return docsedit.PlanUpdatePlacement(docsedit.UpdatePlacementOptions{Index: n, IndexProvided: in.Index != nil, AllowZero: in.Segment != "", ReplaceRange: in.ReplaceRange, Anchor: docsedit.AnchorOptions{Text: in.At, Provided: in.At != "", Occurrence: in.Occurrence, MatchCase: in.MatchCase}})
 }
+
 func (in UpdateInput) Validate() error {
 	if in.Text != "" && in.UploadID != "" {
 		return invalid("text and upload_id are mutually exclusive")
@@ -94,6 +96,7 @@ func (s *Service) loadEdit(ctx context.Context, a core.Access, id, selector stri
 	}
 	return loaded{document: doc, tab: tab, id: info(props).ID, segment: *projected.Legacy}, nil
 }
+
 func resolveUpdate(in UpdateInput, l loaded) (docsedit.ResolvedPlacement, error) {
 	placement, e := in.placement()
 	if e != nil {
@@ -153,6 +156,7 @@ func (in CellInput) Validate() error {
 	}
 	return validateSimpleMarkdown(in.Content, in.Format != "plain")
 }
+
 func (s *Service) cellInline(ctx context.Context, a core.Access, in CellInput) (*api.BatchUpdateDocumentResponse, error) {
 	if e := in.Validate(); e != nil {
 		return nil, core.BeforeEffect(e)
@@ -214,9 +218,11 @@ func (s *Service) cellInline(ctx context.Context, a core.Access, in CellInput) (
 	}
 	return s.Batch(ctx, a, BatchInput{MutationInput: in.MutationInput, DocumentID: in.DocumentID, Requests: reqs, RequiredRevisionID: l.document.RevisionId})
 }
+
 func hrule(start int64, tab string) *api.Request {
 	return &api.Request{UpdateParagraphStyle: &api.UpdateParagraphStyleRequest{Range: &api.Range{StartIndex: start, EndIndex: start + 1, TabId: tab}, ParagraphStyle: &api.ParagraphStyle{BorderBottom: &api.ParagraphBorder{Color: &api.OptionalColor{Color: &api.Color{RgbColor: &api.RgbColor{}}}, Width: &api.Dimension{Magnitude: 1, Unit: "PT"}, Padding: &api.Dimension{Magnitude: 1, Unit: "PT"}, DashStyle: "SOLID"}}, Fields: "borderBottom"}}
 }
+
 func (s *Service) HorizontalRule(ctx context.Context, a core.Access, in UpdateInput) (*api.BatchUpdateDocumentResponse, error) {
 	if e := in.Validate(); e != nil {
 		return nil, core.BeforeEffect(e)

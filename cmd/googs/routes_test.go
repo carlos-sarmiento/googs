@@ -7,9 +7,10 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/carlos-sarmiento/nebartva/go/nebartvaresource"
+
 	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/carlos-sarmiento/googs/internal/nebartva"
-	"github.com/carlos-sarmiento/nebartva/go/nebartvaresource"
 )
 
 func TestNebartvaCallbackRoutes(t *testing.T) {

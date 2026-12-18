@@ -57,7 +57,6 @@ func TestListSearchOptionsAndCompleteness(t *testing.T) {
 	if e != nil || strings.Contains(query, "trashed = false") || strings.Contains(query, "fullText") {
 		t.Fatalf("explicit trash query broken %q %v", query, e)
 	}
-
 }
 
 func TestDriveReadPolicyAndValidation(t *testing.T) {
@@ -240,6 +239,7 @@ func (p *scopeProvider) Client(_ core.Account, scopes ...string) (*http.Client, 
 	p.scopes = scopes
 	return http.DefaultClient, nil
 }
+
 func TestDriveScopePreflight(t *testing.T) {
 	p := &scopeProvider{}
 	r := registry.New()
@@ -346,6 +346,7 @@ func TestBulkPermissionPlanAndPartialOutcome(t *testing.T) {
 		})
 	}
 }
+
 func TestBulkRefusesTruncatedScan(t *testing.T) {
 	writes := 0
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

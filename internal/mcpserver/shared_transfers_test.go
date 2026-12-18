@@ -15,14 +15,15 @@ import (
 	"testing"
 	"time"
 
+	ft "github.com/carlos-sarmiento/nebartva/pkg/filetransfers"
+	"github.com/google/jsonschema-go/jsonschema"
+
 	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/carlos-sarmiento/googs/internal/ledger"
 	"github.com/carlos-sarmiento/googs/internal/nebartva"
 	"github.com/carlos-sarmiento/googs/internal/registry"
 	"github.com/carlos-sarmiento/googs/internal/services"
 	"github.com/carlos-sarmiento/googs/internal/transfers"
-	ft "github.com/carlos-sarmiento/nebartva/pkg/filetransfers"
-	"github.com/google/jsonschema-go/jsonschema"
 )
 
 type sharedValidationAuthority struct {
@@ -41,6 +42,7 @@ func (a *sharedValidationAuthority) Check(_ context.Context, r *http.Request, _ 
 	}
 	return nebartva.Decision{Principal: core.Principal{AgentID: "synthetic", RuntimeID: "validation", SessionFingerprint: "synthetic-session"}, ExpiresAt: time.Now().Add(time.Hour)}, nil
 }
+
 func sharedApp(t *testing.T, r *registry.Registry, store *transfers.Store) (*Server, *httptest.Server, *sharedValidationAuthority) {
 	t.Helper()
 	authority := &sharedValidationAuthority{}
@@ -70,6 +72,7 @@ func sharedAppWithAuthority(t *testing.T, r *registry.Registry, store *transfers
 	t.Cleanup(srv.Close)
 	return app, srv
 }
+
 func sharedStore(t *testing.T) *transfers.Store {
 	t.Helper()
 	s, err := transfers.Open(filepath.Join(t.TempDir(), "files"), "https://files.example.test", transfers.DefaultLimits())
@@ -79,10 +82,12 @@ func sharedStore(t *testing.T) *transfers.Store {
 	t.Cleanup(func() { s.Close() })
 	return s
 }
+
 func signedDigest(digest string) string {
 	payload, _ := json.Marshal(map[string]any{"request": map[string]any{"body_sha256": digest}})
 	return "e30." + base64.RawURLEncoding.EncodeToString(payload) + ".signature"
 }
+
 func sharedResult(t *testing.T, raw []byte) json.RawMessage {
 	t.Helper()
 	var envelope struct {
@@ -99,6 +104,7 @@ func sharedResult(t *testing.T, raw []byte) json.RawMessage {
 	}
 	return envelope.Result.Structured
 }
+
 func TestSharedTransferNativeUploadAndGenericResultValidation(t *testing.T) {
 	store := sharedStore(t)
 	r := registry.New()
@@ -229,6 +235,7 @@ func TestSharedTransferNativeUploadAndGenericResultValidation(t *testing.T) {
 		t.Fatal("read-only alias exposed upload preparation")
 	}
 }
+
 func TestSharedTransferFullNativeDiscoverySchemasValidation(t *testing.T) {
 	r := registry.New()
 	store := sharedStore(t)

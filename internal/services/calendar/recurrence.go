@@ -9,9 +9,10 @@ import (
 	"strings"
 	"time"
 
+	gcal "google.golang.org/api/calendar/v3"
+
 	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/carlos-sarmiento/googs/internal/registry"
-	gcal "google.golang.org/api/calendar/v3"
 )
 
 func validateScope(scope, original string) error {
@@ -38,6 +39,7 @@ func validateScope(scope, original string) error {
 	}
 	return invalid("scope must be all, single, or future")
 }
+
 func sameStart(v *gcal.EventDateTime, original string) bool {
 	if v == nil {
 		return false
@@ -122,6 +124,7 @@ func recurrenceResolve(ctx context.Context, c *gcal.Service, calendarID, eventID
 	}
 	return out, nil
 }
+
 func truncatedRule(parent *gcal.Event, original string) ([]string, error) {
 	// Mixed RDATE/EXDATE rules require independent date-set splitting. Refuse to
 	// silently leave future RDATE occurrences in the supposedly truncated series.
@@ -218,6 +221,7 @@ func futureEvent(parent, instance, patch *gcal.Event, requestID, calendarID stri
 	out.Id = hex.EncodeToString(sum[:])
 	return out, nil
 }
+
 func (s *Service) updateFuture(ctx context.Context, c *gcal.Service, calendarID string, in UpdateInput, patch *gcal.Event, target recurrenceTarget) (*gcal.Event, error) {
 	if target.Parent.Etag == "" {
 		return nil, core.BeforeEffect(core.E("provider_error", 502, "series etag is missing"))
@@ -268,6 +272,7 @@ func (s *Service) updateFuture(ctx context.Context, c *gcal.Service, calendarID 
 	}
 	return created, nil
 }
+
 func (s *Service) deleteScoped(ctx context.Context, c *gcal.Service, calendarID string, in DeleteInput) (Deleted, error) {
 	target, e := recurrenceResolve(ctx, c, calendarID, in.EventID, in.Scope, in.OriginalStart)
 	if e != nil {

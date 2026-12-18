@@ -4,8 +4,9 @@ import (
 	"context"
 	"strconv"
 
-	"github.com/carlos-sarmiento/googs/internal/core"
 	api "google.golang.org/api/sheets/v4"
+
+	"github.com/carlos-sarmiento/googs/internal/core"
 )
 
 type selection struct {
@@ -22,6 +23,7 @@ func findSheet(book *api.Spreadsheet, selector string) (*api.Sheet, error) {
 	}
 	return nil, invalid("sheet not found: " + selector)
 }
+
 func (s *Service) selectRequests(ctx context.Context, a core.Access, spreadsheet, id string, sel selection, req *api.Request) ([]*api.Request, error) {
 	if sel.All && id != "sheets.banding.clear" && id != "sheets.conditional-format.clear" {
 		return nil, invalid("all is only valid for banding or conditional-format clear")

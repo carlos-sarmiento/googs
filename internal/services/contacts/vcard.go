@@ -341,6 +341,7 @@ func firstNonEmpty(values ...string) string {
 	}
 	return ""
 }
+
 func primaryName(p *people.Person) string {
 	n := primaryNameEntry(p)
 	if n == nil {
@@ -348,6 +349,7 @@ func primaryName(p *people.Person) string {
 	}
 	return firstNonEmpty(n.DisplayName, strings.TrimSpace(n.GivenName+" "+n.FamilyName))
 }
+
 func primaryEmail(p *people.Person) string {
 	for _, v := range p.EmailAddresses {
 		if v != nil && v.Value != "" {
@@ -356,6 +358,7 @@ func primaryEmail(p *people.Person) string {
 	}
 	return ""
 }
+
 func primaryPhone(p *people.Person) string {
 	for _, v := range p.PhoneNumbers {
 		if v != nil && v.Value != "" {
@@ -364,6 +367,7 @@ func primaryPhone(p *people.Person) string {
 	}
 	return ""
 }
+
 func primaryOrganization(p *people.Person) (string, string) {
 	v := primaryOrganizationEntry(p)
 	if v == nil {
@@ -371,6 +375,7 @@ func primaryOrganization(p *people.Person) (string, string) {
 	}
 	return v.Name, v.Title
 }
+
 func primaryBio(p *people.Person) string {
 	for _, v := range p.Biographies {
 		if v != nil && v.Value != "" {

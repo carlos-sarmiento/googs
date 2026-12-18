@@ -28,6 +28,7 @@ type ContactFields struct {
 func (in ContactFields) any() bool {
 	return in.Given != nil || in.Family != nil || in.Email != nil || in.Phone != nil || in.Organization != nil || in.Title != nil || in.URL != nil || in.Note != nil || in.Notes != nil || in.Address != nil || in.Gender != nil || in.Custom != nil || in.Relation != nil || in.Birthday != nil
 }
+
 func (in ContactFields) validate() error {
 	if in.Note != nil && in.Notes != nil && *in.Note != *in.Notes {
 		return invalid("note and notes conflict")
@@ -57,6 +58,7 @@ func (in ContactFields) validate() error {
 	}
 	return nil
 }
+
 func (in ContactFields) apply(p *people.Person) []string {
 	fields := []string{}
 	if in.Given != nil || in.Family != nil {

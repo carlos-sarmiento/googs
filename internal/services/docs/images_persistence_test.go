@@ -17,10 +17,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/carlos-sarmiento/googs/internal/core"
-	"github.com/carlos-sarmiento/googs/internal/transfers"
 	api "google.golang.org/api/docs/v1"
 	driveapi "google.golang.org/api/drive/v3"
+
+	"github.com/carlos-sarmiento/googs/internal/core"
+	"github.com/carlos-sarmiento/googs/internal/transfers"
 )
 
 func stageDocsImage(t *testing.T, store *transfers.Store, a core.Access, operation string, data []byte) string {
@@ -35,6 +36,7 @@ func stageDocsImage(t *testing.T, store *transfers.Store, a core.Access, operati
 	}
 	return m.ID
 }
+
 func docsImageBytes(t *testing.T) []byte {
 	t.Helper()
 	var b bytes.Buffer
@@ -43,6 +45,7 @@ func docsImageBytes(t *testing.T) []byte {
 	}
 	return b.Bytes()
 }
+
 func TestImagePrivateDrivePersistenceAndProviderFetchLifecycle(t *testing.T) {
 	for _, operation := range []string{"docs.insert-image", "docs.replace-image"} {
 		for _, failure := range []string{"", "restricted-error", "drive", "docs"} {
@@ -208,6 +211,7 @@ func (p imageScopeProvider) Client(_ core.Account, scopes ...string) (*http.Clie
 	}
 	return p.client, nil
 }
+
 func TestImagePreflightOwnershipAndInvalidBytesNeverWriteDrive(t *testing.T) {
 	for _, mode := range []string{"scope", "owner", "operation", "bytes"} {
 		t.Run(mode, func(t *testing.T) {

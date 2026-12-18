@@ -2,12 +2,14 @@ package docs
 
 import (
 	"context"
-	"github.com/carlos-sarmiento/googs/internal/core"
-	"github.com/carlos-sarmiento/googs/internal/docsmarkdown"
-	docs "google.golang.org/api/docs/v1"
 	"strconv"
 	"strings"
 	"unicode"
+
+	docs "google.golang.org/api/docs/v1"
+
+	"github.com/carlos-sarmiento/googs/internal/core"
+	"github.com/carlos-sarmiento/googs/internal/docsmarkdown"
 )
 
 type markdownHeadingTarget struct {
@@ -78,6 +80,7 @@ func (s *Service) finishUpdateHeadingLinks(ctx context.Context, a core.Access, i
 	}
 	return result, nil
 }
+
 func markdownHeadingLinkTargets(content []*docs.StructuralElement, resolvedTabID string, explicitAnchors []docsmarkdown.ExplicitHeadingAnchor, minIndex int64, maxIndex int64) ([]markdownParagraphRef, map[string]markdownHeadingTarget, map[string]markdownHeadingTarget) {
 	paragraphs := markdownParagraphsInContent(content, minIndex)
 	autoHeadingBySlug := map[string]markdownHeadingTarget{}

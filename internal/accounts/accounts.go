@@ -10,16 +10,19 @@ import (
 	"sync"
 	"time"
 
+	"golang.org/x/oauth2"
+	"golang.org/x/oauth2/google"
+
 	"github.com/carlos-sarmiento/googs/internal/config"
 	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/carlos-sarmiento/googs/internal/googleapi"
 	"github.com/carlos-sarmiento/googs/internal/secrets"
-	"golang.org/x/oauth2"
-	"golang.org/x/oauth2/google"
 )
 
-var aliasPattern = regexp.MustCompile(`^[a-z][a-z0-9_-]{0,63}$`)
-var subjectPattern = regexp.MustCompile(`^[A-Za-z0-9_-]{1,255}$`)
+var (
+	aliasPattern   = regexp.MustCompile(`^[a-z][a-z0-9_-]{0,63}$`)
+	subjectPattern = regexp.MustCompile(`^[A-Za-z0-9_-]{1,255}$`)
+)
 
 type Provider interface {
 	Client(core.Account, ...string) (*http.Client, error)
@@ -74,6 +77,7 @@ func New(ctx context.Context, accounts map[string]core.Account, store secrets.St
 	}
 	return m, nil
 }
+
 func (m *Manager) Accounts() map[string]core.Account {
 	out := map[string]core.Account{}
 	for k, v := range m.entries {
@@ -81,6 +85,7 @@ func (m *Manager) Accounts() map[string]core.Account {
 	}
 	return out
 }
+
 func (m *Manager) Client(a core.Account, required ...string) (*http.Client, error) {
 	e, ok := m.entries[a.Alias]
 	if !ok || e.account.Subject != a.Subject || e.account.Client != a.Client || e.account.Selector != a.Selector {
@@ -101,6 +106,7 @@ func (m *Manager) Client(a core.Account, required ...string) (*http.Client, erro
 		return nil
 	}}, nil
 }
+
 func googleMediaHost(host string) bool {
 	host = strings.ToLower(host)
 	return host == "googleapis.com" || strings.HasSuffix(host, ".googleapis.com") || host == "googleusercontent.com" || strings.HasSuffix(host, ".googleusercontent.com")

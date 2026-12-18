@@ -8,10 +8,11 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/carlos-sarmiento/googs/internal/mailmime"
 	"golang.org/x/net/html"
 	api "google.golang.org/api/gmail/v1"
 	gapi "google.golang.org/api/googleapi"
+
+	"github.com/carlos-sarmiento/googs/internal/mailmime"
 )
 
 func (s *Service) quoteInlineImages(ctx context.Context, c *api.Service, message *api.Message, body, policy string) (string, []mailmime.Attachment, error) {

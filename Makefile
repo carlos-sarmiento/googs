@@ -98,14 +98,14 @@ tools:
 	fi
 
 fmt: tools
-	@$(GOIMPORTS) -local github.com/openclaw/gogcli -w .
+	@$(GOIMPORTS) -local github.com/carlos-sarmiento/googs -w .
 	@$(GOFUMPT) -w .
 
 fmt-check: tools
 	@set -e; \
 	tmp="$$(mktemp)"; \
 	trap 'rm -f "$$tmp"' EXIT; \
-	$(GOIMPORTS) -local github.com/openclaw/gogcli -l . > "$$tmp"; \
+	$(GOIMPORTS) -local github.com/carlos-sarmiento/googs -l . > "$$tmp"; \
 	$(GOFUMPT) -l . >> "$$tmp"; \
 	unformatted="$$(sort -u "$$tmp")"; \
 	if [ -n "$$unformatted" ]; then \

@@ -9,10 +9,11 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/carlos-sarmiento/googs/internal/registry"
-	"github.com/carlos-sarmiento/googs/internal/strictjson"
 	"github.com/google/jsonschema-go/jsonschema"
 	"github.com/google/uuid"
+
+	"github.com/carlos-sarmiento/googs/internal/registry"
+	"github.com/carlos-sarmiento/googs/internal/strictjson"
 )
 
 // PreparationSchema derives the advertised strict context schema from the

@@ -2,13 +2,15 @@ package drive
 
 import (
 	"context"
-	"github.com/google/uuid"
 	"net/url"
 	"time"
 
+	"github.com/google/uuid"
+
+	"google.golang.org/api/drive/v3"
+
 	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/carlos-sarmiento/googs/internal/registry"
-	"google.golang.org/api/drive/v3"
 )
 
 type StartTokenInput struct {
@@ -102,6 +104,7 @@ func (s *Service) StartToken(ctx context.Context, a core.Access, in StartTokenIn
 	}
 	return call.Do()
 }
+
 func (s *Service) Changes(ctx context.Context, a core.Access, in ChangesInput) (ChangesResult, error) {
 	out := ChangesResult{Items: []*drive.Change{}}
 	c, e := s.client(ctx, a.Account, false)
@@ -149,6 +152,7 @@ func (s *Service) Changes(ctx context.Context, a core.Access, in ChangesInput) (
 		token = p.NextPageToken
 	}
 }
+
 func (s *Service) Poll(ctx context.Context, a core.Access, in PollInput) (ChangesResult, error) {
 	iterations := in.MaxIterations
 	if iterations == 0 {
@@ -193,6 +197,7 @@ func (s *Service) Poll(ctx context.Context, a core.Access, in PollInput) (Change
 	}
 	return out, nil
 }
+
 func (s *Service) WatchChanges(ctx context.Context, a core.Access, in WatchInput) (*drive.Channel, error) {
 	if e := in.Validate(); e != nil {
 		return nil, core.BeforeEffect(e)
@@ -214,6 +219,7 @@ func (s *Service) WatchChanges(ctx context.Context, a core.Access, in WatchInput
 	}
 	return result, e
 }
+
 func (s *Service) StopChanges(ctx context.Context, a core.Access, in StopInput) (Result, error) {
 	c, e := s.client(ctx, a.Account, true)
 	if e != nil {
@@ -222,6 +228,7 @@ func (s *Service) StopChanges(ctx context.Context, a core.Access, in StopInput) 
 	e = c.Channels.Stop(&drive.Channel{Id: in.ChannelID, ResourceId: in.ResourceID}).Context(ctx).Do()
 	return Result{Success: e == nil}, e
 }
+
 func (s *Service) registerChanges(r *registry.Registry) error {
 	d := s.descriptor
 	calls := []func() error{

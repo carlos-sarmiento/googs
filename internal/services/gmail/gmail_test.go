@@ -15,12 +15,13 @@ import (
 	"testing"
 	"time"
 
+	api "google.golang.org/api/gmail/v1"
+
 	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/carlos-sarmiento/googs/internal/ledger"
 	"github.com/carlos-sarmiento/googs/internal/mailmime"
 	"github.com/carlos-sarmiento/googs/internal/registry"
 	"github.com/carlos-sarmiento/googs/internal/transfers"
-	api "google.golang.org/api/gmail/v1"
 )
 
 type testProvider struct {
@@ -34,9 +35,11 @@ func (p testProvider) Client(core.Account, ...string) (*http.Client, error) {
 	}
 	return p.client, nil
 }
+
 func access() core.Access {
 	return core.Access{Account: core.Account{Alias: "personal", Selector: "sender@example.test", Subject: "123"}, Principal: core.Principal{AgentID: "test", SessionFingerprint: "session"}, Capability: "gog.gmail.write", ExpiresAt: time.Now().Add(time.Hour)}
 }
+
 func newStore(t *testing.T) *transfers.Store {
 	t.Helper()
 	s, e := transfers.Open(t.TempDir(), "https://gog.example", transfers.DefaultLimits())
@@ -46,6 +49,7 @@ func newStore(t *testing.T) *transfers.Store {
 	t.Cleanup(func() { s.Close() })
 	return s
 }
+
 func stage(t *testing.T, s *transfers.Store, a core.Access, op string, data []byte) string {
 	t.Helper()
 	m, e := s.PrepareUpload(a, op, "gmail", "photo.png", "image/png", int64(len(data)), sha256Hex(data))
@@ -58,6 +62,7 @@ func stage(t *testing.T, s *transfers.Store, a core.Access, op string, data []by
 	}
 	return m.ID
 }
+
 func TestRegistryPoliciesAndStrictInput(t *testing.T) {
 	s := Service{Accounts: testProvider{deny: true}}
 	r := registry.New()
@@ -85,6 +90,7 @@ func TestRegistryPoliciesAndStrictInput(t *testing.T) {
 		}
 	}
 }
+
 func TestDraftUploadCreateAppendReplaceClearPreservesMIME(t *testing.T) {
 	var mu sync.Mutex
 	var raw []byte
@@ -171,6 +177,7 @@ func TestDraftUploadCreateAppendReplaceClearPreservesMIME(t *testing.T) {
 		t.Fatal("consumed attachment reused")
 	}
 }
+
 func TestAttachmentDownloadIsBinaryAndOwnerBound(t *testing.T) {
 	data := []byte{0, 255, 254, 1, 2}
 	calls := 0
@@ -227,6 +234,7 @@ func TestAttachmentDownloadIsBinaryAndOwnerBound(t *testing.T) {
 		t.Fatal("unexpected provider call count", calls)
 	}
 }
+
 func TestSearchFollowsPagesSanitizesAndPreservesAttachments(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
@@ -255,6 +263,7 @@ func TestSearchFollowsPagesSanitizesAndPreservesAttachments(t *testing.T) {
 		}
 	}
 }
+
 func TestLabelIDsRemainCaseSensitive(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		json.NewEncoder(w).Encode(&api.ListLabelsResponse{Labels: []*api.Label{{Id: "Label_A", Name: "Work"}, {Id: "Label_a", Name: "Personal"}}})

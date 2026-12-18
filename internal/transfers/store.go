@@ -20,10 +20,11 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/carlos-sarmiento/googs/internal/core"
 	ft "github.com/carlos-sarmiento/nebartva/pkg/filetransfers"
 	"github.com/google/uuid"
 	_ "modernc.org/sqlite"
+
+	"github.com/carlos-sarmiento/googs/internal/core"
 )
 
 const ChunkBytes int64 = 64 << 20
@@ -85,14 +86,15 @@ func Open(dir, publicURL string, limits Limits) (*Store, error) {
 	if limits.MaxFile < 1 || limits.MaxTotal < limits.MaxFile || limits.MaxOwner < limits.MaxFile || limits.MaxOwner > limits.MaxTotal || limits.MaxActive < 1 || limits.MaxOwnerActive < 1 || limits.MaxOwnerActive > limits.MaxActive || limits.Concurrency < 1 || limits.TTL <= 0 || limits.Timeout <= 0 {
 		return nil, errors.New("invalid transfer limits")
 	}
-	if err := os.MkdirAll(dir, 0700); err != nil {
+	dir, err := realDirectory(dir)
+	if err != nil {
 		return nil, err
 	}
-	if err := os.Chmod(dir, 0700); err != nil {
+	if err := os.Chmod(dir, 0o700); err != nil {
 		return nil, err
 	}
 	path := filepath.Join(dir, "transfers.db")
-	f, err := os.OpenFile(path, os.O_CREATE|os.O_RDWR, 0600)
+	f, err := os.OpenFile(path, os.O_CREATE|os.O_RDWR, 0o600)
 	if err != nil {
 		return nil, err
 	}
@@ -133,6 +135,22 @@ func Open(dir, publicURL string, limits Limits) (*Store, error) {
 	}()
 	return s, nil
 }
+
+// realDirectory creates dir and returns its absolute path with every symlink
+// resolved. The shared file-transfer engine refuses directories reached
+// through a symlinked parent, and common locations are such paths: on macOS
+// /var and /tmp are symlinks into /private.
+func realDirectory(dir string) (string, error) {
+	if err := os.MkdirAll(dir, 0o700); err != nil {
+		return "", err
+	}
+	abs, err := filepath.Abs(dir)
+	if err != nil {
+		return "", err
+	}
+	return filepath.EvalSymlinks(abs)
+}
+
 func (s *Store) Close() error {
 	if s.shared != nil {
 		if err := s.shared.store.Close(); err != nil {
@@ -165,6 +183,7 @@ func (s *Store) get(id string) (record, error) {
 	}
 	return r, nil
 }
+
 func (s *Store) put(r record) error {
 	b, e := json.Marshal(r)
 	if e != nil {
@@ -173,6 +192,7 @@ func (s *Store) put(r record) error {
 	_, e = s.db.Exec("INSERT INTO transfers(id,record) VALUES(?,?) ON CONFLICT(id) DO UPDATE SET record=excluded.record", r.ID, b)
 	return e
 }
+
 func (s *Store) all() ([]record, error) {
 	rows, e := s.db.Query("SELECT record FROM transfers")
 	if e != nil {
@@ -193,9 +213,11 @@ func (s *Store) all() ([]record, error) {
 	}
 	return list, rows.Err()
 }
+
 func owns(r record, a core.Access) bool {
 	return r.Owner.OwnerID() == a.Principal.OwnerID() && r.Owner.OwnerScope() == a.Principal.OwnerScope() && r.Subject == a.Account.Subject && a.Account.Subject != ""
 }
+
 func (s *Store) owned(id string, a core.Access) (record, error) {
 	r, e := s.get(id)
 	if e != nil || !owns(r, a) {
@@ -224,6 +246,7 @@ func validFile(name, typ string) bool {
 	m, _, e := mime.ParseMediaType(typ)
 	return e == nil && m == typ
 }
+
 func (s *Store) newRecord(a core.Access, op, product, effect, direction, name, typ string, size int64, digest string) (record, error) {
 	if s.closed {
 		return record{}, core.E("unavailable", 503, "transfer store is shutting down")
@@ -271,6 +294,7 @@ func (s *Store) newRecord(a core.Access, op, product, effect, direction, name, t
 	r := record{Metadata: Metadata{ID: id, Direction: direction, Status: "reserved", Filename: name, MIMEType: typ, Size: size, SHA256: digest, ExpiresAt: s.now().Add(s.limits.TTL).Unix(), URL: s.publicURL + "/mcp/transfers/" + id + "/content"}, Owner: a.Principal, Subject: a.Account.Subject, Operation: op, Product: product, Effect: effect, Reserved: size}
 	return r, s.put(r)
 }
+
 func (s *Store) PrepareUpload(a core.Access, op, product, name, typ string, size int64, digest string) (Metadata, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -291,6 +315,7 @@ func (s *Store) Requirement(id string) (subject, product, effect string, err err
 	}
 	return r.Subject, r.Product, r.Effect, nil
 }
+
 func (s *Store) Status(id string, a core.Access) (Metadata, error) {
 	if s.shared != nil {
 		if err := s.checkSharedAccount(id, a); err != nil {
@@ -527,7 +552,7 @@ func (s *Store) Complete(ctx context.Context, id string, a core.Access) (Metadat
 			_ = s.put(v)
 		}
 	}()
-	out, err := os.OpenFile(part, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
+	out, err := os.OpenFile(part, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o600)
 	if err != nil {
 		return Metadata{}, err
 	}
@@ -606,6 +631,7 @@ func (s *Store) OpenUpload(id string, a core.Access, operation string) (io.ReadS
 	}
 	return f, r.Metadata, nil
 }
+
 func (s *Store) FinishUpload(id string, a core.Access, success, knownNoEffect bool) error {
 	if s.shared != nil {
 		return s.sharedFinishUpload(id, a, success, knownNoEffect)
@@ -633,6 +659,7 @@ func (s *Store) FinishUpload(id string, a core.Access, success, knownNoEffect bo
 	}
 	return nil
 }
+
 func (s *Store) OpenDownload(id string, a core.Access) (*os.File, Metadata, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -646,6 +673,7 @@ func (s *Store) OpenDownload(id string, a core.Access) (*os.File, Metadata, erro
 	f, e := os.Open(s.path(id, ".bin"))
 	return f, r.Metadata, e
 }
+
 func (s *Store) PrepareDownload(a core.Access, op, product, name, typ string, fetch func(context.Context) (io.ReadCloser, error)) (Metadata, error) {
 	if s.shared != nil {
 		return s.sharedDownload(a, op, product, name, typ, nil, nil, fetch)
@@ -737,6 +765,7 @@ func (s *Store) prepareDownload(a core.Access, op, product, name, typ string, ex
 	}()
 	return r.Metadata, nil
 }
+
 func (s *Store) fetch(ctx context.Context, r record, fetch func(context.Context) (io.ReadCloser, error)) error {
 	in, err := fetch(ctx)
 	if err != nil {
@@ -745,7 +774,7 @@ func (s *Store) fetch(ctx context.Context, r record, fetch func(context.Context)
 	defer in.Close()
 	part := s.path(r.ID, ".part")
 	defer os.Remove(part)
-	out, err := os.OpenFile(part, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
+	out, err := os.OpenFile(part, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o600)
 	if err != nil {
 		return err
 	}
@@ -793,6 +822,7 @@ func (s *Store) fetch(ctx context.Context, r record, fetch func(context.Context)
 	current.SHA256 = hex.EncodeToString(h.Sum(nil))
 	return s.put(current)
 }
+
 func (s *Store) fail(id string) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -805,6 +835,7 @@ func (s *Store) fail(id string) {
 		_ = s.removeFiles(id)
 	}
 }
+
 func (s *Store) removeFiles(id string) error {
 	matches, e := filepath.Glob(s.path(id, ".*"))
 	if e != nil {
@@ -818,6 +849,7 @@ func (s *Store) removeFiles(id string) error {
 	_, e = s.db.Exec("DELETE FROM chunks WHERE id=?", id)
 	return e
 }
+
 func (s *Store) Release(id string, a core.Access) error {
 	if s.shared != nil {
 		_, err := s.shared.store.Release(sharedAccess(a), id)
@@ -839,6 +871,7 @@ func (s *Store) Release(id string, a core.Access) error {
 	}
 	return s.removeFiles(id)
 }
+
 func (s *Store) Sweep() error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -872,6 +905,7 @@ func (s *Store) Sweep() error {
 	}
 	return nil
 }
+
 func (s *Store) recover() error {
 	spools, err := filepath.Glob(filepath.Join(s.dir, "ingest-*.part"))
 	if err != nil {

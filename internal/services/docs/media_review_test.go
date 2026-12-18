@@ -8,9 +8,10 @@ import (
 	"strings"
 	"testing"
 
+	api "google.golang.org/api/docs/v1"
+
 	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/carlos-sarmiento/googs/internal/registry"
-	api "google.golang.org/api/docs/v1"
 )
 
 func TestNativeDateFileAndRulePlacementPlans(t *testing.T) {
@@ -84,6 +85,7 @@ func TestNativeDateFileAndRulePlacementPlans(t *testing.T) {
 		t.Fatal("invalid date accepted")
 	}
 }
+
 func TestImagePlacementPlaceholderAndAspectRatio(t *testing.T) {
 	var batch api.BatchUpdateDocumentRequest
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -165,6 +167,7 @@ func (p mediaReadOnlyProvider) Client(_ core.Account, scopes ...string) (*http.C
 	}
 	return p.client, nil
 }
+
 func TestMediaPlansUseReadOnlyProviderScope(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != "GET" {

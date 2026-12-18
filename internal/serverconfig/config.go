@@ -11,12 +11,13 @@ import (
 
 	"github.com/carlos-sarmiento/nebartva/go/nebartvaresource"
 
+	"go.yaml.in/yaml/v3"
+
 	"github.com/carlos-sarmiento/googs/internal/browserauth"
 	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/carlos-sarmiento/googs/internal/services/calendar"
 	"github.com/carlos-sarmiento/googs/internal/services/gmail"
 	"github.com/carlos-sarmiento/googs/internal/transfers"
-	"go.yaml.in/yaml/v3"
 )
 
 type Config struct {
@@ -87,6 +88,7 @@ func Defaults() Config {
 	c.Ledger.MaxEntries = 100000
 	return c
 }
+
 func Load(path string) (Config, error) {
 	c := Defaults()
 	f, e := os.Open(path)
@@ -193,6 +195,7 @@ func (c Config) Validate() error {
 	}
 	return nil
 }
+
 func (c Config) TransferLimits() transfers.Limits {
 	return transfers.Limits{MaxFile: c.Transfers.MaxFileBytes, MaxTotal: c.Transfers.MaxTotalBytes, MaxOwner: c.Transfers.MaxOwnerBytes, MaxActive: c.Transfers.MaxActive, MaxOwnerActive: c.Transfers.MaxActivePerOwner, Concurrency: c.Transfers.MaxConcurrency, TTL: c.Transfers.TTL.D(), Timeout: c.Transfers.Timeout.D()}
 }

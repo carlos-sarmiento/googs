@@ -6,9 +6,10 @@ import (
 	"net/mail"
 	"strings"
 
-	"github.com/carlos-sarmiento/googs/internal/core"
 	"golang.org/x/net/html"
 	api "google.golang.org/api/gmail/v1"
+
+	"github.com/carlos-sarmiento/googs/internal/core"
 )
 
 type ComposeOptions struct {
@@ -35,6 +36,7 @@ func (in ComposeOptions) Validate() error {
 	}
 	return nil
 }
+
 func textHTML(text string) string {
 	lines := strings.Split(strings.ReplaceAll(text, "\r\n", "\n"), "\n")
 	for i, line := range lines {
@@ -42,6 +44,7 @@ func textHTML(text string) string {
 	}
 	return strings.Join(lines, "\n")
 }
+
 func signaturePlain(value string) string {
 	token := html.NewTokenizer(strings.NewReader(value))
 	var out strings.Builder
@@ -69,9 +72,11 @@ func signaturePlain(value string) string {
 		}
 	}
 }
+
 func allowedFrom(alias *api.SendAs) bool {
 	return alias != nil && (alias.IsPrimary || alias.VerificationStatus == "accepted" || alias.VerificationStatus == "")
 }
+
 func (s *Service) applyComposeOptions(ctx context.Context, a core.Access, c *api.Service, in *ComposeInput, original *api.Message) error {
 	if e := in.ComposeOptions.Validate(); e != nil {
 		return e

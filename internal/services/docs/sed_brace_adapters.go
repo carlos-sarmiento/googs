@@ -9,7 +9,9 @@ type (
 	braceSpan = docssed.BraceSpan
 )
 
-const codeBackgroundGrey = 0.95
-const indentPointsPerLevel = 36.0
-const strDate = "date"
-const strFile = "file"
+const (
+	codeBackgroundGrey   = 0.95
+	indentPointsPerLevel = 36.0
+	strDate              = "date"
+	strFile              = "file"
+)

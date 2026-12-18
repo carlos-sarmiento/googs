@@ -21,6 +21,7 @@ func Decode(data []byte, dst any) error {
 	d.DisallowUnknownFields()
 	return d.Decode(dst)
 }
+
 func walk(d *json.Decoder) error {
 	t, err := d.Token()
 	if err != nil {

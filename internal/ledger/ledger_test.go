@@ -3,10 +3,11 @@ package ledger
 import (
 	"context"
 	"errors"
-	"github.com/carlos-sarmiento/googs/internal/core"
 	"path/filepath"
 	"testing"
 	"time"
+
+	"github.com/carlos-sarmiento/googs/internal/core"
 )
 
 func TestReplayConflictAndRestart(t *testing.T) {
@@ -45,6 +46,7 @@ func TestReplayConflictAndRestart(t *testing.T) {
 		t.Fatal("account identity was not isolated")
 	}
 }
+
 func TestAmbiguousWriteNeverRepeats(t *testing.T) {
 	s, err := Open(filepath.Join(t.TempDir(), "l.db"), 7*24*time.Hour, 10)
 	if err != nil {
@@ -63,6 +65,7 @@ func TestAmbiguousWriteNeverRepeats(t *testing.T) {
 		t.Fatal("ambiguous write repeated")
 	}
 }
+
 func TestCrashPendingBecomesUnknown(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "l.db")
 	s, err := Open(path, 7*24*time.Hour, 10)

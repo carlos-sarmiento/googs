@@ -90,8 +90,10 @@ func newDraftUploadSvc(t *testing.T, state *draftUploadFakeState) (*gmail.Servic
 	return newGmailServiceForTest(t, draftUploadFakeHandler(state))
 }
 
-const draftUploadRequestIDA = "11111111-2222-3333-4444-555555555555"
-const draftUploadRequestIDB = "66666666-7777-4888-8999-000000000000"
+const (
+	draftUploadRequestIDA = "11111111-2222-3333-4444-555555555555"
+	draftUploadRequestIDB = "66666666-7777-4888-8999-000000000000"
+)
 
 func draftUploadB64(data []byte) string { return base64.StdEncoding.EncodeToString(data) }
 

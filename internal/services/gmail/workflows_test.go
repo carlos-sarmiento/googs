@@ -14,9 +14,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/carlos-sarmiento/googs/internal/registry"
 	api "google.golang.org/api/gmail/v1"
 	"google.golang.org/api/pubsub/v1"
+
+	"github.com/carlos-sarmiento/googs/internal/registry"
 )
 
 func TestOperatorAndExternalWorkerPathsAreNotMCPTools(t *testing.T) {
@@ -37,6 +38,7 @@ func TestOperatorAndExternalWorkerPathsAreNotMCPTools(t *testing.T) {
 		}
 	}
 }
+
 func TestWatchStateSurvivesRestartAndReceiptsAreOwnerBound(t *testing.T) {
 	var watches, acks atomic.Int32
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -120,6 +122,7 @@ func TestWatchStateSurvivesRestartAndReceiptsAreOwnerBound(t *testing.T) {
 		t.Fatal("stop retained active registration", got, e)
 	}
 }
+
 func TestDraftForwardRetainsBodyAndBinaryAttachment(t *testing.T) {
 	data := []byte{0, 255, 1, 254}
 	var raw []byte
@@ -158,6 +161,7 @@ func TestDraftForwardRetainsBodyAndBinaryAttachment(t *testing.T) {
 		t.Fatal("forward lost original content", d)
 	}
 }
+
 func TestFilterExportUsesHTTPTransferAndPreservesLabels(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
@@ -196,6 +200,7 @@ func TestFilterExportUsesHTTPTransferAndPreservesLabels(t *testing.T) {
 		t.Fatal(string(data), e)
 	}
 }
+
 func TestAutoReplyIsOneShotAndSkipsAutomatedAndSelfMail(t *testing.T) {
 	var sends, modifies atomic.Int32
 	messages := map[string]*api.Message{

@@ -9,9 +9,10 @@ import (
 	"strings"
 	"testing"
 
+	api "google.golang.org/api/docs/v1"
+
 	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/carlos-sarmiento/googs/internal/registry"
-	api "google.golang.org/api/docs/v1"
 )
 
 type provider struct{ client *http.Client }
@@ -66,6 +67,7 @@ func TestReadNestedTabsAndRevisionGuardedWrite(t *testing.T) {
 		t.Fatalf("wrong UTF-16 range/tab: %+v", batch.Requests)
 	}
 }
+
 func TestMarkdownAndUnsafeWriteModes(t *testing.T) {
 	reg := registry.New()
 	if e := (&Service{}).Register(reg); e != nil {
@@ -85,6 +87,7 @@ func TestMarkdownAndUnsafeWriteModes(t *testing.T) {
 		t.Fatal("generic batch allows deleting tabs under write grant")
 	}
 }
+
 func TestFindRangesRetainsUTF16Positions(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { w.Write([]byte(documentFixture)) }))
 	defer srv.Close()
@@ -127,6 +130,7 @@ func TestRegistersCapturedSourcePaths(t *testing.T) {
 		}
 	}
 }
+
 func TestCommentPaginationAndResolution(t *testing.T) {
 	var action string
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -169,6 +173,7 @@ func TestCommentPaginationAndResolution(t *testing.T) {
 		t.Fatal(action)
 	}
 }
+
 func TestStructuralSedRejectedBeforeProvider(t *testing.T) {
 	op := SedInput{DocumentID: "doc", Expression: "x/a/b/"}
 	if e := op.Validate(); e == nil {

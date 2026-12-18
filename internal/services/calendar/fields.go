@@ -9,9 +9,10 @@ import (
 	"strings"
 	"time"
 
+	gcal "google.golang.org/api/calendar/v3"
+
 	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/carlos-sarmiento/googs/internal/googleapi"
-	gcal "google.golang.org/api/calendar/v3"
 )
 
 type ExtendedFields struct {
@@ -67,6 +68,7 @@ func parseReminder(value string) (*gcal.EventReminder, error) {
 	}
 	return &gcal.EventReminder{Method: method, Minutes: n * multiplier, ForceSendFields: []string{"Minutes"}}, nil
 }
+
 func parseProps(values []string) (map[string]string, error) {
 	if values == nil {
 		return nil, nil
@@ -85,6 +87,7 @@ func parseProps(values []string) (map[string]string, error) {
 	}
 	return out, nil
 }
+
 func (in EventFields) extended(event *gcal.Event) error {
 	if in.RRule != nil {
 		if in.Recurrence != nil && !reflect.DeepEqual(in.RRule, in.Recurrence) {
@@ -229,6 +232,7 @@ func (in EventFields) extended(event *gcal.Event) error {
 	}
 	return nil
 }
+
 func (s *Service) enrichPlace(ctx context.Context, in EventFields, event *gcal.Event) error {
 	if in.LocationSearch == "" && in.PlaceID == "" {
 		return nil

@@ -5,10 +5,11 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/google/jsonschema-go/jsonschema"
+
 	"github.com/carlos-sarmiento/googs/internal/registry"
 	"github.com/carlos-sarmiento/googs/internal/services"
 	"github.com/carlos-sarmiento/googs/internal/transferbinding"
-	"github.com/google/jsonschema-go/jsonschema"
 )
 
 func descriptor(t *testing.T, id string) registry.Descriptor {
@@ -23,6 +24,7 @@ func descriptor(t *testing.T, id string) registry.Descriptor {
 	}
 	return d
 }
+
 func TestUploadContextBindsPhotoAlbumAndInputSlot(t *testing.T) {
 	d := descriptor(t, "photos.upload")
 	input := json.RawMessage(`{"account":"primary","request_id":"00112233-4455-4677-8899-aabbccddeeff","album_id":"album-a","description":"caption","upload_ids":["first","second"]}`)
@@ -58,6 +60,7 @@ func TestUploadContextBindsPhotoAlbumAndInputSlot(t *testing.T) {
 		}
 	}
 }
+
 func TestUploadContextPreservesDriveSyncDestinationPerEntry(t *testing.T) {
 	d := descriptor(t, "drive.sync.push")
 	input := json.RawMessage(`{"account":"primary","request_id":"00112233-4455-4677-8899-aabbccddeeff","parent":"folder-a","entries":[{"upload_id":"first","relative_path":"one.txt","kind":"file"},{"upload_id":"second","relative_path":"two.txt","kind":"file"}]}`)
@@ -82,6 +85,7 @@ func TestUploadContextPreservesDriveSyncDestinationPerEntry(t *testing.T) {
 		t.Fatal("entry destination not bound")
 	}
 }
+
 func TestUploadContextRejectsDuplicateFieldsAndPreservesLargeNumbers(t *testing.T) {
 	d := registry.Descriptor{AcceptsUpload: true, InputSchema: json.RawMessage(`{"type":"object","properties":{"upload_id":{"type":"string"}}}`), Validate: func(json.RawMessage) error { return nil }}
 	input := json.RawMessage(`{"account":"primary","version":9007199254740993,"upload_id":"one"}`)

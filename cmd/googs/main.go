@@ -14,6 +14,8 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/carlos-sarmiento/nebartva/go/nebartvaresource"
+
 	"github.com/carlos-sarmiento/googs/internal/accounts"
 	"github.com/carlos-sarmiento/googs/internal/apitokens"
 	"github.com/carlos-sarmiento/googs/internal/browserauth"
@@ -30,7 +32,6 @@ import (
 	"github.com/carlos-sarmiento/googs/internal/serverconfig"
 	"github.com/carlos-sarmiento/googs/internal/services"
 	"github.com/carlos-sarmiento/googs/internal/transfers"
-	"github.com/carlos-sarmiento/nebartva/go/nebartvaresource"
 )
 
 func main() {
@@ -39,6 +40,7 @@ func main() {
 		os.Exit(1)
 	}
 }
+
 func run(args []string) error {
 	if len(args) == 0 {
 		return errors.New("usage: googs serve --config FILE | auth ... | coverage [--check] | api-token create ... | version")
@@ -67,16 +69,18 @@ func run(args []string) error {
 		return errors.New("unknown command")
 	}
 }
+
 func serve(path string) error {
 	cfg, e := serverconfig.Load(path)
 	if e != nil {
 		return e
 	}
-	if e = os.MkdirAll(cfg.State.Directory, 0700); e != nil {
+	if e = os.MkdirAll(cfg.State.Directory, 0o700); e != nil {
 		return e
 	}
 	return filelock.Shared(filepath.Join(cfg.State.Directory, "server.lock"), time.Second).WithExclusive(func() error { return serveConfig(cfg) })
 }
+
 func serveConfig(cfg serverconfig.Config) error {
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGTERM, syscall.SIGINT)
 	defer stop()

@@ -2,9 +2,10 @@ package docs
 
 import (
 	"fmt"
-	api "google.golang.org/api/docs/v1"
 	"net/url"
 	"strings"
+
+	api "google.golang.org/api/docs/v1"
 )
 
 func renderedText(docID string, content []*api.StructuralElement, chips, numbered bool) string {

@@ -8,9 +8,10 @@ import (
 	"strings"
 	"testing"
 
+	gcal "google.golang.org/api/calendar/v3"
+
 	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/carlos-sarmiento/googs/internal/registry"
-	gcal "google.golang.org/api/calendar/v3"
 )
 
 func TestAttendeeModifiersAndTruncationGuard(t *testing.T) {
@@ -215,10 +216,30 @@ func TestReviewedCalendarOperationPolicy(t *testing.T) {
 		id, effect string
 		mutates    bool
 	}{
-		{"calendar.team", "read", false}, {"calendar.acl", "read", false}, {"calendar.calendars", "read", false}, {"calendar.users", "read", false}, {"calendar.events", "read", false}, {"calendar.search", "read", false}, {"calendar.conflicts", "read", false}, {"calendar.time", "read", false}, {"calendar.create-calendar", "write", true}, {"calendar.delete-calendar", "destructive", true}, {"calendar.subscribe", "write", true}, {"calendar.unsubscribe", "destructive", true}, {"calendar.delete", "destructive", true}, {"calendar.propose-time", "read", true}, {"calendar.event", "read", false}, {"calendar.colors", "read", false},
-		{"calendar.raw", "read", false}, {"calendar.freebusy", "read", false}, {"calendar.changed", "read", false},
-		{"calendar.move", "write", true}, {"calendar.respond", "write", true},
-		{"calendar.alias.list", "read", false}, {"calendar.alias.set", "write", false}, {"calendar.alias.unset", "write", false},
+		{"calendar.team", "read", false},
+		{"calendar.acl", "read", false},
+		{"calendar.calendars", "read", false},
+		{"calendar.users", "read", false},
+		{"calendar.events", "read", false},
+		{"calendar.search", "read", false},
+		{"calendar.conflicts", "read", false},
+		{"calendar.time", "read", false},
+		{"calendar.create-calendar", "write", true},
+		{"calendar.delete-calendar", "destructive", true},
+		{"calendar.subscribe", "write", true},
+		{"calendar.unsubscribe", "destructive", true},
+		{"calendar.delete", "destructive", true},
+		{"calendar.propose-time", "read", true},
+		{"calendar.event", "read", false},
+		{"calendar.colors", "read", false},
+		{"calendar.raw", "read", false},
+		{"calendar.freebusy", "read", false},
+		{"calendar.changed", "read", false},
+		{"calendar.move", "write", true},
+		{"calendar.respond", "write", true},
+		{"calendar.alias.list", "read", false},
+		{"calendar.alias.set", "write", false},
+		{"calendar.alias.unset", "write", false},
 	} {
 		found := false
 		for _, desc := range r.List() {

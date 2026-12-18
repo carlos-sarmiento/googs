@@ -6,7 +6,6 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"errors"
-	"github.com/carlos-sarmiento/googs/internal/core"
 	"io"
 	"mime"
 	"mime/multipart"
@@ -17,10 +16,13 @@ import (
 	"testing"
 	"time"
 
+	"github.com/carlos-sarmiento/googs/internal/core"
+
+	api "google.golang.org/api/gmail/v1"
+
 	"github.com/carlos-sarmiento/googs/internal/mailmime"
 	"github.com/carlos-sarmiento/googs/internal/registry"
 	"github.com/carlos-sarmiento/googs/internal/transfers"
-	api "google.golang.org/api/gmail/v1"
 )
 
 func TestReviewedSettingsOperationsAndExplicitClears(t *testing.T) {
@@ -90,6 +92,7 @@ func TestReviewedSettingsOperationsAndExplicitClears(t *testing.T) {
 		})
 	}
 }
+
 func TestVacationPartialUpdatePreservesHTMLAndExplicitFalse(t *testing.T) {
 	var got api.VacationSettings
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -113,6 +116,7 @@ func TestVacationPartialUpdatePreservesHTMLAndExplicitFalse(t *testing.T) {
 		t.Fatalf("settings lost: %+v", got)
 	}
 }
+
 func TestFilterCreationResolvesNamesAndAllActions(t *testing.T) {
 	var got api.Filter
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -137,6 +141,7 @@ func TestFilterCreationResolvesNamesAndAllActions(t *testing.T) {
 		t.Fatal(got.Action)
 	}
 }
+
 func TestDraftUpdateOmittedAndExplicitEmptyFields(t *testing.T) {
 	old, e := compose(access(), ComposeInput{To: "to@example.test", CC: "cc@example.test", Subject: "old subject", Body: "old body"}, nil, "", "")
 	if e != nil {
@@ -173,6 +178,7 @@ func TestDraftUpdateOmittedAndExplicitEmptyFields(t *testing.T) {
 		t.Fatalf("partial update failed headers=%+v plain=%q html=%q", headers, plain, rich)
 	}
 }
+
 func TestStagedComposeRawBodySignatureAndAmbiguousFailure(t *testing.T) {
 	for _, mode := range []string{"body", "raw", "failure"} {
 		t.Run(mode, func(t *testing.T) {
@@ -296,6 +302,7 @@ func TestReviewedLabelWorkflowResolvesNamesAndPreservesStyle(t *testing.T) {
 		})
 	}
 }
+
 func TestHistoryAndDraftListPaginationAndEmptyPolicy(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
@@ -336,6 +343,7 @@ func TestHistoryAndDraftListPaginationAndEmptyPolicy(t *testing.T) {
 		t.Fatal("empty history accepted")
 	}
 }
+
 func TestRawExportsRequestedAPIFormatWithoutMCPBytes(t *testing.T) {
 	store := newStore(t)
 	a := access()
@@ -424,6 +432,7 @@ func TestIndexedInlineAttachmentAndMessageControls(t *testing.T) {
 		t.Fatal(got, m, e)
 	}
 }
+
 func TestEmptySettingsUpdatesFailBeforeProvider(t *testing.T) {
 	s := Service{}
 	if _, e := s.UpdateSendAs(context.Background(), access(), SendAsInput{EmailMutation: EmailMutation{Email: "a@example.test"}}); e == nil {
@@ -563,6 +572,7 @@ func TestReviewedMessageThreadAndDraftMutationRoutes(t *testing.T) {
 		})
 	}
 }
+
 func TestMultipleThreadURLsPreserveAccountAndEscapeIDs(t *testing.T) {
 	result, e := (&Service{}).URL(context.Background(), access(), URLInput{ThreadIDs: []string{"a", "b/c"}})
 	if e != nil || len(result.URLs) != 2 || !strings.Contains(result.URLs[0], "authuser=sender%40example.test") || !strings.HasSuffix(result.URLs[1], "b%2Fc") {
@@ -721,6 +731,7 @@ func TestBulkMutationBoundsAndThreadArchive(t *testing.T) {
 		})
 	}
 }
+
 func TestAllStagedComposeOperationsAdvertiseUploadSupport(t *testing.T) {
 	reg := registry.New()
 	if e := (&Service{}).Register(reg); e != nil {

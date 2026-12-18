@@ -2,11 +2,13 @@ package docs
 
 import (
 	"context"
-	"github.com/carlos-sarmiento/googs/internal/core"
-	"github.com/carlos-sarmiento/googs/internal/docsedit"
-	api "google.golang.org/api/docs/v1"
 	"io"
 	"unicode/utf8"
+
+	api "google.golang.org/api/docs/v1"
+
+	"github.com/carlos-sarmiento/googs/internal/core"
+	"github.com/carlos-sarmiento/googs/internal/docsedit"
 )
 
 // WriteToolInput separates optional preview UUIDs from the internal mutation API.
@@ -30,12 +32,14 @@ type WriteToolInput struct {
 func (in WriteToolInput) input() WriteInput {
 	return WriteInput{MutationInput: in.mutation(), FormatOptions: in.FormatOptions, LayoutOptions: in.LayoutOptions, DocumentID: in.DocumentID, Text: in.Text, UploadID: in.UploadID, Tab: in.Tab, Append: in.Append, Replace: in.Replace, Markdown: in.Markdown, Pageless: in.Pageless, CheckOrphans: in.CheckOrphans, RequiredRevisionID: in.RequiredRevisionID}
 }
+
 func (in WriteToolInput) Validate() error {
 	if in.PlanOnly && (in.Markdown || in.Pageless || in.LayoutOptions.any()) {
 		return invalid("write plans support plain text without page layout; plan layout separately")
 	}
 	return in.input().Validate()
 }
+
 func (s *Service) WriteTool(ctx context.Context, a core.Access, in WriteToolInput) (*PlannedDocBatch, error) {
 	if err := in.Validate(); err != nil {
 		return nil, core.BeforeEffect(err)

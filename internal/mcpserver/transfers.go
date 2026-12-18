@@ -74,6 +74,7 @@ func RegisterTransfers(r *registry.Registry, store *transfers.Store) error {
 		return map[string]bool{"released": e == nil}, e
 	})
 }
+
 func (s *Server) transfer(w http.ResponseWriter, r *http.Request) {
 	// Reject unsigned requests before inspecting transfer existence or lifecycle,
 	// and before reading a potentially large upload body. The authority still

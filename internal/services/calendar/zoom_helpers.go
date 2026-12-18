@@ -2,12 +2,14 @@ package calendar
 
 import (
 	"fmt"
-	"github.com/carlos-sarmiento/googs/internal/zoom"
-	"google.golang.org/api/calendar/v3"
 	"net/url"
 	"regexp"
 	"strings"
 	"time"
+
+	"google.golang.org/api/calendar/v3"
+
+	"github.com/carlos-sarmiento/googs/internal/zoom"
 )
 
 const (
@@ -20,6 +22,7 @@ const (
 func eventHasConferenceLink(e *calendar.Event) bool {
 	return e != nil && (e.HangoutLink != "" || e.ConferenceData != nil && (e.ConferenceData.ConferenceId != "" || len(e.ConferenceData.EntryPoints) > 0))
 }
+
 func zoomMeetingRequestFromEvent(event *calendar.Event) zoom.CreateMeetingRequest {
 	req := zoom.CreateMeetingRequest{Type: 2}
 	if event == nil {

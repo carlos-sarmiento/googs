@@ -3,13 +3,15 @@ package sheets
 import (
 	"context"
 	"encoding/json"
-	"github.com/carlos-sarmiento/googs/internal/core"
-	"github.com/carlos-sarmiento/googs/internal/registry"
-	api "google.golang.org/api/sheets/v4"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
+
+	api "google.golang.org/api/sheets/v4"
+
+	"github.com/carlos-sarmiento/googs/internal/core"
+	"github.com/carlos-sarmiento/googs/internal/registry"
 )
 
 func TestDataSourceNativeSpecsPartialMasksAndExecutionFailures(t *testing.T) {

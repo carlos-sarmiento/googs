@@ -2,10 +2,11 @@ package docs
 
 import (
 	"context"
-	"github.com/carlos-sarmiento/googs/internal/core"
 	"net/http"
 	"net/http/httptest"
 	"testing"
+
+	"github.com/carlos-sarmiento/googs/internal/core"
 )
 
 func TestCommentPollCursorPagesDedupAndFilterBinding(t *testing.T) {
@@ -46,6 +47,7 @@ func TestCommentPollCursorPagesDedupAndFilterBinding(t *testing.T) {
 		t.Fatal("cross-document cursor accepted")
 	}
 }
+
 func TestCommentPollRepeatsBoundedlyAndCancels(t *testing.T) {
 	calls := 0
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

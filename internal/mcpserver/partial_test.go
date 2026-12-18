@@ -49,6 +49,7 @@ func decodePartialMCP(t *testing.T, data []byte) (core.Error, map[string]any) {
 	}
 	return envelope.Result.Content, envelope.Result.Meta
 }
+
 func TestMCPPartialSendReceiptRequiresFreshAuthAndUsesOwnedDownload(t *testing.T) {
 	for _, large := range []bool{false, true} {
 		t.Run(map[bool]string{false: "inline", true: "http receipt"}[large], func(t *testing.T) {

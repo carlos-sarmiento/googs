@@ -2,11 +2,13 @@ package gmail
 
 import (
 	"context"
-	"github.com/carlos-sarmiento/googs/internal/core"
-	"github.com/carlos-sarmiento/googs/internal/registry"
+	"strings"
+
 	api "google.golang.org/api/gmail/v1"
 	"google.golang.org/api/pubsub/v1"
-	"strings"
+
+	"github.com/carlos-sarmiento/googs/internal/core"
+	"github.com/carlos-sarmiento/googs/internal/registry"
 )
 
 func (s *Service) Register(r *registry.Registry) error {

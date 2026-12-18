@@ -8,10 +8,11 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/carlos-sarmiento/googs/internal/core"
-	"github.com/carlos-sarmiento/googs/internal/strictjson"
 	gapi "google.golang.org/api/googleapi"
 	"google.golang.org/api/people/v1"
+
+	"github.com/carlos-sarmiento/googs/internal/core"
+	"github.com/carlos-sarmiento/googs/internal/strictjson"
 )
 
 const rawMask = "names,emailAddresses,phoneNumbers,organizations,urls,addresses,biographies,birthdays,photos,metadata,relations,userDefined,memberships,events,imClients,interests,locales,nicknames,occupations,skills"

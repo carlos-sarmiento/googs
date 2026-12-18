@@ -5,10 +5,11 @@ import (
 	"io"
 	"strings"
 
+	"google.golang.org/api/people/v1"
+
 	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/carlos-sarmiento/googs/internal/registry"
 	"github.com/carlos-sarmiento/googs/internal/transfers"
-	"google.golang.org/api/people/v1"
 )
 
 type ExportInput struct {

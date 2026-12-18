@@ -10,11 +10,12 @@ import (
 	"testing"
 	"time"
 
+	"github.com/carlos-sarmiento/nebartva/go/nebartvaresource"
+	ft "github.com/carlos-sarmiento/nebartva/pkg/filetransfers"
+
 	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/carlos-sarmiento/googs/internal/nebartva"
 	"github.com/carlos-sarmiento/googs/internal/registry"
-	"github.com/carlos-sarmiento/nebartva/go/nebartvaresource"
-	ft "github.com/carlos-sarmiento/nebartva/pkg/filetransfers"
 )
 
 // serviceAuthorityClient builds a real resource-package client over a fake

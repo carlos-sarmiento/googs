@@ -7,8 +7,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/carlos-sarmiento/googs/internal/core"
 	"google.golang.org/api/googleapi"
+
+	"github.com/carlos-sarmiento/googs/internal/core"
 )
 
 func TestProviderNotFoundDoesNotMakeDispatchedMutationSafeToRepeat(t *testing.T) {

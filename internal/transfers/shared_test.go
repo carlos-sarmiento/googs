@@ -12,15 +12,17 @@ import (
 	"testing"
 	"time"
 
+	ft "github.com/carlos-sarmiento/nebartva/pkg/filetransfers"
+
 	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/carlos-sarmiento/googs/internal/registry"
-	ft "github.com/carlos-sarmiento/nebartva/pkg/filetransfers"
 )
 
 func sharedUploadFixture(t *testing.T) (*Store, core.Access, string, []byte) {
 	t.Helper()
 	return sharedUploadFixtureAt(t, t.TempDir())
 }
+
 func sharedUploadFixtureAt(t *testing.T, directory string) (*Store, core.Access, string, []byte) {
 	t.Helper()
 	s, err := OpenForShared(directory, "https://files.example.test", DefaultLimits())
@@ -66,6 +68,7 @@ func sharedUploadFixtureAt(t *testing.T, directory string) (*Store, core.Access,
 	a.TransferArguments = json.RawMessage(strings.Replace(string(raw[len(`{"arguments":`):strings.Index(string(raw), `,"slot":`)]), `"upload_id":null`, `"upload_id":"`+d.TransferID+`"`, 1))
 	return s, a, d.TransferID, data
 }
+
 func TestSharedProviderDelegationUsesIndependentLiveScopedReaders(t *testing.T) {
 	s, a, id, data := sharedUploadFixture(t)
 	target, revoke, err := s.ProviderURL(id, a, a.TransferOperation)
@@ -100,6 +103,7 @@ func TestSharedProviderDelegationUsesIndependentLiveScopedReaders(t *testing.T) 
 		t.Fatal("provider delegation survived claim completion")
 	}
 }
+
 func TestSharedUncertainClaimRequiresExplicitProvenOutcome(t *testing.T) {
 	s, a, id, _ := sharedUploadFixture(t)
 	reader, _, err := s.OpenUpload(id, a, a.TransferOperation)
@@ -131,6 +135,7 @@ func TestSharedUncertainClaimRequiresExplicitProvenOutcome(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
 func TestSharedCutoverPreservesAndIsolatesLegacyEvidence(t *testing.T) {
 	directory := t.TempDir()
 	legacy, err := Open(directory, "https://files.example.test", DefaultLimits())
@@ -179,7 +184,7 @@ func TestSharedCutoverPreservesAndIsolatesLegacyEvidence(t *testing.T) {
 	if _, err := legacy.db.Exec("INSERT INTO provider_tokens VALUES(?,?,?)", hash([]byte(token)), ids[2], time.Now().Add(-time.Hour).Unix()); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(directory, "ingest-preserve.part"), []byte("partial"), 0600); err != nil {
+	if err := os.WriteFile(filepath.Join(directory, "ingest-preserve.part"), []byte("partial"), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	if err := legacy.Close(); err != nil {

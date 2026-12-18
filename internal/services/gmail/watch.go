@@ -10,13 +10,14 @@ import (
 	"strings"
 	"time"
 
-	"github.com/carlos-sarmiento/googs/internal/core"
-	"github.com/carlos-sarmiento/googs/internal/registry"
-	"github.com/carlos-sarmiento/googs/internal/strictjson"
 	"github.com/google/uuid"
 	api "google.golang.org/api/gmail/v1"
 	"google.golang.org/api/option"
 	"google.golang.org/api/pubsub/v1"
+
+	"github.com/carlos-sarmiento/googs/internal/core"
+	"github.com/carlos-sarmiento/googs/internal/registry"
+	"github.com/carlos-sarmiento/googs/internal/strictjson"
 )
 
 type WatchInput struct {
@@ -72,6 +73,7 @@ func (s *Service) watchPath(a core.Account) (string, error) {
 	}
 	return filepath.Join(s.StateDirectory, "watch-"+sha256Hex([]byte(a.Subject))+".json"), nil
 }
+
 func (s *Service) readWatch(a core.Account) (WatchState, error) {
 	path, e := s.watchPath(a)
 	if e != nil {
@@ -90,12 +92,13 @@ func (s *Service) readWatch(a core.Account) (WatchState, error) {
 	}
 	return state, nil
 }
+
 func (s *Service) writeWatch(a core.Account, state WatchState) error {
 	path, e := s.watchPath(a)
 	if e != nil {
 		return e
 	}
-	if e = os.MkdirAll(s.StateDirectory, 0700); e != nil {
+	if e = os.MkdirAll(s.StateDirectory, 0o700); e != nil {
 		return e
 	}
 	data, e := json.Marshal(state)
@@ -128,6 +131,7 @@ func (s *Service) writeWatch(a core.Account, state WatchState) error {
 	defer dir.Close()
 	return dir.Sync()
 }
+
 func (s *Service) watch(ctx context.Context, a core.Access, in WatchInput) (WatchState, error) {
 	if e := in.Validate(); e != nil {
 		return WatchState{}, core.BeforeEffect(e)
@@ -168,11 +172,13 @@ func (s *Service) watch(ctx context.Context, a core.Access, in WatchInput) (Watc
 	}
 	return redactWatch(state, a, false), nil
 }
+
 func (s *Service) StartWatch(ctx context.Context, a core.Access, in WatchInput) (WatchState, error) {
 	s.watchMu.Lock()
 	defer s.watchMu.Unlock()
 	return s.watch(ctx, a, in)
 }
+
 func (s *Service) RenewWatch(ctx context.Context, a core.Access, in RenewWatchInput) (WatchState, error) {
 	s.watchMu.Lock()
 	defer s.watchMu.Unlock()
@@ -196,12 +202,14 @@ func (s *Service) RenewWatch(ctx context.Context, a core.Access, in RenewWatchIn
 	}
 	return s.watch(ctx, a, WatchInput{WatchHookInput: hook, Topic: state.Topic, Labels: state.Labels, Exclude: state.Exclude, TTLMS: ttl})
 }
+
 func (s *Service) WatchStatus(ctx context.Context, a core.Access, in WatchStatusInput) (WatchState, error) {
 	s.watchMu.Lock()
 	defer s.watchMu.Unlock()
 	state, e := s.readWatch(a.Account)
 	return redactWatch(state, a, in.ShowSecrets), e
 }
+
 func (s *Service) StopWatch(ctx context.Context, a core.Access, in registry.MutationInput) (map[string]bool, error) {
 	s.watchMu.Lock()
 	defer s.watchMu.Unlock()
@@ -285,6 +293,7 @@ func (s *Service) pubsub(ctx context.Context, a core.Account) (*pubsub.Service, 
 	}
 	return pubsub.NewService(ctx, options...)
 }
+
 func (s *Service) PullWatch(ctx context.Context, a core.Access, in WatchPullInput) (WatchPullResult, error) {
 	out := WatchPullResult{Notifications: []WatchNotification{}}
 	if e := in.Validate(); e != nil {
@@ -413,7 +422,7 @@ func (s *Service) saveReceipt(receipt watchReceipt) error {
 		return core.E("quota_exceeded", 429, "too many unexpired Gmail watch receipts")
 	}
 
-	if e := os.MkdirAll(s.StateDirectory, 0700); e != nil {
+	if e := os.MkdirAll(s.StateDirectory, 0o700); e != nil {
 		return e
 	}
 	data, e := json.Marshal(receipt)
@@ -460,6 +469,7 @@ func (in WatchAckInput) Validate() error {
 	}
 	return nil
 }
+
 func (s *Service) AcknowledgeWatch(ctx context.Context, a core.Access, in WatchAckInput) (map[string]bool, error) {
 	if e := in.Validate(); e != nil {
 		return nil, e

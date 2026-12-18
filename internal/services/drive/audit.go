@@ -4,9 +4,10 @@ import (
 	"context"
 	"strings"
 
+	"google.golang.org/api/drive/v3"
+
 	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/carlos-sarmiento/googs/internal/registry"
-	"google.golang.org/api/drive/v3"
 )
 
 type AuditInput struct {
@@ -68,6 +69,7 @@ func (s *Service) scanFiles(ctx context.Context, a core.Access, in ReportInput, 
 	r, e := s.report(ctx, a, in, 2)
 	return r.Items, r.Complete, e
 }
+
 func (s *Service) permissionsAll(ctx context.Context, a core.Access, id string) ([]*drive.Permission, error) {
 	out := []*drive.Permission{}
 	token := ""
@@ -88,6 +90,7 @@ func (s *Service) permissionsAll(ctx context.Context, a core.Access, id string) 
 		token = p.NextPageToken
 	}
 }
+
 func inherited(p *drive.Permission) bool {
 	for _, d := range p.PermissionDetails {
 		if d != nil && d.Inherited {
@@ -96,10 +99,12 @@ func inherited(p *drive.Permission) bool {
 	}
 	return false
 }
+
 func domainOf(email string) string {
 	parts := strings.Split(strings.ToLower(email), "@")
 	return parts[len(parts)-1]
 }
+
 func internal(domain string, domains []string) bool {
 	domain = strings.ToLower(strings.TrimSpace(domain))
 	for _, d := range domains {
@@ -110,6 +115,7 @@ func internal(domain string, domains []string) bool {
 	}
 	return false
 }
+
 func (s *Service) audit(ctx context.Context, a core.Access, in AuditInput, user string) (AuditResult, error) {
 	out := AuditResult{Findings: []PermissionFinding{}}
 	files, complete, e := s.scanFiles(ctx, a, in.ReportInput, in.FileID)
@@ -155,9 +161,11 @@ func (s *Service) audit(ctx context.Context, a core.Access, in AuditInput, user 
 	}
 	return out, nil
 }
+
 func (s *Service) AuditSharing(ctx context.Context, a core.Access, in AuditInput) (AuditResult, error) {
 	return s.audit(ctx, a, in, "")
 }
+
 func (s *Service) AuditUser(ctx context.Context, a core.Access, in AuditUserInput) (AuditResult, error) {
 	return s.audit(ctx, a, AuditInput{ReportInput: in.ReportInput, FileID: in.FileID}, in.User)
 }
@@ -268,18 +276,21 @@ func (s *Service) bulk(ctx context.Context, a core.Access, in BulkInput, remove 
 	}
 	return out, nil
 }
+
 func (s *Service) RemovePublic(ctx context.Context, a core.Access, in BulkInput) (BulkResult, error) {
 	if e := in.Validate(); e != nil {
 		return BulkResult{}, core.BeforeEffect(e)
 	}
 	return s.bulk(ctx, a, in, true)
 }
+
 func (s *Service) UpdateRole(ctx context.Context, a core.Access, in RoleInput) (BulkResult, error) {
 	if e := in.Validate(); e != nil {
 		return BulkResult{}, core.BeforeEffect(e)
 	}
 	return s.bulk(ctx, a, in.BulkInput, false)
 }
+
 func (s *Service) registerAudit(r *registry.Registry) error {
 	calls := []func() error{
 		func() error {

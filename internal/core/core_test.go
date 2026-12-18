@@ -9,9 +9,10 @@ import (
 	"strings"
 	"testing"
 
+	"google.golang.org/api/googleapi"
+
 	"github.com/carlos-sarmiento/googs/internal/core"
 	provider "github.com/carlos-sarmiento/googs/internal/googleapi"
-	"google.golang.org/api/googleapi"
 )
 
 func TestPublicErrorProviderNotFound(t *testing.T) {

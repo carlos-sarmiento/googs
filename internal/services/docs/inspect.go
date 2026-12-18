@@ -7,10 +7,11 @@ import (
 	"strconv"
 	"strings"
 
+	api "google.golang.org/api/docs/v1"
+
 	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/carlos-sarmiento/googs/internal/docssed"
 	"github.com/carlos-sarmiento/googs/internal/registry"
-	api "google.golang.org/api/docs/v1"
 )
 
 type InspectInput struct {
@@ -42,6 +43,7 @@ func (s *Service) Structure(ctx context.Context, a core.Access, in GetInput) (do
 	}
 	return docssed.ProjectDocument(doc), nil
 }
+
 func (s *Service) inspect(ctx context.Context, a core.Access, in InspectInput, kind string) (Inspection, error) {
 	out := Inspection{DocumentID: in.DocumentID, Items: []any{}}
 	doc, e := s.Raw(ctx, a, in.GetInput)
@@ -118,6 +120,7 @@ func (s *Service) inspect(ctx context.Context, a core.Access, in InspectInput, k
 	}
 	return out, nil
 }
+
 func collectSuggestions(value any, path, tab string, out *Inspection) {
 	switch v := value.(type) {
 	case map[string]any:
@@ -134,6 +137,7 @@ func collectSuggestions(value any, path, tab string, out *Inspection) {
 		}
 	}
 }
+
 func (s *Service) registerInspection(r *registry.Registry) error {
 	for _, kind := range []string{"header.list", "footer.list", "named-range.list", "paragraphs.list", "headings.list", "tables.list", "images.list", "suggestions.list"} {
 		kind := kind

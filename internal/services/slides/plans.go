@@ -5,9 +5,10 @@ import (
 	"encoding/json"
 	"strings"
 
+	"github.com/google/uuid"
+
 	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/carlos-sarmiento/googs/internal/registry"
-	"github.com/google/uuid"
 )
 
 type PlanMutationInput struct {
@@ -25,9 +26,11 @@ func (in PlanMutationInput) validatePlan() error {
 	}
 	return nil
 }
+
 func (in PlanMutationInput) mutation() registry.MutationInput {
 	return registry.MutationInput{AccountInput: in.AccountInput, RequestID: in.RequestID}
 }
+
 func (s *Service) planDescriptor(id, effect, description string) registry.Descriptor {
 	d := s.descriptor(id, "", effect, description)
 	d.Resolve = func(raw json.RawMessage) (string, string, error) {

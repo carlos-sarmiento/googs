@@ -3,15 +3,17 @@ package docs
 import (
 	"context"
 	"encoding/json"
-	"github.com/carlos-sarmiento/googs/internal/core"
-	"github.com/carlos-sarmiento/googs/internal/parity"
-	"github.com/carlos-sarmiento/googs/internal/registry"
-	api "google.golang.org/api/docs/v1"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"strings"
 	"testing"
+
+	api "google.golang.org/api/docs/v1"
+
+	"github.com/carlos-sarmiento/googs/internal/core"
+	"github.com/carlos-sarmiento/googs/internal/parity"
+	"github.com/carlos-sarmiento/googs/internal/registry"
 )
 
 func TestTableStyleWidthAndSectionWireContracts(t *testing.T) {
@@ -99,6 +101,7 @@ func TestTableStyleWidthAndSectionWireContracts(t *testing.T) {
 		}
 	}
 }
+
 func TestTableParityReviewsMatchSchema(t *testing.T) {
 	b, e := os.ReadFile("../../../testdata/parity-evidence/docs-table-parity-reviews.json")
 	if e != nil {

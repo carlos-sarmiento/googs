@@ -14,10 +14,11 @@ import (
 	"strings"
 	"time"
 
+	ft "github.com/carlos-sarmiento/nebartva/pkg/filetransfers"
+
 	"github.com/carlos-sarmiento/googs/internal/apitokens"
 	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/carlos-sarmiento/googs/internal/strictjson"
-	ft "github.com/carlos-sarmiento/nebartva/pkg/filetransfers"
 )
 
 type actionInfo struct {

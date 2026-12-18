@@ -14,10 +14,11 @@ import (
 	"testing"
 	"time"
 
+	api "google.golang.org/api/slides/v1"
+
 	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/carlos-sarmiento/googs/internal/registry"
 	"github.com/carlos-sarmiento/googs/internal/transfers"
-	api "google.golang.org/api/slides/v1"
 )
 
 type provider struct{ client *http.Client }
@@ -69,6 +70,7 @@ func TestReadAndRevisionGuardedNotes(t *testing.T) {
 		t.Fatal("unskip did not clear state")
 	}
 }
+
 func TestThumbnailNeverReturnsProviderURL(t *testing.T) {
 	bytesExpected := []byte{0, 255, 128, 1}
 	var base string
@@ -126,6 +128,7 @@ func TestThumbnailNeverReturnsProviderURL(t *testing.T) {
 	}
 	t.Fatal("thumbnail did not complete")
 }
+
 func TestBatchAndTextValidation(t *testing.T) {
 	r := registry.New()
 	if e := (&Service{}).Register(r); e != nil {
@@ -173,6 +176,7 @@ func TestRegistersCapturedSourcePaths(t *testing.T) {
 		}
 	}
 }
+
 func TestMarkdownRendererUsesNativeRequests(t *testing.T) {
 	var batches []api.BatchUpdatePresentationRequest
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -213,6 +217,7 @@ func TestMarkdownRendererUsesNativeRequests(t *testing.T) {
 		t.Fatal("unprepared diagram would be silently omitted")
 	}
 }
+
 func TestOwnedImageClaimFetchAndRevoke(t *testing.T) {
 	store, e := transfers.Open(t.TempDir(), "https://googs.example", transfers.DefaultLimits())
 	if e != nil {

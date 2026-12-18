@@ -2,6 +2,8 @@
 package services
 
 import (
+	"path/filepath"
+
 	"github.com/carlos-sarmiento/googs/internal/accounts"
 	"github.com/carlos-sarmiento/googs/internal/registry"
 	"github.com/carlos-sarmiento/googs/internal/services/calendar"
@@ -15,7 +17,6 @@ import (
 	"github.com/carlos-sarmiento/googs/internal/services/slides"
 	"github.com/carlos-sarmiento/googs/internal/services/youtube"
 	"github.com/carlos-sarmiento/googs/internal/transfers"
-	"path/filepath"
 )
 
 // Register must be the only production product registration entrypoint. Nil

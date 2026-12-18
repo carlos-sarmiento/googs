@@ -181,6 +181,7 @@ func Analyze(inv Inventory, r *registry.Registry, reviews map[string]Review) (Re
 	report.ReleaseReady = report.Total == report.Qualified+report.OperatorOnly+report.OutOfScope
 	return report, nil
 }
+
 func hasEvidence(paths []string) bool {
 	if len(paths) == 0 {
 		return false

@@ -39,6 +39,7 @@ type Registry struct {
 }
 
 func New() *Registry { return &Registry{entries: map[string]Descriptor{}, ids: map[string]string{}} }
+
 func (r *Registry) Add(d Descriptor) error {
 	if d.Name == "" || d.ID == "" || d.Invoke == nil || d.Validate == nil {
 		return errors.New("incomplete operation descriptor")
@@ -66,6 +67,7 @@ func (r *Registry) Operation(id string) (Descriptor, bool) {
 	}
 	return r.Get(name)
 }
+
 func (r *Registry) List() []Descriptor {
 	out := make([]Descriptor, 0, len(r.entries))
 	for _, d := range r.entries {
@@ -74,6 +76,7 @@ func (r *Registry) List() []Descriptor {
 	sort.Slice(out, func(i, j int) bool { return out[i].Name < out[j].Name })
 	return out
 }
+
 func Add[I, O any](r *Registry, d Descriptor, fn func(context.Context, core.Access, I) (O, error)) error {
 	input, e := contractFor[I]()
 	if e != nil {

@@ -4,9 +4,10 @@ import (
 	"context"
 	"strings"
 
+	yt "google.golang.org/api/youtube/v3"
+
 	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/carlos-sarmiento/googs/internal/registry"
-	yt "google.golang.org/api/youtube/v3"
 )
 
 type CreateInput struct {
@@ -104,6 +105,7 @@ func (s *Service) Create(ctx context.Context, a core.Access, in CreateInput) (*y
 	}
 	return c.Playlists.Insert([]string{"snippet", "status"}, &yt.Playlist{Snippet: &yt.PlaylistSnippet{Title: in.Title, Description: in.Description}, Status: &yt.PlaylistStatus{PrivacyStatus: privacy}}).Context(ctx).Do()
 }
+
 func (s *Service) Add(ctx context.Context, a core.Access, in AddInput) (*yt.PlaylistItem, error) {
 	c, e := s.client(ctx, a.Account, true, true)
 	if e != nil {
@@ -116,6 +118,7 @@ func (s *Service) Add(ctx context.Context, a core.Access, in AddInput) (*yt.Play
 	}
 	return c.PlaylistItems.Insert([]string{"snippet", "contentDetails"}, &yt.PlaylistItem{Snippet: snippet}).Context(ctx).Do()
 }
+
 func (s *Service) Remove(ctx context.Context, a core.Access, in RemoveInput) (Deleted, error) {
 	c, e := s.client(ctx, a.Account, true, true)
 	if e != nil {
@@ -143,6 +146,7 @@ func (s *Service) Remove(ctx context.Context, a core.Access, in RemoveInput) (De
 	e = c.PlaylistItems.Delete(id).Context(ctx).Do()
 	return Deleted{Deleted: e == nil, ID: id}, e
 }
+
 func (s *Service) Delete(ctx context.Context, a core.Access, in DeleteInput) (Deleted, error) {
 	c, e := s.client(ctx, a.Account, true, true)
 	if e != nil {
@@ -151,6 +155,7 @@ func (s *Service) Delete(ctx context.Context, a core.Access, in DeleteInput) (De
 	e = c.Playlists.Delete(in.PlaylistID).Context(ctx).Do()
 	return Deleted{Deleted: e == nil, ID: in.PlaylistID}, e
 }
+
 func (s *Service) Subscribe(ctx context.Context, a core.Access, in SubscribeInput) (*yt.Subscription, error) {
 	c, e := s.client(ctx, a.Account, true, true)
 	if e != nil {
@@ -158,6 +163,7 @@ func (s *Service) Subscribe(ctx context.Context, a core.Access, in SubscribeInpu
 	}
 	return c.Subscriptions.Insert([]string{"snippet"}, &yt.Subscription{Snippet: &yt.SubscriptionSnippet{ResourceId: &yt.ResourceId{Kind: "youtube#channel", ChannelId: in.ChannelID}}}).Context(ctx).Do()
 }
+
 func (s *Service) Unsubscribe(ctx context.Context, a core.Access, in UnsubscribeInput) (Deleted, error) {
 	c, e := s.client(ctx, a.Account, true, true)
 	if e != nil {
@@ -183,6 +189,7 @@ func (s *Service) Unsubscribe(ctx context.Context, a core.Access, in Unsubscribe
 	e = c.Subscriptions.Delete(id).Context(ctx).Do()
 	return Deleted{Deleted: e == nil, ID: id}, e
 }
+
 func (s *Service) Register(r *registry.Registry) error {
 	d := func(id, effect, description string) registry.Descriptor {
 		name := strings.ReplaceAll(id, ".", "_")

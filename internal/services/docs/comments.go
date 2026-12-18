@@ -5,9 +5,10 @@ import (
 	"strings"
 	"time"
 
+	"google.golang.org/api/drive/v3"
+
 	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/carlos-sarmiento/googs/internal/registry"
-	"google.golang.org/api/drive/v3"
 )
 
 type CommentListInput struct {
@@ -171,6 +172,7 @@ func (s *Service) Comments(ctx context.Context, a core.Access, in CommentListInp
 		token = page.NextPageToken
 	}
 }
+
 func (s *Service) Comment(ctx context.Context, a core.Access, in CommentGetInput) (*drive.Comment, error) {
 	c, e := s.drive(ctx, a.Account, false)
 	if e != nil {
@@ -178,6 +180,7 @@ func (s *Service) Comment(ctx context.Context, a core.Access, in CommentGetInput
 	}
 	return c.Comments.Get(in.DocumentID, in.CommentID).Fields("*").Context(ctx).Do()
 }
+
 func (s *Service) CommentAdd(ctx context.Context, a core.Access, in CommentCreateInput) (*drive.Comment, error) {
 	c, e := s.drive(ctx, a.Account, true)
 	if e != nil {
@@ -189,6 +192,7 @@ func (s *Service) CommentAdd(ctx context.Context, a core.Access, in CommentCreat
 	}
 	return c.Comments.Create(in.DocumentID, comment).Fields("*").Context(ctx).Do()
 }
+
 func (s *Service) CommentReply(ctx context.Context, a core.Access, in CommentReplyInput) (*drive.Reply, error) {
 	c, e := s.drive(ctx, a.Account, true)
 	if e != nil {
@@ -196,6 +200,7 @@ func (s *Service) CommentReply(ctx context.Context, a core.Access, in CommentRep
 	}
 	return c.Replies.Create(in.DocumentID, in.CommentID, &drive.Reply{Content: in.Content, Action: in.Action}).Fields("*").Context(ctx).Do()
 }
+
 func (s *Service) CommentDelete(ctx context.Context, a core.Access, in CommentDeleteInput) (map[string]bool, error) {
 	c, e := s.drive(ctx, a.Account, true)
 	if e != nil {
@@ -204,6 +209,7 @@ func (s *Service) CommentDelete(ctx context.Context, a core.Access, in CommentDe
 	e = c.Comments.Delete(in.DocumentID, in.CommentID).Context(ctx).Do()
 	return map[string]bool{"deleted": e == nil}, e
 }
+
 func (s *Service) CommentLocate(ctx context.Context, a core.Access, in CommentLocateInput) (FindResult, error) {
 	comment, e := s.Comment(ctx, a, in.CommentGetInput)
 	if e != nil {

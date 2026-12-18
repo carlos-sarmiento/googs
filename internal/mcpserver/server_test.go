@@ -37,6 +37,7 @@ func (a *testAuthority) last() nebartva.Observed {
 	defer a.mu.Unlock()
 	return a.observed
 }
+
 func (a *testAuthority) Check(_ context.Context, r *http.Request, observed nebartva.Observed, cap *nebartva.Capability) (nebartva.Decision, error) {
 	a.checks.Add(1)
 	a.mu.Lock()
@@ -50,6 +51,7 @@ func (a *testAuthority) Check(_ context.Context, r *http.Request, observed nebar
 	}
 	return nebartva.Decision{Principal: core.Principal{AgentID: "test", RuntimeID: "runtime", SessionFingerprint: r.Header.Get("Nebartva-Request")}, ExpiresAt: time.Now().Add(time.Hour)}, nil
 }
+
 func testServer(t *testing.T, r *registry.Registry) (*httptest.Server, *testAuthority) {
 	t.Helper()
 	dir := t.TempDir()
@@ -72,6 +74,7 @@ func testServer(t *testing.T, r *registry.Registry) (*httptest.Server, *testAuth
 	t.Cleanup(srv.Close)
 	return srv, auth
 }
+
 func post(t *testing.T, srv *httptest.Server, path, session, body string) (int, []byte) {
 	t.Helper()
 	req, e := http.NewRequest("POST", srv.URL+path, strings.NewReader(body))
@@ -93,6 +96,7 @@ func post(t *testing.T, srv *httptest.Server, path, session, body string) (int, 
 	}
 	return resp.StatusCode, data
 }
+
 func TestDynamicPreviewAndAuthorizedMutationLedger(t *testing.T) {
 	type input struct {
 		registry.AccountInput
@@ -152,6 +156,7 @@ func TestDynamicPreviewAndAuthorizedMutationLedger(t *testing.T) {
 		t.Fatal("wrong dispatch counts", writes.Load(), previews.Load())
 	}
 }
+
 func TestSignedCancellationOnlyAffectsOriginalSession(t *testing.T) {
 	type input struct{ registry.AccountInput }
 	started := make(chan struct{})

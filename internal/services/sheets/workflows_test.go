@@ -12,10 +12,11 @@ import (
 	"testing"
 	"time"
 
+	api "google.golang.org/api/sheets/v4"
+
 	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/carlos-sarmiento/googs/internal/registry"
 	"github.com/carlos-sarmiento/googs/internal/transfers"
-	api "google.golang.org/api/sheets/v4"
 )
 
 func TestUpdateValidationThenFormulaError(t *testing.T) {

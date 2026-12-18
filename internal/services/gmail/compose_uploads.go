@@ -32,6 +32,7 @@ func (in ComposeInput) validateStagedCompose() error {
 	}
 	return nil
 }
+
 func (s *Service) readComposeUploads(a core.Access, in *ComposeInput, operation string) (raw []byte, finish func(bool, bool) error, err error) {
 	var claimed []string
 	finish = func(success, noEffect bool) error {

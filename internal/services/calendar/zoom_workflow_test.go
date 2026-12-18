@@ -4,17 +4,19 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"github.com/carlos-sarmiento/googs/internal/parity"
-	"github.com/carlos-sarmiento/googs/internal/registry"
 	"net/http"
 	"os"
 	"strings"
 	"testing"
 
-	"github.com/carlos-sarmiento/googs/internal/core"
-	"github.com/carlos-sarmiento/googs/internal/zoom"
+	"github.com/carlos-sarmiento/googs/internal/parity"
+	"github.com/carlos-sarmiento/googs/internal/registry"
+
 	gcal "google.golang.org/api/calendar/v3"
 	"google.golang.org/api/googleapi"
+
+	"github.com/carlos-sarmiento/googs/internal/core"
+	"github.com/carlos-sarmiento/googs/internal/zoom"
 )
 
 type zoomWorkflowFake struct {
@@ -31,6 +33,7 @@ func (z *zoomWorkflowFake) CreateMeeting(_ context.Context, user string, in zoom
 	}
 	return &zoom.Meeting{ID: 222, JoinURL: "https://example.zoom.us/j/222?pwd=encrypted-join-token", Password: "human-passcode"}, nil
 }
+
 func (z *zoomWorkflowFake) DeleteMeeting(_ context.Context, id string) error {
 	z.deleted = append(z.deleted, id)
 	if z.order != nil {
@@ -38,10 +41,13 @@ func (z *zoomWorkflowFake) DeleteMeeting(_ context.Context, id string) error {
 	}
 	return z.deleteError
 }
+
 func zoomWorkflowEvent() *gcal.Event {
 	return &gcal.Event{Id: "event", Etag: "rev", Summary: "Meeting", Description: "User agenda", Start: &gcal.EventDateTime{DateTime: "2026-11-04T10:00:00Z", TimeZone: "UTC"}, End: &gcal.EventDateTime{DateTime: "2026-11-04T11:00:00Z", TimeZone: "UTC"}}
 }
+
 func zoomWorkflowAccess() core.Access { return core.Access{Account: core.Account{Alias: "personal"}} }
+
 func TestZoomCreateCalendarOrderingRedactionAndExplicitSecrets(t *testing.T) {
 	for _, include := range []bool{false, true} {
 		t.Run(map[bool]string{false: "redacted", true: "explicit"}[include], func(t *testing.T) {
@@ -82,6 +88,7 @@ func TestZoomCreateCalendarOrderingRedactionAndExplicitSecrets(t *testing.T) {
 		})
 	}
 }
+
 func TestZoomUpdateRegenerateRemovePreservesDescriptionAndETag(t *testing.T) {
 	for _, action := range []string{"regenerate", "remove", "preserve", "instance"} {
 		t.Run(action, func(t *testing.T) {
@@ -158,6 +165,7 @@ func TestZoomUpdateRegenerateRemovePreservesDescriptionAndETag(t *testing.T) {
 		})
 	}
 }
+
 func TestZoomETagDenialAndMissingBindingHaveNoSideEffects(t *testing.T) {
 	writes := 0
 	client := &zoomWorkflowFake{}
@@ -180,14 +188,18 @@ func TestZoomETagDenialAndMissingBindingHaveNoSideEffects(t *testing.T) {
 		t.Fatal(e, writes)
 	}
 }
+
 func TestZoomRollbackOnlyWhenCalendarRejectionIsDefinitive(t *testing.T) {
 	for _, tc := range []struct {
 		name   string
 		cause  error
 		delete bool
 	}{
-		{"bad request", &googleapi.Error{Code: 400}, true}, {"etag conflict", &googleapi.Error{Code: 412}, true},
-		{"server uncertainty", &googleapi.Error{Code: 503}, false}, {"timeout", context.DeadlineExceeded, false}, {"rate limit", &googleapi.Error{Code: 429}, false},
+		{"bad request", &googleapi.Error{Code: 400}, true},
+		{"etag conflict", &googleapi.Error{Code: 412}, true},
+		{"server uncertainty", &googleapi.Error{Code: 503}, false},
+		{"timeout", context.DeadlineExceeded, false},
+		{"rate limit", &googleapi.Error{Code: 429}, false},
 		{"before calendar effect", core.BeforeEffect(errors.New("read validation failed")), true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -207,6 +219,7 @@ func TestZoomRollbackOnlyWhenCalendarRejectionIsDefinitive(t *testing.T) {
 		t.Fatal(e)
 	}
 }
+
 func TestZoomConferenceSecretsRedactByDefault(t *testing.T) {
 	event := &gcal.Event{ConferenceData: &gcal.ConferenceData{EntryPoints: []*gcal.EntryPoint{{Uri: "https://example.zoom.us/j/111?pwd=secret", Password: "password", Passcode: "passcode", Pin: "pin"}}}}
 	redactEventZoomURLs(event, false)
@@ -304,6 +317,7 @@ func TestZoomDefaultRedactionCoversUnmanagedJoinURLs(t *testing.T) {
 		t.Fatal("explicit include changed description")
 	}
 }
+
 func TestZoomConflictingPatchConferenceFailsBeforeCreation(t *testing.T) {
 	client := &zoomWorkflowFake{}
 	mutations := 0
@@ -322,6 +336,7 @@ func TestZoomConflictingPatchConferenceFailsBeforeCreation(t *testing.T) {
 		t.Fatal("conflicting conference created effects", e, client.requests, mutations)
 	}
 }
+
 func TestZoomCreateRollbackFollowsCalendarRejection(t *testing.T) {
 	for _, status := range []int{400, 503} {
 		t.Run(http.StatusText(status), func(t *testing.T) {

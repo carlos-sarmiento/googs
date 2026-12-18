@@ -2,9 +2,11 @@ package sheets
 
 import (
 	"context"
-	"github.com/carlos-sarmiento/googs/internal/core"
-	api "google.golang.org/api/sheets/v4"
 	"strings"
+
+	api "google.golang.org/api/sheets/v4"
+
+	"github.com/carlos-sarmiento/googs/internal/core"
 )
 
 const bigQueryReadonlyScope = "https://www.googleapis.com/auth/bigquery.readonly"
@@ -75,6 +77,7 @@ func (s *Service) checkDataSource(ctx context.Context, a core.Access, spreadshee
 	}
 	return nil
 }
+
 func checkDataSourceReplies(requests []*api.Request, response *api.BatchUpdateSpreadsheetResponse) error {
 	for i, request := range requests {
 		if request.AddDataSource == nil && request.UpdateDataSource == nil && request.RefreshDataSource == nil {

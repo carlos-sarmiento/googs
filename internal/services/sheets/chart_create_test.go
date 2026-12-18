@@ -3,11 +3,13 @@ package sheets
 import (
 	"context"
 	"encoding/json"
-	"github.com/carlos-sarmiento/googs/internal/core"
-	api "google.golang.org/api/sheets/v4"
 	"net/http"
 	"net/http/httptest"
 	"testing"
+
+	api "google.golang.org/api/sheets/v4"
+
+	"github.com/carlos-sarmiento/googs/internal/core"
 )
 
 func TestChartCreateResolvesAnchorsSizesAndZeroSheetIDs(t *testing.T) {

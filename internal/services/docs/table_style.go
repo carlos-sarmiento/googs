@@ -3,10 +3,12 @@ package docs
 import (
 	"context"
 	"fmt"
+	"strings"
+
+	docs "google.golang.org/api/docs/v1"
+
 	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/carlos-sarmiento/googs/internal/docsformat"
-	docs "google.golang.org/api/docs/v1"
-	"strings"
 )
 
 const (
@@ -257,6 +259,7 @@ func (c *CellStyleInput) buildTextStyleRequest(cell *docs.TableCell, tabID strin
 		Fields:    strings.Join(fields, ","),
 	}}, true, nil
 }
+
 func getCellText(cell *docs.TableCell) (text string, startIdx int64, endIdx int64) {
 	var b strings.Builder
 	for _, elem := range cell.Content {
@@ -326,6 +329,7 @@ func selectedNativeTable(tab *docs.DocumentTab, index int) (nativeTable, error) 
 	}
 	return tables[index-1], nil
 }
+
 func (s *Service) CellStyle(ctx context.Context, a core.Access, in CellStyleInput) (*PlannedDocBatch, error) {
 	if e := in.Validate(); e != nil {
 		return nil, core.BeforeEffect(e)

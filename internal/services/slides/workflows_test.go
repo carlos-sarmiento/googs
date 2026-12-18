@@ -16,10 +16,11 @@ import (
 	"testing"
 	"time"
 
+	api "google.golang.org/api/slides/v1"
+
 	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/carlos-sarmiento/googs/internal/registry"
 	"github.com/carlos-sarmiento/googs/internal/transfers"
-	api "google.golang.org/api/slides/v1"
 )
 
 func stagedStore(t *testing.T) (*transfers.Store, core.Access) {
@@ -31,6 +32,7 @@ func stagedStore(t *testing.T) (*transfers.Store, core.Access) {
 	t.Cleanup(func() { s.Close() })
 	return s, core.Access{Account: core.Account{Subject: "123"}, Principal: core.Principal{AgentID: "test", SessionFingerprint: "session"}, ExpiresAt: time.Now().Add(time.Hour)}
 }
+
 func stageText(t *testing.T, s *transfers.Store, a core.Access, op, content string) string {
 	t.Helper()
 	sum := sha256.Sum256([]byte(content))
@@ -415,6 +417,7 @@ func awaitDownload(t *testing.T, s *transfers.Store, a core.Access, id string) [
 	t.Fatal("download timeout")
 	return nil
 }
+
 func TestExportAndJPEGThumbnailOutsideMCP(t *testing.T) {
 	store, a := stagedStore(t)
 	var pngBytes bytes.Buffer
@@ -522,7 +525,6 @@ func TestCompositeTypedEditsAndConveniencePlans(t *testing.T) {
 				t.Fatal("multi-delete policy too weak")
 			}
 			bodies = nil
-
 		})
 	}
 	for _, tc := range []struct {

@@ -3,7 +3,6 @@ package docs
 import (
 	"context"
 	"encoding/json"
-	"github.com/carlos-sarmiento/googs/internal/parity"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -12,9 +11,12 @@ import (
 	"testing"
 	"time"
 
+	"github.com/carlos-sarmiento/googs/internal/parity"
+
+	api "google.golang.org/api/docs/v1"
+
 	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/carlos-sarmiento/googs/internal/registry"
-	api "google.golang.org/api/docs/v1"
 )
 
 func inspectedDocument() string {
@@ -35,6 +37,7 @@ func inspectedDocument() string {
 	b, _ := json.Marshal(doc)
 	return string(b)
 }
+
 func TestReadInspectionsAndSegmentSearchPreserveSelectedTab(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
@@ -75,6 +78,7 @@ func TestReadInspectionsAndSegmentSearchPreserveSelectedTab(t *testing.T) {
 		t.Fatal(info, e)
 	}
 }
+
 func TestRawJSONPreservesUnknownValuesAndNestedTabProjection(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Query().Get("includeTabsContent") != "true" {
@@ -94,6 +98,7 @@ func TestRawJSONPreservesUnknownValuesAndNestedTabProjection(t *testing.T) {
 		t.Fatal(all, e)
 	}
 }
+
 func TestCatNumberedSmartChipsAndRaw(t *testing.T) {
 	fixture := `{"documentId":"doc","title":"Title","body":{"content":[{"startIndex":1,"endIndex":20,"paragraph":{"elements":[{"textRun":{"content":"text ","textStyle":{"link":{"url":"https://text.example"}}}},{"person":{"personProperties":{"name":"Person","email":"person@example.com"}}},{"dateElement":{"dateElementProperties":{"displayText":"Today"}}},{"richLink":{"richLinkProperties":{"title":"File","uri":"https://file.example"}}},{"textRun":{"content":"\n"}}]}}]}}`
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -119,6 +124,7 @@ func TestCatNumberedSmartChipsAndRaw(t *testing.T) {
 		t.Fatal("large response without transfer service must fail explicitly")
 	}
 }
+
 func TestAdditionalDocsPolicyDescriptors(t *testing.T) {
 	r := registry.New()
 	if e := (&Service{}).Register(r); e != nil {
@@ -142,6 +148,7 @@ func TestAdditionalDocsPolicyDescriptors(t *testing.T) {
 		}
 	}
 }
+
 func TestClearAndCopyAndEditWireSemantics(t *testing.T) {
 	var batches []api.BatchUpdateDocumentRequest
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -262,6 +269,7 @@ func TestCatLargeTextUsesOwnedHTTPDownload(t *testing.T) {
 		t.Fatal("cross-owner download")
 	}
 }
+
 func TestTypedMutationPlansDoNotApplyAndCompose(t *testing.T) {
 	var batch api.BatchUpdateDocumentRequest
 	posts := 0

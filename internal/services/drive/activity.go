@@ -6,10 +6,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/carlos-sarmiento/googs/internal/core"
-	"github.com/carlos-sarmiento/googs/internal/registry"
 	api "google.golang.org/api/driveactivity/v2"
 	"google.golang.org/api/option"
+
+	"github.com/carlos-sarmiento/googs/internal/core"
+	"github.com/carlos-sarmiento/googs/internal/registry"
 )
 
 type ActivityInput struct {
@@ -43,6 +44,7 @@ func (in ActivityInput) Validate() error {
 	_, e := in.filter()
 	return e
 }
+
 func (in ActivityInput) filter() (string, error) {
 	parts := []string{}
 	if in.From != "" {
@@ -68,6 +70,7 @@ func (in ActivityInput) filter() (string, error) {
 	}
 	return strings.Join(parts, " AND "), nil
 }
+
 func (s *Service) Activity(ctx context.Context, a core.Access, in ActivityInput) (registry.Page[*api.DriveActivity], error) {
 	out := registry.Page[*api.DriveActivity]{Items: []*api.DriveActivity{}}
 	client, e := s.Accounts.Client(a.Account, api.DriveActivityReadonlyScope)
@@ -127,6 +130,7 @@ func (s *Service) Activity(ctx context.Context, a core.Access, in ActivityInput)
 		token = p.NextPageToken
 	}
 }
+
 func (s *Service) registerActivity(r *registry.Registry) error {
 	d := s.descriptor("drive.activity.query", "read", "Read Drive activity with typed time, action, and target filters.")
 	d.Preflight = func(ctx context.Context, a core.Access) error {

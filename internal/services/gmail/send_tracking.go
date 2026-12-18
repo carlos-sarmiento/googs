@@ -6,10 +6,11 @@ import (
 	"net/url"
 	"strings"
 
+	api "google.golang.org/api/gmail/v1"
+
 	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/carlos-sarmiento/googs/internal/mailmime"
 	"github.com/carlos-sarmiento/googs/internal/tracking"
-	api "google.golang.org/api/gmail/v1"
 )
 
 // TrackingConfig is provisioned by the operator for an existing tracking worker.

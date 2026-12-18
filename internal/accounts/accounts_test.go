@@ -23,6 +23,7 @@ func TestUnknownExpiryForcesRefresh(t *testing.T) {
 		t.Fatal("fresh token rejected")
 	}
 }
+
 func TestGuardDeniesBeforeSending(t *testing.T) {
 	for _, tc := range []struct {
 		method, url string
@@ -56,6 +57,7 @@ func TestGuardDeniesBeforeSending(t *testing.T) {
 		}
 	}
 }
+
 func TestScopeAndIdentityIsolation(t *testing.T) {
 	a := core.Account{Alias: "personal", Subject: "123", Client: "default", Selector: "one@example.test"}
 	m := Manager{entries: map[string]entry{"personal": {account: a, scopes: map[string]bool{"https://www.googleapis.com/auth/drive": true}}}}

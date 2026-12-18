@@ -7,9 +7,10 @@ import (
 	"net/http"
 	"strings"
 
+	ft "github.com/carlos-sarmiento/nebartva/pkg/filetransfers"
+
 	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/carlos-sarmiento/googs/internal/nebartva"
-	ft "github.com/carlos-sarmiento/nebartva/pkg/filetransfers"
 )
 
 func sharedTool(name string) bool {
@@ -21,6 +22,7 @@ func sharedTool(name string) bool {
 func (s *Server) sharedMCPAuthorize(context.Context, any, *ft.OperationBinding) (ft.Access, error) {
 	return ft.Access{}, core.E("unauthenticated", 401, "verified transfer request required")
 }
+
 func (s *Server) sharedCapability(binding *ft.OperationBinding, product string, readonly bool) (*nebartva.Capability, error) {
 	account, p, e, err := s.Transfers.SharedRequirement(binding)
 	if err != nil {
@@ -38,6 +40,7 @@ func (s *Server) sharedCapability(binding *ft.OperationBinding, product string, 
 	cap := nebartva.ProductCapability(s.Profile, account, p, e)
 	return &cap, nil
 }
+
 func (s *Server) sharedHTTP(w http.ResponseWriter, r *http.Request) {
 	handler := ft.HTTPHandler{Store: s.Transfers.Shared(), Access: "read_write", Authorize: func(ctx context.Context, attestation string, binding ft.RequestBinding, requirement *ft.OperationBinding) (ft.Access, error) {
 		cap, capErr := s.sharedCapability(requirement, "", false)
@@ -56,6 +59,7 @@ func (s *Server) sharedHTTP(w http.ResponseWriter, r *http.Request) {
 	}}
 	handler.ServeHTTP(w, r)
 }
+
 func asTransferError(err error) error {
 	var known *core.Error
 	if errors.As(err, &known) {
@@ -63,6 +67,7 @@ func asTransferError(err error) error {
 	}
 	return err
 }
+
 func (s *Server) sharedFilesCall(w http.ResponseWriter, r *http.Request, id json.RawMessage, name string, args json.RawMessage, observed nebartva.Observed) {
 	product := ""
 	if strings.HasPrefix(r.URL.Path, "/mcp/products/") {

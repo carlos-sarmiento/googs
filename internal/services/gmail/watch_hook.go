@@ -11,11 +11,12 @@ import (
 	"time"
 	"unicode/utf8"
 
+	api "google.golang.org/api/gmail/v1"
+
 	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/carlos-sarmiento/googs/internal/gmailcontent"
 	"github.com/carlos-sarmiento/googs/internal/gmailwatch"
 	"github.com/carlos-sarmiento/googs/internal/registry"
-	api "google.golang.org/api/gmail/v1"
 )
 
 type WatchHookInput struct {
@@ -52,9 +53,11 @@ func (in WatchHookInput) hook(a core.Access) *WatchHook {
 	}
 	return &WatchHook{WatchHookInput: in, Owner: a.Principal}
 }
+
 func watchHookOwner(h *WatchHook, a core.Access) bool {
 	return h.Owner.OwnerID() == a.Principal.OwnerID() && h.Owner.OwnerScope() == a.Principal.OwnerScope()
 }
+
 func resolveWatchHook(old *WatchHook, in WatchHookInput, a core.Access) (*WatchHook, error) {
 	if old != nil && !watchHookOwner(old, a) {
 		return nil, core.E("permission_denied", 403, "watch hook belongs to another principal")
@@ -219,6 +222,7 @@ func (s *Service) expandWatch(ctx context.Context, a core.Access, state WatchSta
 	}
 	return out, nil
 }
+
 func (s *Service) deliverWatch(ctx context.Context, hook *WatchHook, payload WatchHookPayload) error {
 	data, e := json.Marshal(payload)
 	if e != nil {

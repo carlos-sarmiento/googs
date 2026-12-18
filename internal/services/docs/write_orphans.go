@@ -2,10 +2,12 @@ package docs
 
 import (
 	"context"
+	"strings"
+
+	api "google.golang.org/api/docs/v1"
+
 	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/carlos-sarmiento/googs/internal/docsedit"
-	api "google.golang.org/api/docs/v1"
-	"strings"
 )
 
 func (s *Service) checkWriteOrphans(ctx context.Context, a core.Access, in WriteInput, tab *api.DocumentTab, text string) error {

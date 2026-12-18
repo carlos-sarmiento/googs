@@ -14,14 +14,15 @@ import (
 	"sync"
 	"time"
 
+	"golang.org/x/net/html"
+	api "google.golang.org/api/gmail/v1"
+	"google.golang.org/api/option"
+
 	"github.com/carlos-sarmiento/googs/internal/accounts"
 	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/carlos-sarmiento/googs/internal/gmailcontent"
 	"github.com/carlos-sarmiento/googs/internal/registry"
 	"github.com/carlos-sarmiento/googs/internal/transfers"
-	"golang.org/x/net/html"
-	api "google.golang.org/api/gmail/v1"
-	"google.golang.org/api/option"
 )
 
 type Service struct {
@@ -58,6 +59,7 @@ func required(values ...string) error {
 	}
 	return nil
 }
+
 func decode(raw string) ([]byte, error) {
 	b, e := base64.RawURLEncoding.DecodeString(raw)
 	if e != nil {
@@ -65,6 +67,7 @@ func decode(raw string) ([]byte, error) {
 	}
 	return b, e
 }
+
 func pageSize(n int64) (int64, error) {
 	if n == 0 {
 		return 100, nil
@@ -74,6 +77,7 @@ func pageSize(n int64) (int64, error) {
 	}
 	return n, nil
 }
+
 func allPages[T any](ctx context.Context, start string, all bool, failEmpty bool, fetch func(string) ([]T, string, error)) (registry.Page[T], error) {
 	out := registry.Page[T]{Items: []T{}}
 	seen := map[string]bool{}
@@ -282,6 +286,7 @@ func sanitize(value string, isHTML bool) string {
 	}
 	return strings.Join(strings.Fields(urlPattern.ReplaceAllString(value, "[url removed]")), " ")
 }
+
 func header(p *api.MessagePart, name string) string {
 	if p != nil {
 		for _, h := range p.Headers {
@@ -292,6 +297,7 @@ func header(p *api.MessagePart, name string) string {
 	}
 	return ""
 }
+
 func attachments(p *api.MessagePart) []Attachment {
 	out := []Attachment{}
 	if p == nil {
@@ -308,6 +314,7 @@ func attachments(p *api.MessagePart) []Attachment {
 	}
 	return out
 }
+
 func view(m *api.Message, body, clean bool, headers []string) Message {
 	out := Message{Headers: map[string]string{}, Untrusted: true}
 	if m == nil {
@@ -450,6 +457,7 @@ func (s *Service) Get(ctx context.Context, a core.Access, in MessageInput) (Mess
 	}
 	return MessageResult{Message: &result}, nil
 }
+
 func (s *Service) Search(ctx context.Context, a core.Access, in SearchInput) (SearchResult[Message], error) {
 	location, e := searchLocation(in.Timezone, in.Local)
 	if e != nil {
@@ -531,8 +539,8 @@ func (s *Service) Search(ctx context.Context, a core.Access, in SearchInput) (Se
 		}
 	}
 	return out, nil
-
 }
+
 func (s *Service) GetThread(ctx context.Context, a core.Access, in ThreadInput) (Thread, error) {
 	c, e := s.client(ctx, a.Account, api.GmailReadonlyScope)
 	if e != nil {
@@ -556,6 +564,7 @@ func (s *Service) GetThread(ctx context.Context, a core.Access, in ThreadInput) 
 	}
 	return out, nil
 }
+
 func (s *Service) Attachment(ctx context.Context, a core.Access, in AttachmentInput) (transfers.Metadata, error) {
 	if e := in.Validate(); e != nil {
 		return transfers.Metadata{}, e
@@ -696,6 +705,7 @@ func (s *Service) History(ctx context.Context, a core.Access, in HistoryInput) (
 	})
 	return HistoryResult{p, latest}, e
 }
+
 func parseAddresses(value string) ([]string, error) {
 	if strings.TrimSpace(value) == "" {
 		return nil, nil

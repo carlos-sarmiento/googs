@@ -1,8 +1,9 @@
 package cmd
 
 import (
-	"github.com/mark3labs/mcp-go/mcp"
 	"strings"
+
+	"github.com/mark3labs/mcp-go/mcp"
 )
 
 func mcpCalendarCalendarsTool() mcpToolSpec {

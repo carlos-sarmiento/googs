@@ -15,6 +15,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/carlos-sarmiento/nebartva/go/nebartvaresource"
+
 	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/carlos-sarmiento/googs/internal/googleapi"
 	"github.com/carlos-sarmiento/googs/internal/ledger"
@@ -23,7 +25,6 @@ import (
 	"github.com/carlos-sarmiento/googs/internal/registry"
 	"github.com/carlos-sarmiento/googs/internal/services/photos"
 	"github.com/carlos-sarmiento/googs/internal/transfers"
-	"github.com/carlos-sarmiento/nebartva/go/nebartvaresource"
 )
 
 type provider struct{ client *http.Client }

@@ -3,14 +3,16 @@ package docs
 import (
 	"context"
 	"encoding/json"
-	"github.com/carlos-sarmiento/googs/internal/core"
-	"github.com/carlos-sarmiento/googs/internal/registry"
-	api "google.golang.org/api/docs/v1"
-	gapi "google.golang.org/api/googleapi"
 	"io"
 	"net/http"
 	"net/url"
 	"strings"
+
+	api "google.golang.org/api/docs/v1"
+	gapi "google.golang.org/api/googleapi"
+
+	"github.com/carlos-sarmiento/googs/internal/core"
+	"github.com/carlos-sarmiento/googs/internal/registry"
 )
 
 type rawTab struct {

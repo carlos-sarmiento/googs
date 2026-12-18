@@ -3,11 +3,13 @@ package slides
 import (
 	"context"
 	"encoding/json"
-	"github.com/carlos-sarmiento/googs/internal/core"
-	"github.com/carlos-sarmiento/googs/internal/registry"
+	"strings"
+
 	"github.com/google/uuid"
 	api "google.golang.org/api/slides/v1"
-	"strings"
+
+	"github.com/carlos-sarmiento/googs/internal/core"
+	"github.com/carlos-sarmiento/googs/internal/registry"
 )
 
 type RequestInput[T any] struct {
@@ -38,9 +40,11 @@ func (in RequestInput[T]) Validate() error {
 	}
 	return nil
 }
+
 func addRequest[T any](r *registry.Registry, s *Service, id, effect string, build func(*T) *api.Request) error {
 	return addRequests(r, s, id, effect, func(v *T) []*api.Request { return []*api.Request{build(v)} })
 }
+
 func addRequests[T any](r *registry.Registry, s *Service, id, effect string, build func(*T) []*api.Request) error {
 	d := s.descriptor("slides."+id, "", effect, "Apply a native typed request, or return a portable request plan without writes using plan_only.")
 	d.Resolve = func(raw json.RawMessage) (string, string, error) {
@@ -67,6 +71,7 @@ func addRequests[T any](r *registry.Registry, s *Service, id, effect string, bui
 		return s.Batch(ctx, a, BatchInput{MutationInput: registry.MutationInput{AccountInput: in.AccountInput, RequestID: in.RequestID}, PresentationID: in.PresentationID, Requests: request, RequiredRevisionID: in.RequiredRevisionID})
 	})
 }
+
 func (s *Service) registerOperations(r *registry.Registry) error {
 	adds := []func() error{
 		func() error {
@@ -194,6 +199,7 @@ func (in BulletsInput) Validate() error {
 	}
 	return nil
 }
+
 func (s *Service) Bullets(ctx context.Context, a core.Access, in BulletsInput) (any, error) {
 	rng := in.Range
 	if rng == nil {
@@ -247,6 +253,7 @@ func (in StyleInput) Validate() error {
 	}
 	return nil
 }
+
 func (s *Service) Style(ctx context.Context, a core.Access, in StyleInput) (any, error) {
 	if e := in.Validate(); e != nil {
 		return nil, e
@@ -291,6 +298,7 @@ func (in DuplicateSlideRequest) Validate() error {
 	}
 	return nil
 }
+
 func duplicateRequests(in *DuplicateSlideRequest) []*api.Request {
 	ids := map[string]string{}
 	for k, v := range in.ObjectIDs {
@@ -318,6 +326,7 @@ func (in DeleteElementsRequest) Validate() error {
 	}
 	return required(in.ObjectIDs...)
 }
+
 func deleteElementRequests(in *DeleteElementsRequest) []*api.Request {
 	out := []*api.Request{}
 	for _, id := range in.ObjectIDs {
@@ -337,6 +346,7 @@ func (in CellStyleRequest) Validate() error {
 	}
 	return nil
 }
+
 func cellStyleRequests(in *CellStyleRequest) []*api.Request {
 	out := []*api.Request{}
 	if in.Properties != nil {

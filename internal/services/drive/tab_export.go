@@ -8,11 +8,12 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/carlos-sarmiento/googs/internal/core"
-	"github.com/carlos-sarmiento/googs/internal/transfers"
 	"google.golang.org/api/docs/v1"
 	"google.golang.org/api/drive/v3"
 	"google.golang.org/api/option"
+
+	"github.com/carlos-sarmiento/googs/internal/core"
+	"github.com/carlos-sarmiento/googs/internal/transfers"
 )
 
 var documentID = regexp.MustCompile(`^[A-Za-z0-9_-]+$`)

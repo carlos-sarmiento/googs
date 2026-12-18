@@ -7,9 +7,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/carlos-sarmiento/googs/internal/core"
 	"google.golang.org/api/docs/v1"
 	"google.golang.org/api/sheets/v4"
+
+	"github.com/carlos-sarmiento/googs/internal/core"
 )
 
 func TestSDKSchemaSkipsTransportFieldsAndSupportsRecursion(t *testing.T) {
@@ -37,6 +38,7 @@ func TestSDKSchemaSkipsTransportFieldsAndSupportsRecursion(t *testing.T) {
 		}
 	}
 }
+
 func TestRecursiveInputSchema(t *testing.T) {
 	type node struct {
 		Value    string  `json:"value"`

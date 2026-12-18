@@ -8,13 +8,14 @@ import (
 	"strings"
 	"time"
 
-	"github.com/carlos-sarmiento/googs/internal/core"
-	"github.com/carlos-sarmiento/googs/internal/registry"
-	"github.com/carlos-sarmiento/googs/internal/strictjson"
 	"google.golang.org/api/drive/v3"
 	labels "google.golang.org/api/drivelabels/v2"
 	gapi "google.golang.org/api/googleapi"
 	"google.golang.org/api/option"
+
+	"github.com/carlos-sarmiento/googs/internal/core"
+	"github.com/carlos-sarmiento/googs/internal/registry"
+	"github.com/carlos-sarmiento/googs/internal/strictjson"
 )
 
 type LabelOptions struct {
@@ -118,6 +119,7 @@ func (in ApplyLabelInput) Validate() error {
 	}
 	return nil
 }
+
 func (in ApplyLabelInput) modifications() []*drive.LabelFieldModification {
 	out := make([]*drive.LabelFieldModification, 0, len(in.Fields))
 	for _, f := range in.Fields {
@@ -155,12 +157,14 @@ type RemoveLabelInput struct {
 func (in RemoveLabelInput) Validate() error {
 	return required(in.FileID, strings.TrimPrefix(in.LabelID, "labels/"))
 }
+
 func labelScope(admin bool) string {
 	if admin {
 		return labels.DriveAdminLabelsReadonlyScope
 	}
 	return labels.DriveLabelsReadonlyScope
 }
+
 func (s *Service) labelClient(ctx context.Context, a core.Account, admin bool) (*labels.Service, error) {
 	client, e := s.Accounts.Client(a, labelScope(admin))
 	if e != nil {
@@ -172,6 +176,7 @@ func (s *Service) labelClient(ctx context.Context, a core.Account, admin bool) (
 	}
 	return labels.NewService(ctx, opts...)
 }
+
 func (s *Service) Labels(ctx context.Context, a core.Access, in LabelsInput) (registry.Page[*labels.GoogleAppsDriveLabelsV2Label], error) {
 	out := registry.Page[*labels.GoogleAppsDriveLabelsV2Label]{Items: []*labels.GoogleAppsDriveLabelsV2Label{}}
 	c, e := s.labelClient(ctx, a.Account, in.AdminAccess)
@@ -208,6 +213,7 @@ func (s *Service) Labels(ctx context.Context, a core.Access, in LabelsInput) (re
 	out.Complete = p.NextPageToken == ""
 	return out, nil
 }
+
 func (s *Service) Label(ctx context.Context, a core.Access, in LabelInput) (*labels.GoogleAppsDriveLabelsV2Label, error) {
 	c, e := s.labelClient(ctx, a.Account, in.AdminAccess)
 	if e != nil {
@@ -230,6 +236,7 @@ func (s *Service) Label(ctx context.Context, a core.Access, in LabelInput) (*lab
 	}
 	return call.Do()
 }
+
 func (s *Service) FileLabels(ctx context.Context, a core.Access, in FileLabelsInput) (registry.Page[*drive.Label], error) {
 	c, e := s.client(ctx, a.Account, false)
 	if e != nil {
@@ -247,6 +254,7 @@ func (s *Service) FileLabels(ctx context.Context, a core.Access, in FileLabelsIn
 		return p.Labels, p.NextPageToken, nil
 	})
 }
+
 func (s *Service) ApplyLabel(ctx context.Context, a core.Access, in ApplyLabelInput) (*drive.ModifyLabelsResponse, error) {
 	if e := in.Validate(); e != nil {
 		return nil, core.BeforeEffect(e)
@@ -257,6 +265,7 @@ func (s *Service) ApplyLabel(ctx context.Context, a core.Access, in ApplyLabelIn
 	}
 	return c.Files.ModifyLabels(in.FileID, &drive.ModifyLabelsRequest{LabelModifications: []*drive.LabelModification{{LabelId: strings.TrimPrefix(in.LabelID, "labels/"), FieldModifications: in.modifications()}}}).Context(ctx).Do()
 }
+
 func (s *Service) RemoveLabel(ctx context.Context, a core.Access, in RemoveLabelInput) (*drive.ModifyLabelsResponse, error) {
 	c, e := s.client(ctx, a.Account, true)
 	if e != nil {
@@ -264,6 +273,7 @@ func (s *Service) RemoveLabel(ctx context.Context, a core.Access, in RemoveLabel
 	}
 	return c.Files.ModifyLabels(in.FileID, &drive.ModifyLabelsRequest{LabelModifications: []*drive.LabelModification{{LabelId: strings.TrimPrefix(in.LabelID, "labels/"), RemoveLabel: true}}}).Context(ctx).Do()
 }
+
 func (s *Service) registerLabels(r *registry.Registry) error {
 	d := func(id, description string) registry.Descriptor {
 		desc := s.descriptor(id, "read", description)

@@ -12,9 +12,10 @@ import (
 	"strings"
 	"testing"
 
+	api "google.golang.org/api/docs/v1"
+
 	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/carlos-sarmiento/googs/internal/registry"
-	api "google.golang.org/api/docs/v1"
 )
 
 func TestUpdateSegmentPlanAndAtomicPageless(t *testing.T) {
@@ -146,6 +147,7 @@ func rowFixture(revision string, rows int, second bool) *api.Document {
 	content = append(content, paragraph(150, "\n"))
 	return &api.Document{DocumentId: "doc", RevisionId: revision, Tabs: []*api.Tab{{TabProperties: &api.TabProperties{TabId: "t", Title: "Main"}, DocumentTab: &api.DocumentTab{Body: &api.Body{Content: content}}}}}
 }
+
 func TestRowInsertSelectorsAndReverseMultiTableBatch(t *testing.T) {
 	for _, tc := range []struct {
 		table, at string
@@ -187,6 +189,7 @@ func TestRowInsertSelectorsAndReverseMultiTableBatch(t *testing.T) {
 		})
 	}
 }
+
 func TestRowInsertPopulatesFreshIndicesAndNeverRetriesPartial(t *testing.T) {
 	for _, failure := range []string{"", "revision", "provider", "missing_revision"} {
 		t.Run(failure, func(t *testing.T) {
@@ -250,6 +253,7 @@ func TestRowInsertPopulatesFreshIndicesAndNeverRetriesPartial(t *testing.T) {
 		})
 	}
 }
+
 func TestRowInsertPreflightsAllTargetsValuesAndMergedBoundary(t *testing.T) {
 	for _, mode := range []string{"columns", "multiple", "merged", "missing", "zero", "overflow", "ambiguous"} {
 		t.Run(mode, func(t *testing.T) {

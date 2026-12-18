@@ -11,9 +11,10 @@ import (
 	"testing"
 	"time"
 
+	"google.golang.org/api/people/v1"
+
 	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/carlos-sarmiento/googs/internal/registry"
-	"google.golang.org/api/people/v1"
 )
 
 type fixtureProvider struct {
@@ -28,6 +29,7 @@ func (p *fixtureProvider) Client(_ core.Account, scopes ...string) (*http.Client
 	p.scopes = append(p.scopes, scopes...)
 	return p.client, nil
 }
+
 func fixture(t *testing.T, handler http.HandlerFunc) (*Service, *fixtureProvider) {
 	t.Helper()
 	server := httptest.NewServer(handler)
@@ -36,6 +38,7 @@ func fixture(t *testing.T, handler http.HandlerFunc) (*Service, *fixtureProvider
 	delay := time.Duration(0)
 	return &Service{Accounts: provider, Endpoint: server.URL + "/", SearchWarmupDelay: &delay}, provider
 }
+
 func TestNativeRegistryAndScopedDirectoryPagination(t *testing.T) {
 	calls := 0
 	s, p := fixture(t, func(w http.ResponseWriter, r *http.Request) {
@@ -69,6 +72,7 @@ func TestNativeRegistryAndScopedDirectoryPagination(t *testing.T) {
 		t.Fatal("unexpected registered contacts count", len(reg.List()))
 	}
 }
+
 func TestUpdatePreservesETagAndExplicitClears(t *testing.T) {
 	sent := false
 	s, _ := fixture(t, func(w http.ResponseWriter, r *http.Request) {
@@ -100,6 +104,7 @@ func TestUpdatePreservesETagAndExplicitClears(t *testing.T) {
 		t.Fatal("missing etag reached provider")
 	}
 }
+
 func TestCompactGetEmailDoesNotSelectFuzzyFirstHit(t *testing.T) {
 	s, _ := fixture(t, func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Query().Get("query") == "" {
@@ -121,6 +126,7 @@ func TestCompactGetEmailDoesNotSelectFuzzyFirstHit(t *testing.T) {
 		t.Fatal("fuzzy first result selected")
 	}
 }
+
 func TestBatchMutationStopsAfterUnknownOutcome(t *testing.T) {
 	calls := 0
 	s, _ := fixture(t, func(w http.ResponseWriter, r *http.Request) { calls++; http.Error(w, "synthetic failure", 503) })
@@ -136,6 +142,7 @@ func TestBatchMutationStopsAfterUnknownOutcome(t *testing.T) {
 		t.Fatalf("%+v calls=%d", result, calls)
 	}
 }
+
 func TestVCardEscapingAndFolding(t *testing.T) {
 	p := &people.Person{ResourceName: "people/123", Names: []*people.Name{{GivenName: "Alice;Bob", FamilyName: "Test"}}, Biographies: []*people.Biography{{Value: strings.Repeat("é", 80) + "\nsecond"}}, EmailAddresses: []*people.EmailAddress{{Value: "test@example.test", Type: "work"}}}
 	var buf bytes.Buffer
@@ -152,6 +159,7 @@ func TestVCardEscapingAndFolding(t *testing.T) {
 		}
 	}
 }
+
 func TestRepeatedPageTokenFails(t *testing.T) {
 	_, e := pages(context.Background(), ListInput{AllPages: true}, func(string) ([]*people.Person, string, error) { return nil, "same", nil })
 	if e == nil {
@@ -193,6 +201,7 @@ func TestFlattenedUpdatePreservesUnchangedNameAndAllowsExplicitClear(t *testing.
 		t.Fatal("conflicting typed/flattened input accepted")
 	}
 }
+
 func TestBatchItemFailureNeverCountsAsComplete(t *testing.T) {
 	r := batchPlans(2, 200)
 	ok := finishBatch(&r, 0, []*people.PersonResponse{{Person: &people.Person{ResourceName: "people/a"}}, {Status: &people.Status{Code: 3}}}, nil)

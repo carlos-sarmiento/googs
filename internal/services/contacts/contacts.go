@@ -9,16 +9,19 @@ import (
 	"strings"
 	"time"
 
+	"google.golang.org/api/option"
+	"google.golang.org/api/people/v1"
+
 	"github.com/carlos-sarmiento/googs/internal/accounts"
 	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/carlos-sarmiento/googs/internal/registry"
 	"github.com/carlos-sarmiento/googs/internal/transfers"
-	"google.golang.org/api/option"
-	"google.golang.org/api/people/v1"
 )
 
-const readMask = "names,emailAddresses,phoneNumbers,birthdays,organizations,urls,biographies,addresses,genders,userDefined,relations,metadata,nicknames,memberships,events,externalIds,imClients,interests,locales,locations,occupations,sipAddresses,clientData,calendarUrls,miscKeywords"
-const otherMask = "names,emailAddresses,phoneNumbers,metadata"
+const (
+	readMask  = "names,emailAddresses,phoneNumbers,birthdays,organizations,urls,biographies,addresses,genders,userDefined,relations,metadata,nicknames,memberships,events,externalIds,imClients,interests,locales,locations,occupations,sipAddresses,clientData,calendarUrls,miscKeywords"
+	otherMask = "names,emailAddresses,phoneNumbers,metadata"
+)
 
 var mutable = map[string]bool{}
 
@@ -55,6 +58,7 @@ func resource(s string) error {
 	}
 	return nil
 }
+
 func size(n int64, max int64) (int64, error) {
 	if n == 0 {
 		return min(int64(100), max), nil
@@ -210,6 +214,7 @@ func personFields(p *people.Person, update bool) ([]string, error) {
 	sort.Strings(fields)
 	return fields, nil
 }
+
 func requireETag(p *people.Person) error {
 	if p != nil && p.Metadata != nil {
 		for _, source := range p.Metadata.Sources {
@@ -220,6 +225,7 @@ func requireETag(p *people.Person) error {
 	}
 	return invalid("update requires CONTACT source metadata and etag from a prior read")
 }
+
 func forceEmpty(p *people.Person, fields []string) {
 	v := reflect.ValueOf(p).Elem()
 	typ := v.Type()
@@ -233,6 +239,7 @@ func forceEmpty(p *people.Person, fields []string) {
 		}
 	}
 }
+
 func (s *Service) Get(ctx context.Context, a core.Access, in GetInput) (*people.Person, error) {
 	if e := in.Validate(); e != nil {
 		return nil, e
@@ -279,6 +286,7 @@ func (s *Service) Get(ctx context.Context, a core.Access, in GetInput) (*people.
 	}
 	return match, nil
 }
+
 func (s *Service) warm(ctx context.Context, c *people.Service, other bool) error {
 	var e error
 	if other {
@@ -305,6 +313,7 @@ func (s *Service) warm(ctx context.Context, c *people.Service, other bool) error
 		return nil
 	}
 }
+
 func pages(ctx context.Context, in ListInput, fetch func(string) ([]*people.Person, string, error)) (registry.Page[*people.Person], error) {
 	out := registry.Page[*people.Person]{Items: []*people.Person{}}
 	token := in.Page
@@ -336,6 +345,7 @@ func pages(ctx context.Context, in ListInput, fetch func(string) ([]*people.Pers
 		token = next
 	}
 }
+
 func (s *Service) List(ctx context.Context, a core.Access, in ListInput) (registry.Page[*people.Person], error) {
 	c, e := s.client(ctx, a.Account, people.ContactsReadonlyScope)
 	if e != nil {
@@ -353,12 +363,15 @@ func (s *Service) List(ctx context.Context, a core.Access, in ListInput) (regist
 		return p.Connections, p.NextPageToken, nil
 	})
 }
+
 func (s *Service) Search(ctx context.Context, a core.Access, in SearchInput) (registry.Page[*people.Person], error) {
 	return s.search(ctx, a, in, false)
 }
+
 func (s *Service) SearchOther(ctx context.Context, a core.Access, in SearchInput) (registry.Page[*people.Person], error) {
 	return s.search(ctx, a, in, true)
 }
+
 func (s *Service) search(ctx context.Context, a core.Access, in SearchInput, other bool) (registry.Page[*people.Person], error) {
 	out := registry.Page[*people.Person]{Items: []*people.Person{}, Complete: true}
 	if e := in.Validate(); e != nil {
@@ -414,6 +427,7 @@ func (s *Service) search(ctx context.Context, a core.Access, in SearchInput, oth
 	}
 	return out, nil
 }
+
 func (s *Service) ListOther(ctx context.Context, a core.Access, in ListInput) (registry.Page[*people.Person], error) {
 	c, e := s.client(ctx, a.Account, people.ContactsOtherReadonlyScope)
 	if e != nil {
@@ -431,12 +445,15 @@ func (s *Service) ListOther(ctx context.Context, a core.Access, in ListInput) (r
 		return p.OtherContacts, p.NextPageToken, nil
 	})
 }
+
 func (s *Service) ListDirectory(ctx context.Context, a core.Access, in ListInput) (registry.Page[*people.Person], error) {
 	return s.directory(ctx, a, SearchInput{ListInput: in}, false)
 }
+
 func (s *Service) SearchDirectory(ctx context.Context, a core.Access, in SearchInput) (registry.Page[*people.Person], error) {
 	return s.directory(ctx, a, in, true)
 }
+
 func (s *Service) directory(ctx context.Context, a core.Access, in SearchInput, search bool) (registry.Page[*people.Person], error) {
 	c, e := s.client(ctx, a.Account, people.DirectoryReadonlyScope)
 	if e != nil {
@@ -464,6 +481,7 @@ func (s *Service) directory(ctx context.Context, a core.Access, in SearchInput, 
 		return p.People, p.NextPageToken, nil
 	})
 }
+
 func (s *Service) Create(ctx context.Context, a core.Access, in CreateInput) (*people.Person, error) {
 	if e := in.Validate(); e != nil {
 		return nil, core.BeforeEffect(e)
@@ -478,6 +496,7 @@ func (s *Service) Create(ctx context.Context, a core.Access, in CreateInput) (*p
 	}
 	return c.People.CreateContact(in.Contact).PersonFields(readMask).Context(ctx).Do()
 }
+
 func (s *Service) update(ctx context.Context, a core.Access, in UpdateInput) (*people.Person, error) {
 	if e := in.Validate(); e != nil {
 		return nil, core.BeforeEffect(e)
@@ -505,6 +524,7 @@ func (s *Service) update(ctx context.Context, a core.Access, in UpdateInput) (*p
 	forceEmpty(in.Contact, in.UpdateFields)
 	return c.People.UpdateContact(in.ResourceName, in.Contact).UpdatePersonFields(strings.Join(in.UpdateFields, ",")).PersonFields(readMask).Context(ctx).Do()
 }
+
 func (s *Service) Delete(ctx context.Context, a core.Access, in DeleteInput) (Deleted, error) {
 	if e := in.Validate(); e != nil {
 		return Deleted{}, core.BeforeEffect(e)

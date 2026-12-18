@@ -87,6 +87,7 @@ func (src reportSource) Children(ctx context.Context, parent string) ([]driverep
 	}
 	return files, nil
 }
+
 func (s *Service) report(ctx context.Context, a core.Access, in ReportInput, defaultDepth int) (ReportResult, error) {
 	depth := defaultDepth
 	if in.Depth != nil {
@@ -130,9 +131,11 @@ func (s *Service) report(ctx context.Context, a core.Access, in ReportInput, def
 	})
 	return out, nil
 }
+
 func (s *Service) Tree(ctx context.Context, a core.Access, in ReportInput) (ReportResult, error) {
 	return s.report(ctx, a, in, 2)
 }
+
 func (s *Service) Inventory(ctx context.Context, a core.Access, in ReportInput) (ReportResult, error) {
 	if in.Max == nil {
 		limit := 500
@@ -140,6 +143,7 @@ func (s *Service) Inventory(ctx context.Context, a core.Access, in ReportInput) 
 	}
 	return s.report(ctx, a, in, 0)
 }
+
 func (s *Service) Usage(ctx context.Context, a core.Access, in ReportInput) (UsageResult, error) {
 	root := in.Parent
 	if root == "" {
@@ -179,6 +183,7 @@ func (s *Service) Usage(ctx context.Context, a core.Access, in ReportInput) (Usa
 	}
 	return UsageResult{Folders: summaries, Complete: complete}, nil
 }
+
 func (s *Service) registerReports(r *registry.Registry) error {
 	if e := registry.Add(r, s.descriptor("drive.tree", "read", "Traverse a Drive folder tree with explicit depth and truncation status."), s.Tree); e != nil {
 		return e

@@ -45,6 +45,7 @@ type accessKey struct{}
 func WithAccess(ctx context.Context, access Access) context.Context {
 	return context.WithValue(ctx, accessKey{}, access)
 }
+
 func AccessFrom(ctx context.Context) (Access, bool) {
 	a, ok := ctx.Value(accessKey{}).(Access)
 	return a, ok
@@ -62,6 +63,7 @@ func (e *Error) Error() string { return e.Message }
 func E(code string, status int, message string) *Error {
 	return &Error{Code: code, Status: status, Message: message}
 }
+
 func PublicError(err error) *Error {
 	var transfer *ft.StoreError
 	if errors.As(err, &transfer) {
@@ -118,6 +120,7 @@ func (p Principal) OwnerID() string {
 	}
 	return p.AgentID
 }
+
 func (p Principal) OwnerScope() string {
 	if p.ServiceID != "" {
 		return "token:" + p.ServiceID

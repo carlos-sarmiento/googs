@@ -1,14 +1,16 @@
 package docs
 
 import (
+	"sort"
+	"strconv"
+	"strings"
+
+	api "google.golang.org/api/docs/v1"
+
 	"github.com/carlos-sarmiento/googs/internal/docsedit"
 	"github.com/carlos-sarmiento/googs/internal/docsformat"
 	"github.com/carlos-sarmiento/googs/internal/docssed"
 	"github.com/carlos-sarmiento/googs/internal/docstable"
-	api "google.golang.org/api/docs/v1"
-	"sort"
-	"strconv"
-	"strings"
 )
 
 func sedFormat(formats []string, start, end int64, tab string) ([]*api.Request, error) {
@@ -53,6 +55,7 @@ func sedFormat(formats []string, start, end int64, tab string) ([]*api.Request, 
 	}
 	return docsformat.BuildRequests(o, start, end, tab)
 }
+
 func sedTextPlan(plan docssed.TextPlan, tab string) ([]*api.Request, error) {
 	if len(plan.Images) > 0 || len(plan.Footnotes) > 0 {
 		return nil, invalid("image and footnote replacement require composite execution")
@@ -82,6 +85,7 @@ func sedTextPlan(plan docssed.TextPlan, tab string) ([]*api.Request, error) {
 	}
 	return out, nil
 }
+
 func sedCellReference(exp docssed.Expression) *docssed.CellReference {
 	if exp.Cell != nil {
 		return exp.Cell
@@ -116,8 +120,8 @@ func sedCellReference(exp docssed.Expression) *docssed.CellReference {
 	}
 	return r
 }
-func sedStructural(l loaded, exp docssed.Expression) ([]*api.Request, int, bool, error) {
 
+func sedStructural(l loaded, exp docssed.Expression) ([]*api.Request, int, bool, error) {
 	ref := sedCellReference(exp)
 	if ref != nil {
 		t, e := selectedNativeTable(l.tab, ref.TableIndex)

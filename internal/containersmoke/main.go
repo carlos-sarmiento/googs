@@ -42,6 +42,7 @@ func main() {
 		os.Exit(1)
 	}
 }
+
 func run() error {
 	if os.Getuid() == 0 || os.Getgid() == 0 {
 		return errors.New("smoke test requires a nonzero UID and GID")
@@ -141,7 +142,7 @@ browser:
 	})}
 	go kalip.Serve(kalipListener)
 	defer kalip.Close()
-	if err = os.WriteFile("/config/kalip-token", []byte("synthetic-kalip-token"), 0600); err != nil {
+	if err = os.WriteFile("/config/kalip-token", []byte("synthetic-kalip-token"), 0o600); err != nil {
 		return err
 	}
 	// Non-server commands must remain available even if deployment bootstrap
@@ -197,7 +198,7 @@ browser:
 		return errors.New("entrypoint did not fetch configuration from Kalip")
 	}
 	installed, e := os.Stat("/config/config.yaml")
-	if e != nil || installed.Mode().Perm() != 0600 {
+	if e != nil || installed.Mode().Perm() != 0o600 {
 		return errors.New("Kalip config must be installed privately as mode0600")
 	}
 	content := []byte{0, 255, 1, 2, 3}
@@ -275,7 +276,7 @@ func syntheticCertificate() (tls.Certificate, string, error) {
 		return tls.Certificate{}, "", err
 	}
 	path := "/config/synthetic-nebartva-ca.pem"
-	if err = os.WriteFile(path, pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: der}), 0600); err != nil {
+	if err = os.WriteFile(path, pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: der}), 0o600); err != nil {
 		return tls.Certificate{}, "", err
 	}
 	return tls.Certificate{Certificate: [][]byte{der}, PrivateKey: key}, path, nil

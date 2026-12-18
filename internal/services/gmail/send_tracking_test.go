@@ -10,9 +10,10 @@ import (
 	"strings"
 	"testing"
 
+	api "google.golang.org/api/gmail/v1"
+
 	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/carlos-sarmiento/googs/internal/tracking"
-	api "google.golang.org/api/gmail/v1"
 )
 
 func TestTrackedSplitStagedSendRecipientIdentityAndFailure(t *testing.T) {
