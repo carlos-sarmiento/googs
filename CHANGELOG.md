@@ -4,6 +4,7 @@ Native Googs releases appear first; retained upstream history follows.
 
 ## Unreleased
 
+- Removed `gog update`; googs does not publish GitHub releases.
 - Prepare the public release: depend on the published Nebartva resource
   package 1.5.0, publish the image as `ghcr.io/carlos-sarmiento/googs`, and
   run the image as 10001:10001 by default. `gog-remote` now needs
