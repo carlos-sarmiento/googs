@@ -28,11 +28,12 @@ func (l Locale) Validate() error {
 	if len(l.Language) > 35 || len(l.Region) > 8 || strings.ContainsAny(l.Language+l.Region, "\x00\r\n") {
 		return invalid("invalid language or region")
 	}
+
 	return nil
 }
 func invalid(s string) error { return core.E("invalid_argument", 400, s) }
-func bounded(s string, max int) bool {
-	return strings.TrimSpace(s) != "" && len([]rune(s)) <= max && !strings.ContainsAny(s, "\x00\r\n")
+func bounded(s string, limit int) bool {
+	return strings.TrimSpace(s) != "" && len([]rune(s)) <= limit && !strings.ContainsAny(s, "\x00\r\n")
 }
 
 func mode(s string) error {
@@ -40,6 +41,7 @@ func mode(s string) error {
 	case "", "driving", "walking", "bicycling", "transit":
 		return nil
 	}
+
 	return invalid("mode must be driving, walking, bicycling, or transit")
 }
 
@@ -55,9 +57,11 @@ func (in DirectionsInput) Validate() error {
 	if !bounded(in.Origin, 2048) || !bounded(in.Destination, 2048) {
 		return invalid("origin and destination are required")
 	}
+
 	if e := mode(in.Mode); e != nil {
 		return e
 	}
+
 	return in.Locale.Validate()
 }
 
@@ -74,17 +78,21 @@ func (in DistanceInput) Validate() error {
 	if len(in.Origins) == 0 || len(in.Destinations) == 0 || len(in.Origins) > 25 || len(in.Destinations) > 25 || len(in.Origins)*len(in.Destinations) > 100 {
 		return invalid("distance matrix requires 1-25 origins and destinations and at most 100 elements")
 	}
+
 	for _, s := range append(append([]string{}, in.Origins...), in.Destinations...) {
 		if !bounded(s, 2048) {
 			return invalid("invalid matrix location")
 		}
 	}
+
 	if in.Units != "" && in.Units != "metric" && in.Units != "imperial" {
 		return invalid("units must be metric or imperial")
 	}
+
 	if e := mode(in.Mode); e != nil {
 		return e
 	}
+
 	return in.Locale.Validate()
 }
 
@@ -98,6 +106,7 @@ func (in GeocodeInput) Validate() error {
 	if !bounded(in.Address, 2048) {
 		return invalid("address is required")
 	}
+
 	return in.Locale.Validate()
 }
 
@@ -112,6 +121,7 @@ func coordinates(lat, lng float64) error {
 	if math.IsNaN(lat) || math.IsInf(lat, 0) || math.IsNaN(lng) || math.IsInf(lng, 0) || lat < -90 || lat > 90 || lng < -180 || lng > 180 {
 		return invalid("coordinates are out of bounds")
 	}
+
 	return nil
 }
 
@@ -119,6 +129,7 @@ func (in ReverseInput) Validate() error {
 	if e := coordinates(in.Latitude, in.Longitude); e != nil {
 		return e
 	}
+
 	return in.Locale.Validate()
 }
 
@@ -130,15 +141,18 @@ type Circle struct {
 
 func (in Circle) circle(required bool) (*googleapi.PlaceCircle, error) {
 	if in.Latitude == nil && in.Longitude == nil && in.Radius == nil && !required {
-		return nil, nil
+		return nil, nil //nolint:nilnil // nil circle means no location restriction
 	}
+
 	if in.Latitude == nil || in.Longitude == nil || in.Radius == nil {
 		return nil, invalid("latitude, longitude, and radius_meters must be supplied together")
 	}
+
 	c := &googleapi.PlaceCircle{Latitude: *in.Latitude, Longitude: *in.Longitude, RadiusM: *in.Radius}
 	if e := googleapi.ValidatePlaceCircle(*c); e != nil {
 		return nil, invalid("invalid circle coordinates or radius")
 	}
+
 	return c, nil
 }
 
@@ -156,17 +170,21 @@ func (in SearchInput) Validate() error {
 	if !bounded(in.Query, 300) {
 		return invalid("query must contain 1-300 characters")
 	}
+
 	if in.Limit < 0 || in.Limit > 20 {
 		return invalid("limit must be 1-20")
 	}
-	if _, e := in.Circle.circle(false); e != nil {
+
+	if _, e := in.circle(false); e != nil {
 		return e
 	}
+
 	if in.IncludedType != "" {
 		if e := googleapi.ValidatePlaceType(in.IncludedType); e != nil {
 			return invalid("invalid included_type")
 		}
 	}
+
 	return in.Locale.Validate()
 }
 
@@ -180,20 +198,24 @@ type NearbyInput struct {
 }
 
 func (in NearbyInput) Validate() error {
-	if _, e := in.Circle.circle(true); e != nil {
+	if _, e := in.circle(true); e != nil {
 		return e
 	}
+
 	if in.Limit < 0 || in.Limit > 20 || len(in.IncludedTypes) > 50 {
 		return invalid("invalid limit or too many included_types")
 	}
+
 	for _, typ := range in.IncludedTypes {
 		if e := googleapi.ValidatePlaceType(typ); e != nil {
 			return invalid("invalid included type")
 		}
 	}
+
 	if in.Rank != "" && in.Rank != "distance" && in.Rank != "popularity" {
 		return invalid("rank must be distance or popularity")
 	}
+
 	return in.Locale.Validate()
 }
 
@@ -208,6 +230,7 @@ func (in DetailsInput) Validate() error {
 	if !bounded(in.PlaceID, 1024) {
 		return invalid("place_id is required")
 	}
+
 	return in.Locale.Validate()
 }
 
@@ -216,55 +239,61 @@ type PlacesResult struct {
 }
 
 func (s *Service) Directions(ctx context.Context, _ core.Access, in DirectionsInput) (*googleapi.MapsDirectionsResponse, error) {
-	return googleapi.NewRoutesClient(s.Key, s.RoutesOptions...).Directions(ctx, in.Origin, in.Destination, googleapi.MapsDirectionsOptions{Mode: in.Mode, Language: in.Language, Region: in.Region})
+	return wrapResult(googleapi.NewRoutesClient(s.Key, s.RoutesOptions...).Directions(ctx, in.Origin, in.Destination, googleapi.MapsDirectionsOptions{Mode: in.Mode, Language: in.Language, Region: in.Region}))
 }
 
 func (s *Service) Distance(ctx context.Context, _ core.Access, in DistanceInput) (*googleapi.MapsDistanceMatrixResponse, error) {
-	return googleapi.NewMapsClient(s.Key, s.MapsOptions...).DistanceMatrix(ctx, in.Origins, in.Destinations, googleapi.MapsDistanceMatrixOptions{Mode: in.Mode, Units: in.Units, Language: in.Language, Region: in.Region})
+	return wrapResult(googleapi.NewMapsClient(s.Key, s.MapsOptions...).DistanceMatrix(ctx, in.Origins, in.Destinations, googleapi.MapsDistanceMatrixOptions{Mode: in.Mode, Units: in.Units, Language: in.Language, Region: in.Region}))
 }
 
 func (s *Service) Geocode(ctx context.Context, _ core.Access, in GeocodeInput) (*googleapi.MapsGeocodeResponse, error) {
-	return googleapi.NewMapsClient(s.Key, s.MapsOptions...).Geocode(ctx, in.Address, googleapi.MapsGeocodeOptions{Language: in.Language, Region: in.Region})
+	return wrapResult(googleapi.NewMapsClient(s.Key, s.MapsOptions...).Geocode(ctx, in.Address, googleapi.MapsGeocodeOptions{Language: in.Language, Region: in.Region}))
 }
 
 func (s *Service) Reverse(ctx context.Context, _ core.Access, in ReverseInput) (*googleapi.MapsGeocodeResponse, error) {
-	return googleapi.NewMapsClient(s.Key, s.MapsOptions...).ReverseGeocode(ctx, fmt.Sprintf("%g,%g", in.Latitude, in.Longitude), googleapi.MapsGeocodeOptions{Language: in.Language, Region: in.Region})
+	return wrapResult(googleapi.NewMapsClient(s.Key, s.MapsOptions...).ReverseGeocode(ctx, fmt.Sprintf("%g,%g", in.Latitude, in.Longitude), googleapi.MapsGeocodeOptions{Language: in.Language, Region: in.Region}))
 }
 
 func (s *Service) Search(ctx context.Context, _ core.Access, in SearchInput) (PlacesResult, error) {
-	circle, e := in.Circle.circle(false)
+	circle, e := in.circle(false)
 	if e != nil {
 		return PlacesResult{}, e
 	}
+
 	limit := in.Limit
 	if limit == 0 {
 		limit = 5
 	}
+
 	places, e := googleapi.NewPlacesClient(s.Key, s.PlacesOptions...).SearchPlaces(ctx, in.Query, googleapi.PlacesSearchOptions{PlacesLookupOptions: googleapi.PlacesLookupOptions{LanguageCode: in.Language, RegionCode: in.Region}, Limit: limit, Bias: circle, IncludedType: in.IncludedType, OpenNow: in.OpenNow}, time.Now())
 	if places == nil {
 		places = []googleapi.PlaceResult{}
 	}
-	return PlacesResult{Places: places}, e
+
+	return PlacesResult{Places: places}, wrapErr(e)
 }
 
 func (s *Service) Nearby(ctx context.Context, _ core.Access, in NearbyInput) (PlacesResult, error) {
-	circle, e := in.Circle.circle(true)
+	circle, e := in.circle(true)
 	if e != nil {
 		return PlacesResult{}, e
 	}
+
 	limit := in.Limit
 	if limit == 0 {
 		limit = 10
 	}
+
 	places, e := googleapi.NewPlacesClient(s.Key, s.PlacesOptions...).NearbyPlaces(ctx, googleapi.PlacesNearbyOptions{PlacesLookupOptions: googleapi.PlacesLookupOptions{LanguageCode: in.Language, RegionCode: in.Region}, Center: *circle, IncludedTypes: in.IncludedTypes, Limit: limit, Rank: in.Rank}, time.Now())
 	if places == nil {
 		places = []googleapi.PlaceResult{}
 	}
-	return PlacesResult{Places: places}, e
+
+	return PlacesResult{Places: places}, wrapErr(e)
 }
 
 func (s *Service) Details(ctx context.Context, _ core.Access, in DetailsInput) (*googleapi.PlaceResult, error) {
-	return googleapi.NewPlacesClient(s.Key, s.PlacesOptions...).PlaceDetails(ctx, in.PlaceID, googleapi.PlaceDetailOptions{PlacesLookupOptions: googleapi.PlacesLookupOptions{LanguageCode: in.Language, RegionCode: in.Region}, IncludeReviews: in.IncludeReviews}, time.Now())
+	return wrapResult(googleapi.NewPlacesClient(s.Key, s.PlacesOptions...).PlaceDetails(ctx, in.PlaceID, googleapi.PlaceDetailOptions{PlacesLookupOptions: googleapi.PlacesLookupOptions{LanguageCode: in.Language, RegionCode: in.Region}, IncludeReviews: in.IncludeReviews}, time.Now()))
 }
 
 func (s *Service) Register(r *registry.Registry) error {
@@ -273,9 +302,11 @@ func (s *Service) Register(r *registry.Registry) error {
 			if strings.TrimSpace(s.Key) == "" {
 				return core.E("provider_unavailable", 503, "Maps API key is not configured")
 			}
+
 			return nil
 		}}
 	}
+
 	calls := []func() error{
 		func() error {
 			return registry.Add(r, descriptor("maps.directions", "maps_directions", "Compute directions using Google Routes."), s.Directions)
@@ -304,5 +335,6 @@ func (s *Service) Register(r *registry.Registry) error {
 			return e
 		}
 	}
+
 	return nil
 }

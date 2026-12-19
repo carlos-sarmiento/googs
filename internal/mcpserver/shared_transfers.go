@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net/http"
 	"strings"
 
@@ -26,35 +27,42 @@ func (s *Server) sharedMCPAuthorize(context.Context, any, *ft.OperationBinding) 
 func (s *Server) sharedCapability(binding *ft.OperationBinding, product string, readonly bool) (*nebartva.Capability, error) {
 	account, p, e, err := s.Transfers.SharedRequirement(binding)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("%w", err)
 	}
+
 	if binding == nil {
-		return nil, nil
+		return nil, nil //nolint:nilnil // a nil binding needs no capability; callers treat nil as "no grant"
 	}
+
 	if product != "" && product != p {
 		return nil, core.E("permission_denied", 403, "transfer belongs to another product")
 	}
+
 	if readonly && e != "read" {
 		return nil, core.E("permission_denied", 403, "read-only endpoint")
 	}
-	cap := nebartva.ProductCapability(s.Profile, account, p, e)
-	return &cap, nil
+	grant := nebartva.ProductCapability(s.Profile, account, p, e)
+
+	return &grant, nil
 }
 
 func (s *Server) sharedHTTP(w http.ResponseWriter, r *http.Request) {
 	handler := ft.HTTPHandler{Store: s.Transfers.Shared(), Access: "read_write", Authorize: func(ctx context.Context, attestation string, binding ft.RequestBinding, requirement *ft.OperationBinding) (ft.Access, error) {
-		cap, capErr := s.sharedCapability(requirement, "", false)
+		grant, capErr := s.sharedCapability(requirement, "", false)
 		if capErr != nil {
-			cap = nil
+			grant = nil
 		}
 		observed := nebartva.Observed{Method: binding.Method, PathQuery: binding.PathQuery, Headers: binding.Headers, BodySHA256: binding.BodySHA256, IdempotencyKey: binding.IdempotencyKey}
-		decision, err := s.Authority.Check(ctx, r, observed, cap)
+
+		decision, err := s.Authority.Check(ctx, r, observed, grant)
 		if err != nil {
 			return ft.Access{}, asTransferError(err)
 		}
+
 		if capErr != nil {
 			return ft.Access{}, asTransferError(capErr)
 		}
+
 		return ft.Access{AgentID: decision.Principal.AgentID, Session: decision.Principal.SessionFingerprint, GrantDeadline: decision.ExpiresAt}, nil
 	}}
 	handler.ServeHTTP(w, r)
@@ -65,6 +73,7 @@ func asTransferError(err error) error {
 	if errors.As(err, &known) {
 		return &ft.StoreError{TransferError: ft.TransferError{Code: known.Code, Message: known.Message, Retryable: known.Retryable}}
 	}
+
 	return err
 }
 
@@ -81,29 +90,35 @@ func (s *Server) sharedFilesCall(w http.ResponseWriter, r *http.Request, id json
 	// call MCP at all, and an isError result would hide that behind a 200.
 	var refused *core.Error
 	registration := s.Transfers.SharedRegistration(func(ctx context.Context, _ any, binding *ft.OperationBinding) (ft.Access, error) {
-		cap, capErr := s.sharedCapability(binding, product, readonly)
+		grant, capErr := s.sharedCapability(binding, product, readonly)
 		if capErr != nil {
-			cap = nil
+			grant = nil
 		}
-		attempted = cap
-		decision, err := s.Authority.Check(ctx, r, observed, cap)
+		attempted = grant
+
+		decision, err := s.Authority.Check(ctx, r, observed, grant)
 		if err != nil {
 			if public := core.PublicError(err); public.Code == "service_identity_http_only" {
 				refused = public
 			}
+
 			return ft.Access{}, asTransferError(err)
 		}
+
 		if capErr != nil {
 			return ft.Access{}, asTransferError(capErr)
 		}
+
 		return ft.Access{AgentID: decision.Principal.AgentID, Session: decision.Principal.SessionFingerprint, GrantDeadline: decision.ExpiresAt}, nil
 	}, product, readonly)
+
 	value, err := registration.Call(r.Context(), r, name, args)
 	if err != nil {
 		if refused != nil {
 			writeError(w, refused)
 			return
 		}
+
 		var failure *ft.StoreError
 		if errors.As(err, &failure) && failure.Code == "permission_denied" && attempted != nil {
 			writeJSON(w, 403, map[string]any{"error": failure.TransferError, "grant_request": map[string]any{"service": "googs", "type": attempted.Type, "payload": attempted.Payload, "scope": "session", "standing": false, "ttl_seconds": 86400}})
@@ -112,8 +127,10 @@ func (s *Server) sharedFilesCall(w http.ResponseWriter, r *http.Request, id json
 		result := providerResult(ft.ErrorResponse(err))
 		result.IsError = true
 		writeJSON(w, 200, map[string]any{"jsonrpc": "2.0", "id": id, "result": result})
+
 		return
 	}
+
 	writeJSON(w, 200, map[string]any{"jsonrpc": "2.0", "id": id, "result": providerResult(value)})
 }
 
@@ -122,15 +139,17 @@ func (s *Server) sharedFilesCall(w http.ResponseWriter, r *http.Request, id json
 func sharedOutputSchema(raw json.RawMessage) (json.RawMessage, error) {
 	descriptorRaw, err := ft.DescriptorSchema()
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("%w", err)
 	}
+
 	var descriptor map[string]any
-	if err := json.Unmarshal(descriptorRaw, &descriptor); err != nil {
-		return nil, err
+	if err = json.Unmarshal(descriptorRaw, &descriptor); err != nil {
+		return nil, fmt.Errorf("%w", err)
 	}
+
 	var root any
-	if err := json.Unmarshal(raw, &root); err != nil {
-		return nil, err
+	if err = json.Unmarshal(raw, &root); err != nil {
+		return nil, fmt.Errorf("%w", err)
 	}
 	var walk func(any)
 	walk = func(node any) {
@@ -139,14 +158,18 @@ func sharedOutputSchema(raw json.RawMessage) (json.RawMessage, error) {
 			props, _ := value["properties"].(map[string]any)
 			if props["transfer_id"] != nil && props["filename"] != nil && props["mime_type"] != nil && props["direction"] != nil && props["expires_at"] != nil {
 				replacement := descriptor
+
 				for key := range value {
 					delete(value, key)
 				}
+
 				for key, field := range replacement {
 					value[key] = field
 				}
+
 				return
 			}
+
 			for _, child := range value {
 				walk(child)
 			}
@@ -157,5 +180,11 @@ func sharedOutputSchema(raw json.RawMessage) (json.RawMessage, error) {
 		}
 	}
 	walk(root)
-	return json.Marshal(root)
+
+	encoded, err := json.Marshal(root)
+	if err != nil {
+		return nil, fmt.Errorf("%w", err)
+	}
+
+	return encoded, nil
 }

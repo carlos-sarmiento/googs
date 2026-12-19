@@ -148,7 +148,7 @@ func callRemoteBridge(body []byte) (*remoteResponse, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), defaultRemoteTimeout)
 	defer cancel()
 	// #nosec G204 -- the local agent runtime explicitly selects its Nebartva helper.
-	command := exec.CommandContext(ctx, helper,
+	command := exec.CommandContext(ctx, helper, //nolint:gosec // G702: the helper path is chosen by the local agent runtime via GOG_NEBARTVA_HTTP, as documented above.
 		"--service", service,
 		"--method", "POST",
 		"--url", endpoint,

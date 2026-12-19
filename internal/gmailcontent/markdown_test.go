@@ -39,6 +39,7 @@ func TestHTMLToMarkdownCleansEmailLayout(t *testing.T) {
 	if !ok {
 		t.Fatal("conversion failed")
 	}
+
 	for _, want := range []string{
 		"# Your order has shipped",
 		"order **#10456** is on its way",
@@ -53,6 +54,7 @@ func TestHTMLToMarkdownCleansEmailLayout(t *testing.T) {
 			t.Errorf("missing %q in:\n%s", want, md)
 		}
 	}
+
 	for _, bad := range []string{
 		"Your order is on the way", "\u200c", "\u034f", "pixel.gif", "p2.gif", "logo.png",
 		"alert(1)", "color:red", "Shipped\n", "<", "&#124;", "mso",
@@ -65,6 +67,7 @@ func TestHTMLToMarkdownCleansEmailLayout(t *testing.T) {
 	if n := countTableSeparators(md); n != 1 {
 		t.Errorf("want exactly one Markdown table, got %d:\n%s", n, md)
 	}
+
 	if strings.Contains(md, "\n\n\n") {
 		t.Errorf("blank-line runs not collapsed:\n%s", md)
 	}
@@ -72,11 +75,13 @@ func TestHTMLToMarkdownCleansEmailLayout(t *testing.T) {
 
 func countTableSeparators(md string) int {
 	n := 0
+
 	for _, line := range strings.Split(md, "\n") {
 		if strings.HasPrefix(line, "|") && strings.Trim(line, "|-: ") == "" && strings.Contains(line, "-") {
 			n++
 		}
 	}
+
 	return n
 }
 
@@ -85,9 +90,11 @@ func TestHTMLToMarkdownWithoutLinksKeepsText(t *testing.T) {
 	if !ok {
 		t.Fatal("conversion failed")
 	}
+
 	if strings.Contains(md, "http") || strings.Contains(md, "](") {
 		t.Fatalf("link targets must be dropped:\n%s", md)
 	}
+
 	if !strings.Contains(md, "4PX0000000000CN") || !strings.Contains(md, "View your order") {
 		t.Fatalf("link text must remain:\n%s", md)
 	}
@@ -103,11 +110,13 @@ func TestHTMLToMarkdownKeepsHeaderedDataTableAndDropsUnsafeLinks(t *testing.T) {
 	if !ok {
 		t.Fatal("conversion failed")
 	}
+
 	for _, want := range []string{"| Item | Qty |", "| A_1  | 3   |", "Click", "Data"} {
 		if !strings.Contains(md, want) {
 			t.Errorf("missing %q in:\n%s", want, md)
 		}
 	}
+
 	for _, bad := range []string{"javascript", "data:", "secret", "gone", "pxpreview", "A\\_1"} {
 		if strings.Contains(md, bad) {
 			t.Errorf("unexpected %q in:\n%s", bad, md)
@@ -117,15 +126,18 @@ func TestHTMLToMarkdownKeepsHeaderedDataTableAndDropsUnsafeLinks(t *testing.T) {
 
 func TestHTMLToMarkdownFlattensUnevenAndLongCellTables(t *testing.T) {
 	long := strings.Repeat("word ", 30)
+
 	md, ok := HTMLToMarkdown(`<table><tr><td>Left</td><td>`+long+`</td></tr><tr><td>A</td><td>B</td></tr></table>
 <table><tr><td>One</td></tr><tr><td>Two</td><td>Three</td></tr></table>`, true)
 	if !ok {
 		t.Fatal("conversion failed")
 	}
+
 	if strings.Contains(md, "|") {
 		t.Fatalf("layout-like tables must be flattened:\n%s", md)
 	}
-	for _, want := range []string{"Left", "word word", "One", "Three"} {
+
+	for _, want := range []string{"Left", "word word", "One", "Three"} { //nolint:dupword // "word word" is the intended fixture text from the source table cell.
 		if !strings.Contains(md, want) {
 			t.Errorf("missing %q in:\n%s", want, md)
 		}
@@ -136,10 +148,12 @@ func TestHTMLToMarkdownRejectsOversizedAndDeepHTML(t *testing.T) {
 	if _, ok := HTMLToMarkdown(strings.Repeat("a", maxMarkdownHTMLBytes+1), true); ok {
 		t.Fatal("oversized HTML accepted")
 	}
+
 	deep := strings.Repeat("<div>", maxMarkdownDepth+10) + "x"
 	if _, ok := HTMLToMarkdown(deep, true); ok {
 		t.Fatal("deeply nested HTML accepted")
 	}
+
 	if md, ok := HTMLToMarkdown(strings.Repeat("<div>", 100)+"fine", true); !ok || md != "fine" {
 		t.Fatalf("moderate nesting rejected: %q %v", md, ok)
 	}
@@ -157,11 +171,13 @@ func TestHTMLToMarkdownDropsZeroFontSizeTextOnly(t *testing.T) {
 	if !ok {
 		t.Fatal("conversion failed")
 	}
+
 	for _, want := range []string{"Visible column", "Class-sized column", "Holiday sale"} {
 		if !strings.Contains(md, want) {
 			t.Errorf("missing %q in:\n%s", want, md)
 		}
 	}
+
 	for _, bad := range []string{"Hidden preview", "Shorthand hidden", "still hidden", "gap"} {
 		if strings.Contains(md, bad) {
 			t.Errorf("unexpected %q in:\n%s", bad, md)

@@ -15,7 +15,7 @@ func TestHTTPServerAcceptsRelayedAttestationHeaders(t *testing.T) {
 			w.WriteHeader(http.StatusBadRequest)
 		}
 	}))
-	listener, err := net.Listen("tcp", "127.0.0.1:0")
+	listener, err := (&net.ListenConfig{}).Listen(t.Context(), "tcp", "127.0.0.1:0")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -26,7 +26,7 @@ func TestHTTPServerAcceptsRelayedAttestationHeaders(t *testing.T) {
 		extra int
 		code  int
 	}{{"64 KiB head", 0, http.StatusOK}, {"oversized head", 64 << 10, http.StatusRequestHeaderFieldsTooLarge}} {
-		req, err := http.NewRequest(http.MethodPost, "http://"+listener.Addr().String()+"/mcp", strings.NewReader("{}"))
+		req, err := http.NewRequestWithContext(t.Context(), http.MethodPost, "http://"+listener.Addr().String()+"/mcp", strings.NewReader("{}"))
 		if err != nil {
 			t.Fatal(err)
 		}

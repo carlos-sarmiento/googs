@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	htmlpkg "html"
 	"io"
 	"net/url"
@@ -30,6 +31,7 @@ func (in ExportFiltersInput) Validate() error {
 	case "", "json", "xml":
 		return nil
 	}
+
 	return invalid("filter export format must be json or xml")
 }
 
@@ -38,38 +40,46 @@ func (s *Service) ExportFilters(ctx context.Context, a core.Access, in ExportFil
 	if e != nil {
 		return transfers.Metadata{}, e
 	}
+
 	format := in.Format
 	if format == "" {
 		format = "xml"
 	}
+
 	mime := "application/xml"
 	if format == "json" {
 		mime = "application/json"
 	}
-	return s.Transfers.PrepareDownloadBounded(a, "gmail.settings.filters.export", "gmail", "gmail-filters."+format, mime, transfers.SmallDocumentMaxBytes, func(job context.Context) (io.ReadCloser, error) {
+
+	return wrapResult(s.Transfers.PrepareDownloadBounded(ctx, a, "gmail.settings.filters.export", "gmail", "gmail-filters."+format, mime, transfers.SmallDocumentMaxBytes, func(job context.Context) (io.ReadCloser, error) {
 		p, e := c.Users.Settings.Filters.List("me").Context(job).Do()
 		if e != nil {
-			return nil, e
+			return nil, fmt.Errorf("%w", e)
 		}
+
 		var data []byte
 		if format == "json" {
 			data, e = json.Marshal(p)
 		} else {
-			labels, e := c.Users.Labels.List("me").Context(job).Do()
-			if e != nil {
-				return nil, e
+			labels, labelsErr := c.Users.Labels.List("me").Context(job).Do()
+			if labelsErr != nil {
+				return nil, fmt.Errorf("%w", labelsErr)
 			}
+
 			names := map[string]string{}
 			for _, l := range labels.Labels {
 				names[l.Id] = l.Name
 			}
-			data, e = marshalGmailFiltersXML(a.Account.Selector, p.Filter, names)
+			// The XML marshal error has always been ignored here; keep that behaviour.
+			data, _ = marshalGmailFiltersXML(a.Account.Selector, p.Filter, names)
 		}
+
 		if e != nil {
-			return nil, e
+			return nil, fmt.Errorf("%w", e)
 		}
+
 		return io.NopCloser(bytes.NewReader(data)), nil
-	})
+	}))
 }
 
 type ThreadAttachment struct {
@@ -90,27 +100,32 @@ func (s *Service) ThreadAttachments(ctx context.Context, a core.Access, in Threa
 	if e != nil {
 		return ThreadAttachmentsResult{}, e
 	}
-	thread, e := c.Users.Threads.Get("me", in.ThreadID).Format("full").Context(ctx).Do()
+
+	thread, e := c.Users.Threads.Get("me", in.ThreadID).Format(formatFull).Context(ctx).Do()
 	if e != nil {
-		return ThreadAttachmentsResult{}, e
+		return ThreadAttachmentsResult{}, fmt.Errorf("%w", e)
 	}
 	out := []ThreadAttachment{}
+
 	for _, m := range thread.Messages {
 		for index, att := range attachments(m.Payload) {
 			v := ThreadAttachment{MessageID: m.Id, Attachment: att}
 			if in.Download {
-				meta, e := s.prepareAttachment(a, c, m, att, "", nil)
+				meta, e := s.prepareAttachment(ctx, a, c, m, att, "", nil)
 				if e != nil {
 					return ThreadAttachmentsResult{}, e
 				}
 				v.Transfer = &meta
 			}
+
 			if in.UseIndexedAttachmentIDs {
 				v.Attachment.ID = strconv.Itoa(index)
 			}
+
 			out = append(out, v)
 		}
 	}
+
 	return ThreadAttachmentsResult{Items: out}, nil
 }
 
@@ -124,18 +139,22 @@ func (in URLInput) Validate() error {
 	if in.ThreadID != "" && len(in.ThreadIDs) > 0 {
 		return invalid("provide thread_id or thread_ids")
 	}
+
 	ids := in.ThreadIDs
 	if in.ThreadID != "" {
 		ids = []string{in.ThreadID}
 	}
+
 	if len(ids) == 0 || len(ids) > 1000 {
 		return invalid("provide 1 through 1000 thread IDs")
 	}
+
 	for _, id := range ids {
 		if e := required(id); e != nil {
 			return e
 		}
 	}
+
 	return nil
 }
 
@@ -148,17 +167,21 @@ func (s *Service) URL(ctx context.Context, a core.Access, in URLInput) (URLResul
 	if e := in.Validate(); e != nil {
 		return URLResult{}, e
 	}
+
 	ids := in.ThreadIDs
 	if in.ThreadID != "" {
 		ids = []string{in.ThreadID}
 	}
+
 	out := URLResult{URLs: []string{}}
 	for _, id := range ids {
 		out.URLs = append(out.URLs, "https://mail.google.com/mail/u/?authuser="+url.QueryEscape(a.Account.Selector)+"#all/"+url.PathEscape(id))
 	}
+
 	if len(out.URLs) == 1 {
 		out.URL = out.URLs[0]
 	}
+
 	return out, nil
 }
 
@@ -181,6 +204,7 @@ func (in ForwardInput) Validate() error {
 	if e := required(in.MessageID, in.To); e != nil {
 		return e
 	}
+
 	return (ComposeInput{ComposeOptions: in.ComposeOptions, To: in.To, CC: in.CC, BCC: in.BCC, From: in.From, Subject: "forward", Body: in.Note, BodyHTML: in.NoteHTML, BodyUploadID: in.NoteUploadID, BodyHTMLUploadID: in.NoteHTMLUploadID}).Validate()
 }
 
@@ -188,20 +212,24 @@ func (s *Service) forward(ctx context.Context, a core.Access, in ForwardInput, s
 	if e := in.Validate(); e != nil {
 		return nil, core.BeforeEffect(e)
 	}
+
 	operation := "gmail.drafts.forward"
 	if send {
 		operation = "gmail.forward"
 	}
 	content := ComposeInput{ComposeOptions: in.ComposeOptions, Body: in.Note, BodyHTML: in.NoteHTML, BodyUploadID: in.NoteUploadID, BodyHTMLUploadID: in.NoteHTMLUploadID}
-	_, finish, e := s.readComposeUploads(a, &content, operation)
+
+	_, finish, e := s.readComposeUploads(ctx, a, &content, operation)
 	if e != nil {
 		return nil, core.BeforeEffect(e)
 	}
+
 	defer func() {
 		var before *core.BeforeEffectError
 		retErr = errors.Join(retErr, finish(retErr == nil, errors.As(retErr, &before)))
 	}()
 	in.Note, in.NoteHTML, in.ComposeOptions = content.Body, content.BodyHTML, content.ComposeOptions
+
 	return s.forwardResolved(ctx, a, in, send)
 }
 
@@ -212,26 +240,31 @@ func (s *Service) forwardResolved(ctx context.Context, a core.Access, in Forward
 			retErr = core.BeforeEffect(retErr)
 		}
 	}()
+
 	c, e := s.client(ctx, a.Account, api.GmailReadonlyScope)
 	if e != nil {
 		return nil, e
 	}
-	original, e := c.Users.Messages.Get("me", in.MessageID).Format("full").Context(ctx).Do()
+
+	original, e := c.Users.Messages.Get("me", in.MessageID).Format(formatFull).Context(ctx).Do()
 	if e != nil {
-		return nil, e
+		return nil, fmt.Errorf("%w", e)
 	}
+
 	options := ComposeInput{ComposeOptions: in.ComposeOptions, From: in.From, Body: in.Note, BodyHTML: in.NoteHTML}
 	if e = s.applyComposeOptions(ctx, a, c, &options, original); e != nil {
 		return nil, e
 	}
 	in.Note, in.NoteHTML = options.Body, options.BodyHTML
 	body, isHTML := gmailcontent.BestBodyForDisplay(original.Payload)
+
 	originalHTML := ""
 	if isHTML {
 		originalHTML = body
 		body = sanitize(body, true)
 	}
 	prefix := "---------- Forwarded message ----------\nFrom: " + header(original.Payload, "From") + "\nDate: " + header(original.Payload, "Date") + "\nSubject: " + header(original.Payload, "Subject") + "\nTo: " + header(original.Payload, "To") + "\n\n"
+
 	subject := header(original.Payload, "Subject")
 	if !strings.HasPrefix(strings.ToLower(subject), "fwd:") {
 		subject = "Fwd: " + subject
@@ -239,27 +272,33 @@ func (s *Service) forwardResolved(ctx context.Context, a core.Access, in Forward
 	prepared := []mailmime.Attachment{}
 	var total int64
 	var collect func(*api.MessagePart) error
+
 	collect = func(part *api.MessagePart) error {
 		if part == nil {
 			return nil
 		}
+
 		if part.Body != nil && (part.Filename != "" || header(part, "Content-ID") != "") {
 			b := part.Body
 			if b.AttachmentId != "" {
-				var e error
-				b, e = c.Users.Messages.Attachments.Get("me", in.MessageID, b.AttachmentId).Context(ctx).Do()
-				if e != nil {
-					return e
+				var attachmentErr error
+
+				b, attachmentErr = c.Users.Messages.Attachments.Get("me", in.MessageID, b.AttachmentId).Context(ctx).Do()
+				if attachmentErr != nil {
+					return fmt.Errorf("%w", attachmentErr)
 				}
 			}
-			raw, e := decode(b.Data)
-			if e != nil {
-				return e
+
+			raw, decodeErr := decode(b.Data)
+			if decodeErr != nil {
+				return decodeErr
 			}
+
 			total += int64(len(raw))
 			if total > 18<<20 {
 				return invalid("forwarded attachments exceed 18 MiB")
 			}
+
 			name := part.Filename
 			if name == "" {
 				name = "inline"
@@ -267,11 +306,13 @@ func (s *Service) forwardResolved(ctx context.Context, a core.Access, in Forward
 			cid := strings.Trim(header(part, "Content-ID"), "<>")
 			prepared = append(prepared, mailmime.Attachment{Filename: name, MIMEType: part.MimeType, Data: raw, DataSet: true, Inline: cid != "", ContentID: cid})
 		}
+
 		for _, child := range part.Parts {
-			if e := collect(child); e != nil {
-				return e
+			if collectErr := collect(child); collectErr != nil {
+				return collectErr
 			}
 		}
+
 		return nil
 	}
 	if !in.SkipAttachments {
@@ -279,17 +320,20 @@ func (s *Service) forwardResolved(ctx context.Context, a core.Access, in Forward
 			return nil, e
 		}
 	}
+
 	htmlBody := ""
 	if originalHTML != "" {
 		htmlBody = in.NoteHTML + "<pre>" + htmlpkg.EscapeString(in.Note+"\n\n"+prefix) + "</pre>" + originalHTML
 	} else if in.NoteHTML != "" {
 		htmlBody = in.NoteHTML + "<pre>" + htmlpkg.EscapeString(prefix+body) + "</pre>"
 	}
+
 	operation := "gmail.drafts.forward"
 	if send {
 		operation = "gmail.forward"
 	}
 	callingWrite = true
+
 	return s.writeMessage(ctx, a, ComposeInput{MutationInput: in.MutationInput, To: in.To, CC: in.CC, BCC: in.BCC, From: in.From, Subject: subject, Body: in.Note + "\n\n" + prefix + body, BodyHTML: htmlBody, prepared: prepared}, operation, "", "", send)
 }
 
@@ -315,10 +359,12 @@ func (in AutoReplyInput) Validate() error {
 	if in.BodyUploadID != "" && in.Body != "" {
 		return invalid("body and body_upload_id are mutually exclusive")
 	}
+
 	if strings.TrimSpace(in.Query) == "" || strings.TrimSpace(in.Body+in.BodyHTML) == "" && in.BodyUploadID == "" {
 		return invalid("query and reply body are required")
 	}
 	_, e := pageSize(in.Max)
+
 	return e
 }
 
@@ -339,26 +385,32 @@ func (s *Service) AutoReply(ctx context.Context, a core.Access, in AutoReplyInpu
 		return out, core.BeforeEffect(e)
 	}
 	content := ComposeInput{Body: in.Body, BodyHTML: in.BodyHTML, BodyUploadID: in.BodyUploadID}
-	_, finish, e := s.readComposeUploads(a, &content, "gmail.autoreply")
+
+	_, finish, e := s.readComposeUploads(ctx, a, &content, "gmail.autoreply")
 	if e != nil {
 		return out, core.BeforeEffect(e)
 	}
+
 	defer func() {
 		var before *core.BeforeEffectError
 		retErr = errors.Join(retErr, finish(retErr == nil, errors.As(retErr, &before)))
 	}()
+
 	in.Body, in.BodyHTML, in.BodyUploadID = content.Body, content.BodyHTML, ""
 	if e = in.Validate(); e != nil {
 		return out, core.BeforeEffect(e)
 	}
+
 	if in.HTMLFromText && in.BodyHTML == "" {
 		in.BodyHTML = textHTML(in.Body)
 	}
+
 	return s.autoReplyResolved(ctx, a, in)
 }
 
 func (s *Service) autoReplyResolved(ctx context.Context, a core.Access, in AutoReplyInput) (out AutoReplyResult, retErr error) {
 	mutated := false
+
 	defer func() {
 		if retErr != nil {
 			if mutated {
@@ -368,40 +420,49 @@ func (s *Service) autoReplyResolved(ctx context.Context, a core.Access, in AutoR
 			}
 		}
 	}()
+
 	s.autoReplyMu.Lock()
 	defer s.autoReplyMu.Unlock()
 	out = AutoReplyResult{Items: []AutoReplyItem{}}
+
 	c, e := s.client(ctx, a.Account, api.GmailModifyScope)
 	if e != nil {
 		return out, core.PublicError(e)
 	}
-	max := in.Max
-	if max == 0 {
-		max = 20
+
+	limit := in.Max
+	if limit == 0 {
+		limit = 20
 	}
-	p, e := c.Users.Messages.List("me").Q(in.Query).MaxResults(max).Context(ctx).Do()
+
+	p, e := c.Users.Messages.List("me").Q(in.Query).MaxResults(limit).Context(ctx).Do()
 	if e != nil {
 		return out, core.PublicError(e)
 	}
 	out.Complete = p.NextPageToken == ""
 	out.NextPageToken = p.NextPageToken
+
 	label := in.Label
 	if label == "" {
 		label = "AutoReplied"
 	}
+
 	labels, e := c.Users.Labels.List("me").Context(ctx).Do()
 	if e != nil {
 		return out, core.PublicError(e)
 	}
 	id := ""
+
 	for _, l := range labels.Labels {
 		if l.Id == label || strings.EqualFold(l.Name, label) {
 			id = l.Id
 			break
 		}
 	}
+
 	if id == "" {
 		mutated = true
+
 		l, e := c.Users.Labels.Create("me", &api.Label{Name: label}).Context(ctx).Do()
 		if e != nil {
 			return out, core.PublicError(e)
@@ -409,45 +470,56 @@ func (s *Service) autoReplyResolved(ctx context.Context, a core.Access, in AutoR
 		id = l.Id
 	}
 	seenThreads := map[string]bool{}
+
 	for _, ref := range p.Messages {
 		m, e := c.Users.Messages.Get("me", ref.Id).Format("metadata").Context(ctx).Do()
 		if e != nil {
 			return out, core.PublicError(e)
 		}
+
 		item := AutoReplyItem{MessageID: m.Id, ThreadID: m.ThreadId, Action: "skipped"}
 		for _, l := range m.LabelIds {
 			if l == "SENT" && !in.AllowSelf {
 				item.Reason = "self_message"
 			}
+
 			if l == id {
 				item.Reason = "already_labeled"
 			}
 		}
+
 		if seenThreads[m.ThreadId] {
 			item.Reason = "thread_already_processed"
 		}
+
 		if in.SkipBulk == nil || *in.SkipBulk {
 			auto := strings.ToLower(header(m.Payload, "Auto-Submitted"))
+
 			prec := strings.ToLower(header(m.Payload, "Precedence"))
 			if auto != "" && auto != "no" || prec == "bulk" || prec == "list" || prec == "junk" || header(m.Payload, "List-Id") != "" || header(m.Payload, "List-Unsubscribe") != "" {
 				item.Reason = "automated_or_list_mail"
 			}
 		}
+
 		recipient := header(m.Payload, "Reply-To")
 		if recipient == "" {
 			recipient = header(m.Payload, "From")
 		}
+
 		addr, e := parseMailbox(recipient)
 		if e != nil {
 			item.Reason = "invalid_reply_address"
 		}
+
 		if !in.AllowSelf && (strings.EqualFold(addr, a.Account.Selector) || in.From != "" && strings.EqualFold(addr, in.From)) {
 			item.Reason = "self_message"
 		}
+
 		if item.Reason != "" {
 			out.Items = append(out.Items, item)
 			continue
 		}
+
 		subject := in.Subject
 		if subject == "" {
 			subject = header(m.Payload, "Subject")
@@ -456,17 +528,21 @@ func (s *Service) autoReplyResolved(ctx context.Context, a core.Access, in AutoR
 			}
 		}
 		mutated = true
+
 		_, e = s.writeMessage(ctx, a, ComposeInput{MutationInput: in.MutationInput, To: recipient, From: in.From, ReplyTo: in.ReplyTo, Subject: subject, Body: in.Body, BodyHTML: in.BodyHTML, ReplyToMessageID: m.Id, ThreadID: m.ThreadId, additionalHeaders: map[string]string{"Auto-Submitted": "auto-replied", "X-Auto-Response-Suppress": "All"}}, "gmail.autoreply", "", "", true)
 		if e != nil {
 			return out, core.PublicError(e)
 		}
+
 		remove := []string{}
 		if in.Archive {
 			remove = append(remove, "INBOX")
 		}
+
 		if in.MarkRead {
 			remove = append(remove, "UNREAD")
 		}
+
 		_, e = c.Users.Threads.Modify("me", m.ThreadId, &api.ModifyThreadRequest{AddLabelIds: []string{id}, RemoveLabelIds: remove}).Context(ctx).Do()
 		if e != nil {
 			return out, core.PublicError(e)
@@ -475,5 +551,6 @@ func (s *Service) autoReplyResolved(ctx context.Context, a core.Access, in AutoR
 		item.Action = "replied"
 		out.Items = append(out.Items, item)
 	}
+
 	return out, nil
 }

@@ -66,6 +66,7 @@ func RenderSlides(in []slidesmarkdown.Slide, assets AssetMap, g LayoutGeometry) 
 			// inline at 44pt; everything else at the standard size.
 			bodyID := fmt.Sprintf("body_%d", i+1)
 			reqs = append(reqs, createTextBox(bodyID, slideID, SingleBodyBox(g)))
+
 			text := blocksToPlainText(slide.Body)
 			if text != "" {
 				reqs = append(reqs, &slides.Request{
@@ -90,6 +91,7 @@ func RenderSlides(in []slidesmarkdown.Slide, assets AssetMap, g LayoutGeometry) 
 					},
 				})
 			}
+
 			if text != "" {
 				reqs = append(reqs, &slides.Request{
 					UpdateParagraphStyle: &slides.UpdateParagraphStyleRequest{
@@ -112,6 +114,7 @@ func RenderSlides(in []slidesmarkdown.Slide, assets AssetMap, g LayoutGeometry) 
 			for ci := 0; ci < n; ci++ {
 				colID := fmt.Sprintf("body_%d_col%d", i+1, ci+1)
 				reqs = append(reqs, createTextBox(colID, slideID, boxes[ci]))
+
 				text := blocksToPlainText(cols[ci])
 				if text != "" {
 					reqs = append(reqs, &slides.Request{
@@ -124,12 +127,14 @@ func RenderSlides(in []slidesmarkdown.Slide, assets AssetMap, g LayoutGeometry) 
 			// LayoutKindDefault, LayoutKindCenter — single body box.
 			bodyText := blocksToPlainText(slide.Body)
 			bodyID := fmt.Sprintf("body_%d", i+1)
+
 			reqs = append(reqs, createTextBox(bodyID, slideID, SingleBodyBox(g)))
 			if bodyText != "" {
 				reqs = append(reqs, &slides.Request{
 					InsertText: &slides.InsertTextRequest{ObjectId: bodyID, Text: bodyText},
 				})
 			}
+
 			if layout == LayoutKindCenter && bodyText != "" {
 				reqs = append(reqs, &slides.Request{
 					UpdateParagraphStyle: &slides.UpdateParagraphStyleRequest{
@@ -147,11 +152,13 @@ func RenderSlides(in []slidesmarkdown.Slide, assets AssetMap, g LayoutGeometry) 
 			notes = append(notes, SlideNotesPlan{SlideIndex: i, SlideID: slideID, Text: slide.Notes})
 		}
 	}
+
 	return reqs, notes
 }
 
 func appendBlockImages(reqs []*slides.Request, blocks []slidesmarkdown.Block, slideID string, assets AssetMap, box BoxRect) []*slides.Request {
 	line := 0
+
 	for i, b := range blocks {
 		switch v := b.(type) {
 		case slidesmarkdown.ParagraphBlock:
@@ -175,10 +182,12 @@ func appendBlockImages(reqs []*slides.Request, blocks []slidesmarkdown.Block, sl
 				if len(item.Inlines) == 0 {
 					continue
 				}
+
 				icon, ok := item.Inlines[0].(slidesmarkdown.IconRef)
 				if !ok {
 					continue
 				}
+
 				if img, ok := assets.Icons[icon]; ok {
 					reqs = append(reqs, createIconImageRequest(slideID, img.PublicURL, box, line+j))
 				}
@@ -188,6 +197,7 @@ func appendBlockImages(reqs []*slides.Request, blocks []slidesmarkdown.Block, sl
 				if row.Icon == nil {
 					continue
 				}
+
 				if img, ok := assets.Icons[*row.Icon]; ok {
 					reqs = append(reqs, createIconImageRequest(slideID, img.PublicURL, box, line+j))
 				}
@@ -195,11 +205,13 @@ func appendBlockImages(reqs []*slides.Request, blocks []slidesmarkdown.Block, sl
 		case slidesmarkdown.ColumnsBlock:
 			// Columns are rendered by the column-layout branch with real box positions.
 		}
+
 		line += blockVisualLines(b)
 		if i < len(blocks)-1 {
 			line++
 		}
 	}
+
 	return reqs
 }
 
@@ -228,6 +240,7 @@ func textVisualLines(s string) int {
 	if s == "" {
 		return 1
 	}
+
 	return strings.Count(s, "\n") + 1
 }
 
@@ -235,6 +248,7 @@ func maxInt(a, b int) int {
 	if a > b {
 		return a
 	}
+
 	return b
 }
 
@@ -273,12 +287,14 @@ func minFloat(a, b float64) float64 {
 	if a < b {
 		return a
 	}
+
 	return b
 }
 
 func renderTitleBox(slideID string, oneBased int, title string, g LayoutGeometry) []*slides.Request {
 	titleID := fmt.Sprintf("title_%d", oneBased)
 	box := TitleBox(g)
+
 	return []*slides.Request{
 		createTextBox(titleID, slideID, box),
 		{InsertText: &slides.InsertTextRequest{ObjectId: titleID, Text: title}},
@@ -321,10 +337,12 @@ func createTextBox(objectID, slideID string, box BoxRect) *slides.Request {
 // so later text does not overlap the CreateImage request.
 func blocksToPlainText(blocks []slidesmarkdown.Block) string {
 	var b strings.Builder
+
 	for i, blk := range blocks {
 		if i > 0 {
 			b.WriteString("\n\n")
 		}
+
 		switch v := blk.(type) {
 		case slidesmarkdown.ParagraphBlock:
 			b.WriteString(slidesmarkdown.InlineText(v.Inlines))
@@ -335,12 +353,15 @@ func blocksToPlainText(blocks []slidesmarkdown.Block) string {
 				if j > 0 {
 					b.WriteString("\n")
 				}
+
 				b.WriteString(strings.Repeat("  ", item.Indent))
+
 				if v.Ordered {
 					fmt.Fprintf(&b, "%d. ", j+1)
 				} else {
 					b.WriteString("• ")
 				}
+
 				b.WriteString(slidesmarkdown.InlineText(item.Inlines))
 			}
 		case slidesmarkdown.CodeBlock:
@@ -352,6 +373,7 @@ func blocksToPlainText(blocks []slidesmarkdown.Block) string {
 				if ci > 0 {
 					b.WriteString("\n\n")
 				}
+
 				b.WriteString(blocksToPlainText(col))
 			}
 		case slidesmarkdown.IconRowsBlock:
@@ -359,23 +381,27 @@ func blocksToPlainText(blocks []slidesmarkdown.Block) string {
 				if j > 0 {
 					b.WriteString("\n")
 				}
+
 				if v.Kind == "arrows" {
 					b.WriteString("→ ")
 				} else {
 					b.WriteString("• ")
 				}
+
 				b.WriteString(row.Text)
 			}
 		case slidesmarkdown.DiagramBlock:
 			b.WriteString(strings.Repeat("\n", diagramVisualLines-1))
 		}
 	}
+
 	return b.String()
 }
 
 func buildPopulateRequests(created *slides.Presentation, in []slidesmarkdown.Slide, assets AssetMap, g LayoutGeometry) ([]*slides.Request, []SlideNotesPlan) {
 	mainReqs, notesPlan := RenderSlides(in, assets, g)
 	mainReqs = append(mainReqs, deleteExistingSlideRequests(created)...)
+
 	return mainReqs, notesPlan
 }
 
@@ -383,6 +409,7 @@ func deleteExistingSlideRequests(p *slides.Presentation) []*slides.Request {
 	if p == nil {
 		return nil
 	}
+
 	reqs := make([]*slides.Request, 0, len(p.Slides))
 	for _, s := range p.Slides {
 		if s == nil || s.ObjectId == "" {
@@ -392,6 +419,7 @@ func deleteExistingSlideRequests(p *slides.Presentation) []*slides.Request {
 			DeleteObject: &slides.DeleteObjectRequest{ObjectId: s.ObjectId},
 		})
 	}
+
 	return reqs
 }
 
@@ -403,22 +431,27 @@ func geometryFromPresentation(p *slides.Presentation) LayoutGeometry {
 		if d.Unit == "PT" {
 			return d.Magnitude
 		}
+
 		return d.Magnitude / 12700.0
 	}
+
 	w, h := toPoints(p.PageSize.Width), toPoints(p.PageSize.Height)
 	if w <= 0 || h <= 0 {
 		return defaultPageGeometry()
 	}
+
 	return LayoutGeometry{PageWidthPT: w, PageHeightPT: h, MarginPT: 36, GutterPT: 24, BodyTopPT: 108}
 }
 
 func buildNotesRequests(p *slides.Presentation, plan []SlideNotesPlan) []*slides.Request {
 	var reqs []*slides.Request
+
 	for _, np := range plan {
 		page, _ := findSlidesPageByID(p, np.SlideID)
 		if page == nil {
 			continue
 		}
+
 		notesID := findSpeakerNotesObjectID(page)
 		if notesID == "" {
 			continue
@@ -433,6 +466,7 @@ func buildNotesRequests(p *slides.Presentation, plan []SlideNotesPlan) []*slides
 			InsertText: &slides.InsertTextRequest{ObjectId: notesID, Text: np.Text},
 		})
 	}
+
 	return reqs
 }
 
@@ -457,6 +491,7 @@ func utf16CodeUnits(s string) int64 {
 func findColumnsBlock(blocks []slidesmarkdown.Block, n int) [][]slidesmarkdown.Block {
 	out := make([][]slidesmarkdown.Block, n)
 	found := false
+
 	for _, b := range blocks {
 		if c, ok := b.(slidesmarkdown.ColumnsBlock); ok {
 			if !found {
@@ -466,15 +501,18 @@ func findColumnsBlock(blocks []slidesmarkdown.Block, n int) [][]slidesmarkdown.B
 					}
 				}
 				found = true
+
 				continue
 			}
 		}
+
 		if found {
 			out[n-1] = append(out[n-1], b)
 		} else {
 			out[0] = append(out[0], b)
 		}
 	}
+
 	if found {
 		return out
 	}
@@ -482,6 +520,7 @@ func findColumnsBlock(blocks []slidesmarkdown.Block, n int) [][]slidesmarkdown.B
 	for i, b := range blocks {
 		out[i%n] = append(out[i%n], b)
 	}
+
 	return out
 }
 
@@ -491,6 +530,7 @@ func explicitColumnsCount(blocks []slidesmarkdown.Block) int {
 		if !ok {
 			continue
 		}
+
 		switch len(c.Columns) {
 		case 2:
 			return 2
@@ -498,6 +538,7 @@ func explicitColumnsCount(blocks []slidesmarkdown.Block) int {
 			return 3
 		}
 	}
+
 	return 0
 }
 
@@ -563,6 +604,7 @@ func ColumnBoxes(g LayoutGeometry, n int) []BoxRect {
 			HeightPT: height,
 		}
 	}
+
 	return out
 }
 
@@ -586,9 +628,10 @@ func TitleBox(g LayoutGeometry) BoxRect {
 	}
 }
 
-func collectIconRefs(slides []slidesmarkdown.Slide) map[slidesmarkdown.IconRef]struct{} {
+func collectIconRefs(deck []slidesmarkdown.Slide) map[slidesmarkdown.IconRef]struct{} {
 	out := map[slidesmarkdown.IconRef]struct{}{}
 	var walkBlocks func([]slidesmarkdown.Block)
+
 	walkBlocks = func(blocks []slidesmarkdown.Block) {
 		for _, b := range blocks {
 			switch v := b.(type) {
@@ -619,9 +662,10 @@ func collectIconRefs(slides []slidesmarkdown.Slide) map[slidesmarkdown.IconRef]s
 			}
 		}
 	}
-	for _, s := range slides {
+	for _, s := range deck {
 		walkBlocks(s.Body)
 	}
+
 	return out
 }
 
@@ -630,13 +674,15 @@ func leadingIcon(inlines []slidesmarkdown.Inline) (slidesmarkdown.IconRef, bool)
 		return slidesmarkdown.IconRef{}, false
 	}
 	ref, ok := inlines[0].(slidesmarkdown.IconRef)
+
 	return ref, ok
 }
 
 // collectDiagrams walks all slides for DiagramBlocks, returning {ID: source}.
-func collectDiagrams(slides []slidesmarkdown.Slide) map[string]string {
+func collectDiagrams(deck []slidesmarkdown.Slide) map[string]string {
 	out := map[string]string{}
 	var walkBlocks func([]slidesmarkdown.Block)
+
 	walkBlocks = func(blocks []slidesmarkdown.Block) {
 		for _, b := range blocks {
 			switch v := b.(type) {
@@ -649,9 +695,10 @@ func collectDiagrams(slides []slidesmarkdown.Slide) map[string]string {
 			}
 		}
 	}
-	for _, s := range slides {
+	for _, s := range deck {
 		walkBlocks(s.Body)
 	}
+
 	return out
 }
 
@@ -677,6 +724,7 @@ func findSlidesPageByID(p *slides.Presentation, id string) (*slides.Page, int) {
 			return page, i
 		}
 	}
+
 	return nil, -1
 }
 
@@ -684,5 +732,6 @@ func findSpeakerNotesObjectID(p *slides.Page) string {
 	if p != nil && p.SlideProperties != nil && p.SlideProperties.NotesPage != nil && p.SlideProperties.NotesPage.NotesProperties != nil {
 		return p.SlideProperties.NotesPage.NotesProperties.SpeakerNotesObjectId
 	}
+
 	return ""
 }

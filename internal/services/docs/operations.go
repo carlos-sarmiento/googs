@@ -21,18 +21,21 @@ func (in RequestInput[T]) Validate() error {
 	if e := required(in.DocumentID); e != nil {
 		return e
 	}
+
 	if in.Request == nil {
 		return invalid("request is required")
 	}
+
 	return nil
 }
 
 func addRequest[T any](r *registry.Registry, s *Service, id, effect string, aliases []string, build func(*T) *api.Request) error {
 	d := s.plannedDescriptor("docs."+id, "", effect, "Apply a typed native "+id+" request with explicit document locations and an optional revision guard.")
 	d.Sources = append(d.Sources, aliases...)
-	return registry.Add(r, d, func(ctx context.Context, a core.Access, in RequestInput[T]) (*PlannedDocBatch, error) {
+
+	return wrapErr(registry.Add(r, d, func(ctx context.Context, a core.Access, in RequestInput[T]) (*PlannedDocBatch, error) {
 		return s.finishRequests(ctx, a, in.DocumentID, in.mutation(), []*api.Request{build(in.Request)}, in.RequiredRevisionID, in.PlanOnly)
-	})
+	}))
 }
 
 func (s *Service) registerOperations(r *registry.Registry) error {
@@ -136,6 +139,7 @@ func (s *Service) registerOperations(r *registry.Registry) error {
 		func() error {
 			d := s.descriptor("docs.named-range.replace", "", "write", "Replace an exact named range with inline or owned staged text.")
 			d.AcceptsUpload = true
+
 			return registry.Add(r, d, s.ReplaceNamedRange)
 		},
 	}
@@ -144,6 +148,7 @@ func (s *Service) registerOperations(r *registry.Registry) error {
 			return e
 		}
 	}
+
 	if e := s.registerImages(r); e != nil {
 		return e
 	}
@@ -151,5 +156,6 @@ func (s *Service) registerOperations(r *registry.Registry) error {
 	if e := s.registerInspection(r); e != nil {
 		return e
 	}
+
 	return s.registerComments(r)
 }

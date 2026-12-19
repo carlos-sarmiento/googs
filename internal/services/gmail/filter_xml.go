@@ -88,13 +88,17 @@ func marshalGmailFiltersXML(account string, filters []*gmail.Filter, labelNames 
 	buf.WriteString(xml.Header)
 	enc := xml.NewEncoder(&buf)
 	enc.Indent("", "  ")
+
 	if err := enc.Encode(feed); err != nil {
-		return nil, err
+		return nil, fmt.Errorf("%w", err)
 	}
+
 	if err := enc.Flush(); err != nil {
-		return nil, err
+		return nil, fmt.Errorf("%w", err)
 	}
+
 	buf.WriteByte('\n')
+
 	return buf.Bytes(), nil
 }
 
@@ -108,16 +112,20 @@ func gmailFilterCriteriaXMLProperties(criteria *gmail.FilterCriteria) []gmailFil
 	props = appendXMLProperty(props, "to", criteria.To)
 	props = appendXMLProperty(props, "subject", criteria.Subject)
 	props = appendXMLProperty(props, "hasTheWord", criteria.Query)
+
 	props = appendXMLProperty(props, "doesNotHaveTheWord", criteria.NegatedQuery)
 	if criteria.HasAttachment {
 		props = appendXMLProperty(props, "hasAttachment", "true")
 	}
+
 	if criteria.ExcludeChats {
 		props = appendXMLProperty(props, "excludeChats", "true")
 	}
+
 	if criteria.Size > 0 {
 		props = appendXMLProperty(props, "size", strconv.FormatInt(criteria.Size, 10))
 		props = appendXMLProperty(props, "sizeUnit", "s_sb")
+
 		switch strings.ToLower(strings.TrimSpace(criteria.SizeComparison)) {
 		case "larger":
 			props = appendXMLProperty(props, "sizeOperator", "s_sl")
@@ -125,6 +133,7 @@ func gmailFilterCriteriaXMLProperties(criteria *gmail.FilterCriteria) []gmailFil
 			props = appendXMLProperty(props, "sizeOperator", "s_ss")
 		}
 	}
+
 	return props
 }
 
@@ -134,6 +143,7 @@ func gmailFilterActionXMLProperties(action *gmail.FilterAction, labelNames map[s
 	}
 
 	var props []gmailFiltersXMLProperty
+
 	for _, id := range action.AddLabelIds {
 		switch strings.ToUpper(strings.TrimSpace(id)) {
 		case "":
@@ -152,6 +162,7 @@ func gmailFilterActionXMLProperties(action *gmail.FilterAction, labelNames map[s
 			props = appendXMLProperty(props, "label", gmailFilterXMLLabelName(id, labelNames))
 		}
 	}
+
 	for _, id := range action.RemoveLabelIds {
 		switch strings.ToUpper(strings.TrimSpace(id)) {
 		case "":
@@ -167,6 +178,7 @@ func gmailFilterActionXMLProperties(action *gmail.FilterAction, labelNames map[s
 		}
 	}
 	props = appendXMLProperty(props, "forwardTo", action.Forward)
+
 	return props
 }
 
@@ -175,9 +187,11 @@ func gmailFilterXMLLabelName(id string, labelNames map[string]string) string {
 	if labelNames == nil {
 		return trimmed
 	}
+
 	if name := strings.TrimSpace(labelNames[trimmed]); name != "" {
 		return name
 	}
+
 	return trimmed
 }
 
@@ -203,5 +217,6 @@ func appendXMLProperty(props []gmailFiltersXMLProperty, name, value string) []gm
 	if value == "" {
 		return props
 	}
+
 	return append(props, gmailFiltersXMLProperty{Name: name, Value: value})
 }

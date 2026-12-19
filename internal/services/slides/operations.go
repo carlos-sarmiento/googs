@@ -32,12 +32,15 @@ func (in RequestInput[T]) Validate() error {
 	if e := required(in.PresentationID); e != nil {
 		return e
 	}
+
 	if in.Request == nil {
 		return invalid("request is required")
 	}
+
 	if v, ok := any(in.Request).(interface{ Validate() error }); ok {
-		return v.Validate()
+		return wrapErr(v.Validate())
 	}
+
 	return nil
 }
 
@@ -52,24 +55,28 @@ func addRequests[T any](r *registry.Registry, s *Service, id, effect string, bui
 			PlanOnly bool `json:"plan_only"`
 		}
 		if e := json.Unmarshal(raw, &in); e != nil {
-			return "", "", e
+			return "", "", wrapErr(e)
 		}
+
 		if in.PlanOnly {
 			return "slides", "read", nil
 		}
+
 		return "slides", effect, nil
 	}
 	d.Preflight = func(ctx context.Context, a core.Access) error {
 		_, e := s.client(ctx, a.Account, !strings.HasSuffix(a.Capability, ".read"))
 		return e
 	}
-	return registry.Add(r, d, func(ctx context.Context, a core.Access, in RequestInput[T]) (any, error) {
+
+	return wrapErr(registry.Add(r, d, func(ctx context.Context, a core.Access, in RequestInput[T]) (any, error) {
 		request := build(in.Request)
 		if in.PlanOnly {
 			return PreparedBatch{PresentationID: in.PresentationID, Requests: request, RequiredRevisionID: in.RequiredRevisionID}, nil
 		}
+
 		return s.Batch(ctx, a, BatchInput{MutationInput: registry.MutationInput{AccountInput: in.AccountInput, RequestID: in.RequestID}, PresentationID: in.PresentationID, Requests: request, RequiredRevisionID: in.RequiredRevisionID})
-	})
+	}))
 }
 
 func (s *Service) registerOperations(r *registry.Registry) error {
@@ -171,9 +178,11 @@ func (s *Service) registerOperations(r *registry.Registry) error {
 			return e
 		}
 	}
+
 	if e := s.registerImages(r); e != nil {
 		return e
 	}
+
 	return s.registerCreation(r)
 }
 
@@ -191,12 +200,15 @@ func (in BulletsInput) Validate() error {
 	if e := in.validatePlan(); e != nil {
 		return e
 	}
+
 	if e := required(in.PresentationID, in.ObjectID); e != nil {
 		return e
 	}
+
 	if in.Off && in.Preset != "" {
 		return invalid("off and preset are mutually exclusive")
 	}
+
 	return nil
 }
 
@@ -205,6 +217,7 @@ func (s *Service) Bullets(ctx context.Context, a core.Access, in BulletsInput) (
 	if rng == nil {
 		rng = &api.Range{Type: "ALL"}
 	}
+
 	var request *api.Request
 	if in.Off {
 		request = &api.Request{DeleteParagraphBullets: &api.DeleteParagraphBulletsRequest{ObjectId: in.ObjectID, TextRange: rng, CellLocation: in.CellLocation}}
@@ -215,9 +228,11 @@ func (s *Service) Bullets(ctx context.Context, a core.Access, in BulletsInput) (
 		}
 		request = &api.Request{CreateParagraphBullets: &api.CreateParagraphBulletsRequest{ObjectId: in.ObjectID, TextRange: rng, CellLocation: in.CellLocation, BulletPreset: preset}}
 	}
+
 	if in.PlanOnly {
 		return PreparedBatch{PresentationID: in.PresentationID, Requests: []*api.Request{request}}, nil
 	}
+
 	return s.Batch(ctx, a, BatchInput{MutationInput: in.mutation(), PresentationID: in.PresentationID, Requests: []*api.Request{request}})
 }
 
@@ -235,22 +250,28 @@ func (in StyleInput) Validate() error {
 	if e := in.validatePlan(); e != nil {
 		return e
 	}
+
 	if e := required(in.PresentationID, in.ObjectID, in.Fields); e != nil {
 		return e
 	}
+
 	n := 0
 	if in.Shape != nil {
 		n++
 	}
+
 	if in.Line != nil {
 		n++
 	}
+
 	if in.Image != nil {
 		n++
 	}
+
 	if n != 1 {
 		return invalid("exactly one of shape, line, or image properties is required")
 	}
+
 	return nil
 }
 
@@ -258,19 +279,24 @@ func (s *Service) Style(ctx context.Context, a core.Access, in StyleInput) (any,
 	if e := in.Validate(); e != nil {
 		return nil, e
 	}
+
 	request := &api.Request{}
 	if in.Shape != nil {
 		request.UpdateShapeProperties = &api.UpdateShapePropertiesRequest{ObjectId: in.ObjectID, ShapeProperties: in.Shape, Fields: in.Fields}
 	}
+
 	if in.Line != nil {
 		request.UpdateLineProperties = &api.UpdateLinePropertiesRequest{ObjectId: in.ObjectID, LineProperties: in.Line, Fields: in.Fields}
 	}
+
 	if in.Image != nil {
 		request.UpdateImageProperties = &api.UpdateImagePropertiesRequest{ObjectId: in.ObjectID, ImageProperties: in.Image, Fields: in.Fields}
 	}
+
 	if in.PlanOnly {
 		return PreparedBatch{PresentationID: in.PresentationID, Requests: []*api.Request{request}}, nil
 	}
+
 	return s.Batch(ctx, a, BatchInput{MutationInput: in.mutation(), PresentationID: in.PresentationID, Requests: []*api.Request{request}})
 }
 
@@ -293,9 +319,11 @@ func (in DuplicateSlideRequest) Validate() error {
 	if e := required(in.ObjectID); e != nil {
 		return e
 	}
+
 	if in.ToIndex != nil && *in.ToIndex < 0 {
 		return invalid("toIndex must be nonnegative")
 	}
+
 	return nil
 }
 
@@ -304,15 +332,18 @@ func duplicateRequests(in *DuplicateSlideRequest) []*api.Request {
 	for k, v := range in.ObjectIDs {
 		ids[k] = v
 	}
+
 	target := ids[in.ObjectID]
 	if target == "" {
 		target = "googs_" + strings.ReplaceAll(uuid.NewString(), "-", "")
 		ids[in.ObjectID] = target
 	}
+
 	reqs := []*api.Request{{DuplicateObject: &api.DuplicateObjectRequest{ObjectId: in.ObjectID, ObjectIds: ids}}}
 	if in.ToIndex != nil {
 		reqs = append(reqs, &api.Request{UpdateSlidesPosition: &api.UpdateSlidesPositionRequest{SlideObjectIds: []string{target}, InsertionIndex: *in.ToIndex, ForceSendFields: []string{"InsertionIndex"}}})
 	}
+
 	return reqs
 }
 
@@ -324,14 +355,16 @@ func (in DeleteElementsRequest) Validate() error {
 	if len(in.ObjectIDs) < 1 || len(in.ObjectIDs) > 1000 {
 		return invalid("provide 1-1000 element objectIds")
 	}
+
 	return required(in.ObjectIDs...)
 }
 
 func deleteElementRequests(in *DeleteElementsRequest) []*api.Request {
-	out := []*api.Request{}
+	out := make([]*api.Request, 0, len(in.ObjectIDs))
 	for _, id := range in.ObjectIDs {
 		out = append(out, &api.Request{DeleteObject: &api.DeleteObjectRequest{ObjectId: id}})
 	}
+
 	return out
 }
 
@@ -344,6 +377,7 @@ func (in CellStyleRequest) Validate() error {
 	if in.Properties == nil && in.Text == nil {
 		return invalid("cell properties or text style required")
 	}
+
 	return nil
 }
 
@@ -352,8 +386,10 @@ func cellStyleRequests(in *CellStyleRequest) []*api.Request {
 	if in.Properties != nil {
 		out = append(out, &api.Request{UpdateTableCellProperties: in.Properties})
 	}
+
 	if in.Text != nil {
 		out = append(out, &api.Request{UpdateTextStyle: in.Text})
 	}
+
 	return out
 }

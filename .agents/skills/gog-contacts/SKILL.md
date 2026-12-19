@@ -26,20 +26,20 @@ gog --readonly --account user@example.com contacts search alice --json --wrap-un
 
 ## Commands
 
-| Command     | Purpose                                                                                        |
-| ----------- | ---------------------------------------------------------------------------------------------- |
-| `batch`     | Read, create, update, or delete contacts in native People API batches                          |
-| `create`    | Create a contact                                                                               |
-| `dedupe`    | Find likely duplicate contacts and optionally merge them                                       |
-| `delete`    | Delete a contact                                                                               |
-| `directory` | Directory contacts                                                                             |
-| `export`    | Export contacts as vCard (.vcf)                                                                |
-| `get`       | Get a contact                                                                                  |
-| `list`      | List contacts                                                                                  |
-| `other`     | Other contacts                                                                                 |
-| `raw`       | Dump raw People API response as JSON (People.Get; lossless; for scripting and LLM consumption) |
-| `search`    | Search contacts by name/email/phone                                                            |
-| `update`    | Update a contact                                                                               |
+| Command | Purpose |
+| --- | --- |
+| `batch` | Read, create, update, or delete contacts in native People API batches |
+| `create` | Create a contact |
+| `dedupe` | Find likely duplicate contacts and optionally merge them |
+| `delete` | Delete a contact |
+| `directory` | Directory contacts |
+| `export` | Export contacts as vCard (.vcf) |
+| `get` | Get a contact |
+| `list` | List contacts |
+| `other` | Other contacts |
+| `raw` | Dump raw People API response as JSON (People.Get; lossless; for scripting and LLM consumption) |
+| `search` | Search contacts by name/email/phone |
+| `update` | Update a contact |
 
 Run `gog contacts <command> --help` for flags and `gog schema contacts <command> --json`
 for the machine-readable contract. Do not guess command syntax.

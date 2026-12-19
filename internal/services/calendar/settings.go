@@ -3,6 +3,7 @@ package calendar
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"strings"
 
 	gcal "google.golang.org/api/calendar/v3"
@@ -32,9 +33,11 @@ func (in SettingsInput) Validate() error {
 	if in.Check && changes {
 		return invalid("check cannot be combined with setting changes")
 	}
+
 	if !in.Check && !changes {
 		return invalid("provide a setting change or check")
 	}
+
 	return in.mutation().Validate()
 }
 
@@ -55,27 +58,33 @@ func (s *Service) Settings(ctx context.Context, a core.Access, in SettingsInput)
 	if err := in.Validate(); err != nil {
 		return SettingsResult{}, core.BeforeEffect(err)
 	}
+
 	if !in.Check {
 		result, err := s.UpdateCalendar(ctx, a, in.mutation())
 		return SettingsResult{Calendar: result}, err
 	}
+
 	c, err := s.client(ctx, a.Account, false)
 	if err != nil {
 		return SettingsResult{}, err
 	}
+
 	id, err := s.resolve(ctx, c, a.Account, in.CalendarID)
 	if err != nil {
 		return SettingsResult{}, err
 	}
+
 	cal, err := c.Calendars.Get(id).Context(ctx).Do()
 	if err != nil {
-		return SettingsResult{}, err
+		return SettingsResult{}, fmt.Errorf("%w", err)
 	}
+
 	entry, err := c.CalendarList.Get(id).Context(ctx).Do()
 	if err != nil {
-		return SettingsResult{}, err
+		return SettingsResult{}, fmt.Errorf("%w", err)
 	}
 	tz, listTZ := strings.TrimSpace(cal.TimeZone), strings.TrimSpace(entry.TimeZone)
+
 	return SettingsResult{Comparison: &SettingsComparison{CalendarID: id, CalendarSummary: cal.Summary, CalendarTimezone: tz, CalendarListSummary: entry.Summary, CalendarListTimezone: listTZ, TimezonesMatch: tz == listTZ}}, nil
 }
 
@@ -86,18 +95,22 @@ func (s *Service) registerSettings(r *registry.Registry) error {
 		if err := strictjson.Decode(raw, &in); err != nil {
 			return "", "", invalid("invalid calendar settings input")
 		}
+
 		if err := in.Validate(); err != nil {
 			return "", "", err
 		}
+
 		effect := "write"
 		if in.Check {
 			effect = "read"
 		}
+
 		return "calendar", effect, nil
 	}
 	d.Preflight = func(ctx context.Context, a core.Access) error {
 		_, err := s.client(ctx, a.Account, !strings.HasSuffix(a.Capability, ".read"))
 		return err
 	}
-	return registry.Add(r, d, s.Settings)
+
+	return wrapErr(registry.Add(r, d, s.Settings))
 }

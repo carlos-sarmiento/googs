@@ -26,18 +26,22 @@ func ValidationPolicy(profile string, accounts map[string]core.Account, capabili
 	return func(_ context.Context, request nebartvaresource.ValidationRequest) (nebartvaresource.ValidationResult, error) {
 		var payload map[string]string
 		if !capabilities[request.Type] || json.Unmarshal(request.Payload, &payload) != nil || len(payload) != 3 || payload["resource"] != "googs" || payload["profile"] != profile || !knownAccount(accounts, payload["account_id"]) {
-			return nebartvaresource.Reject(nebartvaresource.RejectCapabilityInvalid), nil
+			return nebartvaresource.Reject(nebartvaresource.RejectCapabilityInvalid), nil //nolint:nilerr // an unparseable payload is a policy rejection answered to the authority, not a handler failure.
 		}
+
 		requested := request.Requested
 		if requested.Standing {
 			return nebartvaresource.Reject(nebartvaresource.RejectStandingUnsupported), nil
 		}
+
 		if requested.Scope != nebartvaresource.ScopeSession {
 			return nebartvaresource.Reject(nebartvaresource.RejectScopeUnsupported), nil
 		}
+
 		if ttl := *requested.TTLSeconds; ttl < minGrantTTLSeconds || ttl > maxGrantTTLSeconds {
 			return nebartvaresource.RejectTTL(maxGrantTTLSeconds), nil
 		}
+
 		return nebartvaresource.Accept(nebartvaresource.Acceptance{
 			CanonicalType:    request.Type,
 			CanonicalPayload: payload,
@@ -52,5 +56,6 @@ func knownAccount(accounts map[string]core.Account, accountID string) bool {
 			return true
 		}
 	}
+
 	return false
 }

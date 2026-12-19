@@ -2,6 +2,7 @@ package docs
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"strings"
 
@@ -9,6 +10,11 @@ import (
 
 	"github.com/carlos-sarmiento/googs/internal/core"
 	"github.com/carlos-sarmiento/googs/internal/docsformat"
+)
+
+var (
+	errCellNoTextRange = errors.New("target cell has no editable text range")
+	errCellNoText      = errors.New("target cell has no editable text")
 )
 
 const (
@@ -65,16 +71,14 @@ func (c *CellStyleInput) anyStyle() bool {
 		c.Bold || c.Italic || c.Underline
 }
 
-func (c *CellStyleInput) hasTextStyle() bool {
-	return strings.TrimSpace(c.TextColor) != "" || c.Bold || c.Italic || c.Underline
-}
-
 func (c *CellStyleInput) buildRequests(tableStart int64, cell *docs.TableCell, tabID string) ([]*docs.Request, error) {
 	reqs := make([]*docs.Request, 0, 2)
+
 	cellStyle, fields, err := c.buildCellStyle()
 	if err != nil {
 		return nil, err
 	}
+
 	if len(fields) > 0 {
 		reqs = append(reqs, &docs.Request{UpdateTableCellStyle: &docs.UpdateTableCellStyleRequest{
 			TableCellStyle: cellStyle,
@@ -99,24 +103,29 @@ func (c *CellStyleInput) buildRequests(tableStart int64, cell *docs.TableCell, t
 	if err != nil {
 		return nil, err
 	}
+
 	if ok {
 		reqs = append(reqs, textReq)
 	}
+
 	if len(reqs) == 0 {
 		return nil, invalid("no style flags provided")
 	}
+
 	return reqs, nil
 }
 
 func (c *CellStyleInput) buildCellStyle() (*docs.TableCellStyle, []string, error) {
 	style := &docs.TableCellStyle{}
 	fields := []string{}
+
 	if bg := strings.TrimSpace(c.BackgroundColor); bg != "" {
 		color, err := docsformat.Color(bg, "--background-color")
 		if err != nil {
-			return nil, nil, err
+			return nil, nil, wrapErr(err)
 		}
 		style.BackgroundColor = color
+
 		fields = append(fields, "backgroundColor")
 	}
 
@@ -138,13 +147,16 @@ func (c *CellStyleInput) buildCellStyle() (*docs.TableCellStyle, []string, error
 		if raw == "" {
 			raw, flag = strings.TrimSpace(c.BorderAll), "border-all"
 		}
+
 		if raw == "" {
 			continue
 		}
+
 		border, err := parseDocsTableCellBorder(flag, raw)
 		if err != nil {
 			return nil, nil, err
 		}
+
 		side.set(border)
 		fields = append(fields, side.field)
 	}
@@ -165,13 +177,16 @@ func (c *CellStyleInput) buildCellStyle() (*docs.TableCellStyle, []string, error
 		if raw == "" {
 			raw, flag = strings.TrimSpace(c.PaddingAll), "padding-all"
 		}
+
 		if raw == "" {
 			continue
 		}
+
 		dimension, _, err := parseDocsDimension(flag, raw, true)
 		if err != nil {
 			return nil, nil, err
 		}
+
 		side.set(dimension)
 		fields = append(fields, side.field)
 	}
@@ -180,11 +195,13 @@ func (c *CellStyleInput) buildCellStyle() (*docs.TableCellStyle, []string, error
 		switch align {
 		case docsTableContentAlignTop, docsTableContentAlignMiddle, docsTableContentAlignBottom:
 			style.ContentAlignment = align
+
 			fields = append(fields, "contentAlignment")
 		default:
 			return nil, nil, invalid("--content-align must be top, middle, or bottom")
 		}
 	}
+
 	return style, fields, nil
 }
 
@@ -193,66 +210,85 @@ func parseDocsTableCellBorder(flag, raw string) (*docs.TableCellBorder, error) {
 	if len(parts) > 3 || strings.TrimSpace(parts[0]) == "" {
 		return nil, tableStyleError("invalid --%s %q (expected WIDTH[,COLOR[,SOLID|DOT|DASH]])", flag, raw)
 	}
+
 	width, _, err := parseDocsDimension(flag, strings.TrimSpace(parts[0]), true)
 	if err != nil {
 		return nil, err
 	}
+
 	colorRaw := "#000000"
 	if len(parts) >= 2 && strings.TrimSpace(parts[1]) != "" {
 		colorRaw = strings.TrimSpace(parts[1])
 	}
+
 	color, err := docsformat.Color(colorRaw, "--"+flag)
 	if err != nil {
-		return nil, err
+		return nil, wrapErr(err)
 	}
+
 	dash := docsTableBorderDashSolid
 	if len(parts) == 3 && strings.TrimSpace(parts[2]) != "" {
 		dash = strings.ToUpper(strings.TrimSpace(parts[2]))
 	}
+
 	switch dash {
 	case docsTableBorderDashSolid, docsTableBorderDashDot, docsTableBorderDashDash:
 	default:
 		return nil, tableStyleError("invalid --%s dash style %q (expected SOLID, DOT, or DASH)", flag, strings.TrimSpace(parts[2]))
 	}
+
 	return &docs.TableCellBorder{Width: width, Color: color, DashStyle: dash}, nil
 }
 
 func (c *CellStyleInput) buildTextStyleRequest(cell *docs.TableCell, tabID string) (*docs.Request, bool, error) {
 	style := &docs.TextStyle{}
 	fields := []string{}
+
 	if color := strings.TrimSpace(c.TextColor); color != "" {
 		optionalColor, err := docsformat.Color(color, "--text-color")
 		if err != nil {
-			return nil, false, err
+			return nil, false, wrapErr(err)
 		}
 		style.ForegroundColor = optionalColor
+
 		fields = append(fields, "foregroundColor")
 	}
+
 	if c.Bold {
 		style.Bold = true
+
 		fields = append(fields, "bold")
 	}
+
 	if c.Italic {
 		style.Italic = true
+
 		fields = append(fields, "italic")
 	}
+
 	if c.Underline {
 		style.Underline = true
+
 		fields = append(fields, "underline")
 	}
+
 	if len(fields) == 0 {
 		return nil, false, nil
 	}
+
 	cellText, startIdx, endIdx := getCellText(cell)
 	if startIdx <= 0 || endIdx <= startIdx {
-		return nil, false, fmt.Errorf("target cell has no editable text range")
+		return nil, false, errCellNoTextRange
 	}
+
 	if strings.HasSuffix(cellText, "\n") {
 		endIdx--
 	}
+
 	if endIdx <= startIdx {
-		return nil, false, fmt.Errorf("target cell has no editable text")
+		return nil, false, errCellNoText
 	}
+
 	return &docs.Request{UpdateTextStyle: &docs.UpdateTextStyleRequest{
 		Range:     &docs.Range{StartIndex: startIdx, EndIndex: endIdx, TabId: tabID},
 		TextStyle: style,
@@ -262,11 +298,13 @@ func (c *CellStyleInput) buildTextStyleRequest(cell *docs.TableCell, tabID strin
 
 func getCellText(cell *docs.TableCell) (text string, startIdx int64, endIdx int64) {
 	var b strings.Builder
+
 	for _, elem := range cell.Content {
 		if elem.Paragraph != nil {
 			for _, pe := range elem.Paragraph.Elements {
 				if pe.TextRun != nil {
 					b.WriteString(pe.TextRun.Content)
+
 					if startIdx == 0 && pe.StartIndex > 0 {
 						startIdx = pe.StartIndex
 					}
@@ -275,6 +313,7 @@ func getCellText(cell *docs.TableCell) (text string, startIdx int64, endIdx int6
 			}
 		}
 	}
+
 	return b.String(), startIdx, endIdx
 }
 
@@ -283,13 +322,16 @@ func (in CellStyleInput) Validate() error {
 	if e := required(in.DocumentID); e != nil {
 		return e
 	}
+
 	if in.Row < 1 || in.Col < 1 || in.RowSpan < 0 || in.ColSpan < 0 {
 		return invalid("invalid cell coordinates")
 	}
+
 	if !in.anyStyle() {
 		return invalid("no style controls")
 	}
 	_, _, e := in.buildCellStyle()
+
 	return e
 }
 
@@ -318,15 +360,19 @@ func selectedNativeTable(tab *docs.DocumentTab, index int) (nativeTable, error) 
 		}
 	}
 	walk(tab.Body.Content)
+
 	if index == 0 {
 		index = 1
 	}
+
 	if index < 0 {
 		index = len(tables) + index + 1
 	}
+
 	if index < 1 || index > len(tables) {
 		return nativeTable{}, invalid("table index out of range")
 	}
+
 	return tables[index-1], nil
 }
 
@@ -334,35 +380,44 @@ func (s *Service) CellStyle(ctx context.Context, a core.Access, in CellStyleInpu
 	if e := in.Validate(); e != nil {
 		return nil, core.BeforeEffect(e)
 	}
+
 	doc, tab, id, e := s.insertDocument(ctx, a, in.DocumentID, in.Tab, !in.PlanOnly)
 	if e != nil {
 		return nil, e
 	}
+
 	table, e := selectedNativeTable(tab, in.TableIndex)
 	if e != nil {
 		return nil, core.BeforeEffect(e)
 	}
+
 	if in.RowSpan == 0 {
 		in.RowSpan = 1
 	}
+
 	if in.ColSpan == 0 {
 		in.ColSpan = 1
 	}
+
 	if in.Row > len(table.table.TableRows) || in.RowSpan > int64(len(table.table.TableRows)-in.Row+1) {
 		return nil, core.BeforeEffect(invalid("row span exceeds table"))
 	}
+
 	for row := in.Row - 1; row < in.Row-1+int(in.RowSpan); row++ {
 		if table.table.TableRows[row] == nil || in.Col > len(table.table.TableRows[row].TableCells) || in.ColSpan > int64(len(table.table.TableRows[row].TableCells)-in.Col+1) {
 			return nil, core.BeforeEffect(invalid("column span exceeds table"))
 		}
 	}
+
 	cell := table.table.TableRows[in.Row-1].TableCells[in.Col-1]
 	if cell == nil {
 		return nil, core.BeforeEffect(invalid("cell missing"))
 	}
+
 	requests, e := in.buildRequests(table.start, cell, id)
 	if e != nil {
 		return nil, core.BeforeEffect(e)
 	}
+
 	return s.finishRequests(ctx, a, in.DocumentID, in.mutation(), requests, doc.RevisionId, in.PlanOnly)
 }

@@ -78,6 +78,7 @@ func newRoutesWaypoint(raw string) routesWaypoint {
 	if rest, ok := strings.CutPrefix(raw, "place_id:"); ok && strings.TrimSpace(rest) != "" {
 		return routesWaypoint{PlaceID: strings.TrimSpace(rest)}
 	}
+
 	if lat, lng, ok := parseRoutesLatLng(raw); ok {
 		return routesWaypoint{Location: &routesLocation{LatLng: routesLatLng{Latitude: lat, Longitude: lng}}}
 	}
@@ -91,6 +92,7 @@ func parseRoutesLatLng(raw string) (float64, float64, bool) {
 		return 0, 0, false
 	}
 	lat, err1 := strconv.ParseFloat(strings.TrimSpace(parts[0]), 64)
+
 	lng, err2 := strconv.ParseFloat(strings.TrimSpace(parts[1]), 64)
 	if err1 != nil || err2 != nil || math.IsNaN(lat) || math.IsNaN(lng) || math.IsInf(lat, 0) || math.IsInf(lng, 0) ||
 		lat < -90 || lat > 90 || lng < -180 || lng > 180 {
@@ -162,12 +164,14 @@ func (c *RoutesClient) Directions(ctx context.Context, origin, destination strin
 	if strings.TrimSpace(c.apiKey) == "" {
 		return nil, errMissingMapsAPIKey
 	}
+
 	travelMode, err := routesTravelMode(opts.Mode)
 	if err != nil {
 		return nil, err
 	}
 	origin = strings.TrimSpace(origin)
 	destination = strings.TrimSpace(destination)
+
 	reqBody := routesRequest{
 		Origin:       newRoutesWaypoint(origin),
 		Destination:  newRoutesWaypoint(destination),
@@ -178,6 +182,7 @@ func (c *RoutesClient) Directions(ctx context.Context, origin, destination strin
 	if travelMode == "DRIVE" {
 		reqBody.RoutingPreference = "TRAFFIC_UNAWARE"
 	}
+
 	payload, err := json.Marshal(reqBody)
 	if err != nil {
 		return nil, fmt.Errorf("encode Routes API request: %w", err)
@@ -187,6 +192,7 @@ func (c *RoutesClient) Directions(ctx context.Context, origin, destination strin
 	if err != nil {
 		return nil, fmt.Errorf("build Routes API request: %w", err)
 	}
+
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("X-Goog-Api-Key", c.apiKey)
 	req.Header.Set("X-Goog-FieldMask", routesFieldMask)
@@ -201,6 +207,7 @@ func (c *RoutesClient) Directions(ctx context.Context, origin, destination strin
 	if err != nil {
 		return nil, fmt.Errorf("read Routes API response: %w", err)
 	}
+
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
 		return nil, routesAPIError(resp.StatusCode, body)
 	}
@@ -219,15 +226,18 @@ func (r routesResponse) directions(origin, destination string) *MapsDirectionsRe
 		out.Status = "ZERO_RESULTS"
 		return out
 	}
+
 	for _, route := range r.Routes {
 		mapped := MapsRoute{
 			Summary:          route.Description,
 			OverviewPolyline: MapsOverviewPolyline{Points: route.Polyline.EncodedPolyline},
 		}
+
 		legs := route.Legs
 		if len(legs) == 0 {
 			legs = []routesLeg{{DistanceMeters: route.DistanceMeters, Duration: route.Duration, LocalizedValues: route.LocalizedValues}}
 		}
+
 		for _, leg := range legs {
 			seconds := routesDurationSeconds(leg.Duration)
 			mapped.Legs = append(mapped.Legs, MapsRouteLeg{
@@ -237,6 +247,7 @@ func (r routesResponse) directions(origin, destination string) *MapsDirectionsRe
 				EndAddress:   destination,
 			})
 		}
+
 		out.Routes = append(out.Routes, mapped)
 	}
 
@@ -250,6 +261,7 @@ func routesDurationSeconds(raw string) int64 {
 	if raw == "" {
 		return 0
 	}
+
 	v, err := strconv.ParseFloat(raw, 64)
 	if err != nil || math.IsNaN(v) || math.IsInf(v, 0) || v < 0 {
 		return 0
@@ -270,6 +282,7 @@ func formatSeconds(s int64) string {
 	if s <= 0 {
 		return ""
 	}
+
 	if s < 3600 {
 		return fmt.Sprintf("%d mins", (s+30)/60)
 	}

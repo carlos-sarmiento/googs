@@ -45,15 +45,18 @@ func HTMLToMarkdown(src string, keepLinks bool) (md string, ok bool) {
 	if len(src) > maxMarkdownHTMLBytes {
 		return "", false
 	}
+
 	defer func() {
 		if recover() != nil {
 			md, ok = "", false
 		}
 	}()
+
 	doc, err := html.Parse(strings.NewReader(src))
 	if err != nil || tooDeep(doc, 0) {
 		return "", false
 	}
+
 	cleanEmailTree(doc, keepLinks, false)
 	classifyTables(doc)
 	conv := converter.NewConverter(
@@ -67,10 +70,12 @@ func HTMLToMarkdown(src string, keepLinks bool) (md string, ok bool) {
 			table.NewTablePlugin(table.WithSkipEmptyRows(true)),
 		),
 	)
+
 	out, err := conv.ConvertNode(doc)
 	if err != nil {
 		return "", false
 	}
+
 	return tidyMarkdown(string(out)), true
 }
 
@@ -78,11 +83,13 @@ func tooDeep(n *html.Node, depth int) bool {
 	if depth > maxMarkdownDepth {
 		return true
 	}
+
 	for c := n.FirstChild; c != nil; c = c.NextSibling {
 		if tooDeep(c, depth+1) {
 			return true
 		}
 	}
+
 	return false
 }
 
@@ -109,6 +116,7 @@ func cleanEmailTree(n *html.Node, keepLinks, zeroFont bool) {
 			if alt := strings.TrimSpace(invisibleChars.Replace(attr(c, "alt"))); alt != "" && !isPixel(c) {
 				n.InsertBefore(&html.Node{Type: html.TextNode, Data: alt}, c)
 			}
+
 			n.RemoveChild(c)
 		default:
 			if c.Type == html.ElementNode && c.DataAtom == atom.A {
@@ -117,6 +125,7 @@ func cleanEmailTree(n *html.Node, keepLinks, zeroFont bool) {
 					removeAttr(c, "href")
 				}
 			}
+
 			cleanEmailTree(c, keepLinks, childZeroFont(c, zeroFont))
 		}
 		c = next
@@ -128,6 +137,7 @@ func childZeroFont(n *html.Node, inherited bool) bool {
 		return inherited
 	}
 	zero := inherited && strings.TrimSpace(attr(n, "class")) == ""
+
 	s := parseStyle(attr(n, "style"))
 	if size := s["font-size"]; size != "" {
 		zero = isZeroLength(size)
@@ -141,6 +151,7 @@ func childZeroFont(n *html.Node, inherited bool) bool {
 			}
 		}
 	}
+
 	return zero
 }
 
@@ -151,9 +162,11 @@ func dropElement(n *html.Node) bool {
 		atom.Object, atom.Embed, atom.Audio, atom.Video, atom.Canvas, atom.Map:
 		return true
 	}
+
 	if hasAttr(n, "hidden") {
 		return true
 	}
+
 	return hiddenByStyle(parseStyle(attr(n, "style")))
 }
 
@@ -164,9 +177,11 @@ func hiddenByStyle(s map[string]string) bool {
 	if s["display"] == "none" || s["visibility"] == "hidden" {
 		return true
 	}
+
 	if s["overflow"] == "hidden" && (isZeroLength(s["max-height"]) || isZeroLength(s["height"])) {
 		return true
 	}
+
 	return false
 }
 
@@ -179,6 +194,7 @@ func isPixel(n *html.Node) bool {
 			return true
 		}
 	}
+
 	return false
 }
 
@@ -189,13 +205,16 @@ func classifyTables(n *html.Node) {
 	for c := n.FirstChild; c != nil; c = c.NextSibling {
 		classifyTables(c)
 	}
+
 	if n.Type != html.ElementNode || n.DataAtom != atom.Table {
 		return
 	}
+
 	if isDataTable(n) {
 		removeAttr(n, "role")
 		return
 	}
+
 	flattenTable(n, n)
 }
 
@@ -203,9 +222,11 @@ func isDataTable(t *html.Node) bool {
 	if strings.EqualFold(attr(t, "role"), "presentation") || strings.EqualFold(attr(t, "role"), "none") {
 		return false
 	}
+
 	if findElement(t, func(n *html.Node) bool { return n.DataAtom == atom.Table }) {
 		return false
 	}
+
 	if findElement(t, func(n *html.Node) bool {
 		return n.DataAtom == atom.Th || n.DataAtom == atom.Thead || n.DataAtom == atom.Caption
 	}) {
@@ -215,28 +236,35 @@ func isDataTable(t *html.Node) bool {
 	// least two rows with the same column count of two or more.
 	columns, rows := -1, 0
 	short := true
+
 	walkRows(t, func(tr *html.Node) {
 		count := 0
+
 		for td := tr.FirstChild; td != nil; td = td.NextSibling {
 			if td.Type != html.ElementNode || td.DataAtom != atom.Td {
 				continue
 			}
+
 			span, err := strconv.Atoi(attr(td, "colspan"))
 			if err != nil || span < 1 {
 				span = 1
 			}
 			count += span
+
 			if utf8.RuneCountInString(strings.TrimSpace(textContent(td))) > maxDataCellRunes || hasBlockChild(td) {
 				short = false
 			}
 		}
+
 		if columns == -1 {
 			columns = count
 		} else if columns != count {
 			columns = 0
 		}
+
 		rows++
 	})
+
 	return short && rows >= 2 && columns >= 2
 }
 
@@ -247,10 +275,12 @@ func walkRows(t *html.Node, fn func(*html.Node)) {
 			if c.Type != html.ElementNode {
 				continue
 			}
+
 			if c.DataAtom == atom.Tr {
 				fn(c)
 				continue
 			}
+
 			walk(c)
 		}
 	}
@@ -264,6 +294,7 @@ func hasBlockChild(n *html.Node) bool {
 			atom.H1, atom.H2, atom.H3, atom.H4, atom.H5, atom.H6:
 			return true
 		}
+
 		return false
 	})
 }
@@ -275,10 +306,12 @@ func flattenTable(n, root *html.Node) {
 	if n != root && n.DataAtom == atom.Table {
 		return
 	}
+
 	switch n.DataAtom {
 	case atom.Table, atom.Thead, atom.Tbody, atom.Tfoot, atom.Tr, atom.Td, atom.Th, atom.Caption:
 		n.Data, n.DataAtom, n.Attr = "div", atom.Div, nil
 	}
+
 	for c := n.FirstChild; c != nil; c = c.NextSibling {
 		if c.Type == html.ElementNode {
 			flattenTable(c, root)
@@ -292,6 +325,7 @@ func tidyMarkdown(s string) string {
 	lines := strings.Split(strings.ReplaceAll(s, "\r\n", "\n"), "\n")
 	out := make([]string, 0, len(lines))
 	blank := false
+
 	for _, line := range lines {
 		line = strings.TrimRight(line, " \t")
 		if strings.TrimSpace(line) == "" {
@@ -299,11 +333,14 @@ func tidyMarkdown(s string) string {
 				out = append(out, "")
 			}
 			blank = true
+
 			continue
 		}
 		blank = false
+
 		out = append(out, line)
 	}
+
 	return strings.TrimSpace(strings.Join(out, "\n"))
 }
 
@@ -315,6 +352,7 @@ func TidyPlainText(s string) string {
 
 func parseStyle(style string) map[string]string {
 	out := map[string]string{}
+
 	for _, decl := range strings.Split(style, ";") {
 		name, value, found := strings.Cut(decl, ":")
 		if !found {
@@ -323,6 +361,7 @@ func parseStyle(style string) map[string]string {
 		value = strings.TrimSpace(strings.TrimSuffix(strings.TrimSpace(strings.ToLower(value)), "!important"))
 		out[strings.TrimSpace(strings.ToLower(name))] = strings.TrimSpace(value)
 	}
+
 	return out
 }
 
@@ -331,11 +370,13 @@ func isZeroLength(v string) bool {
 	if v == "" {
 		return false
 	}
+
 	end := strings.IndexFunc(v, func(r rune) bool { return (r < '0' || r > '9') && r != '.' && r != '-' && r != '+' })
 	if end == -1 {
 		end = len(v)
 	}
 	n, err := strconv.ParseFloat(v[:end], 64)
+
 	return err == nil && n == 0
 }
 
@@ -345,6 +386,7 @@ func isAtMostOnePixel(v string) bool {
 		return false
 	}
 	n, err := strconv.ParseFloat(v, 64)
+
 	return err == nil && n <= 1
 }
 
@@ -354,6 +396,7 @@ func findElement(n *html.Node, match func(*html.Node) bool) bool {
 			return true
 		}
 	}
+
 	return false
 }
 
@@ -364,11 +407,13 @@ func textContent(n *html.Node) string {
 		if n.Type == html.TextNode {
 			b.WriteString(n.Data)
 		}
+
 		for c := n.FirstChild; c != nil; c = c.NextSibling {
 			walk(c)
 		}
 	}
 	walk(n)
+
 	return b.String()
 }
 
@@ -378,6 +423,7 @@ func attr(n *html.Node, key string) string {
 			return a.Val
 		}
 	}
+
 	return ""
 }
 
@@ -387,6 +433,7 @@ func hasAttr(n *html.Node, key string) bool {
 			return true
 		}
 	}
+
 	return false
 }
 

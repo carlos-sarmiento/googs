@@ -23,28 +23,35 @@ func (s *Service) BatchTool(ctx context.Context, a core.Access, in BatchInput) (
 	if e := in.Validate(); e != nil {
 		return nil, core.BeforeEffect(e)
 	}
+
 	if !in.PlanOnly {
 		result, e := s.Batch(ctx, a, in)
 		if e != nil {
 			return nil, e
 		}
+
 		return &PlannedBatch{SpreadsheetID: in.SpreadsheetID, Applied: true, Response: result}, nil
 	}
+
 	if in.UploadID != "" {
 		id := in.UploadID
-		text, e := s.readInput(a, id, "sheets.batch-request")
+
+		text, e := s.readInput(ctx, a, id, "sheets.batch-request")
 		if e != nil {
 			return nil, core.BeforeEffect(e)
 		}
-		defer s.Transfers.FinishUpload(id, a, false, true)
+		defer func() { _ = s.Transfers.FinishUpload(ctx, id, a, false, true) }()
 		in.RequestsJSON = text
 		in.UploadID = ""
 	}
+
 	if e := in.Validate(); e != nil {
 		return nil, core.BeforeEffect(e)
 	}
+
 	if in.RequestsJSON != "" {
 		_ = registry.DecodeProviderJSON([]byte(in.RequestsJSON), &in.Requests)
 	}
+
 	return &PlannedBatch{SpreadsheetID: in.SpreadsheetID, Applied: false, Requests: in.Requests}, nil
 }

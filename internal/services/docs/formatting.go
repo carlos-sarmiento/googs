@@ -102,11 +102,13 @@ func (in FormatInput) Validate() error {
 	if err := required(in.DocumentID); err != nil {
 		return err
 	}
+
 	if in.MatchAll && in.Match == "" {
 		return invalid("match_all requires match")
 	}
 	_, err := docsformat.BuildRequests(in.options(), 1, 2, "")
-	return err
+
+	return wrapErr(err)
 }
 
 type LayoutInput struct {
@@ -121,15 +123,17 @@ type LayoutInput struct {
 }
 
 func (in LayoutInput) mode() (string, error) {
-	if in.Layout == "" && in.LayoutOptions.any() {
+	if in.Layout == "" && in.any() {
 		return "", nil
 	}
+
 	switch strings.ToLower(strings.TrimSpace(in.Layout)) {
 	case "", "pageless":
 		return "PAGELESS", nil
 	case "pages", "paged":
 		return "PAGES", nil
 	}
+
 	return "", invalid("layout must be pageless, pages, or paged")
 }
 
@@ -137,11 +141,13 @@ func (in LayoutInput) Validate() error {
 	if err := required(in.DocumentID); err != nil {
 		return err
 	}
+
 	mode, err := in.mode()
 	if err != nil {
 		return err
 	}
 	_, err = buildUpdateDocumentStyleRequest(docsDocumentStyleOptions{Mode: mode, LayoutOptions: in.LayoutOptions})
+
 	return err
 }
 
@@ -149,15 +155,19 @@ func formatBody(tab *api.DocumentTab, segment string) (*api.Body, error) {
 	if segment == "" {
 		return tab.Body, nil
 	}
+
 	if v, ok := tab.Headers[segment]; ok {
 		return &api.Body{Content: v.Content}, nil
 	}
+
 	if v, ok := tab.Footers[segment]; ok {
 		return &api.Body{Content: v.Content}, nil
 	}
+
 	if v, ok := tab.Footnotes[segment]; ok {
 		return &api.Body{Content: v.Content}, nil
 	}
+
 	return nil, core.E("not_found", 404, "document segment not found")
 }
 
@@ -166,12 +176,15 @@ func styleSegment(requests []*api.Request, segment string) {
 		if r.UpdateTextStyle != nil {
 			r.UpdateTextStyle.Range.SegmentId = segment
 		}
+
 		if r.UpdateParagraphStyle != nil {
 			r.UpdateParagraphStyle.Range.SegmentId = segment
 		}
+
 		if r.CreateParagraphBullets != nil {
 			r.CreateParagraphBullets.Range.SegmentId = segment
 		}
+
 		if r.DeleteParagraphBullets != nil {
 			r.DeleteParagraphBullets.Range.SegmentId = segment
 		}
@@ -187,44 +200,55 @@ func (s *Service) Format(ctx context.Context, a core.Access, in FormatInput) (*P
 	if err != nil {
 		return nil, core.BeforeEffect(err)
 	}
+
 	doc, err := c.Documents.Get(in.DocumentID).IncludeTabsContent(true).Context(ctx).Do()
 	if err != nil {
 		return nil, core.BeforeEffect(err)
 	}
+
 	tab, p, err := selectTab(doc, in.Tab)
 	if err != nil {
 		return nil, core.BeforeEffect(err)
 	}
+
 	if tab == nil {
 		return nil, core.BeforeEffect(invalid("document tab is missing"))
 	}
+
 	body, err := formatBody(tab, in.Segment)
 	if err != nil {
 		return nil, core.BeforeEffect(err)
 	}
+
 	if body == nil {
 		return nil, core.BeforeEffect(invalid("document segment has no body"))
 	}
+
 	start, end := int64(1), int64(0)
 	if in.Segment != "" {
 		start = 0
 	}
+
 	for _, e := range body.Content {
 		if e != nil && e.EndIndex > end {
 			end = e.EndIndex
 		}
 	}
+
 	end--
+
 	ranges := []docsedit.TextRange{{StartIndex: start, EndIndex: end}}
 	if in.Match != "" {
 		ranges = docsedit.FindTextRanges(&api.Document{Body: body}, in.Match, docsedit.SearchOptions{MatchCase: in.MatchCase, TabID: info(p).ID})
 		if len(ranges) == 0 {
 			return nil, core.BeforeEffect(core.E("not_found", 404, "format match not found"))
 		}
+
 		if !in.MatchAll {
 			ranges = ranges[:1]
 		}
 	}
+
 	options := in.options()
 	if options.ResolvedLink == nil && strings.HasPrefix(strings.TrimSpace(options.Link), "#") {
 		options.ResolvedLink = formatInternalLink(body, info(p).ID, strings.TrimSpace(strings.TrimPrefix(strings.TrimSpace(options.Link), "#")))
@@ -233,17 +257,21 @@ func (s *Service) Format(ctx context.Context, a core.Access, in FormatInput) (*P
 	// Reverse ranges so bullet operations that remove tabs do not shift later matches.
 	for i := len(ranges) - 1; i >= 0; i-- {
 		span := ranges[i]
+
 		part, err := docsformat.BuildRequests(options, span.StartIndex, span.EndIndex, info(p).ID)
 		if err != nil {
 			return nil, core.BeforeEffect(err)
 		}
+
 		styleSegment(part, in.Segment)
 		requests = append(requests, part...)
 	}
+
 	revision := in.RequiredRevisionID
 	if revision == "" {
 		revision = doc.RevisionId
 	}
+
 	return s.finishFormat(ctx, a, in.AccountInput, in.RequestID, in.DocumentID, revision, in.PlanOnly, requests)
 }
 
@@ -251,27 +279,33 @@ func (s *Service) PageLayout(ctx context.Context, a core.Access, in LayoutInput)
 	if err := in.Validate(); err != nil {
 		return nil, core.BeforeEffect(err)
 	}
+
 	c, err := s.client(ctx, a.Account, !in.PlanOnly)
 	if err != nil {
 		return nil, core.BeforeEffect(err)
 	}
+
 	doc, err := c.Documents.Get(in.DocumentID).IncludeTabsContent(true).Context(ctx).Do()
 	if err != nil {
 		return nil, core.BeforeEffect(err)
 	}
+
 	_, p, err := selectTab(doc, in.Tab)
 	if err != nil {
 		return nil, core.BeforeEffect(err)
 	}
 	mode, _ := in.mode()
+
 	request, err := buildUpdateDocumentStyleRequest(docsDocumentStyleOptions{Mode: mode, TabID: info(p).ID, LayoutOptions: in.LayoutOptions})
 	if err != nil {
 		return nil, core.BeforeEffect(err)
 	}
+
 	revision := in.RequiredRevisionID
 	if revision == "" {
 		revision = doc.RevisionId
 	}
+
 	return s.finishFormat(ctx, a, in.AccountInput, in.RequestID, in.DocumentID, revision, in.PlanOnly, []*api.Request{{UpdateDocumentStyle: request}})
 }
 
@@ -279,6 +313,7 @@ func (s *Service) finishFormat(ctx context.Context, a core.Access, account regis
 	if revision == "" {
 		return nil, core.BeforeEffect(core.E("provider_error", 502, "revision required for safe formatting"))
 	}
+
 	return s.finishRequests(ctx, a, id, registry.MutationInput{AccountInput: account, RequestID: requestID}, requests, revision, plan)
 }
 

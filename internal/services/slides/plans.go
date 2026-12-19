@@ -24,6 +24,7 @@ func (in PlanMutationInput) validatePlan() error {
 			return invalid("apply requires canonical request_id UUID")
 		}
 	}
+
 	return nil
 }
 
@@ -38,16 +39,19 @@ func (s *Service) planDescriptor(id, effect, description string) registry.Descri
 			PlanOnly bool `json:"plan_only"`
 		}
 		if e := json.Unmarshal(raw, &in); e != nil {
-			return "", "", e
+			return "", "", wrapErr(e)
 		}
+
 		if in.PlanOnly {
 			return "slides", "read", nil
 		}
+
 		return "slides", effect, nil
 	}
 	d.Preflight = func(ctx context.Context, a core.Access) error {
 		_, e := s.client(ctx, a.Account, !strings.HasSuffix(a.Capability, ".read"))
 		return e
 	}
+
 	return d
 }

@@ -9,6 +9,12 @@ import (
 	"fmt"
 )
 
+var (
+	errEmbeddedAccount      = errors.New("embedded context requires account")
+	errEmbeddedUploadID     = errors.New("embedded upload ID required")
+	errEmbeddedUploadReused = errors.New("embedded upload reused at multiple ordinals")
+)
+
 // EmbeddedSource binds a parser-confirmed dependency without sending source
 // file contents through MCP. Digest bytes are SHA-256, canonical base64url.
 type EmbeddedSource struct {
@@ -24,17 +30,21 @@ func EmbeddedContexts(input json.RawMessage, role string, normalized []byte, ids
 	var args map[string]any
 	decoder := json.NewDecoder(bytes.NewReader(input))
 	decoder.UseNumber()
+
 	if err := decoder.Decode(&args); err != nil {
-		return nil, err
+		return nil, wrap(err)
 	}
+
 	if account, ok := args["account"].(string); !ok || account == "" {
-		return nil, errors.New("embedded context requires account")
+		return nil, errEmbeddedAccount
 	}
+
 	for _, key := range []string{"text", "expression"} {
 		if _, ok := args[key]; ok {
 			args[key] = ""
 		}
 	}
+
 	if values, ok := args["expressions"].([]any); ok {
 		for i := range values {
 			values[i] = ""
@@ -47,18 +57,22 @@ func EmbeddedContexts(input json.RawMessage, role string, normalized []byte, ids
 	hash := sha256.Sum256(normalized)
 	digest := base64.RawURLEncoding.EncodeToString(hash[:])
 	out := map[string]json.RawMessage{}
+
 	for ordinal, id := range ids {
 		if id == "" {
-			return nil, errors.New("embedded upload ID required")
+			return nil, errEmbeddedUploadID
 		}
+
 		if _, duplicate := out[id]; duplicate {
-			return nil, errors.New("embedded upload reused at multiple ordinals")
+			return nil, errEmbeddedUploadReused
 		}
+
 		value, err := json.Marshal(Context{Arguments: args, Slot: fmt.Sprintf("/embedded/%s/%d", role, ordinal), Embedded: &EmbeddedSource{SourceRole: role, Ordinal: ordinal, NormalizedSourceSHA256: digest}})
 		if err != nil {
-			return nil, err
+			return nil, wrap(err)
 		}
 		out[id] = value
 	}
+
 	return out, nil
 }

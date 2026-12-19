@@ -181,32 +181,38 @@ func (c *PlacesClient) SearchPlaces(ctx context.Context, query string, opts Plac
 	if query == "" {
 		return nil, errEmptyPlacesTextSearch
 	}
+
 	if err := validatePlacesLimit(opts.Limit); err != nil {
 		return nil, err
 	}
 	body := map[string]any{"textQuery": query, "pageSize": opts.Limit}
 	addPlacesLocale(body, opts.PlacesLookupOptions)
+
 	if opts.Bias != nil {
 		if err := validatePlaceCircle(*opts.Bias); err != nil {
 			return nil, err
 		}
 		body["locationBias"] = placeCircleBody(*opts.Bias)
 	}
+
 	if t := strings.TrimSpace(opts.IncludedType); t != "" {
 		if err := validatePlaceType(t); err != nil {
 			return nil, err
 		}
 		body["includedType"] = t
 	}
+
 	if opts.OpenNow {
 		body["openNow"] = true
 	}
+
 	var resp struct {
 		Places []placeResearchResponse `json:"places"`
 	}
 	if err := c.doJSON(ctx, http.MethodPost, c.baseURL+"/places:searchText", body, placesFieldMask(true, false), &resp); err != nil {
 		return nil, err
 	}
+
 	return placeResults(resp.Places, opts.Bias, opts.Limit, now), nil
 }
 
@@ -215,6 +221,7 @@ func (c *PlacesClient) NearbyPlaces(ctx context.Context, opts PlacesNearbyOption
 	if err := validatePlaceCircle(opts.Center); err != nil {
 		return nil, err
 	}
+
 	if err := validatePlacesLimit(opts.Limit); err != nil {
 		return nil, err
 	}
@@ -223,6 +230,7 @@ func (c *PlacesClient) NearbyPlaces(ctx context.Context, opts PlacesNearbyOption
 		"locationRestriction": placeCircleBody(opts.Center),
 	}
 	addPlacesLocale(body, opts.PlacesLookupOptions)
+
 	if len(opts.IncludedTypes) > 0 {
 		types := make([]string, 0, len(opts.IncludedTypes))
 		for _, raw := range opts.IncludedTypes {
@@ -234,6 +242,7 @@ func (c *PlacesClient) NearbyPlaces(ctx context.Context, opts PlacesNearbyOption
 		}
 		body["includedTypes"] = types
 	}
+
 	switch strings.ToLower(strings.TrimSpace(opts.Rank)) {
 	case "", "popularity":
 		body["rankPreference"] = "POPULARITY"
@@ -242,6 +251,7 @@ func (c *PlacesClient) NearbyPlaces(ctx context.Context, opts PlacesNearbyOption
 	default:
 		return nil, errInvalidPlacesRank
 	}
+
 	var resp struct {
 		Places []placeResearchResponse `json:"places"`
 	}
@@ -249,6 +259,7 @@ func (c *PlacesClient) NearbyPlaces(ctx context.Context, opts PlacesNearbyOption
 		return nil, err
 	}
 	center := opts.Center
+
 	return placeResults(resp.Places, &center, opts.Limit, now), nil
 }
 
@@ -258,26 +269,32 @@ func (c *PlacesClient) PlaceDetails(ctx context.Context, placeID string, opts Pl
 	if placeID == "" {
 		return nil, errEmptyPlaceID
 	}
+
 	u, err := url.Parse(c.baseURL + "/places/" + url.PathEscape(placeID))
 	if err != nil {
 		return nil, fmt.Errorf("build Places details URL: %w", err)
 	}
+
 	q := u.Query()
 	if opts.LanguageCode != "" {
 		q.Set("languageCode", opts.LanguageCode)
 	}
+
 	if opts.RegionCode != "" {
 		q.Set("regionCode", opts.RegionCode)
 	}
 	u.RawQuery = q.Encode()
+
 	var resp placeResearchResponse
 	if err := c.doJSON(ctx, http.MethodGet, u.String(), nil, placesFieldMask(false, opts.IncludeReviews), &resp); err != nil {
 		return nil, err
 	}
+
 	result := resp.result(nil, now)
 	if result.ID == "" {
 		result.ID = placeID
 	}
+
 	return &result, nil
 }
 
@@ -288,14 +305,17 @@ func placesFieldMask(list bool, reviews bool) string {
 		// SKU tier, so only single-place details request it.
 		fields = append(fields, "editorialSummary")
 	}
+
 	if reviews {
 		fields = append(fields, "reviews")
 	}
+
 	if list {
 		for i, field := range fields {
 			fields[i] = placesSearchFieldTag + field
 		}
 	}
+
 	return strings.Join(fields, ",")
 }
 
@@ -303,6 +323,7 @@ func addPlacesLocale(body map[string]any, opts PlacesLookupOptions) {
 	if v := strings.TrimSpace(opts.LanguageCode); v != "" {
 		body["languageCode"] = v
 	}
+
 	if v := strings.TrimSpace(opts.RegionCode); v != "" {
 		body["regionCode"] = v
 	}
@@ -319,6 +340,7 @@ func validatePlacesLimit(limit int) error {
 	if limit < 1 || limit > PlacesMaxResults {
 		return errInvalidPlacesLimit
 	}
+
 	return nil
 }
 
@@ -330,9 +352,11 @@ func validatePlaceCircle(c PlaceCircle) error {
 		c.Latitude < -90 || c.Latitude > 90 || c.Longitude < -180 || c.Longitude > 180 {
 		return errInvalidPlacesCenter
 	}
+
 	if math.IsNaN(c.RadiusM) || c.RadiusM <= 0 || c.RadiusM > PlacesMaxRadiusM {
 		return errInvalidPlacesRadius
 	}
+
 	return nil
 }
 
@@ -343,11 +367,13 @@ func validatePlaceType(t string) error {
 	if t == "" || len(t) > 64 {
 		return errInvalidPlacesType
 	}
+
 	for _, r := range t {
 		if (r < 'a' || r > 'z') && (r < '0' || r > '9') && r != '_' {
 			return errInvalidPlacesType
 		}
 	}
+
 	return nil
 }
 
@@ -359,6 +385,7 @@ func placeResults(items []placeResearchResponse, origin *PlaceCircle, limit int,
 		}
 		out = append(out, item.result(origin, now))
 	}
+
 	return out
 }
 
@@ -384,28 +411,34 @@ func (p placeResearchResponse) result(origin *PlaceCircle, now time.Time) PlaceR
 			r.DistanceM = &d
 		}
 	}
+
 	if p.CurrentOpeningHours != nil && p.CurrentOpeningHours.OpenNow != nil {
 		r.OpenNow = p.CurrentOpeningHours.OpenNow
 	} else if p.RegularOpeningHours != nil {
 		r.OpenNow = p.RegularOpeningHours.OpenNow
 	}
+
 	hours := p.CurrentOpeningHours
 	if hours == nil || (len(hours.WeekdayDescriptions) == 0 && len(hours.Periods) == 0) {
 		hours = p.RegularOpeningHours
 	}
+
 	if hours != nil {
 		if len(hours.WeekdayDescriptions) > 0 {
 			r.WeeklyHours = hours.WeekdayDescriptions
 		}
 		r.TodayHours = todayHours(hours.Periods, p.UTCOffsetMinutes, now)
 	}
+
 	if p.EditorialSummary != nil {
 		r.Summary = strings.TrimSpace(p.EditorialSummary.Text)
 	}
+
 	for _, review := range p.Reviews {
 		if len(r.Reviews) >= PlacesMaxReviews {
 			break
 		}
+
 		text := ""
 		if review.Text != nil {
 			text = review.Text.Text
@@ -420,6 +453,7 @@ func (p placeResearchResponse) result(origin *PlaceCircle, now time.Time) PlaceR
 			PublishedTime: strings.TrimSpace(review.PublishTime),
 		})
 	}
+
 	return r
 }
 
@@ -435,23 +469,28 @@ func todayHours(periods []placePeriod, utcOffsetMinutes *int, now time.Time) str
 	day := int(local.Weekday())
 	label := local.Weekday().String() + ": "
 	ranges := make([]string, 0, 2)
+
 	for _, period := range periods {
 		if period.Open == nil {
 			continue
 		}
+
 		if period.Close == nil {
 			// Google represents always-open places as one open-only period.
 			return label + "open 24 hours"
 		}
+
 		if period.Open.Day != day {
 			continue
 		}
 		ranges = append(ranges, fmt.Sprintf("%02d:%02d–%02d:%02d",
 			period.Open.Hour, period.Open.Minute, period.Close.Hour, period.Close.Minute))
 	}
+
 	if len(ranges) == 0 {
 		return label + "closed"
 	}
+
 	return label + strings.Join(ranges, ", ")
 }
 
@@ -461,5 +500,6 @@ func haversineMeters(lat1, lng1, lat2, lng2 float64) float64 {
 	dLat := (lat2 - lat1) * rad
 	dLng := (lng2 - lng1) * rad
 	a := math.Sin(dLat/2)*math.Sin(dLat/2) + math.Cos(lat1*rad)*math.Cos(lat2*rad)*math.Sin(dLng/2)*math.Sin(dLng/2)
+
 	return 2 * earthRadiusM * math.Asin(math.Min(1, math.Sqrt(a)))
 }

@@ -46,7 +46,7 @@ func TestNebartvaCallbackRoutes(t *testing.T) {
 		{"mcp reaches app", http.MethodPost, "/mcp", "{}", "", http.StatusTeapot, false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			req, err := http.NewRequest(tc.method, srv.URL+tc.path, strings.NewReader(tc.body))
+			req, err := http.NewRequestWithContext(t.Context(), tc.method, srv.URL+tc.path, strings.NewReader(tc.body))
 			if err != nil {
 				t.Fatal(err)
 			}

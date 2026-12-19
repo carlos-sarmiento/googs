@@ -83,9 +83,11 @@ func unique(h http.Header, name string) (string, error) {
 	if len(v) == 0 {
 		return "", nil
 	}
+
 	if len(v) != 1 || v[0] == "" || strings.TrimSpace(v[0]) != v[0] {
 		return "", core.E("invalid_argument", 400, "duplicate or invalid semantic header")
 	}
+
 	return v[0], nil
 }
 
@@ -96,15 +98,18 @@ func Observe(r *http.Request, digest [32]byte) (Observed, error) {
 		return Observed{}, core.E("invalid_argument", 400, "invalid request target")
 	}
 	h := map[string]string{}
+
 	for _, n := range []string{"content-type", "idempotency-key"} {
 		v, e := unique(r.Header, n)
 		if e != nil {
 			return Observed{}, e
 		}
+
 		if v != "" {
 			h[n] = v
 		}
 	}
+
 	return Observed{Method: r.Method, PathQuery: r.RequestURI, Headers: h, BodySHA256: base64.RawURLEncoding.EncodeToString(digest[:]), IdempotencyKey: h["idempotency-key"]}, nil
 }
 
@@ -120,16 +125,20 @@ func (c *Client) Check(ctx context.Context, r *http.Request, observed Observed, 
 	if len(attestations) == 1 && len(attestations[0]) > MaxAttestationBytes {
 		return Decision{}, core.E("unauthenticated", 401, "Nebartva request attestation exceeds 32 KiB")
 	}
+
 	if observed.BodySHA256 == "" {
 		return Decision{}, core.E("invalid_argument", 400, "request body digest required")
 	}
+
 	header := http.Header{}
 	for _, value := range attestations {
 		header.Add(nebartvaresource.AttestationHeader, value)
 	}
+
 	for name, value := range observed.Headers {
 		header.Set(textproto.CanonicalMIMEHeaderKey(name), value)
 	}
+
 	if observed.IdempotencyKey != "" && header.Get("Idempotency-Key") == "" {
 		header.Set("Idempotency-Key", observed.IdempotencyKey)
 	}
@@ -147,20 +156,25 @@ func (c *Client) Check(ctx context.Context, r *http.Request, observed Observed, 
 		options[0] = nebartvaresource.WithDiscoveryMode(nebartvaresource.DiscoveryAuthorize)
 		options = append(options, nebartvaresource.WithCapability(nebartvaresource.Capability{Type: capability.Type, Payload: capability.Payload}))
 	}
+
 	if path := mcpRoute(r.URL.Path); path != "" {
 		options = append(options, nebartvaresource.WithDiscoveryOptions(nebartvaresource.DiscoveryOptions{Paths: []string{path}}))
 	}
+
 	verified, err := c.resource.Verify(ctx, facts, options...)
 	if err != nil {
 		return Decision{}, publicError(err)
 	}
+
 	if verified.Kind == nebartvaresource.KindAuthentication {
 		return Decision{Principal: principal(verified.Authentication.Principal), ExpiresAt: verified.Authentication.ExpiresAt}, nil
 	}
+
 	decision := Decision{Principal: principal(verified.Authorization.Principal)}
 	if verified.Authorization.ExpiresAt != nil {
 		decision.ExpiresAt = *verified.Authorization.ExpiresAt
 	}
+
 	return decision, nil
 }
 
@@ -175,17 +189,21 @@ func mcpRoute(path string) string {
 	if !strings.HasPrefix(path, "/mcp") || strings.HasPrefix(path, "/mcp/transfers/") {
 		return ""
 	}
+
 	if path == "/mcp" || path == "/mcp/read" {
 		return path
 	}
+
 	rest, ok := strings.CutPrefix(path, "/mcp/products/")
 	if !ok {
 		return ""
 	}
+
 	product, tail, hasTail := strings.Cut(rest, "/")
 	if product == "" || (hasTail && tail != "read") {
 		return ""
 	}
+
 	return path
 }
 
@@ -200,6 +218,7 @@ func publicError(err error) *core.Error {
 	if !ok {
 		return core.E("internal", 500, "Nebartva request could not be checked")
 	}
+
 	switch resourceErr.Category {
 	case nebartvaresource.CategoryAttestationRequired:
 		return core.E("unauthenticated", 401, "Nebartva request attestation required")
@@ -214,6 +233,7 @@ func publicError(err error) *core.Error {
 		if resourceErr.Reason != "" {
 			message += " (" + resourceErr.Reason + ")"
 		}
+
 		return core.E("permission_denied", 403, message)
 	case nebartvaresource.CategoryRequestInvalid:
 		return core.E("invalid_argument", 400, "invalid request binding")
@@ -223,5 +243,6 @@ func publicError(err error) *core.Error {
 		// grant to request.
 		return core.E("service_identity_http_only", 403, "a Nebartva service identity calls Googs's HTTP API, not MCP")
 	}
+
 	return core.E("authority_unavailable", 503, "Nebartva authority unavailable or invalid response")
 }

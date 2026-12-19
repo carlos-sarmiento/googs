@@ -16,22 +16,41 @@ import (
 	"github.com/carlos-sarmiento/googs/internal/strictjson"
 )
 
+var (
+	errNoUploadSlots          = errors.New("operation has no upload slots")
+	errSchemaKeyword          = errors.New("schema keyword")
+	errNotSupportedInContext  = errors.New("is not supported in a transfer context")
+	errUnresolvableRef        = errors.New("unresolvable schema reference")
+	errRecursiveRef           = errors.New("recursive schema reference")
+	errContextAccount         = errors.New("context account required")
+	errInvalidEmbeddedSlot    = errors.New("invalid embedded source slot")
+	errSlotPlaceholderMissing = errors.New("slot placeholder missing")
+	errInvalidSlotIndex       = errors.New("invalid slot index")
+	errSlotNotNull            = errors.New("slot must select a null transfer placeholder")
+)
+
+// schemaKeyType is the JSON Schema "type" keyword.
+const schemaKeyType = "type"
+
 // PreparationSchema derives the advertised strict context schema from the
 // consumer contract. It preserves every domain selector and required field.
 func PreparationSchema(d registry.Descriptor) (json.RawMessage, error) {
 	if !d.AcceptsUpload {
-		return nil, errors.New("operation does not accept uploads")
+		return nil, errNoUploads
 	}
+
 	var input map[string]any
 	if err := json.Unmarshal(d.InputSchema, &input); err != nil {
-		return nil, err
+		return nil, wrap(err)
 	}
+
 	slots, err := Slots(d)
 	if err != nil {
 		return nil, err
 	}
+
 	if len(slots) == 0 && len(d.EmbeddedTransferRoles) == 0 {
-		return nil, errors.New("operation has no upload slots")
+		return nil, errNoUploadSlots
 	}
 	var rewrite func(any)
 	rewrite = func(node any) {
@@ -45,24 +64,28 @@ func PreparationSchema(d registry.Descriptor) (json.RawMessage, error) {
 							if ref, ok := existing["$ref"].(string); ok && strings.HasPrefix(ref, "#/$defs/") {
 								defs, _ := input["$defs"].(map[string]any)
 								target, _ := defs[strings.TrimPrefix(ref, "#/$defs/")].(map[string]any)
+
 								existing = map[string]any{}
 								for key, value := range target {
 									existing[key] = value
 								}
 							}
+
 							if existing == nil {
 								existing = map[string]any{}
 							}
+
 							delete(existing, "$ref")
-							existing["type"] = "array"
-							existing["items"] = map[string]any{"type": "null"}
+							existing[schemaKeyType] = "array"
+							existing["items"] = map[string]any{schemaKeyType: "null"}
 							props[name] = existing
 						} else {
-							props[name] = map[string]any{"anyOf": []any{map[string]any{"type": "null"}, map[string]any{"type": "string", "const": ""}}}
+							props[name] = map[string]any{"anyOf": []any{map[string]any{schemaKeyType: "null"}, map[string]any{schemaKeyType: "string", "const": ""}}}
 						}
 					}
 				}
 			}
+
 			for _, raw := range value {
 				rewrite(raw)
 			}
@@ -84,11 +107,13 @@ func PreparationSchema(d registry.Descriptor) (json.RawMessage, error) {
 		return nil, fmt.Errorf("operation %s: %w", d.ID, err)
 	}
 	input = inlined.(map[string]any)
+
 	patterns := []string{}
 	for _, slot := range slots {
 		patterns = append(patterns, strings.ReplaceAll(regexp.QuoteMeta(slot), `\*`, `(?:0|[1-9][0-9]*)`))
 	}
-	out := map[string]any{"type": "object", "additionalProperties": false, "required": []string{"arguments", "slot"}, "properties": map[string]any{"arguments": input, "slot": map[string]any{"type": "string", "pattern": "^(?:" + strings.Join(patterns, "|") + ")$"}}}
+	out := map[string]any{schemaKeyType: "object", "additionalProperties": false, "required": []string{"arguments", "slot"}, "properties": map[string]any{"arguments": input, "slot": map[string]any{schemaKeyType: "string", "pattern": "^(?:" + strings.Join(patterns, "|") + ")$"}}}
+
 	if len(d.EmbeddedTransferRoles) > 0 {
 		rolePatterns := []string{}
 		for _, role := range d.EmbeddedTransferRoles {
@@ -97,18 +122,19 @@ func PreparationSchema(d registry.Descriptor) (json.RawMessage, error) {
 		embeddedSlot := "^/embedded/(?:" + strings.Join(rolePatterns, "|") + ")/(?:0|[1-9][0-9]*)$"
 		props := out["properties"].(map[string]any)
 		directSlot := props["slot"]
-		props["slot"] = map[string]any{"anyOf": []any{directSlot, map[string]any{"type": "string", "pattern": embeddedSlot}}}
-		props["embedded"] = map[string]any{"type": "object", "additionalProperties": false, "required": []string{"source_role", "ordinal", "normalized_source_sha256"}, "properties": map[string]any{
-			"source_role":              map[string]any{"type": "string", "enum": d.EmbeddedTransferRoles},
-			"ordinal":                  map[string]any{"type": "integer", "minimum": 0, "maximum": 9007199254740991},
-			"normalized_source_sha256": map[string]any{"type": "string", "pattern": "^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$"},
+		props["slot"] = map[string]any{"anyOf": []any{directSlot, map[string]any{schemaKeyType: "string", "pattern": embeddedSlot}}}
+		props["embedded"] = map[string]any{schemaKeyType: "object", "additionalProperties": false, "required": []string{"source_role", "ordinal", "normalized_source_sha256"}, "properties": map[string]any{
+			"source_role":              map[string]any{schemaKeyType: "string", "enum": d.EmbeddedTransferRoles},
+			"ordinal":                  map[string]any{schemaKeyType: "integer", "minimum": 0, "maximum": 9007199254740991},
+			"normalized_source_sha256": map[string]any{schemaKeyType: "string", "pattern": "^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$"},
 		}}
 		out["oneOf"] = []any{
 			map[string]any{"not": map[string]any{"required": []string{"embedded"}}, "properties": map[string]any{"slot": directSlot}},
-			map[string]any{"required": []string{"embedded"}, "properties": map[string]any{"slot": map[string]any{"type": "string", "pattern": embeddedSlot}}},
+			map[string]any{"required": []string{"embedded"}, "properties": map[string]any{"slot": map[string]any{schemaKeyType: "string", "pattern": embeddedSlot}}},
 		}
 	}
-	return json.Marshal(out)
+
+	return marshal(out)
 }
 
 // scopeKeywords are the JSON Schema keywords that refer elsewhere or change
@@ -125,44 +151,52 @@ func inlineDefinitions(node any, defs map[string]any, stack []string) (any, erro
 	case map[string]any:
 		for _, keyword := range scopeKeywords[1:] {
 			if _, found := value[keyword]; found {
-				return nil, fmt.Errorf("schema keyword %s is not supported in a transfer context", keyword)
+				return nil, fmt.Errorf("%w %s %w", errSchemaKeyword, keyword, errNotSupportedInContext)
 			}
 		}
+
 		out := make(map[string]any, len(value))
 		for key, child := range value {
 			if key == "$ref" {
 				continue
 			}
+
 			copied, err := inlineDefinitions(child, defs, stack)
 			if err != nil {
 				return nil, err
 			}
 			out[key] = copied
 		}
+
 		raw, isRef := value["$ref"]
 		if !isRef {
 			return out, nil
 		}
 		ref, _ := raw.(string)
 		name, local := strings.CutPrefix(ref, "#/$defs/")
+
 		target, found := defs[name].(map[string]any)
 		if !local || !found {
-			return nil, fmt.Errorf("unresolvable schema reference %q", ref)
+			return nil, fmt.Errorf("%w %q", errUnresolvableRef, ref)
 		}
+
 		for _, seen := range stack {
 			if seen == name {
-				return nil, fmt.Errorf("recursive schema reference %q", ref)
+				return nil, fmt.Errorf("%w %q", errRecursiveRef, ref)
 			}
 		}
+
 		expanded, err := inlineDefinitions(target, defs, append(append([]string{}, stack...), name))
 		if err != nil {
 			return nil, err
 		}
+
 		if len(out) == 0 {
 			return expanded, nil
 		}
 		all, _ := out["allOf"].([]any)
 		out["allOf"] = append(append([]any{}, all...), expanded)
+
 		return out, nil
 	case []any:
 		out := make([]any, len(value))
@@ -173,8 +207,10 @@ func inlineDefinitions(node any, defs map[string]any, stack []string) (any, erro
 			}
 			out[i] = copied
 		}
+
 		return out, nil
 	}
+
 	return node, nil
 }
 
@@ -184,89 +220,106 @@ func inlineDefinitions(node any, defs map[string]any, stack []string) (any, erro
 func ValidatePreparationContext(d registry.Descriptor, raw json.RawMessage) error {
 	var checked json.RawMessage
 	if err := strictjson.Decode(raw, &checked); err != nil {
-		return err
+		return wrap(err)
 	}
 	var context Context
 	decoder := json.NewDecoder(bytes.NewReader(raw))
 	decoder.UseNumber()
 	decoder.DisallowUnknownFields()
+
 	if err := decoder.Decode(&context); err != nil {
-		return err
+		return wrap(err)
 	}
+
 	schema, err := PreparationSchema(d)
 	if err != nil {
 		return err
 	}
+
 	var definition jsonschema.Schema
 	if err = json.Unmarshal(schema, &definition); err != nil {
-		return err
+		return wrap(err)
 	}
+
 	resolved, err := definition.Resolve(nil)
 	if err != nil {
-		return err
+		return wrap(err)
 	}
+
 	var instance any
 	if err = json.Unmarshal(raw, &instance); err != nil {
-		return err
+		return wrap(err)
 	}
+
 	if err = resolved.Validate(instance); err != nil {
-		return err
+		return wrap(err)
 	}
+
 	account, ok := context.Arguments["account"].(string)
 	if !ok || account == "" {
-		return errors.New("context account required")
+		return errContextAccount
 	}
+
 	if context.Embedded != nil {
 		embedded := context.Embedded
 		if context.Slot != fmt.Sprintf("/embedded/%s/%d", embedded.SourceRole, embedded.Ordinal) || d.ValidateEmbeddedTransfer == nil {
-			return errors.New("invalid embedded source slot")
+			return errInvalidEmbeddedSlot
 		}
-		arguments, err := json.Marshal(context.Arguments)
-		if err != nil {
-			return err
+
+		arguments, marshalErr := json.Marshal(context.Arguments)
+		if marshalErr != nil {
+			return wrap(marshalErr)
 		}
-		return d.ValidateEmbeddedTransfer(arguments, embedded.SourceRole)
+
+		return wrap(d.ValidateEmbeddedTransfer(arguments, embedded.SourceRole))
 	}
+
 	var current any = context.Arguments
 	for _, part := range strings.Split(strings.TrimPrefix(context.Slot, "/"), "/") {
 		switch node := current.(type) {
 		case map[string]any:
 			var exists bool
+
 			current, exists = node[part]
 			if !exists {
-				return errors.New("slot placeholder missing")
+				return errSlotPlaceholderMissing
 			}
 		case []any:
-			index, err := strconv.Atoi(part)
-			if err != nil || index < 0 || index >= len(node) || strconv.Itoa(index) != part {
-				return errors.New("invalid slot index")
+			index, atoiErr := strconv.Atoi(part)
+			if atoiErr != nil || index < 0 || index >= len(node) || strconv.Itoa(index) != part {
+				return errInvalidSlotIndex
 			}
 			current = node[index]
 		default:
-			return errors.New("slot placeholder missing")
+			return errSlotPlaceholderMissing
 		}
 	}
+
 	if current != nil {
-		return errors.New("slot must select a null transfer placeholder")
+		return errSlotNotNull
 	}
 	// Run native semantic validation with deterministic synthetic handles in
 	// place of the not-yet-allocated references. This is schema validation only;
 	// no synthetic handle is persisted, authorized or sent to a provider.
 	var arguments map[string]any
+
 	argumentsRaw, err := json.Marshal(context.Arguments)
 	if err != nil {
-		return err
+		return wrap(err)
 	}
 	copyDecoder := json.NewDecoder(bytes.NewReader(argumentsRaw))
 	copyDecoder.UseNumber()
-	if err := copyDecoder.Decode(&arguments); err != nil {
-		return err
+
+	if err = copyDecoder.Decode(&arguments); err != nil {
+		return wrap(err)
 	}
+
 	templates, err := Slots(d)
 	if err != nil {
 		return err
 	}
 	var fill func(any, []string, string)
+
 	fill = func(node any, tokens []string, path string) {
 		if len(tokens) == 0 {
 			return
@@ -277,10 +330,12 @@ func ValidatePreparationContext(d registry.Descriptor, raw json.RawMessage) erro
 				fill(value, tokens[1:], current)
 				return
 			}
+
 			if value == nil {
 				set(uuid.NewSHA1(uuid.NameSpaceURL, []byte(d.ID+current)).String())
 			}
 		}
+
 		if tokens[0] == "*" {
 			if values, ok := node.([]any); ok {
 				for index, value := range values {
@@ -288,8 +343,10 @@ func ValidatePreparationContext(d registry.Descriptor, raw json.RawMessage) erro
 					visit(value, strconv.Itoa(i), func(v any) { values[i] = v })
 				}
 			}
+
 			return
 		}
+
 		if values, ok := node.(map[string]any); ok {
 			if value, exists := values[tokens[0]]; exists {
 				visit(value, tokens[0], func(v any) { values[tokens[0]] = v })
@@ -299,9 +356,11 @@ func ValidatePreparationContext(d registry.Descriptor, raw json.RawMessage) erro
 	for _, template := range templates {
 		fill(arguments, strings.Split(strings.TrimPrefix(template, "/"), "/"), "")
 	}
+
 	synthetic, err := json.Marshal(arguments)
 	if err != nil {
-		return err
+		return wrap(err)
 	}
-	return d.Validate(synthetic)
+
+	return wrap(d.Validate(synthetic))
 }

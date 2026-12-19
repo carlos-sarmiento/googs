@@ -369,16 +369,7 @@ func executeWithMode(args []string, runtime *app.Runtime, remote bool) (err erro
 		return reportEarlyError(kctx, runtimeIO.Err, newUsageError(err))
 	}
 
-	uiColor := cli.Color
-	if outfmt.IsJSON(ctx) || outfmt.IsPlain(ctx) {
-		uiColor = colorNever
-	}
-
-	u, err := ui.New(ui.Options{
-		Stdout: runtime.IO.Out,
-		Stderr: runtimeIO.Err,
-		Color:  uiColor,
-	})
+	u, err := newCommandUI(ctx, cli.Color, runtime.IO.Out, runtimeIO.Err)
 	if err != nil {
 		return reportEarlyError(kctx, runtimeIO.Err, newUsageError(err))
 	}
@@ -400,6 +391,26 @@ func executeWithMode(args []string, runtime *app.Runtime, remote bool) (err erro
 	}
 	err = stableExitCode(err)
 
+	return reportRunError(ctx, kctx, runtimeIO.Err, err)
+}
+
+// newCommandUI builds the command UI, disabling color for JSON and plain output.
+func newCommandUI(ctx context.Context, color string, stdout, stderr io.Writer) (*ui.UI, error) {
+	uiColor := color
+	if outfmt.IsJSON(ctx) || outfmt.IsPlain(ctx) {
+		uiColor = colorNever
+	}
+
+	return ui.New(ui.Options{
+		Stdout: stdout,
+		Stderr: stderr,
+		Color:  uiColor,
+	})
+}
+
+// reportRunError prints the error message for a failed command run and
+// returns err unchanged.
+func reportRunError(ctx context.Context, kctx *kong.Context, stderr io.Writer, err error) error {
 	if u := ui.FromContext(ctx); u != nil {
 		msg := errorMessage(kctx, err)
 		if msg != "" {
@@ -409,7 +420,7 @@ func executeWithMode(args []string, runtime *app.Runtime, remote bool) (err erro
 	}
 	msg := errorMessage(kctx, err)
 	if msg != "" {
-		_, _ = fmt.Fprintln(runtimeIO.Err, msg)
+		_, _ = fmt.Fprintln(stderr, msg)
 	}
 	return err
 }

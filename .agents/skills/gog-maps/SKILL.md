@@ -26,13 +26,13 @@ gog --readonly --account user@example.com maps --help
 
 ## Commands
 
-| Command           | Purpose                                 |
-| ----------------- | --------------------------------------- |
-| `directions`      | Get directions between two locations    |
-| `distance`        | Get travel distance and duration matrix |
-| `geocode`         | Convert an address to coordinates       |
-| `places`          | Google Maps Places API                  |
-| `reverse-geocode` | Convert coordinates to an address       |
+| Command | Purpose |
+| --- | --- |
+| `directions` | Get directions between two locations |
+| `distance` | Get travel distance and duration matrix |
+| `geocode` | Convert an address to coordinates |
+| `places` | Google Maps Places API |
+| `reverse-geocode` | Convert coordinates to an address |
 
 Run `gog maps <command> --help` for flags and `gog schema maps <command> --json`
 for the machine-readable contract. Do not guess command syntax.

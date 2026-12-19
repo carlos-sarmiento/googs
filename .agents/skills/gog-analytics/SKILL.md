@@ -26,10 +26,10 @@ gog --readonly --account user@example.com analytics --help
 
 ## Commands
 
-| Command    | Purpose                               |
-| ---------- | ------------------------------------- |
-| `accounts` | List GA4 account summaries            |
-| `report`   | Run a GA4 report (Analytics Data API) |
+| Command | Purpose |
+| --- | --- |
+| `accounts` | List GA4 account summaries |
+| `report` | Run a GA4 report (Analytics Data API) |
 
 Run `gog analytics <command> --help` for flags and `gog schema analytics <command> --json`
 for the machine-readable contract. Do not guess command syntax.

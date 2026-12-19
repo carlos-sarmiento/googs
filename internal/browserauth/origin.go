@@ -12,6 +12,14 @@ import (
 	"golang.org/x/net/idna"
 )
 
+var (
+	errNotHTTPSOrigin           = errors.New("public_origin must be an HTTPS origin")
+	errOriginCredentials        = errors.New("public_origin: an origin carries no credentials")
+	errNonASCIIHost             = errors.New("public_origin: a non-ASCII host must be written in Punycode (A-label)")
+	errNonASCIIHostNoSuggestion = errors.New("public_origin: a non-ASCII host must be written in Punycode (A-label); googs cannot compute it for this name")
+	errNotOriginSerialization   = errors.New("public_origin must be the browser's origin serialization")
+)
+
 // CanonicalOrigin accepts only the one spelling every Origin comparison in this
 // service uses, and returns it: the serialization a browser puts in an Origin
 // header. It is the reviewed WHATWG browser origin parser (BrowserOrigin) plus
@@ -27,16 +35,16 @@ import (
 // lie. Request headers are never normalised, so this check and the comparators
 // cannot drift apart.
 func CanonicalOrigin(raw string) (string, error) {
-	const bad = "public_origin must be an HTTPS origin"
 	// The host is recovered from the configured string by hand: net/url either
 	// rejects or hides a percent-escaped host, so it cannot show the spelling an
 	// operator actually wrote. The WHATWG host parser percent-decodes the host
 	// before judging it, so the decoded form is what the reviewed parser sees.
 	sep := strings.Index(raw, "://")
 	if sep < 0 || !strings.EqualFold(raw[:sep], "https") {
-		return "", errors.New(bad)
+		return "", errNotHTTPSOrigin
 	}
 	rest := raw[sep+len("://"):]
+
 	hostEnd := len(rest)
 	for i := 0; i < len(rest); i++ {
 		if rest[i] == '/' || rest[i] == '?' || rest[i] == '#' {
@@ -49,12 +57,12 @@ func CanonicalOrigin(raw string) (string, error) {
 	// credential can be mistaken for the host or port and copied into a
 	// suggestion. The error names nothing from the configured value.
 	if strings.Contains(authority, "@") {
-		return "", errors.New("public_origin: an origin carries no credentials")
+		return "", errOriginCredentials
 	}
 	hostPart, port := splitOriginHostPort(authority)
 	// Suggestions are built only from a validated host and a numeric port.
 	if port != "" && (len(port) < 2 || len(port) > 6 || strings.Trim(port[1:], "0123456789") != "") {
-		return "", errors.New(bad)
+		return "", errNotHTTPSOrigin
 	}
 	// Percent-decode before any case mapping. Go's strings.ToLower maps
 	// U+0130 (İ) to ASCII "i", so lowering first would turn İstanbul.example
@@ -63,7 +71,7 @@ func CanonicalOrigin(raw string) (string, error) {
 	// non-ASCII one goes to IDNA as written.
 	host, e := url.PathUnescape(hostPart)
 	if e != nil {
-		return "", errors.New(bad)
+		return "", errNotHTTPSOrigin
 	}
 
 	if isASCII(host) {
@@ -74,7 +82,7 @@ func CanonicalOrigin(raw string) (string, error) {
 	// zone in an Origin header, so it is refused with no "use" suggestion: there
 	// is no origin spelling that would match a header the proxy can receive.
 	if strings.HasPrefix(host, "[") && strings.Contains(host, "%") {
-		return "", errors.New(bad)
+		return "", errNotHTTPSOrigin
 	}
 	// A non-ASCII host is a different origin from its Punycode form: a browser
 	// sends the A-label, so only that spelling can ever match a received Origin
@@ -93,19 +101,23 @@ func CanonicalOrigin(raw string) (string, error) {
 			// is dropped and an impossible port yields no suggestion).
 			if ascii, ae := idna.Lookup.ToASCII(host); ae == nil && ascii != "" && isASCII(ascii) && ascii == strings.ToLower(ascii) && idnaConsensus(host) {
 				if suggestion, ok := BrowserOrigin("https://" + ascii + port); ok {
-					return "", fmt.Errorf("public_origin: a non-ASCII host must be written in Punycode (A-label): use %q", suggestion)
+					return "", fmt.Errorf("%w: use %q", errNonASCIIHost, suggestion)
 				}
 			}
 		}
-		return "", errors.New("public_origin: a non-ASCII host must be written in Punycode (A-label); googs cannot compute it for this name")
+
+		return "", errNonASCIIHostNoSuggestion
 	}
+
 	canonical, ok := BrowserOrigin("https://" + host + port)
 	if !ok {
-		return "", errors.New(bad)
+		return "", errNotHTTPSOrigin
 	}
+
 	if one := strings.TrimSuffix(raw, "/"); one != canonical {
-		return "", fmt.Errorf("public_origin must be the browser's origin serialization: use %q", canonical)
+		return "", fmt.Errorf("%w: use %q", errNotOriginSerialization, canonical)
 	}
+
 	return canonical, nil
 }
 
@@ -117,11 +129,14 @@ func splitOriginHostPort(authority string) (host, port string) {
 		if j := strings.Index(authority, "]"); j >= 0 {
 			return authority[:j+1], authority[j+1:]
 		}
+
 		return authority, ""
 	}
+
 	if i := strings.LastIndex(authority, ":"); i >= 0 {
 		return authority[:i], authority[i:]
 	}
+
 	return authority, ""
 }
 
@@ -146,6 +161,7 @@ func BrowserOrigin(raw string) (string, bool) {
 		origin.Fragment != "" || origin.Hostname() == "" {
 		return "", false
 	}
+
 	host, ok := browserHost(origin.Hostname())
 	if !ok {
 		return "", false
@@ -159,14 +175,17 @@ func BrowserOrigin(raw string) (string, bool) {
 		if digits == "" {
 			digits = "0"
 		}
+
 		number, err := strconv.Atoi(digits)
 		if strings.Trim(port, "0123456789") != "" || len(digits) > 5 || err != nil || number < 1 || number > 65535 {
 			return "", false
 		}
+
 		if number != 443 {
 			host += ":" + strconv.Itoa(number)
 		}
 	}
+
 	return "https://" + host, true
 }
 
@@ -176,25 +195,31 @@ func browserHost(host string) (string, bool) {
 		if err != nil || address.Zone() != "" || !address.Is6() {
 			return "", false
 		}
+
 		return "[" + whatwgIPv6(address.As16()) + "]", true
 	}
+
 	if !isASCII(host) || strings.ContainsFunc(host, forbiddenDomainCodePoint) {
 		return "", false
 	}
+
 	host = strings.ToLower(host)
 	if endsInNumber(host) {
 		address, ok := whatwgIPv4(host)
 		if !ok {
 			return "", false
 		}
+
 		return address, true
 	}
+
 	labels := strings.Split(strings.TrimSuffix(host, "."), ".")
 	for _, label := range labels {
 		if label == "" {
 			return "", false
 		}
 	}
+
 	return host, true
 }
 
@@ -205,6 +230,7 @@ func endsInNumber(host string) bool {
 	if len(parts) > 1 && parts[len(parts)-1] == "" {
 		parts = parts[:len(parts)-1]
 	}
+
 	last := parts[len(parts)-1]
 	if last == "" {
 		return false
@@ -215,9 +241,11 @@ func endsInNumber(host string) bool {
 	if strings.Trim(last, "0123456789") == "" {
 		return true
 	}
+
 	if len(last) >= 2 && (last[:2] == "0x" || last[:2] == "0X") {
 		return strings.Trim(last[2:], "0123456789abcdefABCDEF") == ""
 	}
+
 	return false
 }
 
@@ -230,6 +258,7 @@ func forbiddenDomainCodePoint(r rune) bool {
 
 func ipv4Number(part string) (uint64, bool) {
 	base := 10
+
 	switch {
 	case len(part) >= 2 && (part[:2] == "0x" || part[:2] == "0X"):
 		part, base = part[2:], 16
@@ -239,10 +268,12 @@ func ipv4Number(part string) (uint64, bool) {
 	case len(part) >= 2 && part[0] == '0':
 		part, base = part[1:], 8
 	}
+
 	if part == "" {
 		return 0, false
 	}
 	value, err := strconv.ParseUint(part, base, 64)
+
 	return value, err == nil
 }
 
@@ -254,9 +285,11 @@ func whatwgIPv4(host string) (string, bool) {
 	if len(parts) > 1 && parts[len(parts)-1] == "" {
 		parts = parts[:len(parts)-1]
 	}
+
 	if len(parts) > 4 {
 		return "", false
 	}
+
 	numbers := make([]uint64, len(parts))
 	for i, part := range parts {
 		number, ok := ipv4Number(part)
@@ -265,19 +298,23 @@ func whatwgIPv4(host string) (string, bool) {
 		}
 		numbers[i] = number
 	}
+
 	for _, number := range numbers[:len(numbers)-1] {
 		if number > 255 {
 			return "", false
 		}
 	}
+
 	last := numbers[len(numbers)-1]
 	if last >= uint64(1)<<(8*(5-len(numbers))) {
 		return "", false
 	}
+
 	value := last
 	for i, number := range numbers[:len(numbers)-1] {
 		value += number << (8 * (3 - i))
 	}
+
 	return fmt.Sprintf("%d.%d.%d.%d", value>>24, value>>16&0xff, value>>8&0xff, value&0xff), true
 }
 
@@ -290,32 +327,40 @@ func whatwgIPv6(address [16]byte) string {
 		pieces[i] = uint16(address[2*i])<<8 | uint16(address[2*i+1])
 	}
 	start, length := -1, 1
+
 	for i := 0; i < 8; {
 		if pieces[i] != 0 {
 			i++
 			continue
 		}
+
 		j := i
 		for j < 8 && pieces[j] == 0 {
 			j++
 		}
+
 		if j-i > length {
 			start, length = i, j-i
 		}
 		i = j
 	}
 	var out strings.Builder
+
 	for i := 0; i < 8; i++ {
 		if i == start {
 			out.WriteString("::")
 			i += length - 1
+
 			continue
 		}
+
 		if out.Len() > 0 && !strings.HasSuffix(out.String(), ":") {
 			out.WriteByte(':')
 		}
+
 		out.WriteString(strconv.FormatUint(uint64(pieces[i]), 16))
 	}
+
 	return out.String()
 }
 
@@ -331,10 +376,12 @@ func idnaConsensus(host string) bool {
 		if r < 0x80 {
 			continue
 		}
+
 		if !unicode.IsLetter(r) && !unicode.IsMark(r) && !unicode.IsDigit(r) && !unicode.IsNumber(r) {
 			return false
 		}
 	}
+
 	return true
 }
 
@@ -344,5 +391,6 @@ func isASCII(value string) bool {
 			return false
 		}
 	}
+
 	return true
 }

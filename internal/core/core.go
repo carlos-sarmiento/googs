@@ -32,7 +32,6 @@ type Access struct {
 	TransferOperation string
 	TransferArguments json.RawMessage
 	TransferEmbedded  map[string]json.RawMessage
-	TransferContext   context.Context
 	Principal         Principal
 	Account           Account
 	Profile           string
@@ -71,29 +70,36 @@ func PublicError(err error) *Error {
 		if status == 0 {
 			status = 503
 		}
+
 		return &Error{Code: transfer.Code, Message: transfer.Message, Retryable: transfer.Retryable, Status: status}
 	}
+
 	if errors.Is(err, ft.ErrInvalid) {
 		return E("invalid_argument", 400, "invalid transfer metadata")
 	}
+
 	var e *Error
 	if errors.As(err, &e) {
 		return e
 	}
+
 	if errors.Is(err, context.Canceled) {
 		return E("cancelled", 499, "request cancelled")
 	}
+
 	if errors.Is(err, context.DeadlineExceeded) {
 		return E("deadline_exceeded", 504, "request deadline exceeded")
 	}
 	// Classify only structured provider status, never provider text: response
 	// bodies can contain account identifiers, request URLs, or credentials.
 	var googleError *googleapi.Error
+
 	var statusError interface{ HTTPStatusCode() int }
 	if (errors.As(err, &googleError) && googleError.Code == 404) ||
 		(errors.As(err, &statusError) && statusError.HTTPStatusCode() == 404) {
 		return E("not_found", 404, "requested resource not found")
 	}
+
 	return E("provider_error", 502, "provider operation failed")
 }
 
@@ -103,6 +109,7 @@ func BeforeEffect(err error) error {
 	if err == nil {
 		return nil
 	}
+
 	return &BeforeEffectError{Err: err}
 }
 
@@ -118,6 +125,7 @@ func (p Principal) OwnerID() string {
 	if p.ServiceID != "" {
 		return "service:" + p.ServiceID
 	}
+
 	return p.AgentID
 }
 
@@ -125,5 +133,6 @@ func (p Principal) OwnerScope() string {
 	if p.ServiceID != "" {
 		return "token:" + p.ServiceID
 	}
+
 	return p.SessionFingerprint
 }

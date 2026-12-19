@@ -4,6 +4,7 @@ package drive
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"io"
 	"net/mail"
 	"net/url"
@@ -36,15 +37,18 @@ func (s *Service) client(ctx context.Context, a core.Account, write bool) (*driv
 	if write {
 		scope = drive.DriveScope
 	}
+
 	client, e := s.Accounts.Client(a, scope)
 	if e != nil {
-		return nil, e
+		return nil, fmt.Errorf("%w", e)
 	}
+
 	opts := []option.ClientOption{option.WithHTTPClient(client)}
 	if s.Endpoint != "" {
 		opts = append(opts, option.WithEndpoint(s.Endpoint))
 	}
-	return drive.NewService(ctx, opts...)
+
+	return wrapResult(drive.NewService(ctx, opts...))
 }
 
 type GetInput struct {
@@ -167,6 +171,7 @@ func required(values ...string) error {
 			return invalid("required identifier or text is invalid")
 		}
 	}
+
 	return nil
 }
 
@@ -174,11 +179,13 @@ func clean(f *drive.File) *drive.File {
 	if f != nil {
 		f.ThumbnailLink = ""
 		f.WebContentLink = ""
+
 		f.ExportLinks = nil
 		if f.ContentHints != nil && f.ContentHints.Thumbnail != nil {
 			f.ContentHints.Thumbnail.Image = ""
 		}
 	}
+
 	return f
 }
 
@@ -187,15 +194,19 @@ func (s *Service) Get(ctx context.Context, a core.Access, in GetInput) (*drive.F
 	if e != nil {
 		return nil, e
 	}
+
 	data, e := json.Marshal(raw)
 	if e != nil {
-		return nil, e
+		return nil, fmt.Errorf("%w", e)
 	}
+
 	var file drive.File
 	if e = json.Unmarshal(data, &file); e != nil {
-		return nil, e
+		return nil, fmt.Errorf("%w", e)
 	}
+
 	preserveResponseFields(&file, data)
+
 	return clean(&file), nil
 }
 
@@ -207,13 +218,16 @@ func (s *Service) Search(ctx context.Context, a core.Access, in SearchInput) (re
 	if e := in.Validate(); e != nil {
 		return registry.Page[*drive.File]{}, e
 	}
+
 	if strings.TrimSpace(in.Query) == "" {
 		return registry.Page[*drive.File]{}, invalid("query is required")
 	}
+
 	q := in.Query
 	if !in.RawQuery && !looksLikeDriveQueryLanguage(in.Query) {
 		q = "fullText contains '" + quote(in.Query) + "'"
 	}
+
 	return s.list(ctx, a, ListInput{AccountInput: in.AccountInput, Parent: in.Parent, DriveID: in.DriveID, Max: in.Max, PageToken: in.PageToken, Page: in.Page, AllDrives: in.AllDrives, AllPages: in.AllPages, Sort: "modifiedTime", Order: "desc"}, q)
 }
 
@@ -221,45 +235,57 @@ func (s *Service) List(ctx context.Context, a core.Access, in ListInput) (regist
 	if e := in.Validate(); e != nil {
 		return registry.Page[*drive.File]{}, e
 	}
+
 	if in.Parent == "" && !in.All {
 		in.Parent = "root"
 	}
+
 	if in.Sort == "" {
 		in.Sort = "modifiedTime"
 	}
+
 	if in.Order == "" {
 		in.Order = "desc"
 	}
+
 	return s.list(ctx, a, in, in.Query)
 }
 
 func (s *Service) list(ctx context.Context, a core.Access, in ListInput, q string) (registry.Page[*drive.File], error) {
 	out := registry.Page[*drive.File]{Items: []*drive.File{}}
+
 	n := in.Max
 	if n == 0 {
 		n = 20
 	}
+
 	if n < 1 || n > 1000 {
 		return out, invalid("max must be 1 through 1000")
 	}
+
 	c, e := s.client(ctx, a.Account, false)
 	if e != nil {
 		return out, e
 	}
+
 	clauses := []string{}
 	if !driveTrashedPredicatePattern.MatchString(q) {
 		clauses = append(clauses, "trashed = false")
 	}
+
 	if q != "" {
 		clauses = append(clauses, "("+q+")")
 	}
+
 	if in.Parent != "" {
 		clauses = append(clauses, "'"+quote(in.Parent)+"' in parents")
 	}
+
 	token := in.PageToken
 	if token == "" {
 		token = in.Page
 	}
+
 	seen := map[string]bool{}
 	for {
 		if seen[token] {
@@ -267,33 +293,41 @@ func (s *Service) list(ctx context.Context, a core.Access, in ListInput, q strin
 		}
 		seen[token] = true
 		allDrives := in.AllDrives == nil || *in.AllDrives
+
 		call := c.Files.List().Q(strings.Join(clauses, " and ")).PageSize(n).PageToken(token).SupportsAllDrives(true).IncludeItemsFromAllDrives(allDrives).Fields("nextPageToken,incompleteSearch,files(*)").Context(ctx)
 		if in.Fields != "" {
 			call = call.Fields(gapi.Field(in.Fields), "nextPageToken", "incompleteSearch")
 		}
+
 		if in.Sort != "" {
 			call = call.OrderBy(in.Sort + " " + in.Order)
 		}
+
 		if in.DriveID != "" {
 			call = call.DriveId(in.DriveID).Corpora("drive")
 		} else if allDrives {
 			call = call.Corpora("allDrives")
 		}
+
 		page, e := call.Do()
 		if e != nil {
-			return out, e
+			return out, fmt.Errorf("%w", e)
 		}
+
 		if page.IncompleteSearch {
 			return out, core.E("provider_error", 502, "Google returned an incomplete search; narrow to a shared drive")
 		}
+
 		for _, f := range page.Files {
 			out.Items = append(out.Items, clean(f))
 		}
 		out.NextPageToken = page.NextPageToken
+
 		out.Complete = page.NextPageToken == ""
 		if !in.AllPages || out.Complete {
 			return out, nil
 		}
+
 		if len(out.Items) > 100000 {
 			return out, core.E("result_too_large", 413, "use paginated Drive queries")
 		}
@@ -307,22 +341,27 @@ func (s *Service) Download(ctx context.Context, a core.Access, in DownloadInput)
 	if in.Tab != "" {
 		return s.downloadTab(ctx, a, in)
 	}
+
 	c, e := s.client(ctx, a.Account, false)
 	if e != nil {
 		return transfers.Metadata{}, e
 	}
+
 	if e = required(in.FileID); e != nil {
 		return transfers.Metadata{}, e
 	}
+
 	meta, e := c.Files.Get(in.FileID).Fields("id,name,mimeType,size").SupportsAllDrives(true).Context(ctx).Do()
 	if e != nil {
-		return transfers.Metadata{}, e
+		return transfers.Metadata{}, fmt.Errorf("%w", e)
 	}
 	name, typ := meta.Name, meta.MimeType
+
 	format := strings.ToLower(strings.TrimSpace(in.Format))
 	if strings.HasPrefix(typ, "application/vnd.google-apps.") {
 		if format == "" || format == "auto" {
 			format = "pdf"
+
 			switch typ {
 			case "application/vnd.google-apps.spreadsheet":
 				format = "csv"
@@ -332,9 +371,11 @@ func (s *Service) Download(ctx context.Context, a core.Access, in DownloadInput)
 				format = "html"
 			}
 		}
+
 		if !validExport(typ, format) {
 			return transfers.Metadata{}, invalid("export format is not supported for this Workspace file type")
 		}
+
 		v, ok := exports[format]
 		if !ok {
 			return transfers.Metadata{}, invalid("unsupported export format")
@@ -344,63 +385,77 @@ func (s *Service) Download(ctx context.Context, a core.Access, in DownloadInput)
 	} else if format != "" && format != "auto" {
 		return transfers.Metadata{}, invalid("export format only applies to Google documents")
 	}
+
 	if name == "" || strings.ContainsAny(name, "/\\\r\n") {
 		name = "download"
 	}
+
 	if typ == "" {
 		typ = "application/octet-stream"
 	}
+
 	fetch := func(job context.Context) (io.ReadCloser, error) {
 		if strings.HasPrefix(meta.MimeType, "application/vnd.google-apps.") {
 			resp, e := c.Files.Export(in.FileID, typ).Context(job).Download()
 			if e != nil {
-				return nil, e
+				return nil, fmt.Errorf("%w", e)
 			}
+
 			return resp.Body, nil
 		}
+
 		resp, e := c.Files.Get(in.FileID).SupportsAllDrives(true).Context(job).Download()
 		if e != nil {
-			return nil, e
+			return nil, fmt.Errorf("%w", e)
 		}
+
 		return resp.Body, nil
 	}
 	if !strings.HasPrefix(meta.MimeType, "application/vnd.google-apps.") && meta.Size > 0 {
-		return s.Transfers.PrepareDownloadSized(a, "drive.download", "drive", name, typ, meta.Size, fetch)
+		return wrapResult(s.Transfers.PrepareDownloadSized(ctx, a, "drive.download", "drive", name, typ, meta.Size, fetch))
 	}
+
 	if strings.HasPrefix(meta.MimeType, "application/vnd.google-apps.") {
-		return s.Transfers.PrepareDownloadBounded(a, "drive.download", "drive", name, typ, transfers.ExportMaxBytes, fetch)
+		return wrapResult(s.Transfers.PrepareDownloadBounded(ctx, a, "drive.download", "drive", name, typ, transfers.ExportMaxBytes, fetch))
 	}
-	return s.Transfers.PrepareDownload(a, "drive.download", "drive", name, typ, fetch)
+
+	return wrapResult(s.Transfers.PrepareDownload(ctx, a, "drive.download", "drive", name, typ, fetch))
 }
 
 func (s *Service) MakeDir(ctx context.Context, a core.Access, in MakeDirInput) (*drive.File, error) {
 	if e := required(in.Name); e != nil {
 		return nil, e
 	}
+
 	c, e := s.client(ctx, a.Account, true)
 	if e != nil {
 		return nil, e
 	}
+
 	f := &drive.File{Name: in.Name, MimeType: "application/vnd.google-apps.folder"}
 	if in.Parent != "" {
 		f.Parents = []string{in.Parent}
 	}
-	return c.Files.Create(f).SupportsAllDrives(true).Fields("*").Context(ctx).Do()
+
+	return wrapResult(c.Files.Create(f).SupportsAllDrives(true).Fields("*").Context(ctx).Do())
 }
 
 func (s *Service) Copy(ctx context.Context, a core.Access, in CopyInput) (*drive.File, error) {
 	if e := required(in.FileID); e != nil {
 		return nil, e
 	}
+
 	c, e := s.client(ctx, a.Account, true)
 	if e != nil {
 		return nil, e
 	}
+
 	f := &drive.File{Name: in.Name}
 	if in.Parent != "" {
 		f.Parents = []string{in.Parent}
 	}
 	out, e := c.Files.Copy(in.FileID, f).SupportsAllDrives(true).Fields("*").Context(ctx).Do()
+
 	return clean(out), e
 }
 
@@ -408,11 +463,13 @@ func (s *Service) Rename(ctx context.Context, a core.Access, in RenameInput) (*d
 	if e := required(in.FileID, in.Name); e != nil {
 		return nil, e
 	}
+
 	c, e := s.client(ctx, a.Account, true)
 	if e != nil {
 		return nil, e
 	}
 	f, e := c.Files.Update(in.FileID, &drive.File{Name: in.Name}).SupportsAllDrives(true).Fields("*").Context(ctx).Do()
+
 	return clean(f), e
 }
 
@@ -420,15 +477,18 @@ func (s *Service) Move(ctx context.Context, a core.Access, in MoveInput) (*drive
 	if e := required(in.FileID, in.Parent); e != nil {
 		return nil, e
 	}
+
 	c, e := s.client(ctx, a.Account, true)
 	if e != nil {
 		return nil, e
 	}
+
 	old, e := c.Files.Get(in.FileID).SupportsAllDrives(true).Fields("parents").Context(ctx).Do()
 	if e != nil {
-		return nil, e
+		return nil, fmt.Errorf("%w", e)
 	}
 	f, e := c.Files.Update(in.FileID, &drive.File{}).AddParents(in.Parent).RemoveParents(strings.Join(old.Parents, ",")).SupportsAllDrives(true).Fields("*").Context(ctx).Do()
+
 	return clean(f), e
 }
 
@@ -436,16 +496,19 @@ func (s *Service) Delete(ctx context.Context, a core.Access, in DeleteInput) (Re
 	if e := required(in.FileID); e != nil {
 		return Result{}, e
 	}
+
 	c, e := s.client(ctx, a.Account, true)
 	if e != nil {
 		return Result{}, e
 	}
+
 	if in.Permanent {
 		e = c.Files.Delete(in.FileID).SupportsAllDrives(true).Context(ctx).Do()
 	} else {
 		_, e = c.Files.Update(in.FileID, &drive.File{Trashed: true}).SupportsAllDrives(true).Context(ctx).Do()
 	}
-	return Result{Success: e == nil}, e
+
+	return Result{Success: e == nil}, wrapErr(e)
 }
 
 func (s *Service) Permissions(ctx context.Context, a core.Access, in PermissionsInput) (registry.Page[*drive.Permission], error) {
@@ -453,30 +516,36 @@ func (s *Service) Permissions(ctx context.Context, a core.Access, in Permissions
 	if e := required(in.FileID); e != nil {
 		return out, e
 	}
+
 	c, e := s.client(ctx, a.Account, false)
 	if e != nil {
 		return out, e
 	}
+
 	n := in.Max
 	if n == 0 {
 		n = 100
 	}
+
 	if n < 1 || n > 100 {
 		return out, invalid("max must be 1 through 100")
 	}
+
 	if in.Page != "" {
 		if in.PageToken != "" && in.PageToken != in.Page {
 			return out, invalid("page and page_token conflict")
 		}
 		in.PageToken = in.Page
 	}
+
 	page, e := c.Permissions.List(in.FileID).SupportsAllDrives(true).PageSize(n).PageToken(in.PageToken).Fields("*").Context(ctx).Do()
 	if e != nil {
-		return out, e
+		return out, fmt.Errorf("%w", e)
 	}
 	out.Items = page.Permissions
 	out.NextPageToken = page.NextPageToken
 	out.Complete = page.NextPageToken == ""
+
 	return out, nil
 }
 
@@ -485,46 +554,55 @@ func (s *Service) Share(ctx context.Context, a core.Access, in ShareInput) (*dri
 	if e != nil {
 		return nil, core.BeforeEffect(e)
 	}
+
 	in = normalized
-	if e := in.Validate(); e != nil {
-		return nil, core.BeforeEffect(e)
+	if validateErr := in.Validate(); validateErr != nil {
+		return nil, core.BeforeEffect(validateErr)
 	}
+
 	c, e := s.client(ctx, a.Account, true)
 	if e != nil {
 		return nil, e
 	}
+
 	p := &drive.Permission{Type: in.Type, Role: in.Role, EmailAddress: in.Email, Domain: in.Domain}
 	if in.AllowDiscovery != nil {
 		p.AllowFileDiscovery = *in.AllowDiscovery
 		p.ForceSendFields = append(p.ForceSendFields, "AllowFileDiscovery")
 	}
+
 	call := c.Permissions.Create(in.FileID, p).SupportsAllDrives(true).TransferOwnership(in.TransferOwnership).Fields("*").Context(ctx)
 	if in.SendNotificationEmail != nil {
 		call = call.SendNotificationEmail(*in.SendNotificationEmail)
 	}
-	return call.Do()
+
+	return wrapResult(call.Do())
 }
 
 func (s *Service) Unshare(ctx context.Context, a core.Access, in UnshareInput) (Result, error) {
 	if e := required(in.FileID, in.PermissionID); e != nil {
 		return Result{}, e
 	}
+
 	c, e := s.client(ctx, a.Account, true)
 	if e != nil {
 		return Result{}, e
 	}
 	e = c.Permissions.Delete(in.FileID, in.PermissionID).SupportsAllDrives(true).Context(ctx).Do()
-	return Result{Success: e == nil}, e
+
+	return Result{Success: e == nil}, wrapErr(e)
 }
 
 func (s *Service) Shortcut(ctx context.Context, a core.Access, in ShortcutInput) (*drive.File, error) {
 	if e := required(in.TargetID); e != nil {
 		return nil, e
 	}
+
 	c, e := s.client(ctx, a.Account, true)
 	if e != nil {
 		return nil, e
 	}
+
 	name := in.Name
 	if name == "" {
 		target, err := c.Files.Get(in.TargetID).SupportsAllDrives(true).Fields("name").Context(ctx).Do()
@@ -533,11 +611,13 @@ func (s *Service) Shortcut(ctx context.Context, a core.Access, in ShortcutInput)
 		}
 		name = target.Name
 	}
+
 	f := &drive.File{Name: name, MimeType: "application/vnd.google-apps.shortcut", ShortcutDetails: &drive.FileShortcutDetails{TargetId: in.TargetID}}
 	if in.Parent != "" {
 		f.Parents = []string{in.Parent}
 	}
-	return c.Files.Create(f).SupportsAllDrives(true).Fields("*").Context(ctx).Do()
+
+	return wrapResult(c.Files.Create(f).SupportsAllDrives(true).Fields("*").Context(ctx).Do())
 }
 
 type URLInput struct {
@@ -550,12 +630,15 @@ func (in URLInput) Validate() error {
 	if in.FileID != "" && len(in.FileIDs) > 0 {
 		return invalid("file_id and file_ids are mutually exclusive")
 	}
+
 	if in.FileID == "" && (len(in.FileIDs) < 1 || len(in.FileIDs) > 1000) {
 		return invalid("provide 1-1000 file IDs")
 	}
+
 	if in.FileID != "" {
 		return required(in.FileID)
 	}
+
 	return required(in.FileIDs...)
 }
 
@@ -573,24 +656,29 @@ func (s *Service) URL(ctx context.Context, a core.Access, in URLInput) (URLResul
 	if e := in.Validate(); e != nil {
 		return out, e
 	}
+
 	ids := in.FileIDs
 	if in.FileID != "" {
 		ids = []string{in.FileID}
 	}
+
 	for _, id := range ids {
 		f, e := s.Get(ctx, a, GetInput{FileID: id, Fields: "webViewLink"})
 		if e != nil {
 			return out, e
 		}
+
 		link := f.WebViewLink
 		if link == "" {
 			link = "https://drive.google.com/file/d/" + url.PathEscape(id) + "/view"
 		}
 		out.URLs = append(out.URLs, URLItem{ID: id, URL: link})
 	}
+
 	if len(out.URLs) == 1 {
 		out.URL = out.URLs[0].URL
 	}
+
 	return out, nil
 }
 
@@ -599,37 +687,46 @@ func (s *Service) Drives(ctx context.Context, a core.Access, in ListInput) (regi
 	if in.Page != "" && in.PageToken != "" && in.Page != in.PageToken {
 		return out, invalid("page and page_token conflict")
 	}
+
 	c, e := s.client(ctx, a.Account, false)
 	if e != nil {
 		return out, e
 	}
+
 	n := in.Max
 	if n == 0 {
 		n = 100
 	}
+
 	if n < 1 || n > 100 {
 		return out, invalid("max must be 1 through 100")
 	}
+
 	token := in.PageToken
 	if token == "" {
 		token = in.Page
 	}
+
 	seen := map[string]bool{}
 	for {
 		if seen[token] {
 			return out, core.E("provider_error", 502, "Google repeated a page token")
 		}
 		seen[token] = true
+
 		p, err := c.Drives.List().PageSize(n).PageToken(token).Q(in.Query).Context(ctx).Do()
 		if err != nil {
-			return out, err
+			return out, fmt.Errorf("%w", err)
 		}
+
 		out.Items = append(out.Items, p.Drives...)
 		out.NextPageToken = p.NextPageToken
+
 		out.Complete = p.NextPageToken == ""
 		if !in.AllPages || out.Complete {
 			return out, nil
 		}
+
 		if len(out.Items) > 100000 {
 			return out, core.E("result_too_large", 413, "use paginated shared drive queries")
 		}
@@ -644,6 +741,7 @@ func (s *Service) Register(r *registry.Registry) error {
 			return e
 		}, AcceptsUpload: id == "drive.upload", MutatesProvider: effect != "read"}
 	}
+
 	registrations := []func() error{
 		func() error { return registry.Add(r, d("drive.get", "read", "Read Drive file metadata."), s.Get) }, func() error {
 			return registry.Add(r, d("drive.raw", "read", "Read full Drive metadata with file-byte fields removed."), s.Raw)
@@ -666,20 +764,25 @@ func (s *Service) Register(r *registry.Registry) error {
 			desc.Resolve = func(raw json.RawMessage) (string, string, error) {
 				var in ShareInput
 				if e := json.Unmarshal(raw, &in); e != nil {
-					return "", "", e
+					return "", "", fmt.Errorf("%w", e)
 				}
+
 				v, e := in.normalized()
 				if e != nil {
 					return "", "", e
 				}
+
 				if v.TransferOwnership || v.Role == "owner" {
 					return "drive", "admin", nil
 				}
+
 				if v.Type == "anyone" {
 					return "drive", "destructive", nil
 				}
+
 				return "drive", "write", nil
 			}
+
 			return registry.Add(r, desc, s.Share)
 		}, func() error {
 			return registry.Add(r, d("drive.unshare", "destructive", "Remove a Drive permission."), s.Unshare)
@@ -694,24 +797,31 @@ func (s *Service) Register(r *registry.Registry) error {
 			return e
 		}
 	}
+
 	if e := s.registerCommentsRevisions(r); e != nil {
 		return e
 	}
+
 	if e := s.registerChanges(r); e != nil {
 		return e
 	}
+
 	if e := s.registerLabels(r); e != nil {
 		return e
 	}
+
 	if e := s.registerReports(r); e != nil {
 		return e
 	}
+
 	if e := s.registerActivity(r); e != nil {
 		return e
 	}
+
 	if e := s.registerAudit(r); e != nil {
 		return e
 	}
+
 	return s.registerSync(r)
 }
 
@@ -727,15 +837,19 @@ func (in UploadInput) Validate() error {
 	if in.IfVersion != nil && (in.ReplaceFileID == "" || *in.IfVersion <= 0) {
 		return invalid("if_version must be positive and requires replace_file_id")
 	}
+
 	if in.ConvertTo != "" && in.ConvertTo != "doc" && in.ConvertTo != "sheet" && in.ConvertTo != "slides" {
 		return invalid("convert_to must be doc, sheet, or slides")
 	}
+
 	if e := required(in.UploadID); e != nil {
 		return e
 	}
+
 	if in.ReplaceFileID != "" && (in.Parent != "" || in.ConvertTo != "" || in.Convert) {
 		return invalid("replacement cannot change parent or convert format")
 	}
+
 	return nil
 }
 
@@ -749,6 +863,7 @@ func (in ShareInput) Validate() error {
 	if e := required(in.FileID); e != nil {
 		return e
 	}
+
 	switch in.Type {
 	case "user", "group":
 		if e := required(in.Email); e != nil {
@@ -762,11 +877,13 @@ func (in ShareInput) Validate() error {
 	default:
 		return invalid("invalid permission type")
 	}
+
 	switch in.Role {
 	case "reader", "commenter", "writer", "fileOrganizer", "organizer", "owner":
 	default:
 		return invalid("invalid permission role")
 	}
+
 	if in.Role == "owner" && !in.TransferOwnership {
 		return invalid("owner role requires transfer_ownership")
 	}
@@ -778,18 +895,23 @@ func (in SearchInput) Validate() error {
 	if in.RawQuery && in.Parent != "" {
 		return invalid("parent and raw_query cannot be combined; include the parent predicate in query")
 	}
+
 	if strings.TrimSpace(in.Query) == "" {
 		return invalid("query is required")
 	}
+
 	if in.Max < 0 || in.Max > 1000 {
 		return invalid("max must be 1 through 1000")
 	}
+
 	if in.Page != "" && in.PageToken != "" && in.Page != in.PageToken {
 		return invalid("page and page_token conflict")
 	}
+
 	if in.DriveID != "" && in.AllDrives != nil && !*in.AllDrives {
 		return invalid("drive_id requires all_drives")
 	}
+
 	return nil
 }
 
@@ -797,23 +919,29 @@ func (in ListInput) Validate() error {
 	if in.All && in.Parent != "" {
 		return invalid("all and parent are mutually exclusive")
 	}
+
 	if in.Max < 0 || in.Max > 1000 {
 		return invalid("max must be 1 through 1000")
 	}
+
 	if in.Page != "" && in.PageToken != "" && in.Page != in.PageToken {
 		return invalid("page and page_token conflict")
 	}
+
 	if in.Order != "" && in.Order != "asc" && in.Order != "desc" {
 		return invalid("order must be asc or desc")
 	}
+
 	switch in.Sort {
 	case "", "createdTime", "folder", "modifiedByMeTime", "modifiedTime", "name", "name_natural", "quotaBytesUsed", "recency", "sharedWithMeTime", "starred", "viewedByMeTime":
 	default:
 		return invalid("unsupported Drive sort key")
 	}
+
 	if in.DriveID != "" && in.AllDrives != nil && !*in.AllDrives {
 		return invalid("drive_id requires all_drives")
 	}
+
 	return nil
 }
 
@@ -829,6 +957,7 @@ func looksLikeDriveQueryLanguage(q string) bool {
 	if strings.EqualFold(q, "sharedWithMe") {
 		return true
 	}
+
 	return driveSearchFieldComparisonPattern.MatchString(q) ||
 		driveSearchContainsPattern.MatchString(q) ||
 		driveSearchMembershipPattern.MatchString(q) ||
@@ -837,6 +966,7 @@ func looksLikeDriveQueryLanguage(q string) bool {
 
 func validExport(typ, format string) bool {
 	allowed := " pdf "
+
 	switch typ {
 	case "application/vnd.google-apps.document":
 		allowed = " pdf docx txt md html "
@@ -851,6 +981,7 @@ func validExport(typ, format string) bool {
 	case "application/vnd.google-apps.folder", "application/vnd.google-apps.shortcut":
 		return false
 	}
+
 	return strings.Contains(allowed, " "+format+" ")
 }
 
@@ -861,12 +992,14 @@ func (in ShareInput) normalized() (ShareInput, error) {
 		}
 		in.Type = in.To
 	}
+
 	if in.Anyone {
 		if in.Type != "" && in.Type != "anyone" {
 			return in, invalid("anyone conflicts with target")
 		}
 		in.Type = "anyone"
 	}
+
 	if in.Type == "" {
 		if in.Email != "" && in.Domain == "" {
 			in.Type = "user"
@@ -874,25 +1007,30 @@ func (in ShareInput) normalized() (ShareInput, error) {
 			in.Type = "domain"
 		}
 	}
+
 	if in.Role == "" {
 		in.Role = "reader"
 	}
+
 	if in.Discoverable != nil {
 		if in.AllowDiscovery != nil && *in.AllowDiscovery != *in.Discoverable {
 			return in, invalid("discoverable and allow_discovery conflict")
 		}
 		in.AllowDiscovery = in.Discoverable
 	}
+
 	if in.Notify != nil {
 		if in.SendNotificationEmail != nil && *in.Notify != *in.SendNotificationEmail {
 			return in, invalid("notify and send_notification_email conflict")
 		}
 		in.SendNotificationEmail = in.Notify
 	}
+
 	if in.SendNotificationEmail == nil {
 		no := false
 		in.SendNotificationEmail = &no
 	}
+
 	switch in.Type {
 	case "anyone":
 		if in.Email != "" || in.Domain != "" {
@@ -902,10 +1040,12 @@ func (in ShareInput) normalized() (ShareInput, error) {
 		if in.Domain != "" {
 			return in, invalid("email target cannot contain domain")
 		}
+
 		addr, e := mail.ParseAddress(in.Email)
 		if e != nil || addr.Address != in.Email || addr.Name != "" {
 			return in, invalid("email must be a plain email address")
 		}
+
 		if in.AllowDiscovery != nil && *in.AllowDiscovery {
 			return in, invalid("discovery only applies to domain/public permissions")
 		}
@@ -915,13 +1055,16 @@ func (in ShareInput) normalized() (ShareInput, error) {
 			return in, invalid("invalid domain target")
 		}
 	}
+
 	if (in.Type == "anyone" || in.Type == "domain") && in.AllowDiscovery == nil {
 		no := false
 		in.AllowDiscovery = &no
 	}
+
 	if in.TransferOwnership && (in.Type != "user" || in.Role != "owner" || !*in.SendNotificationEmail) {
 		return in, invalid("ownership transfer requires user/owner and notifications")
 	}
+
 	return in, nil
 }
 
@@ -929,17 +1072,21 @@ func validShareDomain(domain string) bool {
 	if domain == "" || len(domain) > 253 || strings.ContainsAny(domain, "/:@") || strings.HasSuffix(domain, ".") || !strings.Contains(domain, ".") {
 		return false
 	}
+
 	labels := strings.Split(domain, ".")
 	for _, label := range labels {
 		if label == "" || len(label) > 63 || label[0] == '-' || label[len(label)-1] == '-' {
 			return false
 		}
+
 		for _, r := range label {
 			if (r >= 'a' && r <= 'z') || (r >= 'A' && r <= 'Z') || (r >= '0' && r <= '9') || r == '-' {
 				continue
 			}
+
 			return false
 		}
 	}
+
 	return true
 }

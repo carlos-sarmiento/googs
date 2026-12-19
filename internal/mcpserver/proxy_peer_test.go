@@ -22,6 +22,7 @@ import (
 func peerServer(t *testing.T, proxies []string) (*Server, *testAuthority, *atomic.Int64) {
 	t.Helper()
 	var calls atomic.Int64
+
 	r := registry.New()
 	if e := registry.Add(r, registry.Descriptor{ID: "notes.read", Name: "notes_read", Product: "notes", Effect: "read"}, func(context.Context, core.Access, registry.AccountInput) (map[string]bool, error) {
 		calls.Add(1)
@@ -30,33 +31,42 @@ func peerServer(t *testing.T, proxies []string) (*Server, *testAuthority, *atomi
 		t.Fatal(e)
 	}
 	dir := t.TempDir()
+
 	store, e := transfers.Open(filepath.Join(dir, "files"), "https://googs.example", transfers.DefaultLimits())
 	if e != nil {
 		t.Fatal(e)
 	}
+
 	t.Cleanup(func() { store.Close() })
+
 	mutations, e := ledger.Open(filepath.Join(dir, "ledger.db"), 7*24*time.Hour, 100)
 	if e != nil {
 		t.Fatal(e)
 	}
+
 	t.Cleanup(func() { mutations.Close() })
 	auth := &testAuthority{}
+
 	app := &Server{Registry: r, Accounts: map[string]core.Account{"personal": {Alias: "personal", Subject: "123"}}, Authority: auth, Profile: "test", PublicOrigin: "https://googs.example", TrustedProxyIPs: proxies, Transfers: store, Ledger: mutations}
 	if e = app.Init(); e != nil {
 		t.Fatal(e)
 	}
+
 	return app, auth, &calls
 }
 
-func peerCall(app *Server, peer string, header http.Header) *httptest.ResponseRecorder {
+func peerCall(t *testing.T, app *Server, peer string, header http.Header) *httptest.ResponseRecorder {
+	t.Helper()
+
 	body := `{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"notes_read","arguments":{"account":"personal"}}}`
-	req := httptest.NewRequest(http.MethodPost, "/mcp", strings.NewReader(body))
+	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/mcp", strings.NewReader(body))
 	req.RemoteAddr = peer
 	req.Host = "googs.internal:8080"
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("Accept", "application/json, text/event-stream")
 	req.Header.Set("MCP-Protocol-Version", "2025-06-18")
 	req.Header.Set("Nebartva-Request", "session")
+
 	for name, values := range header {
 		for _, v := range values {
 			req.Header.Add(name, v)
@@ -64,6 +74,7 @@ func peerCall(app *Server, peer string, header http.Header) *httptest.ResponseRe
 	}
 	w := httptest.NewRecorder()
 	app.ServeHTTP(w, req)
+
 	return w
 }
 
@@ -73,29 +84,31 @@ func peerCall(app *Server, peer string, header http.Header) *httptest.ResponseRe
 func TestMCPBoundaryIsTheProxyPeer(t *testing.T) {
 	app, auth, calls := peerServer(t, []string{"192.0.2.10"})
 	for _, peer := range []string{"192.0.2.10:41000", "[::ffff:192.0.2.10]:41000"} {
-		if w := peerCall(app, peer, nil); w.Code != 200 || strings.Contains(w.Body.String(), `"isError":true`) {
+		if w := peerCall(t, app, peer, nil); w.Code != 200 || strings.Contains(w.Body.String(), `"isError":true`) {
 			t.Errorf("proxy peer %s: status %d: %s", peer, w.Code, w.Body.String())
 		}
 	}
 	before, checks := calls.Load(), auth.checks.Load()
+
 	spoof := http.Header{"X-Forwarded-For": {"192.0.2.10"}, "X-Real-Ip": {"192.0.2.10"}, "Forwarded": {"for=192.0.2.10"}, "Origin": {"https://googs.example"}}
 	for _, peer := range []string{"192.0.2.11:41000", "127.0.0.1:41000", "[::ffff:192.0.2.11]:41000"} {
-		w := peerCall(app, peer, spoof)
+		w := peerCall(t, app, peer, spoof)
 		if w.Code != 403 || !strings.Contains(w.Body.String(), "proxy_required") {
 			t.Errorf("peer %s: status %d, want 403 proxy_required: %s", peer, w.Code, w.Body.String())
 		}
 	}
+
 	if calls.Load() != before || auth.checks.Load() != checks {
 		t.Error("an untrusted peer reached authentication or tool dispatch")
 	}
 
 	mapped, _, _ := peerServer(t, []string{"::ffff:192.0.2.10"})
-	if w := peerCall(mapped, "192.0.2.10:41000", nil); w.Code != 200 {
+	if w := peerCall(t, mapped, "192.0.2.10:41000", nil); w.Code != 200 {
 		t.Errorf("IPv4-mapped configured proxy refused the IPv4 peer: %d", w.Code)
 	}
 
 	empty, _, _ := peerServer(t, nil)
-	if w := peerCall(empty, "192.0.2.10:41000", nil); w.Code != 403 {
+	if w := peerCall(t, empty, "192.0.2.10:41000", nil); w.Code != 403 {
 		t.Errorf("no trusted proxy admitted a peer: %d", w.Code)
 	}
 }
@@ -109,6 +122,7 @@ func TestProxyOnlyConfigurationServesMCPAndDeniesConsole(t *testing.T) {
 	if e := cfg.Validate(); e != nil {
 		t.Fatalf("proxy-only browser configuration refused: %v", e)
 	}
+
 	browser, e := browserauth.New(cfg, "https://googs.example")
 	if e != nil {
 		t.Fatal(e)
@@ -117,17 +131,20 @@ func TestProxyOnlyConfigurationServesMCPAndDeniesConsole(t *testing.T) {
 	app.Browser = browser
 	app.UI = http.FileServer(http.Dir(cfg.Directory))
 
-	if w := peerCall(app, "192.0.2.10:41000", nil); w.Code != 200 || strings.Contains(w.Body.String(), `"isError":true`) || calls.Load() != 1 || auth.checks.Load() != 1 {
+	if w := peerCall(t, app, "192.0.2.10:41000", nil); w.Code != 200 || strings.Contains(w.Body.String(), `"isError":true`) || calls.Load() != 1 || auth.checks.Load() != 1 {
 		t.Fatalf("signed MCP from the proxy: status %d, dispatches %d: %s", w.Code, calls.Load(), w.Body.String())
 	}
+
 	for _, path := range []string{"/", "/api/admin/session"} {
-		req := httptest.NewRequest(http.MethodGet, path, nil)
+		req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, path, nil)
+
 		req.RemoteAddr = "192.0.2.10:41000"
 		for k, v := range map[string]string{"Remote-User": "123", "Remote-Groups": "admins"} {
 			req.Header.Set(k, v)
 		}
 		w := httptest.NewRecorder()
 		app.ServeHTTP(w, req)
+
 		if w.Code != 401 {
 			t.Errorf("console %s with login disabled: status %d, want 401: %s", path, w.Code, w.Body.String())
 		}

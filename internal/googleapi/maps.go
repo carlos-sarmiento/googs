@@ -135,25 +135,6 @@ type MapsLatLng struct {
 	Lng float64 `json:"lng,omitempty"`
 }
 
-func (c *MapsClient) Directions(ctx context.Context, origin, destination string, opts MapsDirectionsOptions) (*MapsDirectionsResponse, error) {
-	q := url.Values{}
-	q.Set("origin", strings.TrimSpace(origin))
-	q.Set("destination", strings.TrimSpace(destination))
-
-	if strings.TrimSpace(opts.Mode) != "" {
-		q.Set("mode", strings.TrimSpace(opts.Mode))
-	}
-
-	addMapsCommonOptions(q, opts.Language, opts.Region)
-
-	var out MapsDirectionsResponse
-	if err := c.doGet(ctx, "/directions/json", q, &out); err != nil {
-		return nil, err
-	}
-
-	return &out, mapsStatusError(out.Status, out.ErrorMessage)
-}
-
 func (c *MapsClient) DistanceMatrix(ctx context.Context, origins, destinations []string, opts MapsDistanceMatrixOptions) (*MapsDistanceMatrixResponse, error) {
 	q := url.Values{}
 	q.Set("origins", strings.Join(trimNonEmpty(origins), "|"))

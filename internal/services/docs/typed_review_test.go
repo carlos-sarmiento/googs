@@ -32,30 +32,36 @@ func TestReviewedTypedOperationsPreserveNativeFields(t *testing.T) {
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			var got map[string]any
+
 			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 				if r.Method != "POST" || !strings.HasSuffix(r.URL.Path, "/documents/doc:batchUpdate") {
 					t.Error(r.Method, r.URL)
 				}
+
 				json.NewDecoder(r.Body).Decode(&got)
 				w.Header().Set("Content-Type", "application/json")
 				w.Write([]byte(`{"documentId":"doc"}`))
 			}))
 			defer srv.Close()
 			s := Service{Accounts: provider{srv.Client()}, Endpoint: srv.URL + "/"}
+
 			reg := registry.New()
 			if e := s.Register(reg); e != nil {
 				t.Fatal(e)
 			}
+
 			op, ok := reg.Get(tc.name)
 			if !ok || op.Effect != tc.effect || !op.MutatesProvider {
 				t.Fatal("incorrect effect descriptor", tc.name)
 			}
+
 			input := json.RawMessage(`{"account":"personal","request_id":"request","document_id":"doc","required_revision_id":"r1","request":` + tc.request + `}`)
 			if _, e := op.Invoke(context.Background(), core.Access{}, input); e != nil {
 				t.Fatal(e)
 			}
 			var want map[string]any
 			json.Unmarshal([]byte(`{"requests":[{"`+tc.operation+`":`+tc.request+`}],"writeControl":{"requiredRevisionId":"r1"}}`), &want)
+
 			if !reflect.DeepEqual(got, want) {
 				t.Fatalf("wire fields changed\ngot=%#v\nwant=%#v", got, want)
 			}

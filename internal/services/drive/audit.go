@@ -22,9 +22,11 @@ func (in AuditInput) Validate() error {
 	if in.PublicOnly && in.ExternalOnly {
 		return invalid("public_only and external_only are mutually exclusive")
 	}
+
 	if in.FileID != "" && in.Parent != "" {
 		return invalid("file_id and parent are mutually exclusive")
 	}
+
 	return in.ReportInput.Validate()
 }
 
@@ -38,6 +40,7 @@ func (in AuditUserInput) Validate() error {
 	if e := required(in.User); e != nil {
 		return e
 	}
+
 	return (AuditInput{ReportInput: in.ReportInput, FileID: in.FileID}).Validate()
 }
 
@@ -60,29 +63,35 @@ func (s *Service) scanFiles(ctx context.Context, a core.Access, in ReportInput, 
 		if e != nil {
 			return nil, false, e
 		}
+
 		return []ReportEntry{{ID: f.Id, Name: f.Name, Path: f.Name, MIMEType: f.MimeType}}, true, nil
 	}
+
 	if in.Max == nil {
 		limit := 500
 		in.Max = &limit
 	}
 	r, e := s.report(ctx, a, in, 2)
+
 	return r.Items, r.Complete, e
 }
 
 func (s *Service) permissionsAll(ctx context.Context, a core.Access, id string) ([]*drive.Permission, error) {
 	out := []*drive.Permission{}
 	token := ""
+
 	seen := map[string]bool{}
 	for {
 		if seen[token] {
 			return nil, core.E("provider_error", 502, "Google repeated a permission cursor")
 		}
 		seen[token] = true
+
 		p, e := s.Permissions(ctx, a, PermissionsInput{FileID: id, Max: 100, PageToken: token})
 		if e != nil {
 			return nil, e
 		}
+
 		out = append(out, p.Items...)
 		if p.Complete {
 			return out, nil
@@ -97,6 +106,7 @@ func inherited(p *drive.Permission) bool {
 			return true
 		}
 	}
+
 	return false
 }
 
@@ -113,52 +123,64 @@ func internal(domain string, domains []string) bool {
 			return true
 		}
 	}
+
 	return false
 }
 
 func (s *Service) audit(ctx context.Context, a core.Access, in AuditInput, user string) (AuditResult, error) {
 	out := AuditResult{Findings: []PermissionFinding{}}
+
 	files, complete, e := s.scanFiles(ctx, a, in.ReportInput, in.FileID)
 	if e != nil {
 		return out, e
 	}
 	out.Complete = complete
 	out.Scanned = len(files)
+
 	domains := in.InternalDomains
 	if len(domains) == 0 && strings.Contains(a.Account.Selector, "@") {
 		domains = []string{domainOf(a.Account.Selector)}
 	}
+
 	for _, f := range files {
 		permissions, e := s.permissionsAll(ctx, a, f.ID)
 		if e != nil {
 			return out, e
 		}
+
 		for _, p := range permissions {
 			if p == nil {
 				continue
 			}
 			reasons := []string{}
+
 			if user != "" {
 				if !strings.EqualFold(p.EmailAddress, user) {
 					continue
 				}
+
 				reasons = append(reasons, "user")
 			} else {
 				public := p.Type == "anyone"
+
 				external := (p.Type == "domain" && !internal(p.Domain, domains)) || ((p.Type == "user" || p.Type == "group") && p.EmailAddress != "" && !internal(domainOf(p.EmailAddress), domains))
 				if in.PublicOnly && !public || in.ExternalOnly && !external || !public && !external {
 					continue
 				}
+
 				if public {
 					reasons = append(reasons, "public")
 				}
+
 				if external {
 					reasons = append(reasons, "external")
 				}
 			}
+
 			out.Findings = append(out.Findings, PermissionFinding{FileID: f.ID, Path: f.Path, Permission: p, Inherited: inherited(p), Reasons: reasons})
 		}
 	}
+
 	return out, nil
 }
 
@@ -193,15 +215,18 @@ func (in RoleInput) Validate() error {
 	if e := in.BulkInput.Validate(); e != nil {
 		return e
 	}
+
 	valid := func(v string) bool { return v == "reader" || v == "commenter" || v == "writer" }
 	if !valid(in.From) || !valid(in.To) || in.From == in.To {
 		return invalid("from and to must be different reader, commenter, or writer roles")
 	}
+
 	switch in.Type {
 	case "", "user", "group", "domain", "anyone":
 	default:
 		return invalid("invalid permission type")
 	}
+
 	return nil
 }
 
@@ -218,34 +243,42 @@ type BulkResult struct {
 
 func (s *Service) bulk(ctx context.Context, a core.Access, in BulkInput, remove bool) (BulkResult, error) {
 	out := BulkResult{Items: []BulkOutcome{}, Complete: true}
+
 	files, complete, e := s.scanFiles(ctx, a, ReportInput{Parent: in.Parent, Depth: in.Depth, Max: in.Max, AllDrives: in.AllDrives}, in.FileID)
 	if e != nil {
 		return out, core.BeforeEffect(e)
 	}
+
 	if !complete {
 		return out, core.BeforeEffect(core.E("result_too_large", 413, "bulk scan was truncated; narrow parent or increase max before applying"))
 	}
+
 	seenFiles := map[string]bool{}
 	for _, f := range files {
 		if seenFiles[f.ID] {
 			continue
 		}
 		seenFiles[f.ID] = true
-		permissions, e := s.permissionsAll(ctx, a, f.ID)
-		if e != nil {
-			return out, core.BeforeEffect(e)
+
+		permissions, permissionsAllErr := s.permissionsAll(ctx, a, f.ID)
+		if permissionsAllErr != nil {
+			return out, core.BeforeEffect(permissionsAllErr)
 		}
+
 		for _, p := range permissions {
 			if p == nil {
 				continue
 			}
+
 			match := p.Type == "anyone"
 			if !remove {
 				match = p.Role == in.From && (in.Type == "" || p.Type == in.Type) && (in.Target == "" || strings.EqualFold(in.Target, p.EmailAddress) || strings.EqualFold(in.Target, p.Domain))
 			}
+
 			if !match {
 				continue
 			}
+
 			state := "pending"
 			if inherited(p) {
 				state = "skipped_inherited"
@@ -253,27 +286,33 @@ func (s *Service) bulk(ctx context.Context, a core.Access, in BulkInput, remove 
 			out.Items = append(out.Items, BulkOutcome{FileID: f.ID, PermissionID: p.Id, State: state, NewRole: in.To})
 		}
 	}
+
 	c, e := s.client(ctx, a.Account, true)
 	if e != nil {
 		return out, core.BeforeEffect(e)
 	}
+
 	for i := range out.Items {
 		v := &out.Items[i]
 		if v.State != "pending" {
 			continue
 		}
+
 		if remove {
 			e = c.Permissions.Delete(v.FileID, v.PermissionID).SupportsAllDrives(true).Context(ctx).Do()
 		} else {
 			_, e = c.Permissions.Update(v.FileID, v.PermissionID, &drive.Permission{Role: in.To}).SupportsAllDrives(true).Fields("id,role").Context(ctx).Do()
 		}
+
 		if e != nil {
 			v.State = "outcome_unknown"
 			out.Complete = false
-			return out, nil
+
+			return out, nil //nolint:nilerr // the uncertain outcome is reported in the result, not as an error
 		}
 		v.State = "completed"
 	}
+
 	return out, nil
 }
 
@@ -281,6 +320,7 @@ func (s *Service) RemovePublic(ctx context.Context, a core.Access, in BulkInput)
 	if e := in.Validate(); e != nil {
 		return BulkResult{}, core.BeforeEffect(e)
 	}
+
 	return s.bulk(ctx, a, in, true)
 }
 
@@ -288,6 +328,7 @@ func (s *Service) UpdateRole(ctx context.Context, a core.Access, in RoleInput) (
 	if e := in.Validate(); e != nil {
 		return BulkResult{}, core.BeforeEffect(e)
 	}
+
 	return s.bulk(ctx, a, in.BulkInput, false)
 }
 
@@ -311,5 +352,6 @@ func (s *Service) registerAudit(r *registry.Registry) error {
 			return e
 		}
 	}
+
 	return nil
 }

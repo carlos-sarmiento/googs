@@ -17,6 +17,7 @@ func inventorySlots(schema map[string]any, root map[string]any, prefix string, s
 		if stack[ref] {
 			return nil
 		}
+
 		next := make(map[string]bool, len(stack)+1)
 		for k, v := range stack {
 			next[k] = v
@@ -24,9 +25,11 @@ func inventorySlots(schema map[string]any, root map[string]any, prefix string, s
 		next[ref] = true
 		defs, _ := root["$defs"].(map[string]any)
 		target, _ := defs[strings.TrimPrefix(ref, "#/$defs/")].(map[string]any)
+
 		return inventorySlots(target, root, prefix, next)
 	}
 	var out []string
+
 	props, _ := schema["properties"].(map[string]any)
 	for field, raw := range props {
 		path := prefix + "/" + field
@@ -34,6 +37,7 @@ func inventorySlots(schema map[string]any, root map[string]any, prefix string, s
 			out = append(out, path)
 			continue
 		}
+
 		if field == "upload_ids" || strings.HasSuffix(field, "_upload_ids") {
 			out = append(out, path+"/*")
 			continue
@@ -41,9 +45,11 @@ func inventorySlots(schema map[string]any, root map[string]any, prefix string, s
 		nested, _ := raw.(map[string]any)
 		out = append(out, inventorySlots(nested, root, path, stack)...)
 	}
+
 	if items, ok := schema["items"].(map[string]any); ok {
 		out = append(out, inventorySlots(items, root, prefix+"/*", stack)...)
 	}
+
 	for _, branch := range []string{"anyOf", "oneOf", "allOf"} {
 		if variants, ok := schema[branch].([]any); ok {
 			for _, variant := range variants {
@@ -52,7 +58,9 @@ func inventorySlots(schema map[string]any, root map[string]any, prefix string, s
 			}
 		}
 	}
+
 	sort.Strings(out)
+
 	return out
 }
 
@@ -65,26 +73,33 @@ func TestTransferMigrationSourceInventory(t *testing.T) {
 		t.Fatal(err)
 	}
 	operations, uploads := 0, 0
+
 	for _, d := range r.List() {
 		var schema map[string]any
 		if err := json.Unmarshal(d.InputSchema, &schema); err != nil {
 			t.Fatal(err)
 		}
+
 		operations++
 		slots := inventorySlots(schema, schema, "", map[string]bool{})
+
 		if d.AcceptsUpload {
 			uploads++
+
 			if len(slots) == 0 {
 				t.Errorf("upload consumer %s has no mapped slot", d.ID)
 			}
 		}
+
 		if !d.AcceptsUpload && len(slots) > 0 {
 			t.Errorf("%s contains unclassified upload slots", d.ID)
 		}
+
 		if len(d.EmbeddedTransferRoles) > 0 && (!d.AcceptsUpload || d.ValidateEmbeddedTransfer == nil) {
 			t.Errorf("embedded consumer %s lacks validation/upload classification", d.ID)
 		}
 	}
+
 	if operations != 379 || uploads != 44 {
 		t.Fatalf("review migration scope change: got %d operations and %d upload consumers; baseline is 379/44", operations, uploads)
 	}

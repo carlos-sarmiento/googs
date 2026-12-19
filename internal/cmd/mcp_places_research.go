@@ -162,7 +162,7 @@ func mcpPlacesLocaleArgs(values map[string]any) ([]string, error) {
 }
 
 func mcpMapsPlacesSearchTool() mcpToolSpec {
-	options := []mcp.ToolOption{
+	options := append([]mcp.ToolOption{
 		mcp.WithString("query", mcp.Description("Text query, e.g. 'Mercato 352 W 39th St New York' or 'ramen near Bryant Park'"), mcp.Required(), mcp.MinLength(1), mcp.MaxLength(300)),
 		mcp.WithNumber("limit", mcp.Description("Maximum results, 1-20"), mcp.DefaultNumber(5), mcp.Min(1), mcp.Max(20)),
 		mcp.WithNumber("latitude", mcp.Description("Optional bias center latitude; requires longitude and radius_meters"), mcp.Min(-90), mcp.Max(90)),
@@ -170,11 +170,11 @@ func mcpMapsPlacesSearchTool() mcpToolSpec {
 		mcp.WithNumber("radius_meters", mcp.Description("Optional bias radius in meters, at most 50000"), mcp.Min(1), mcp.Max(50000)),
 		mcp.WithString("included_type", mcp.Description("Optional single Google place type, e.g. restaurant"), mcp.MaxLength(64)),
 		mcp.WithBoolean("open_now", mcp.Description("Only places open now"), mcp.DefaultBool(false)),
-	}
+	}, mcpPlacesLocaleOptions()...)
 	return mcpToolSpec{
 		Name: "maps_places_search", Service: "maps", Risk: mcpRiskRead,
 		Description: "Search Google Maps Places by text. Returns up to limit places with address, location, rating, price level, business status, phone, website, open_now, today's place-local hours, and weekly hours.",
-		Options:     append(options, mcpPlacesLocaleOptions()...),
+		Options:     options,
 		BuildArgs: func(req mcp.CallToolRequest) ([]string, error) {
 			values := req.GetArguments()
 			if err := mcpPlacesCheckKeys(values, "query", "limit", "latitude", "longitude", "radius_meters", "included_type", "open_now", "language", "region"); err != nil {
@@ -199,8 +199,8 @@ func mcpMapsPlacesSearchTool() mcpToolSpec {
 				return nil, err
 			}
 			if placeType != "" {
-				if err := mcpPlacesType(placeType); err != nil {
-					return nil, err
+				if typeErr := mcpPlacesType(placeType); typeErr != nil {
+					return nil, typeErr
 				}
 				args = append(args, "--type="+placeType)
 			}
@@ -222,18 +222,18 @@ func mcpMapsPlacesSearchTool() mcpToolSpec {
 }
 
 func mcpMapsPlacesNearbyTool() mcpToolSpec {
-	options := []mcp.ToolOption{
+	options := append([]mcp.ToolOption{
 		mcp.WithNumber("latitude", mcp.Description("Center latitude"), mcp.Required(), mcp.Min(-90), mcp.Max(90)),
 		mcp.WithNumber("longitude", mcp.Description("Center longitude"), mcp.Required(), mcp.Min(-180), mcp.Max(180)),
 		mcp.WithNumber("radius_meters", mcp.Description("Search radius in meters, at most 50000; results are restricted to this circle"), mcp.Required(), mcp.Min(1), mcp.Max(50000)),
 		mcp.WithArray("included_types", mcp.Description("Optional Google place types, e.g. [\"restaurant\"]"), mcp.WithStringItems(mcp.MaxLength(64)), mcp.MaxItems(10)),
 		mcp.WithNumber("limit", mcp.Description("Maximum results, 1-20"), mcp.DefaultNumber(10), mcp.Min(1), mcp.Max(20)),
 		mcp.WithString("rank", mcp.Description("popularity (default) or distance"), mcp.Enum("popularity", "distance"), mcp.DefaultString("popularity")),
-	}
+	}, mcpPlacesLocaleOptions()...)
 	return mcpToolSpec{
 		Name: "maps_places_nearby", Service: "maps", Risk: mcpRiskRead,
 		Description: "Find Google Maps Places within a radius of a coordinate (Places Nearby Search). Returns the same fields as maps_places_search plus distance_m from the center.",
-		Options:     append(options, mcpPlacesLocaleOptions()...),
+		Options:     options,
 		BuildArgs: func(req mcp.CallToolRequest) ([]string, error) {
 			values := req.GetArguments()
 			if err := mcpPlacesCheckKeys(values, "latitude", "longitude", "radius_meters", "included_types", "limit", "rank", "language", "region"); err != nil {
@@ -260,8 +260,8 @@ func mcpMapsPlacesNearbyTool() mcpToolSpec {
 						return nil, usage("included_types must contain strings")
 					}
 					s = strings.TrimSpace(s)
-					if err := mcpPlacesType(s); err != nil {
-						return nil, err
+					if typeErr := mcpPlacesType(s); typeErr != nil {
+						return nil, typeErr
 					}
 					args = append(args, "--type="+s)
 				}
@@ -283,14 +283,14 @@ func mcpMapsPlacesNearbyTool() mcpToolSpec {
 }
 
 func mcpMapsPlaceDetailsTool() mcpToolSpec {
-	options := []mcp.ToolOption{
+	options := append([]mcp.ToolOption{
 		mcp.WithString("place_id", mcp.Description("Place ID from a search result (places/{id} accepted)"), mcp.Required(), mcp.MinLength(1), mcp.MaxLength(300)),
 		mcp.WithBoolean("include_reviews", mcp.Description("Include up to five Google reviews"), mcp.DefaultBool(false)),
-	}
+	}, mcpPlacesLocaleOptions()...)
 	return mcpToolSpec{
 		Name: "maps_place_details", Service: "maps", Risk: mcpRiskRead,
 		Description: "Get Google Maps place details by place ID: address, location, rating, price level, business status, phone, website, open_now, today's place-local hours, weekly hours, editorial summary, and optionally reviews.",
-		Options:     append(options, mcpPlacesLocaleOptions()...),
+		Options:     options,
 		BuildArgs: func(req mcp.CallToolRequest) ([]string, error) {
 			values := req.GetArguments()
 			if err := mcpPlacesCheckKeys(values, "place_id", "include_reviews", "language", "region"); err != nil {

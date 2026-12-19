@@ -20,6 +20,7 @@ func TestReadEndpointsRejectRealDualModeMutationsBeforeProviderAccess(t *testing
 			t.Fatal(err)
 		}
 	}
+
 	for _, tc := range []struct{ name, product, fields string }{
 		{"calendar_propose_time", "calendar", `"event_id":"test-event","decline":true`},
 		{"calendar_update_calendar", "calendar", `"summary":"new title"`},
@@ -31,6 +32,7 @@ func TestReadEndpointsRejectRealDualModeMutationsBeforeProviderAccess(t *testing
 			if !ok {
 				t.Fatal("descriptor missing")
 			}
+
 			if d.Effect != "read" || !d.MutatesProvider {
 				t.Fatal("descriptor is no longer dual-mode")
 			}
@@ -39,13 +41,15 @@ func TestReadEndpointsRejectRealDualModeMutationsBeforeProviderAccess(t *testing
 			d.Preflight = func(context.Context, core.Access) error { t.Error("provider preflight reached"); return nil }
 			d.Invoke = func(context.Context, core.Access, json.RawMessage) (any, error) {
 				t.Error("provider invocation reached")
-				return nil, nil
+				return map[string]bool{}, nil
 			}
+
 			r := registry.New()
 			if err := r.Add(d); err != nil {
 				t.Fatal(err)
 			}
 			srv, _ := testServer(t, r)
+
 			body := `{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"` + tc.name + `","arguments":{"account":"personal","request_id":"10000000-0000-4000-8000-000000000001",` + tc.fields + `}}}`
 			for _, path := range []string{"/mcp/read", "/mcp/products/" + tc.product + "/read"} {
 				status, raw := post(t, srv, path, "session", body)

@@ -34,6 +34,24 @@ import (
 	"github.com/carlos-sarmiento/googs/internal/transfers"
 )
 
+var (
+	errUsage                 = errors.New("usage: googs serve --config FILE | auth ... | coverage [--check] | api-token create ... | version")
+	errUnexpectedServerArgs  = errors.New("unexpected server arguments")
+	errUnknownCommand        = errors.New("unknown command")
+	errCredentialStore       = errors.New("unable to open Google credential store")
+	errClientCredentialStore = errors.New("unable to open Google OAuth client credential store")
+)
+
+// wrap returns err wrapped with %w so the text printed to stderr stays
+// identical; nil stays nil.
+func wrap(err error) error {
+	if err == nil {
+		return nil
+	}
+
+	return fmt.Errorf("%w", err)
+}
+
 func main() {
 	if e := run(os.Args[1:]); e != nil {
 		fmt.Fprintln(os.Stderr, e)
@@ -43,7 +61,7 @@ func main() {
 
 func run(args []string) error {
 	if len(args) == 0 {
-		return errors.New("usage: googs serve --config FILE | auth ... | coverage [--check] | api-token create ... | version")
+		return errUsage
 	}
 	switch args[0] {
 	case "api-token":
@@ -54,31 +72,31 @@ func run(args []string) error {
 		fmt.Println("googs v" + buildversion.Version)
 		return nil
 	case "auth":
-		return legacy.Execute(args)
+		return wrap(legacy.Execute(args))
 	case "serve":
 		flags := flag.NewFlagSet("serve", flag.ContinueOnError)
 		path := flags.String("config", "/config/config.yaml", "strict service configuration")
 		if e := flags.Parse(args[1:]); e != nil {
-			return e
+			return wrap(e)
 		}
 		if flags.NArg() != 0 {
-			return errors.New("unexpected server arguments")
+			return errUnexpectedServerArgs
 		}
 		return serve(*path)
 	default:
-		return errors.New("unknown command")
+		return errUnknownCommand
 	}
 }
 
 func serve(path string) error {
 	cfg, e := serverconfig.Load(path)
 	if e != nil {
-		return e
+		return wrap(e)
 	}
 	if e = os.MkdirAll(cfg.State.Directory, 0o700); e != nil {
-		return e
+		return wrap(e)
 	}
-	return filelock.Shared(filepath.Join(cfg.State.Directory, "server.lock"), time.Second).WithExclusive(func() error { return serveConfig(cfg) })
+	return wrap(filelock.Shared(filepath.Join(cfg.State.Directory, "server.lock"), time.Second).WithExclusive(func() error { return serveConfig(cfg) }))
 }
 
 func serveConfig(cfg serverconfig.Config) error {
@@ -89,53 +107,53 @@ func serveConfig(cfg serverconfig.Config) error {
 	resolver := config.NewResolver(config.Env{HomeOverride: cfg.Credentials.Directory}, config.UserDirs{GOOS: runtime.GOOS, HomeDir: func() (string, error) { return cfg.Credentials.Directory, nil }})
 	layout, e := resolver.Resolve(config.PathKindConfig, config.PathKindData, config.PathKindState, config.PathKindCache)
 	if e != nil {
-		return e
+		return wrap(e)
 	}
 	store, e := secrets.Open(secrets.OpenOptions{Layout: layout, Config: config.NewConfigStore(layout), Backend: cfg.Credentials.Backend, Password: cfg.Credentials.KeyringPassword, PasswordSet: true, GOOS: runtime.GOOS, IsTTY: false, OpenTimeout: 5 * time.Second, LockTimeout: 5 * time.Second})
 	if e != nil {
-		return errors.New("unable to open Google credential store")
+		return errCredentialStore
 	}
 	credentials, e := oauthclient.NewCredentialsStore(config.NewClientCredentialsStore(layout), store)
 	if e != nil {
-		return errors.New("unable to open Google OAuth client credential store")
+		return errClientCredentialStore
 	}
 	manager, e := accounts.New(ctx, cfg.Accounts, store, credentials)
 	if e != nil {
-		return e
+		return wrap(e)
 	}
 	authority := nebartva.New(cfg.Nebartva.Config)
 	files, e := transfers.OpenForShared(filepath.Join(cfg.State.Directory, "transfers"), cfg.PublicOrigin, cfg.TransferLimits())
 	if e != nil {
-		return e
+		return wrap(e)
 	}
 	defer files.Close()
 	mutations, e := ledger.Open(filepath.Join(cfg.State.Directory, "mutations.db"), cfg.Ledger.Retention.D(), cfg.Ledger.MaxEntries)
 	if e != nil {
-		return e
+		return wrap(e)
 	}
 	defer mutations.Close()
 	reg := registry.New()
 	if e = services.Register(reg, manager, files, services.Options{ProviderKeys: cfg.ProviderKeys, StateDirectory: cfg.State.Directory, GmailTracking: cfg.GmailTracking, CalendarZoom: cfg.CalendarZoom}); e != nil {
-		return e
+		return wrap(e)
 	}
 	if e = files.EnableShared(reg, manager.Accounts(), cfg.Profile, cfg.Nebartva.ServiceID); e != nil {
-		return e
+		return wrap(e)
 	}
 	if e = mcpserver.RegisterTransfers(reg, files); e != nil {
-		return e
+		return wrap(e)
 	}
 	tokens, e := apitokens.Open(filepath.Join(cfg.State.Directory, "api-tokens.db"))
 	if e != nil {
-		return e
+		return wrap(e)
 	}
 	defer tokens.Close()
 	browser, e := browserauth.New(cfg.Browser, cfg.PublicOrigin)
 	if e != nil {
-		return e
+		return wrap(e)
 	}
 	app := &mcpserver.Server{Tokens: tokens, Browser: browser, UI: http.FileServer(http.Dir(cfg.Browser.Directory)), Registry: reg, Accounts: manager.Accounts(), Authority: authority, Profile: cfg.Profile, PublicOrigin: cfg.PublicOrigin, TrustedProxyIPs: cfg.Browser.TrustedProxyIPs, Transfers: files, Ledger: mutations, MaxRequest: cfg.MCP.MaxRequestBytes, MaxResult: cfg.MCP.MaxInlineResultBytes, Timeout: cfg.Operations.Timeout.D(), TransferTimeout: cfg.Transfers.Timeout.D(), Concurrency: cfg.Operations.MaxConcurrency, PerAccount: cfg.Operations.MaxPerAccount}
 	if e = app.Init(); e != nil {
-		return e
+		return wrap(e)
 	}
 	capabilities := map[string]bool{}
 	for _, d := range reg.List() {
@@ -162,7 +180,7 @@ func serveConfig(cfg serverconfig.Config) error {
 		if e = server.Shutdown(shutdown); e != nil {
 			_ = server.Close()
 		}
-		return e
+		return wrap(e)
 	}
 }
 

@@ -27,6 +27,17 @@ var (
 type Provider interface {
 	Client(core.Account, ...string) (*http.Client, error)
 }
+
+var (
+	errNoAccounts                   = errors.New("at least one Google account is required")
+	errInvalidAccountConfig         = errors.New("invalid account configuration")
+	errAccountNotAuthenticated      = errors.New("configured Google account is not authenticated")
+	errSubjectMismatch              = errors.New("configured Google subject does not match stored OAuth identity")
+	errClientCredentialsUnavailable = errors.New("Google OAuth client credentials unavailable") //nolint:staticcheck // ST1005: existing message text is preserved byte-for-byte; "Google" is a proper noun.
+	errTooManyRedirects             = errors.New("too many redirects")
+	errRedirectNotPermitted         = errors.New("provider redirect not permitted")
+)
+
 type entry struct {
 	account core.Account
 	scopes  map[string]bool
@@ -40,27 +51,32 @@ type CredentialsReader interface {
 
 func New(ctx context.Context, accounts map[string]core.Account, store secrets.Store, credentials CredentialsReader) (*Manager, error) {
 	if len(accounts) == 0 {
-		return nil, errors.New("at least one Google account is required")
+		return nil, errNoAccounts
 	}
 	m := &Manager{entries: map[string]entry{}}
 	sources := map[string]oauth2.TokenSource{}
+
 	for alias, a := range accounts {
 		if !aliasPattern.MatchString(alias) || !subjectPattern.MatchString(a.Subject) || a.Selector == "" {
-			return nil, errors.New("invalid account configuration")
+			return nil, errInvalidAccountConfig
 		}
 		a.Alias = alias
+
 		token, err := store.GetToken(a.Client, a.Selector)
 		if err != nil {
-			return nil, errors.New("configured Google account is not authenticated")
+			return nil, errAccountNotAuthenticated
 		}
+
 		if token.Subject != a.Subject {
-			return nil, errors.New("configured Google subject does not match stored OAuth identity")
+			return nil, errSubjectMismatch
 		}
+
 		cred, err := credentials.Read(a.Client)
 		if err != nil {
-			return nil, errors.New("Google OAuth client credentials unavailable")
+			return nil, errClientCredentialsUnavailable
 		}
 		key := a.Client + "\x00" + a.Subject
+
 		ts := sources[key]
 		if ts == nil {
 			cfg := oauth2.Config{ClientID: cred.ClientID, ClientSecret: cred.ClientSecret, Endpoint: google.Endpoint}
@@ -69,12 +85,14 @@ func New(ctx context.Context, accounts map[string]core.Account, store secrets.St
 			ts = &persistingSource{source: cfg.TokenSource(refreshCtx, initial), store: store, account: a, token: token}
 			sources[key] = ts
 		}
+
 		scopes := map[string]bool{}
 		for _, scope := range token.Scopes {
 			scopes[scope] = true
 		}
 		m.entries[alias] = entry{a, scopes, ts}
 	}
+
 	return m, nil
 }
 
@@ -83,6 +101,7 @@ func (m *Manager) Accounts() map[string]core.Account {
 	for k, v := range m.entries {
 		out[k] = v.account
 	}
+
 	return out
 }
 
@@ -91,18 +110,22 @@ func (m *Manager) Client(a core.Account, required ...string) (*http.Client, erro
 	if !ok || e.account.Subject != a.Subject || e.account.Client != a.Client || e.account.Selector != a.Selector {
 		return nil, core.E("account_unavailable", 503, "Google account is unavailable")
 	}
+
 	for _, scope := range required {
 		if !hasScope(e.scopes, scope) {
 			return nil, core.E("oauth_scope_required", 403, "Google account requires additional OAuth authorization")
 		}
 	}
+
 	return &http.Client{Transport: guardedTransport{next: &oauth2.Transport{Source: e.source, Base: http.DefaultTransport}}, Timeout: 30 * time.Minute, CheckRedirect: func(req *http.Request, via []*http.Request) error {
 		if len(via) >= 5 {
-			return errors.New("too many redirects")
+			return errTooManyRedirects
 		}
+
 		if !providerDestination(req) {
-			return errors.New("provider redirect not permitted")
+			return errRedirectNotPermitted
 		}
+
 		return nil
 	}}, nil
 }
@@ -123,22 +146,27 @@ type persistingSource struct {
 func (s *persistingSource) Token() (*oauth2.Token, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+
 	t, e := s.source.Token()
 	if e != nil {
 		return nil, core.E("account_unavailable", 503, "Google OAuth refresh failed; operator reauthorization required")
 	}
+
 	if t.AccessToken != s.token.AccessToken || t.RefreshToken != "" && t.RefreshToken != s.token.RefreshToken || !t.Expiry.Equal(s.token.AccessTokenExpiresAt) {
 		next := s.token
 		next.AccessToken = t.AccessToken
+
 		next.AccessTokenExpiresAt = t.Expiry
 		if t.RefreshToken != "" {
 			next.RefreshToken = t.RefreshToken
 		}
+
 		if e = s.store.SetToken(s.account.Client, s.account.Selector, next); e != nil {
 			return nil, core.E("account_unavailable", 503, "unable to persist refreshed OAuth credentials")
 		}
 		s.token = next
 	}
+
 	return t, nil
 }
 
@@ -146,6 +174,7 @@ func hasScope(scopes map[string]bool, scope string) bool {
 	if scopes[scope] {
 		return true
 	}
+
 	stronger := map[string][]string{
 		"https://www.googleapis.com/auth/drive.activity.readonly":        {"https://www.googleapis.com/auth/drive.activity"},
 		"https://www.googleapis.com/auth/cloud-identity.groups.readonly": {"https://www.googleapis.com/auth/cloud-identity.groups"},
@@ -170,6 +199,7 @@ func hasScope(scopes map[string]bool, scope string) bool {
 			return true
 		}
 	}
+
 	return false
 }
 
@@ -179,10 +209,12 @@ func (g guardedTransport) RoundTrip(r *http.Request) (*http.Response, error) {
 	if !providerDestination(r) {
 		return nil, core.E("permission_denied", 403, "Google client destination is not allowed")
 	}
+
 	if a, ok := core.AccessFrom(r.Context()); ok && strings.HasSuffix(a.Capability, ".read") && !googleapi.ReadOnlyRequestAllowed(r) {
 		return nil, core.E("permission_denied", 403, "read operation attempted a mutating request")
 	}
-	return g.next.RoundTrip(r)
+
+	return g.next.RoundTrip(r) //nolint:wrapcheck // RoundTripper passthrough: net/http relies on the transport's original error values.
 }
 
 // An expiry-less cached token must be refreshed: oauth2 otherwise treats it as
@@ -192,6 +224,7 @@ func initialToken(t secrets.Token) *oauth2.Token {
 	if token.Expiry.IsZero() {
 		token.AccessToken = ""
 	}
+
 	return token
 }
 
@@ -201,8 +234,10 @@ func providerDestination(r *http.Request) bool {
 	if r.URL == nil || r.URL.Scheme != "https" || r.URL.User != nil || (r.URL.Port() != "" && r.URL.Port() != "443") {
 		return false
 	}
+
 	if googleMediaHost(r.URL.Hostname()) {
 		return true
 	}
+
 	return r.URL.Hostname() == "docs.google.com" && (r.Method == http.MethodGet || r.Method == http.MethodHead) && docsExportPath.MatchString(r.URL.Path)
 }

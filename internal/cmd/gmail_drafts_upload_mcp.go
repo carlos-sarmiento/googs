@@ -14,14 +14,11 @@ import (
 	"time"
 
 	"github.com/mark3labs/mcp-go/mcp"
-	"google.golang.org/api/gmail/v1"
 )
 
 // newDraftUploadGmailService resolves the Gmail service for the upload tool.
 // It is a variable so tests can substitute a fake transport.
-var newDraftUploadGmailService = func(ctx context.Context, flags *RootFlags) (string, *gmail.Service, error) {
-	return requireGmailService(ctx, flags)
-}
+var newDraftUploadGmailService = requireGmailService
 
 var draftUploadAttachmentItemSchema = map[string]any{
 	"type":                 "object",

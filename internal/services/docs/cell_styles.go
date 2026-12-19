@@ -10,14 +10,18 @@ func clampCellStyles(requests []*api.Request, maxEnd int64) []*api.Request {
 			out = append(out, req)
 			continue
 		}
+
 		if r.EndIndex > maxEnd {
 			r.EndIndex = maxEnd
 		}
+
 		if r.StartIndex >= r.EndIndex {
 			continue
 		}
+
 		out = append(out, req)
 	}
+
 	return out
 }
 

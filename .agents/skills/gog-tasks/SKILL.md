@@ -26,18 +26,18 @@ gog --readonly --account user@example.com tasks lists list --json --wrap-untrust
 
 ## Commands
 
-| Command  | Purpose                                                                                             |
-| -------- | --------------------------------------------------------------------------------------------------- |
-| `add`    | Add a task                                                                                          |
-| `clear`  | Clear completed tasks                                                                               |
-| `delete` | Delete a task                                                                                       |
-| `done`   | Mark task completed                                                                                 |
-| `get`    | Get a task                                                                                          |
-| `list`   | List tasks                                                                                          |
-| `lists`  | List task lists                                                                                     |
-| `raw`    | Dump raw Google Tasks API response as JSON (Tasks.Get; lossless; for scripting and LLM consumption) |
-| `undo`   | Mark task needs action                                                                              |
-| `update` | Update a task                                                                                       |
+| Command | Purpose |
+| --- | --- |
+| `add` | Add a task |
+| `clear` | Clear completed tasks |
+| `delete` | Delete a task |
+| `done` | Mark task completed |
+| `get` | Get a task |
+| `list` | List tasks |
+| `lists` | List task lists |
+| `raw` | Dump raw Google Tasks API response as JSON (Tasks.Get; lossless; for scripting and LLM consumption) |
+| `undo` | Mark task needs action |
+| `update` | Update a task |
 
 Run `gog tasks <command> --help` for flags and `gog schema tasks <command> --json`
 for the machine-readable contract. Do not guess command syntax.

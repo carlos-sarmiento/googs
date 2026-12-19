@@ -9,7 +9,7 @@ source-operation report. Registration alone does not qualify behavior.
 ## Run and configure
 
 Build with `go build -o bin/googs ./cmd/googs`. Copy
-[the example configuration](../examples/googs-config.yaml) to a private file,
+[the example configuration](https://github.com/carlos-sarmiento/googs/blob/main/examples/googs-config.yaml) to a private file,
 replace its placeholders, and start with:
 
 ```sh

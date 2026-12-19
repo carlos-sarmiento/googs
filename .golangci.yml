@@ -88,10 +88,57 @@ linters:
           json: snake
           yaml: snake
         overrides:
-          - pkg: github.com/carlos-sarmiento/googs/internal/cmd
+          - pkg: internal/cmd
             ignore: true
-          - pkg: github.com/carlos-sarmiento/googs/internal/googleauth
+          - pkg: internal/googleauth
             ignore: true
+          # The overrides below cover fixed wire formats that must keep their
+          # exact names, so each lists only the affected Go fields.
+          # MCP protocol fields (JSON-RPC result envelope).
+          - pkg: internal/containersmoke
+            ignored-fields: [IsError, Content]
+          # MCP protocol params: _meta and notifications/cancelled requestId.
+          - pkg: internal/mcpserver
+            ignored-fields: [Meta, RequestID]
+          # Google Maps Routes API request and response bodies.
+          - pkg: internal/googleapi
+            ignored-fields: [LatLng, PlaceID, TravelMode, RoutingPreference, LanguageCode, RegionCode, DistanceMeters, LocalizedValues, EncodedPolyline]
+          # Google Docs tab JSON returned verbatim by docs raw output.
+          - pkg: internal/services/docs
+            ignored-fields: [TabProperties, DocumentTab, ChildTabs]
+          # Drive Labels field modification: published MCP tool input schema
+          # that mirrors the Drive API names.
+          - pkg: internal/services/drive
+            ignored-fields: [FieldID, SetTextValues, SetSelectionValues, SetIntegerValues, SetDateValues, SetUserValues, UnsetValues]
+          # Gmail Pub/Sub notification body and the published watch hook payload.
+          - pkg: internal/services/gmail
+            ignored-fields: [EmailAddress, HistoryID, DeletedMessageIDs]
+          # Slides locate output and request inputs mirror the Slides API and
+          # the CLI's established JSON output.
+          - pkg: internal/services/slides
+            ignored-fields: [SlideObjectID, SlideNumber, ObjectID, ObjectIDs, RowIndex, ColumnIndex, StartIndex, EndIndex, ToIndex]
+          # Persisted transfer records (on-disk legacy state keyed by Go field name).
+          - pkg: internal/transfers
+            ignored-fields: [ExpectedSize]
+    wrapcheck:
+      # wrapcheck's default signatures plus the repository's own error
+      # constructors: core.E builds a typed public error, and
+      # core.BeforeEffect / core.PublicError classify an error without
+      # losing it, so wrapping their results again would only hide the
+      # classification.
+      ignore-sigs:
+        - .Errorf(
+        - errors.New(
+        - errors.Unwrap(
+        - errors.Join(
+        - .Wrap(
+        - .Wrapf(
+        - .WithMessage(
+        - .WithMessagef(
+        - .WithStack(
+        - github.com/carlos-sarmiento/googs/internal/core.E(
+        - github.com/carlos-sarmiento/googs/internal/core.BeforeEffect(
+        - github.com/carlos-sarmiento/googs/internal/core.PublicError(
     wsl_v5:
       allow-first-in-block: true
       allow-whole-block: false

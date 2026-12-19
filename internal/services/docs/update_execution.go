@@ -19,65 +19,78 @@ func (s *Service) Update(ctx context.Context, a core.Access, in UpdateInput) (ou
 	if e := in.Validate(); e != nil {
 		return nil, core.BeforeEffect(e)
 	}
+
 	if in.UploadID == "" {
 		if in.Text == "" {
 			return nil, core.BeforeEffect(invalid("update text must not be empty"))
 		}
+
 		return s.updateInline(ctx, a, in)
 	}
+
 	if s.Transfers == nil {
 		return nil, core.BeforeEffect(invalid("text staging unavailable"))
 	}
 	id := in.UploadID
-	f, _, e := s.Transfers.OpenUpload(id, a, "docs.update")
+
+	f, _, e := s.Transfers.OpenUpload(ctx, id, a, "docs.update")
 	if e != nil {
 		return nil, core.BeforeEffect(e)
 	}
 	data, e := io.ReadAll(io.LimitReader(f, (16<<20)+1))
-	f.Close()
+	_ = f.Close()
+
 	if e != nil || len(data) > 16<<20 || !utf8.Valid(data) {
-		s.Transfers.FinishUpload(id, a, false, true)
+		_ = s.Transfers.FinishUpload(ctx, id, a, false, true)
 		return nil, core.BeforeEffect(invalid("staged text must be bounded UTF-8"))
 	}
 	in.UploadID = ""
 	in.Text = string(data)
 	out, err = s.Update(ctx, a, in)
+
 	var before *core.BeforeEffectError
 	if err == nil {
-		err = s.Transfers.FinishUpload(id, a, !in.PlanOnly, in.PlanOnly)
+		err = s.Transfers.FinishUpload(ctx, id, a, !in.PlanOnly, in.PlanOnly)
 	} else if errors.As(err, &before) {
-		s.Transfers.FinishUpload(id, a, false, true)
+		_ = s.Transfers.FinishUpload(ctx, id, a, false, true)
 	}
-	return out, err
+
+	return out, wrapErr(err)
 }
 
 func (s *Service) updateInline(ctx context.Context, a core.Access, in UpdateInput) (out *PlannedDocBatch, err error) {
 	selector, _ := (InsertPlacement{Tab: in.Tab, TabID: in.TabID}).selector()
+
 	doc, tab, id, e := s.insertDocument(ctx, a, in.DocumentID, selector, !in.PlanOnly)
 	if e != nil {
 		return nil, e
 	}
+
 	content, e := insertContent(tab, in.Segment)
 	if e != nil {
 		return nil, core.BeforeEffect(e)
 	}
+
 	projected := docssed.ProjectDocument(&api.Document{Body: &api.Body{Content: content}})
 	if projected.Legacy == nil {
 		return nil, core.BeforeEffect(invalid("target content could not be projected"))
 	}
 	l := loaded{document: doc, tab: &api.DocumentTab{Body: &api.Body{Content: content}}, id: id, segment: *projected.Legacy}
+
 	place, e := resolveUpdate(in, l)
 	if e != nil {
 		return nil, core.BeforeEffect(e)
 	}
 	text := in.Text
 	var styles []*api.Request
+
 	var rich richPlan
 	if in.Markdown {
 		rich, e = prepareRich(docsmarkdown.StripHeadingAnchors(text))
 		if e != nil {
 			return nil, core.BeforeEffect(e)
 		}
+
 		a, e = bindRichEmbedded(a, rich)
 		if e != nil {
 			return nil, core.BeforeEffect(e)
@@ -85,58 +98,70 @@ func (s *Service) updateInline(ctx context.Context, a core.Access, in UpdateInpu
 		styles, text, _ = docsmarkdown.MarkdownToDocsRequests(rich.elements, place.Index, id)
 	}
 	reqs := docsedit.BuildUpdateRequests(text, place.Index, id, place.Range)
+
 	reqs = append(reqs, styles...)
 	for _, q := range reqs {
 		if q.InsertText != nil {
 			q.InsertText.Location.SegmentId = in.Segment
 			q.InsertText.Location.ForceSendFields = []string{"Index"}
 		}
+
 		if q.DeleteContentRange != nil {
 			q.DeleteContentRange.Range.SegmentId = in.Segment
 			q.DeleteContentRange.Range.ForceSendFields = []string{"StartIndex"}
 		}
 	}
+
 	if in.Pageless {
-		layout, e := buildUpdateDocumentStyleRequest(docsDocumentStyleOptions{Mode: "PAGELESS", TabID: id})
-		if e != nil {
-			return nil, core.BeforeEffect(e)
+		layout, layoutErr := buildUpdateDocumentStyleRequest(docsDocumentStyleOptions{Mode: "PAGELESS", TabID: id})
+		if layoutErr != nil {
+			return nil, core.BeforeEffect(layoutErr)
 		}
+
 		reqs = append(reqs, &api.Request{UpdateDocumentStyle: layout})
 	}
+
 	revision := in.RequiredRevisionID
 	if revision == "" {
 		revision = doc.RevisionId
 	}
+
 	if in.PlanOnly {
 		return s.finishRequests(ctx, a, in.DocumentID, in.mutation(), reqs, revision, true)
 	}
 	// Provider fetch grants and upload claims span the entire rich composite.
 	attempted := false
 	var claimed []string
+
 	var revokes []func()
 	defer func() {
 		for _, revoke := range revokes {
 			revoke()
 		}
+
 		for _, upload := range claimed {
-			if e := s.Transfers.FinishUpload(upload, a, err == nil, !attempted); e != nil && err == nil {
-				err = e
+			if finishErr := s.Transfers.FinishUpload(ctx, upload, a, err == nil, !attempted); finishErr != nil && err == nil {
+				err = finishErr
 			}
 		}
 	}()
 	urls := map[string]string{}
+
 	for i := range rich.images {
 		upload := rich.images[i].uploadID
 		if upload == "" {
 			continue
 		}
+
 		if s.Transfers == nil {
 			return nil, core.BeforeEffect(invalid("image staging unavailable"))
 		}
+
 		uri, ok := urls[upload]
 		if !ok {
 			var revoke func()
-			uri, revoke, e = s.Transfers.ProviderURL(upload, a, "docs.update")
+
+			uri, revoke, e = s.Transfers.ProviderURL(ctx, upload, a, "docs.update")
 			if e != nil {
 				return nil, core.BeforeEffect(e)
 			}
@@ -147,25 +172,30 @@ func (s *Service) updateInline(ctx context.Context, a core.Access, in UpdateInpu
 		rich.images[i].uri = uri
 	}
 	attempted = true
+
 	response, e := s.Batch(ctx, a, BatchInput{MutationInput: in.mutation(), DocumentID: in.DocumentID, Requests: reqs, RequiredRevisionID: revision})
 	if e != nil {
 		return nil, e
 	}
+
 	if len(rich.tables) > 0 || len(rich.images) > 0 {
 		response, e = s.finishRich(ctx, a, WriteInput{MutationInput: in.mutation(), DocumentID: in.DocumentID, Tab: id, imageOperation: "docs.update"}, rich, response)
 		if e != nil {
 			return nil, e
 		}
 	}
+
 	if in.Markdown && strings.Contains(in.Text, "](#") {
 		end := place.Index
 		if place.Range != nil {
 			end = place.Range.End
 		}
+
 		response, e = s.finishUpdateHeadingLinks(ctx, a, in, id, place.Index, l.segment.BodyEndIndex-end, response)
 		if e != nil {
 			return nil, e
 		}
 	}
+
 	return &PlannedDocBatch{DocumentID: in.DocumentID, Applied: true, Response: response}, nil
 }

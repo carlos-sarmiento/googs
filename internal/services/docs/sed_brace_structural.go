@@ -1,9 +1,6 @@
 package docs
 
 import (
-	"fmt"
-	"net/url"
-	"strconv"
 	"strings"
 	"time"
 
@@ -143,6 +140,7 @@ func parseChipURI(uri string) *ChipSpec {
 
 	// Remove prefix
 	path := uri[7:] // "chip://" is 7 chars
+
 	parts := strings.SplitN(path, "/", 2)
 	if len(parts) < 2 {
 		return nil
@@ -240,20 +238,6 @@ func buildChipRequests(be *braceExpr, index int64) []*docs.Request {
 	return nil
 }
 
-// hasBraceStructuralFeatures returns true if the braceExpr has any structural features
-// that require special handling beyond text/paragraph formatting.
-func hasBraceStructuralFeatures(be *braceExpr) bool {
-	if be == nil {
-		return false
-	}
-	return be.Cols > 0 ||
-		be.Check != nil ||
-		be.HasTOC ||
-		be.Comment != "" ||
-		be.Bookmark != "" ||
-		(be.URL != "" && strings.HasPrefix(be.URL, "chip://"))
-}
-
 // buildStructuralRequests builds all structural requests for a braceExpr.
 // Returns:
 //   - columnReqs: requests that modify section style (must be applied to sections)
@@ -312,162 +296,6 @@ func parseDate(dateStr string) (year, month, day int, ok bool) {
 	}
 
 	return 0, 0, 0, false
-}
-
-// buildDateFallbackText creates a formatted date string for fallback display
-// when native date chips are not available.
-func buildDateFallbackText(dateStr string) string {
-	if year, month, day, ok := parseDate(dateStr); ok {
-		return fmt.Sprintf("%04d-%02d-%02d", year, month, day)
-	}
-	return dateStr
-}
-
-// resolveChipURL processes chip:// URLs and returns either:
-//   - The original URL for non-chip URLs
-//   - A fallback URL for chips that can be approximated with links
-//   - Empty string for chips that have no link fallback
-func resolveChipURL(chipURL string) (resolvedURL string, fallbackText string) {
-	if !strings.HasPrefix(chipURL, "chip://") {
-		return chipURL, ""
-	}
-
-	chip := parseChipURI(chipURL)
-	if chip == nil {
-		return "", ""
-	}
-
-	switch chip.Type {
-	case ChipTypePerson:
-		// Person chips are handled natively via InsertPerson
-		return "", ""
-
-	case ChipTypeBookmark:
-		// Convert to bookmark link
-		return "#" + chip.Value, ""
-
-	case ChipTypeDate:
-		// No link fallback for dates
-		return "", buildDateFallbackText(chip.Value)
-
-	case ChipTypeFile:
-		// Convert to Drive file link
-		return "https://docs.google.com/document/d/" + chip.Value, ""
-
-	case ChipTypePlace:
-		// Convert to Google Maps link
-		return "https://maps.google.com/?q=" + url.QueryEscape(chip.Value), chip.Value
-
-	case ChipTypeDropdown:
-		// No link fallback, return options as text
-		return "", strings.Join(chip.Options, " / ")
-
-	case ChipTypeChart:
-		// Charts need separate handling via InsertInlineSheetsChart
-		return "", ""
-	}
-
-	return "", ""
-}
-
-// getCheckboxState returns a human-readable checkbox state description.
-func getCheckboxState(be *braceExpr) string {
-	if be == nil || be.Check == nil {
-		return ""
-	}
-	if *be.Check {
-		return "checked"
-	}
-	return "unchecked"
-}
-
-// buildSectionRangeForMatch finds the section boundaries containing a match.
-// In Google Docs, sections are delimited by SectionBreak elements.
-// If the document has no section breaks, the entire body is one section.
-func buildSectionRangeForMatch(doc *docs.Document, matchStart, matchEnd int64) (sectionStart, sectionEnd int64) {
-	if doc == nil || doc.Body == nil {
-		return 1, matchEnd + 1
-	}
-
-	// Find section boundaries by scanning for SectionBreak elements
-	sectionStart = 1 // Body starts at index 1
-	sectionEnd = matchEnd + 1
-
-	// Track the last section break we passed
-	for _, elem := range doc.Body.Content {
-		if elem.SectionBreak != nil {
-			// If we've passed this section break and it's before the match
-			if elem.EndIndex <= matchStart {
-				sectionStart = elem.EndIndex
-			}
-			// If this section break is after the match, it's the end boundary
-			if elem.StartIndex > matchEnd && sectionEnd == matchEnd+1 {
-				sectionEnd = elem.StartIndex
-				break
-			}
-		}
-		// Update sectionEnd to the last element's end index
-		if elem.EndIndex > sectionEnd {
-			sectionEnd = elem.EndIndex
-		}
-	}
-
-	// Ensure valid range
-	if sectionEnd <= sectionStart {
-		sectionEnd = sectionStart + 1
-	}
-
-	return sectionStart, sectionEnd
-}
-
-// stripChipPrefix removes the chip:// prefix and type from a URL
-// and returns just the value portion. Used for fallback text display.
-func stripChipPrefix(uri string) string {
-	if !strings.HasPrefix(uri, "chip://") {
-		return uri
-	}
-
-	path := uri[7:]
-	if idx := strings.Index(path, "/"); idx >= 0 {
-		return path[idx+1:]
-	}
-	return path
-}
-
-// isPersonChip returns true if the URL is a person chip.
-func isPersonChip(uri string) bool {
-	return strings.HasPrefix(uri, "chip://person/")
-}
-
-// extractPersonEmail extracts the email from a person chip URL.
-func extractPersonEmail(uri string) string {
-	if !isPersonChip(uri) {
-		return ""
-	}
-	return uri[14:] // len("chip://person/") = 14
-}
-
-// parseChartChip parses a chart chip URL.
-// Format: chip://chart/SHEET_ID/CHART_INDEX
-// Returns sheetId and chartIndex (0-based).
-func parseChartChip(uri string) (sheetID string, chartIndex int, ok bool) {
-	if !strings.HasPrefix(uri, "chip://chart/") {
-		return "", 0, false
-	}
-
-	path := uri[13:] // len("chip://chart/") = 13
-	parts := strings.SplitN(path, "/", 2)
-	if len(parts) < 2 {
-		return "", 0, false
-	}
-
-	sheetID = parts[0]
-	idx, err := strconv.Atoi(parts[1])
-	if err != nil {
-		return "", 0, false
-	}
-
-	return sheetID, idx, true
 }
 
 // TODO: Implement full chart insertion in docs_sed_image.go using:

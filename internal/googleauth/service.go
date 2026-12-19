@@ -475,6 +475,7 @@ func ServicesMarkdown(infos []ServiceInfo) string {
 		return ""
 	}
 	rows := [][]string{{"Service", "User", "APIs", "Scopes", "Notes"}}
+
 	for _, info := range infos {
 		userLabel := "no"
 		if info.User {
@@ -483,6 +484,7 @@ func ServicesMarkdown(infos []ServiceInfo) string {
 		rows = append(rows, []string{string(info.Service), userLabel, strings.Join(info.APIs, ", "), markdownScopes(info.Scopes), info.Note})
 	}
 	widths := make([]int, 5)
+
 	for _, row := range rows {
 		for i, cell := range row {
 			if len(cell) > widths[i] {
@@ -493,21 +495,27 @@ func ServicesMarkdown(infos []ServiceInfo) string {
 	var b strings.Builder
 	writeRow := func(row []string) {
 		b.WriteString("| ")
+
 		for i, cell := range row {
 			if i > 0 {
 				b.WriteString(" | ")
 			}
+
 			b.WriteString(cell)
 			b.WriteString(strings.Repeat(" ", widths[i]-len(cell)))
 		}
+
 		b.WriteString(" |\n")
 	}
 	writeRow(rows[0])
+
 	separators := make([]string, 5)
 	for i, w := range widths {
 		separators[i] = strings.Repeat("-", w)
 	}
+
 	writeRow(separators)
+
 	for _, row := range rows[1:] {
 		writeRow(row)
 	}

@@ -26,13 +26,13 @@ gog --readonly --account user@example.com people me --json
 
 ## Commands
 
-| Command     | Purpose                                                                                        |
-| ----------- | ---------------------------------------------------------------------------------------------- |
-| `get`       | Get a user profile by ID                                                                       |
-| `me`        | Show your profile (people/me)                                                                  |
-| `raw`       | Dump raw People API response as JSON (People.Get; lossless; for scripting and LLM consumption) |
-| `relations` | Get user relations                                                                             |
-| `search`    | Search the Workspace directory                                                                 |
+| Command | Purpose |
+| --- | --- |
+| `get` | Get a user profile by ID |
+| `me` | Show your profile (people/me) |
+| `raw` | Dump raw People API response as JSON (People.Get; lossless; for scripting and LLM consumption) |
+| `relations` | Get user relations |
+| `search` | Search the Workspace directory |
 
 Run `gog people <command> --help` for flags and `gog schema people <command> --json`
 for the machine-readable contract. Do not guess command syntax.

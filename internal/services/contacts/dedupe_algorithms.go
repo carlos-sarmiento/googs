@@ -17,6 +17,7 @@ type contactsDedupeMatch struct {
 
 func parseContactsDedupeMatch(value string) (contactsDedupeMatch, error) {
 	out := contactsDedupeMatch{}
+
 	for _, part := range strings.Split(value, ",") {
 		switch strings.TrimSpace(strings.ToLower(part)) {
 		case "email":
@@ -31,26 +32,11 @@ func parseContactsDedupeMatch(value string) (contactsDedupeMatch, error) {
 			return contactsDedupeMatch{}, usagef("invalid --match %q (use email, phone, name)", part)
 		}
 	}
+
 	if !out.Email && !out.Phone && !out.Name {
 		return contactsDedupeMatch{}, usage("invalid --match (no fields enabled)")
 	}
-	return out, nil
-}
 
-func normalizeContactsDedupeResources(values []string) ([]string, error) {
-	seen := map[string]bool{}
-	out := make([]string, 0, len(values))
-	for _, value := range values {
-		resource := strings.TrimSpace(value)
-		if !strings.HasPrefix(resource, "people/") || len(resource) == len("people/") {
-			return nil, usagef("invalid --resource %q (expected people/...)", value)
-		}
-		if seen[resource] {
-			continue
-		}
-		seen[resource] = true
-		out = append(out, resource)
-	}
 	return out, nil
 }
 
@@ -63,25 +49,30 @@ func contactsDedupeGetResources(ctx context.Context, svc *people.Service, resour
 			Context(ctx).
 			Do()
 		if err != nil {
-			return nil, err
+			return nil, wrapErr(err)
 		}
+
 		contacts = append(contacts, person)
 	}
+
 	return contacts, nil
 }
 
 func contactsDedupeList(ctx context.Context, svc *people.Service, maxResults int64) ([]*people.Person, error) {
 	var out []*people.Person
 	pageToken := ""
+
 	var guard pageTokenGuard
 	for {
 		if err := guard.check(pageToken); err != nil {
 			return nil, err
 		}
+
 		pageSize := int64(500)
 		if maxResults > 0 && maxResults-int64(len(out)) < pageSize {
 			pageSize = maxResults - int64(len(out))
 		}
+
 		resp, err := svc.People.Connections.List(peopleMeResource).
 			PersonFields(contactsReadMask).
 			PageSize(pageSize).
@@ -91,16 +82,19 @@ func contactsDedupeList(ctx context.Context, svc *people.Service, maxResults int
 			Context(ctx).
 			Do()
 		if err != nil {
-			return nil, err
+			return nil, wrapErr(err)
 		}
+
 		for _, p := range resp.Connections {
 			if p != nil {
 				out = append(out, p)
 			}
+
 			if maxResults > 0 && int64(len(out)) >= maxResults {
 				return out, nil
 			}
 		}
+
 		if resp.NextPageToken == "" {
 			return out, nil
 		}
@@ -129,6 +123,7 @@ func buildContactsDedupeGroups(contacts []*people.Person, match contactsDedupeMa
 	keyOwners := map[string]int{}
 	keyCounts := map[string]int{}
 	groupKeys := map[int]map[string]bool{}
+
 	for i, p := range contacts {
 		for _, key := range contactsDedupeKeys(p, match) {
 			keyCounts[key]++
@@ -139,10 +134,12 @@ func buildContactsDedupeGroups(contacts []*people.Person, match contactsDedupeMa
 			}
 		}
 	}
+
 	for key, owner := range keyOwners {
 		if keyCounts[key] < 2 {
 			continue
 		}
+
 		root := uf.find(owner)
 		if groupKeys[root] == nil {
 			groupKeys[root] = map[string]bool{}
@@ -156,6 +153,7 @@ func buildContactsDedupeGroups(contacts []*people.Person, match contactsDedupeMa
 	}
 
 	groups := make([]contactsDedupeGroup, 0)
+
 	for root, members := range byRoot {
 		if len(members) < 2 {
 			continue
@@ -169,9 +167,11 @@ func buildContactsDedupeGroups(contacts []*people.Person, match contactsDedupeMa
 			Merged:    summarizeContactsDedupeMerge(primary, members),
 		})
 	}
+
 	sort.Slice(groups, func(i, j int) bool {
 		return contactsDedupeResource(groups[i].Primary) < contactsDedupeResource(groups[j].Primary)
 	})
+
 	return groups
 }
 
@@ -180,6 +180,7 @@ func contactsDedupeKeys(p *people.Person, match contactsDedupeMatch) []string {
 	if p == nil {
 		return keys
 	}
+
 	if match.Email {
 		for _, email := range p.EmailAddresses {
 			if email != nil {
@@ -189,6 +190,7 @@ func contactsDedupeKeys(p *people.Person, match contactsDedupeMatch) []string {
 			}
 		}
 	}
+
 	if match.Phone {
 		for _, phone := range p.PhoneNumbers {
 			if phone != nil {
@@ -198,17 +200,20 @@ func contactsDedupeKeys(p *people.Person, match contactsDedupeMatch) []string {
 			}
 		}
 	}
+
 	if match.Name {
 		if v := normalizeContactName(primaryName(p)); v != "" {
 			keys = append(keys, "name:"+v)
 		}
 	}
+
 	return keys
 }
 
 func chooseContactsDedupePrimary(members []*people.Person) *people.Person {
 	var best *people.Person
 	bestScore := -1
+
 	for _, p := range members {
 		score := contactsDedupeScore(p)
 		if best == nil || score > bestScore || score == bestScore && contactsDedupeResource(p) < contactsDedupeResource(best) {
@@ -216,6 +221,7 @@ func chooseContactsDedupePrimary(members []*people.Person) *people.Person {
 			bestScore = score
 		}
 	}
+
 	return best
 }
 
@@ -223,23 +229,28 @@ func contactsDedupeScore(p *people.Person) int {
 	if p == nil {
 		return 0
 	}
+
 	score := 0
 	if primaryName(p) != "" {
 		score += 2
 	}
 	score += len(p.EmailAddresses) * 2
+
 	score += len(p.PhoneNumbers) * 2
 	if len(p.Organizations) > 0 {
 		score++
 	}
+
 	if len(p.Urls) > 0 {
 		score++
 	}
+
 	return score
 }
 
 func summarizeContactsDedupeMerge(primary *people.Person, members []*people.Person) contactsDedupeSummary {
 	ordered := orderContactsDedupeMembers(primary, members)
+
 	return contactsDedupeSummary{
 		Resource: contactsDedupeResource(primary),
 		Name:     firstContactsDedupeName(primary, ordered),
@@ -262,6 +273,7 @@ func contactsDedupeGroupsJSON(groups []contactsDedupeGroup) []map[string]any {
 			"members":    members,
 		})
 	}
+
 	return out
 }
 
@@ -269,6 +281,7 @@ func summarizeContactsDedupeContact(p *people.Person) contactsDedupeSummary {
 	if p == nil {
 		return contactsDedupeSummary{}
 	}
+
 	return contactsDedupeSummary{
 		Resource: p.ResourceName,
 		Name:     primaryName(p),
@@ -282,12 +295,14 @@ func orderContactsDedupeMembers(primary *people.Person, members []*people.Person
 	if primary != nil {
 		out = append(out, primary)
 	}
+
 	for _, member := range members {
 		if member == nil || contactsDedupeResource(member) == contactsDedupeResource(primary) {
 			continue
 		}
 		out = append(out, member)
 	}
+
 	return out
 }
 
@@ -295,51 +310,63 @@ func firstContactsDedupeName(primary *people.Person, members []*people.Person) s
 	if name := primaryName(primary); name != "" {
 		return name
 	}
+
 	for _, member := range members {
 		if name := primaryName(member); name != "" {
 			return name
 		}
 	}
+
 	return ""
 }
 
 func uniqueContactsDedupeEmails(members []*people.Person) []string {
 	seen := map[string]bool{}
 	var out []string
+
 	for _, p := range members {
 		if p == nil {
 			continue
 		}
+
 		for _, email := range p.EmailAddresses {
 			if email == nil {
 				continue
 			}
+
 			if key := normalizeContactEmail(email.Value); key != "" && !seen[key] {
 				seen[key] = true
+
 				out = append(out, strings.TrimSpace(email.Value))
 			}
 		}
 	}
+
 	return out
 }
 
 func uniqueContactsDedupePhones(members []*people.Person) []string {
 	seen := map[string]bool{}
 	var out []string
+
 	for _, p := range members {
 		if p == nil {
 			continue
 		}
+
 		for _, phone := range p.PhoneNumbers {
 			if phone == nil {
 				continue
 			}
+
 			if key := normalizeContactPhone(phone.Value); key != "" && !seen[key] {
 				seen[key] = true
+
 				out = append(out, strings.TrimSpace(phone.Value))
 			}
 		}
 	}
+
 	return out
 }
 
@@ -349,11 +376,13 @@ func normalizeContactEmail(value string) string {
 
 func normalizeContactPhone(value string) string {
 	var b strings.Builder
+
 	for _, r := range value {
 		if r >= '0' && r <= '9' {
 			b.WriteRune(r)
 		}
 	}
+
 	return b.String()
 }
 
@@ -365,6 +394,7 @@ func contactsDedupeResource(p *people.Person) string {
 	if p == nil {
 		return ""
 	}
+
 	return p.ResourceName
 }
 
@@ -373,7 +403,9 @@ func sortedContactsDedupeKeys(keys map[string]bool) []string {
 	for key := range keys {
 		out = append(out, key)
 	}
+
 	sort.Strings(out)
+
 	return out
 }
 
@@ -387,6 +419,7 @@ func newContactsDedupeUnionFind(n int) *contactsDedupeUnionFind {
 	for i := range parent {
 		parent[i] = i
 	}
+
 	return &contactsDedupeUnionFind{parent: parent, rank: make([]int, n)}
 }
 
@@ -394,19 +427,23 @@ func (u *contactsDedupeUnionFind) find(x int) int {
 	if u.parent[x] != x {
 		u.parent[x] = u.find(u.parent[x])
 	}
+
 	return u.parent[x]
 }
 
 func (u *contactsDedupeUnionFind) union(a int, b int) {
 	ra := u.find(a)
+
 	rb := u.find(b)
 	if ra == rb {
 		return
 	}
+
 	if u.rank[ra] < u.rank[rb] {
 		u.parent[ra] = rb
 		return
 	}
+
 	if u.rank[ra] > u.rank[rb] {
 		u.parent[rb] = ra
 		return

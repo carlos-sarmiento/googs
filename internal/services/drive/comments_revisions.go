@@ -2,6 +2,7 @@ package drive
 
 import (
 	"context"
+	"fmt"
 	"strings"
 	"time"
 
@@ -23,38 +24,47 @@ func (in FilePageInput) Validate() error {
 	if e := required(in.FileID); e != nil {
 		return e
 	}
+
 	if in.Max < 0 || in.Max > 1000 {
 		return invalid("max must be 1-1000")
 	}
+
 	return nil
 }
 
 func filePages[T any](ctx context.Context, in FilePageInput, fetch func(string, int64) ([]T, string, error)) (registry.Page[T], error) {
 	out := registry.Page[T]{Items: []T{}}
 	token := in.Page
+
 	n := in.Max
 	if n == 0 {
 		n = 100
 	}
 	seen := map[string]bool{}
+
 	for {
 		if e := ctx.Err(); e != nil {
-			return out, e
+			return out, fmt.Errorf("%w", e)
 		}
+
 		if seen[token] {
 			return out, core.E("provider_error", 502, "Google repeated a page token")
 		}
 		seen[token] = true
+
 		items, next, e := fetch(token, n)
 		if e != nil {
 			return out, e
 		}
+
 		out.Items = append(out.Items, items...)
 		out.NextPageToken = next
+
 		out.Complete = next == ""
 		if !in.All || out.Complete {
 			return out, nil
 		}
+
 		if len(out.Items) > 100000 {
 			return out, core.E("result_too_large", 413, "use paginated reads")
 		}
@@ -72,14 +82,17 @@ func (in CommentsInput) Validate() error {
 	if e := in.FilePageInput.Validate(); e != nil {
 		return e
 	}
+
 	if in.Max > 100 {
 		return invalid("comments max cannot exceed 100")
 	}
+
 	if in.Since != "" {
 		if _, e := time.Parse(time.RFC3339, in.Since); e != nil {
 			return invalid("since must be RFC3339")
 		}
 	}
+
 	return nil
 }
 
@@ -102,9 +115,11 @@ func (in CommentCreateInput) Validate() error {
 	if e := required(in.FileID); e != nil {
 		return e
 	}
+
 	if strings.TrimSpace(in.Content) == "" {
 		return invalid("content is required")
 	}
+
 	return nil
 }
 
@@ -117,6 +132,7 @@ func (in CommentUpdateInput) Validate() error {
 	if e := in.CommentCreateInput.Validate(); e != nil {
 		return e
 	}
+
 	return required(in.CommentID)
 }
 
@@ -138,12 +154,15 @@ func (in ReplyInput) Validate() error {
 	if e := in.CommentDeleteInput.Validate(); e != nil {
 		return e
 	}
+
 	if in.Action != "" && in.Action != "resolve" && in.Action != "reopen" {
 		return invalid("action must be resolve or reopen")
 	}
+
 	if in.Content == "" && in.Action == "" {
 		return invalid("content or action required")
 	}
+
 	return nil
 }
 
@@ -163,20 +182,24 @@ func (s *Service) Comments(ctx context.Context, a core.Access, in CommentsInput)
 	if e != nil {
 		return registry.Page[*drive.Comment]{}, e
 	}
+
 	return filePages(ctx, in.FilePageInput, func(token string, n int64) ([]*drive.Comment, string, error) {
 		call := c.Comments.List(in.FileID).PageSize(n).PageToken(token).Fields("*").Context(ctx)
 		if in.Since != "" {
 			call = call.StartModifiedTime(in.Since)
 		}
+
 		p, e := call.Do()
 		if e != nil {
-			return nil, "", e
+			return nil, "", fmt.Errorf("%w", e)
 		}
+
 		if !in.IncludeQuoted {
 			for _, comment := range p.Comments {
 				comment.QuotedFileContent = nil
 			}
 		}
+
 		return p.Comments, p.NextPageToken, nil
 	})
 }
@@ -186,7 +209,8 @@ func (s *Service) Comment(ctx context.Context, a core.Access, in CommentInput) (
 	if e != nil {
 		return nil, e
 	}
-	return c.Comments.Get(in.FileID, in.CommentID).Fields("*").Context(ctx).Do()
+
+	return wrapResult(c.Comments.Get(in.FileID, in.CommentID).Fields("*").Context(ctx).Do())
 }
 
 func (s *Service) CreateComment(ctx context.Context, a core.Access, in CommentCreateInput) (*drive.Comment, error) {
@@ -194,11 +218,13 @@ func (s *Service) CreateComment(ctx context.Context, a core.Access, in CommentCr
 	if e != nil {
 		return nil, e
 	}
+
 	comment := &drive.Comment{Content: in.Content}
 	if in.Quoted != "" {
 		comment.QuotedFileContent = &drive.CommentQuotedFileContent{MimeType: "text/plain", Value: in.Quoted}
 	}
-	return c.Comments.Create(in.FileID, comment).Fields("*").Context(ctx).Do()
+
+	return wrapResult(c.Comments.Create(in.FileID, comment).Fields("*").Context(ctx).Do())
 }
 
 func (s *Service) UpdateComment(ctx context.Context, a core.Access, in CommentUpdateInput) (*drive.Comment, error) {
@@ -206,7 +232,8 @@ func (s *Service) UpdateComment(ctx context.Context, a core.Access, in CommentUp
 	if e != nil {
 		return nil, e
 	}
-	return c.Comments.Update(in.FileID, in.CommentID, &drive.Comment{Content: in.Content}).Fields("*").Context(ctx).Do()
+
+	return wrapResult(c.Comments.Update(in.FileID, in.CommentID, &drive.Comment{Content: in.Content}).Fields("*").Context(ctx).Do())
 }
 
 func (s *Service) DeleteComment(ctx context.Context, a core.Access, in CommentDeleteInput) (Result, error) {
@@ -215,7 +242,8 @@ func (s *Service) DeleteComment(ctx context.Context, a core.Access, in CommentDe
 		return Result{}, e
 	}
 	e = c.Comments.Delete(in.FileID, in.CommentID).Context(ctx).Do()
-	return Result{Success: e == nil}, e
+
+	return Result{Success: e == nil}, wrapErr(e)
 }
 
 func (s *Service) Reply(ctx context.Context, a core.Access, in ReplyInput) (*drive.Reply, error) {
@@ -223,7 +251,8 @@ func (s *Service) Reply(ctx context.Context, a core.Access, in ReplyInput) (*dri
 	if e != nil {
 		return nil, e
 	}
-	return c.Replies.Create(in.FileID, in.CommentID, &drive.Reply{Content: in.Content, Action: in.Action}).Fields("*").Context(ctx).Do()
+
+	return wrapResult(c.Replies.Create(in.FileID, in.CommentID, &drive.Reply{Content: in.Content, Action: in.Action}).Fields("*").Context(ctx).Do())
 }
 
 func (s *Service) ResolveComment(ctx context.Context, a core.Access, in ResolveInput) (*drive.Reply, error) {
@@ -238,18 +267,22 @@ func (s *Service) Revisions(ctx context.Context, a core.Access, in FilePageInput
 	if in.Max == 0 {
 		in.Max = 200
 	}
+
 	c, e := s.client(ctx, a.Account, false)
 	if e != nil {
 		return registry.Page[*drive.Revision]{}, e
 	}
+
 	return filePages(ctx, in, func(token string, n int64) ([]*drive.Revision, string, error) {
 		p, e := c.Revisions.List(in.FileID).PageSize(n).PageToken(token).Fields("*").Context(ctx).Do()
 		if e != nil {
-			return nil, "", e
+			return nil, "", fmt.Errorf("%w", e)
 		}
+
 		for _, v := range p.Revisions {
 			v.ExportLinks = nil
 		}
+
 		return p.Revisions, p.NextPageToken, nil
 	})
 }
@@ -259,11 +292,13 @@ func (s *Service) Revision(ctx context.Context, a core.Access, in RevisionInput)
 	if e != nil {
 		return nil, e
 	}
+
 	v, e := c.Revisions.Get(in.FileID, in.RevisionID).Fields("*").Context(ctx).Do()
 	if v != nil {
 		v.ExportLinks = nil
 	}
-	return v, e
+
+	return v, wrapErr(e)
 }
 
 func (s *Service) descriptor(id, effect, description string) registry.Descriptor {
@@ -275,6 +310,7 @@ func (s *Service) descriptor(id, effect, description string) registry.Descriptor
 
 func (s *Service) registerCommentsRevisions(r *registry.Registry) error {
 	d := s.descriptor
+
 	calls := []func() error{
 		func() error {
 			return registry.Add(r, d("drive.comments.list", "read", "List comments with optional quoted content and modification filter."), s.Comments)
@@ -312,5 +348,6 @@ func (s *Service) registerCommentsRevisions(r *registry.Registry) error {
 			return e
 		}
 	}
+
 	return nil
 }

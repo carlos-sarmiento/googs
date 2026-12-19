@@ -26,21 +26,21 @@ gog --readonly --account user@example.com classroom --help
 
 ## Commands
 
-| Command                | Purpose                             |
-| ---------------------- | ----------------------------------- |
-| `announcements`        | Announcements                       |
-| `courses`              | Courses                             |
-| `coursework`           | Coursework                          |
-| `guardian-invitations` | Guardian invitations                |
-| `guardians`            | Guardians                           |
-| `invitations`          | Invitations                         |
-| `materials`            | Coursework materials                |
-| `profile`              | User profiles                       |
-| `roster`               | Course roster (students + teachers) |
-| `students`             | Course students                     |
-| `submissions`          | Student submissions                 |
-| `teachers`             | Course teachers                     |
-| `topics`               | Topics                              |
+| Command | Purpose |
+| --- | --- |
+| `announcements` | Announcements |
+| `courses` | Courses |
+| `coursework` | Coursework |
+| `guardian-invitations` | Guardian invitations |
+| `guardians` | Guardians |
+| `invitations` | Invitations |
+| `materials` | Coursework materials |
+| `profile` | User profiles |
+| `roster` | Course roster (students + teachers) |
+| `students` | Course students |
+| `submissions` | Student submissions |
+| `teachers` | Course teachers |
+| `topics` | Topics |
 
 Run `gog classroom <command> --help` for flags and `gog schema classroom <command> --json`
 for the machine-readable contract. Do not guess command syntax.

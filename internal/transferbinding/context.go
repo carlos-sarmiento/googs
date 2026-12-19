@@ -14,6 +14,33 @@ import (
 	"github.com/carlos-sarmiento/googs/internal/strictjson"
 )
 
+var (
+	errNoUploads            = errors.New("operation does not accept uploads")
+	errUploadContextAccount = errors.New("upload context requires account")
+	errInvalidSlotTemplate  = errors.New("invalid slot template")
+	errSlotNotUpload        = errors.New("slot must identify one nonempty schema-declared upload reference")
+)
+
+// wrap returns err wrapped with %w so its text and errors.Is/As identity are
+// preserved; nil stays nil.
+func wrap(err error) error {
+	if err == nil {
+		return nil
+	}
+
+	return fmt.Errorf("%w", err)
+}
+
+// marshal is json.Marshal with a %w-wrapped (text-identical) error.
+func marshal(v any) (json.RawMessage, error) {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return nil, wrap(err)
+	}
+
+	return b, nil
+}
+
 type Context struct {
 	Arguments map[string]any  `json:"arguments"`
 	Slot      string          `json:"slot"`
@@ -29,7 +56,7 @@ func uploadField(name string) bool {
 func Slots(d registry.Descriptor) ([]string, error) {
 	var root map[string]any
 	if err := json.Unmarshal(d.InputSchema, &root); err != nil {
-		return nil, err
+		return nil, wrap(err)
 	}
 	var walk func(map[string]any, string, map[string]bool) []string
 	walk = func(node map[string]any, path string, stack map[string]bool) []string {
@@ -37,9 +64,11 @@ func Slots(d registry.Descriptor) ([]string, error) {
 			if !strings.HasPrefix(ref, "#/$defs/") {
 				return nil
 			}
+
 			if stack[ref] {
 				return nil
 			}
+
 			next := map[string]bool{}
 			for k, v := range stack {
 				next[k] = v
@@ -47,25 +76,33 @@ func Slots(d registry.Descriptor) ([]string, error) {
 			next[ref] = true
 			defs, _ := root["$defs"].(map[string]any)
 			target, _ := defs[strings.TrimPrefix(ref, "#/$defs/")].(map[string]any)
+
 			return walk(target, path, next)
 		}
 		var out []string
+
 		props, _ := node["properties"].(map[string]any)
 		for name, raw := range props {
 			nested, _ := raw.(map[string]any)
+
 			p := path + "/" + name
 			if uploadField(name) {
 				if strings.HasSuffix(name, "_ids") {
 					p += "/*"
 				}
+
 				out = append(out, p)
+
 				continue
 			}
+
 			out = append(out, walk(nested, p, stack)...)
 		}
+
 		if items, ok := node["items"].(map[string]any); ok {
 			out = append(out, walk(items, path+"/*", stack)...)
 		}
+
 		for _, kind := range []string{"anyOf", "oneOf", "allOf"} {
 			if branches, ok := node[kind].([]any); ok {
 				for _, raw := range branches {
@@ -74,10 +111,12 @@ func Slots(d registry.Descriptor) ([]string, error) {
 				}
 			}
 		}
+
 		return out
 	}
 	slots := walk(root, "", map[string]bool{})
 	sort.Strings(slots)
+
 	return slots, nil
 }
 
@@ -87,71 +126,87 @@ func Slots(d registry.Descriptor) ([]string, error) {
 // remain bound. slot identifies exactly one nonempty uploaded input position.
 func UploadContext(d registry.Descriptor, input json.RawMessage, slot string) (json.RawMessage, error) {
 	if !d.AcceptsUpload || d.Validate == nil {
-		return nil, errors.New("operation does not accept uploads")
+		return nil, errNoUploads
 	}
+
 	if err := d.Validate(input); err != nil {
-		return nil, err
+		return nil, wrap(err)
 	}
+
 	var checked json.RawMessage
 	if err := strictjson.Decode(input, &checked); err != nil {
-		return nil, err
+		return nil, wrap(err)
 	}
 	decoder := json.NewDecoder(bytes.NewReader(input))
 	decoder.UseNumber()
+
 	var args map[string]any
 	if err := decoder.Decode(&args); err != nil {
-		return nil, err
+		return nil, wrap(err)
 	}
+
 	account, ok := args["account"].(string)
 	if !ok || account == "" {
-		return nil, errors.New("upload context requires account")
+		return nil, errUploadContextAccount
 	}
+
 	templates, err := Slots(d)
 	if err != nil {
 		return nil, err
 	}
 	found := false
 	var project func(any, []string, string) error
+
 	project = func(node any, tokens []string, path string) error {
 		if len(tokens) == 0 {
-			return errors.New("invalid slot template")
+			return errInvalidSlotTemplate
 		}
 		token := tokens[0]
 		replace := func(value any, current string, set func(any)) error {
 			if len(tokens) > 1 {
 				return project(value, tokens[1:], current)
 			}
+
 			id, ok := value.(string)
 			if !ok || id == "" {
 				return nil
 			}
+
 			if current == slot {
 				found = true
 			}
+
 			set(nil)
+
 			return nil
 		}
+
 		if token == "*" {
 			values, ok := node.([]any)
 			if !ok {
 				return nil
 			}
+
 			for i, value := range values {
 				index := i
-				if err := replace(value, fmt.Sprintf("%s/%d", path, i), func(v any) { values[index] = v }); err != nil {
-					return err
+				if replaceErr := replace(value, fmt.Sprintf("%s/%d", path, i), func(v any) { values[index] = v }); replaceErr != nil {
+					return replaceErr
 				}
 			}
+
 			return nil
 		}
+
 		object, ok := node.(map[string]any)
 		if !ok {
 			return nil
 		}
+
 		value, exists := object[token]
 		if !exists {
 			return nil
 		}
+
 		return replace(value, path+"/"+token, func(v any) { object[token] = v })
 	}
 	for _, template := range templates {
@@ -159,8 +214,10 @@ func UploadContext(d registry.Descriptor, input json.RawMessage, slot string) (j
 			return nil, err
 		}
 	}
+
 	if !found {
-		return nil, errors.New("slot must identify one nonempty schema-declared upload reference")
+		return nil, errSlotNotUpload
 	}
-	return json.Marshal(Context{Arguments: args, Slot: slot})
+
+	return marshal(Context{Arguments: args, Slot: slot})
 }

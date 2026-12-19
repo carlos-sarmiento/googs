@@ -4,6 +4,7 @@ package serverconfig
 import (
 	"bytes"
 	"errors"
+	"fmt"
 	"io"
 	"os"
 	"path/filepath"
@@ -86,32 +87,55 @@ func Defaults() Config {
 	c.Transfers.Timeout = Duration(l.Timeout)
 	c.Ledger.Retention = Duration(7 * 24 * time.Hour)
 	c.Ledger.MaxEntries = 100000
+
 	return c
 }
 
+var (
+	errConfigTooLarge        = errors.New("configuration exceeds maximum size or could not be read")
+	errUnknownConfigFields   = errors.New("invalid or unknown Googs configuration fields")
+	errNotOneDocument        = errors.New("configuration must contain exactly one document")
+	errNebartvaNotMapping    = errors.New("nebartva must be a mapping")
+	errBrowserDirNotAbsolute = errors.New("browser.directory must be an absolute path")
+	errRequiredSettings      = errors.New("listener, profile, accounts, and Nebartva credentials are required")
+	errCalendarZoomAlias     = errors.New("calendar_zoom requires a configured account alias")
+	errGmailTrackingAlias    = errors.New("gmail_tracking requires a configured account alias")
+	errCredentialDirs        = errors.New("absolute credential/state directories and keyring configuration required")
+	errRequestLimits         = errors.New("invalid request limits")
+	errMCPLimits             = errors.New("invalid MCP limits")
+	errTransferLimits        = errors.New("invalid transfer limits")
+	errLedgerLimits          = errors.New("invalid mutation ledger limits")
+)
+
 func Load(path string) (Config, error) {
 	c := Defaults()
-	f, e := os.Open(path)
+
+	f, e := os.Open(path) //nolint:gosec // G304: the configuration path is chosen by the operator who starts the server.
 	if e != nil {
-		return c, e
+		return c, fmt.Errorf("%w", e)
 	}
 	defer f.Close()
+
 	data, e := io.ReadAll(io.LimitReader(f, (1<<20)+1))
 	if e != nil || len(data) > 1<<20 {
-		return c, errors.New("configuration exceeds maximum size or could not be read")
+		return c, errConfigTooLarge
 	}
 	d := yaml.NewDecoder(bytes.NewReader(data))
 	d.KnownFields(true)
+
 	if e = d.Decode(&c); e != nil {
 		if invalid, ok := nebartvaresource.AsError(e); ok {
-			return c, invalid
+			return c, fmt.Errorf("%w", invalid)
 		}
-		return c, errors.New("invalid or unknown Googs configuration fields")
+
+		return c, errUnknownConfigFields
 	}
+
 	var extra any
-	if d.Decode(&extra) != io.EOF {
-		return c, errors.New("configuration must contain exactly one document")
+	if !errors.Is(d.Decode(&extra), io.EOF) {
+		return c, errNotOneDocument
 	}
+
 	return c, c.Validate()
 }
 
@@ -129,70 +153,86 @@ type Nebartva struct {
 func (n *Nebartva) UnmarshalYAML(node *yaml.Node) error {
 	var raw map[string]any
 	if err := node.Decode(&raw); err != nil || raw == nil {
-		return errors.New("nebartva must be a mapping")
+		return errNebartvaNotMapping
 	}
+
 	if _, ok := raw["service_id"]; !ok {
 		raw["service_id"] = DefaultServiceID
 	}
+
 	loaded, err := nebartvaresource.LoadConfig(raw)
 	if err != nil {
-		return err
+		return fmt.Errorf("%w", err)
 	}
 	n.Config = loaded
+
 	return nil
 }
 
 func (c Config) Validate() error {
 	if !filepath.IsAbs(c.Browser.Directory) {
-		return errors.New("browser.directory must be an absolute path")
+		return errBrowserDirNotAbsolute
 	}
+
 	if err := c.Browser.Validate(); err != nil {
-		return err
+		return fmt.Errorf("%w", err)
 	}
+
 	if c.Nebartva.Config == nil {
-		return errors.New("listener, profile, accounts, and Nebartva credentials are required")
+		return errRequiredSettings
 	}
+
 	for alias, zoom := range c.CalendarZoom {
 		if _, ok := c.Accounts[alias]; !ok {
-			return errors.New("calendar_zoom requires a configured account alias")
+			return errCalendarZoomAlias
 		}
+
 		if err := zoom.Validate(); err != nil {
-			return err
+			return fmt.Errorf("%w", err)
 		}
 	}
+
 	for alias, tracking := range c.GmailTracking {
 		if _, ok := c.Accounts[alias]; !ok {
-			return errors.New("gmail_tracking requires a configured account alias")
+			return errGmailTrackingAlias
 		}
+
 		if err := tracking.Validate(); err != nil {
-			return err
+			return fmt.Errorf("%w", err)
 		}
 	}
 	// The same check the browser CSRF and MCP Origin guards compare against, so
 	// startup validation and those comparators agree on one exact spelling, and an
 	// escaped or miscased origin is refused with the spelling to configure instead.
 	if _, e := browserauth.CanonicalOrigin(c.PublicOrigin); e != nil {
-		return e
+		return fmt.Errorf("%w", e)
 	}
+
 	if c.Listen == "" || c.Profile == "" || len(c.Accounts) == 0 || c.Nebartva.ServiceToken.Value() == c.Nebartva.ValidationToken.Value() {
-		return errors.New("listener, profile, accounts, and Nebartva credentials are required")
+		return errRequiredSettings
 	}
+
 	if !filepath.IsAbs(c.Credentials.Directory) || !filepath.IsAbs(c.State.Directory) || (c.Credentials.Backend != "file" && c.Credentials.Backend != "keychain") || c.Credentials.Backend == "file" && c.Credentials.KeyringPassword == "" {
-		return errors.New("absolute credential/state directories and keyring configuration required")
+		return errCredentialDirs
 	}
+
 	if c.Operations.Timeout.D() < time.Second || c.Operations.Timeout.D() > 30*time.Minute || c.Operations.MaxConcurrency < 1 || c.Operations.MaxConcurrency > 64 || c.Operations.MaxPerAccount < 1 || c.Operations.MaxPerAccount > 16 || c.Operations.MaxPerAccount > c.Operations.MaxConcurrency {
-		return errors.New("invalid request limits")
+		return errRequestLimits
 	}
+
 	if c.MCP.MaxRequestBytes < 1 || c.MCP.MaxRequestBytes > 16<<20 || c.MCP.MaxInlineResultBytes < 1024 || c.MCP.MaxInlineResultBytes > 16<<20 {
-		return errors.New("invalid MCP limits")
+		return errMCPLimits
 	}
+
 	t := c.TransferLimits()
 	if t.MaxFile < 1 || t.MaxFile > 64<<30 || t.MaxTotal < t.MaxFile || t.MaxOwner < t.MaxFile || t.MaxOwner > t.MaxTotal || t.MaxActive < 1 || t.MaxActive > 1024 || t.MaxOwnerActive < 1 || t.MaxOwnerActive > t.MaxActive || t.Concurrency < 1 || t.Concurrency > 8 || t.TTL < 5*time.Minute || t.TTL > 24*time.Hour || t.Timeout < time.Minute || t.Timeout > time.Hour {
-		return errors.New("invalid transfer limits")
+		return errTransferLimits
 	}
+
 	if c.Ledger.Retention.D() < 7*24*time.Hour || c.Ledger.MaxEntries < 1 {
-		return errors.New("invalid mutation ledger limits")
+		return errLedgerLimits
 	}
+
 	return nil
 }
 

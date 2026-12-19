@@ -2,6 +2,7 @@ package youtube
 
 import (
 	"context"
+	"fmt"
 	"strings"
 
 	yt "google.golang.org/api/youtube/v3"
@@ -21,10 +22,12 @@ func (in CreateInput) Validate() error {
 	if e := required(in.Title); e != nil {
 		return e
 	}
+
 	switch in.Privacy {
 	case "", "private", "public", "unlisted":
 		return nil
 	}
+
 	return invalid("privacy must be private, public, or unlisted")
 }
 
@@ -39,6 +42,7 @@ func (in AddInput) Validate() error {
 	if in.Position != nil && *in.Position < -1 {
 		return invalid("position must be nonnegative or -1 to append")
 	}
+
 	return required(in.PlaylistID, in.VideoID)
 }
 
@@ -53,9 +57,11 @@ func (in RemoveInput) Validate() error {
 	if (in.VideoID == "") == (in.ItemID == "") {
 		return invalid("select exactly one of video_id or item_id")
 	}
+
 	if in.VideoID != "" {
 		return required(in.PlaylistID, in.VideoID)
 	}
+
 	return required(in.ItemID)
 }
 
@@ -83,9 +89,11 @@ func (in UnsubscribeInput) Validate() error {
 	if (in.ID == "") == (in.ChannelID == "") {
 		return invalid("select exactly one of id or channel_id")
 	}
+
 	if in.ID != "" {
 		return required(in.ID)
 	}
+
 	return required(in.ChannelID)
 }
 
@@ -99,11 +107,13 @@ func (s *Service) Create(ctx context.Context, a core.Access, in CreateInput) (*y
 	if e != nil {
 		return nil, e
 	}
+
 	privacy := in.Privacy
 	if privacy == "" {
 		privacy = "private"
 	}
-	return c.Playlists.Insert([]string{"snippet", "status"}, &yt.Playlist{Snippet: &yt.PlaylistSnippet{Title: in.Title, Description: in.Description}, Status: &yt.PlaylistStatus{PrivacyStatus: privacy}}).Context(ctx).Do()
+
+	return wrapResult(c.Playlists.Insert([]string{partSnippet, "status"}, &yt.Playlist{Snippet: &yt.PlaylistSnippet{Title: in.Title, Description: in.Description}, Status: &yt.PlaylistStatus{PrivacyStatus: privacy}}).Context(ctx).Do())
 }
 
 func (s *Service) Add(ctx context.Context, a core.Access, in AddInput) (*yt.PlaylistItem, error) {
@@ -111,12 +121,14 @@ func (s *Service) Add(ctx context.Context, a core.Access, in AddInput) (*yt.Play
 	if e != nil {
 		return nil, e
 	}
+
 	snippet := &yt.PlaylistItemSnippet{PlaylistId: in.PlaylistID, ResourceId: &yt.ResourceId{Kind: "youtube#video", VideoId: in.VideoID}}
 	if in.Position != nil && *in.Position >= 0 {
 		snippet.Position = *in.Position
 		snippet.ForceSendFields = []string{"Position"}
 	}
-	return c.PlaylistItems.Insert([]string{"snippet", "contentDetails"}, &yt.PlaylistItem{Snippet: snippet}).Context(ctx).Do()
+
+	return wrapResult(c.PlaylistItems.Insert([]string{partSnippet, "contentDetails"}, &yt.PlaylistItem{Snippet: snippet}).Context(ctx).Do())
 }
 
 func (s *Service) Remove(ctx context.Context, a core.Access, in RemoveInput) (Deleted, error) {
@@ -124,12 +136,14 @@ func (s *Service) Remove(ctx context.Context, a core.Access, in RemoveInput) (De
 	if e != nil {
 		return Deleted{}, e
 	}
+
 	id := in.ItemID
 	if id == "" {
-		p, e := c.PlaylistItems.List([]string{"id"}).PlaylistId(in.PlaylistID).VideoId(in.VideoID).MaxResults(2).Context(ctx).Do()
-		if e != nil {
-			return Deleted{}, e
+		p, listErr := c.PlaylistItems.List([]string{"id"}).PlaylistId(in.PlaylistID).VideoId(in.VideoID).MaxResults(2).Context(ctx).Do()
+		if listErr != nil {
+			return Deleted{}, fmt.Errorf("%w", listErr)
 		}
+
 		if len(p.Items) == 0 {
 			return Deleted{}, core.E("not_found", 404, "video is not in this playlist")
 		}
@@ -138,13 +152,15 @@ func (s *Service) Remove(ctx context.Context, a core.Access, in RemoveInput) (De
 		if len(p.Items) != 1 || p.NextPageToken != "" {
 			return Deleted{}, core.E("conflict", 409, "video appears multiple times; specify item_id")
 		}
+
 		if p.Items[0] == nil || required(p.Items[0].Id) != nil {
 			return Deleted{}, core.E("provider_error", 502, "playlist lookup returned no item identifier")
 		}
 		id = p.Items[0].Id
 	}
 	e = c.PlaylistItems.Delete(id).Context(ctx).Do()
-	return Deleted{Deleted: e == nil, ID: id}, e
+
+	return Deleted{Deleted: e == nil, ID: id}, wrapErr(e)
 }
 
 func (s *Service) Delete(ctx context.Context, a core.Access, in DeleteInput) (Deleted, error) {
@@ -153,7 +169,8 @@ func (s *Service) Delete(ctx context.Context, a core.Access, in DeleteInput) (De
 		return Deleted{}, e
 	}
 	e = c.Playlists.Delete(in.PlaylistID).Context(ctx).Do()
-	return Deleted{Deleted: e == nil, ID: in.PlaylistID}, e
+
+	return Deleted{Deleted: e == nil, ID: in.PlaylistID}, wrapErr(e)
 }
 
 func (s *Service) Subscribe(ctx context.Context, a core.Access, in SubscribeInput) (*yt.Subscription, error) {
@@ -161,7 +178,8 @@ func (s *Service) Subscribe(ctx context.Context, a core.Access, in SubscribeInpu
 	if e != nil {
 		return nil, e
 	}
-	return c.Subscriptions.Insert([]string{"snippet"}, &yt.Subscription{Snippet: &yt.SubscriptionSnippet{ResourceId: &yt.ResourceId{Kind: "youtube#channel", ChannelId: in.ChannelID}}}).Context(ctx).Do()
+
+	return wrapResult(c.Subscriptions.Insert([]string{partSnippet}, &yt.Subscription{Snippet: &yt.SubscriptionSnippet{ResourceId: &yt.ResourceId{Kind: "youtube#channel", ChannelId: in.ChannelID}}}).Context(ctx).Do())
 }
 
 func (s *Service) Unsubscribe(ctx context.Context, a core.Access, in UnsubscribeInput) (Deleted, error) {
@@ -169,25 +187,30 @@ func (s *Service) Unsubscribe(ctx context.Context, a core.Access, in Unsubscribe
 	if e != nil {
 		return Deleted{}, e
 	}
+
 	id := in.ID
 	if id == "" {
-		p, e := c.Subscriptions.List([]string{"id"}).Mine(true).ForChannelId(in.ChannelID).MaxResults(2).Context(ctx).Do()
-		if e != nil {
-			return Deleted{}, e
+		p, listErr := c.Subscriptions.List([]string{"id"}).Mine(true).ForChannelId(in.ChannelID).MaxResults(2).Context(ctx).Do()
+		if listErr != nil {
+			return Deleted{}, fmt.Errorf("%w", listErr)
 		}
+
 		if len(p.Items) == 0 {
 			return Deleted{}, core.E("not_found", 404, "channel is not subscribed")
 		}
+
 		if len(p.Items) != 1 || p.NextPageToken != "" {
 			return Deleted{}, core.E("conflict", 409, "specify the exact subscription id")
 		}
+
 		if p.Items[0] == nil || required(p.Items[0].Id) != nil {
 			return Deleted{}, core.E("provider_error", 502, "subscription lookup returned no identifier")
 		}
 		id = p.Items[0].Id
 	}
 	e = c.Subscriptions.Delete(id).Context(ctx).Do()
-	return Deleted{Deleted: e == nil, ID: id}, e
+
+	return Deleted{Deleted: e == nil, ID: id}, wrapErr(e)
 }
 
 func (s *Service) Register(r *registry.Registry) error {
@@ -196,6 +219,7 @@ func (s *Service) Register(r *registry.Registry) error {
 		if id == "youtube.search.list" {
 			name = "youtube_search"
 		}
+
 		return registry.Descriptor{ID: id, Name: name, Product: "youtube", Effect: effect, Description: description, Sources: []string{id}, MutatesProvider: effect != "read", Preflight: func(ctx context.Context, a core.Access) error {
 			// Public reads may use a configured key. Personal reads still check OAuth
 			// inside their handler before any provider request.
@@ -203,9 +227,11 @@ func (s *Service) Register(r *registry.Registry) error {
 				return nil
 			}
 			_, e := s.client(ctx, a.Account, effect != "read" || id == "youtube.comments.list", true)
+
 			return e
 		}}
 	}
+
 	calls := []func() error{
 		func() error {
 			return registry.Add(r, d("youtube.search.list", "read", "Search videos, channels, or playlists."), s.Search)
@@ -255,5 +281,6 @@ func (s *Service) Register(r *registry.Registry) error {
 			return e
 		}
 	}
+
 	return nil
 }

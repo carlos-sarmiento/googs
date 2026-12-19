@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"fmt"
 	"io"
 
 	api "google.golang.org/api/gmail/v1"
@@ -23,6 +24,7 @@ func (in RawInput) Validate() error {
 	if in.BodyFormat != "" {
 		return invalid("body_format is not supported by the raw message export")
 	}
+
 	return in.MessageInput.Validate()
 }
 
@@ -32,31 +34,38 @@ func (s *Service) Raw(ctx context.Context, a core.Access, in RawInput) (transfer
 	if e := in.Validate(); e != nil {
 		return transfers.Metadata{}, e
 	}
+
 	if s.Transfers == nil {
 		return transfers.Metadata{}, invalid("file transfer storage unavailable")
 	}
+
 	c, e := s.client(ctx, a.Account, api.GmailReadonlyScope)
 	if e != nil {
 		return transfers.Metadata{}, e
 	}
+
 	format := in.Format
 	if format == "" {
-		format = "full"
+		format = formatFull
 	}
-	return s.Transfers.PrepareDownloadBounded(a, "gmail.raw", "gmail", "message.json", "application/json", transfers.GmailJSONMaxBytes, func(job context.Context) (io.ReadCloser, error) {
+
+	return wrapResult(s.Transfers.PrepareDownloadBounded(ctx, a, "gmail.raw", "gmail", "message.json", "application/json", transfers.GmailJSONMaxBytes, func(job context.Context) (io.ReadCloser, error) {
 		m, e := c.Users.Messages.Get("me", in.MessageID).Format(format).MetadataHeaders(in.Headers...).Context(job).Do()
 		if e != nil {
-			return nil, e
+			return nil, fmt.Errorf("%w", e)
 		}
+
 		var data []byte
 		if in.Pretty {
 			data, e = json.MarshalIndent(m, "", "  ")
 		} else {
 			data, e = json.Marshal(m)
 		}
+
 		if e != nil {
-			return nil, e
+			return nil, fmt.Errorf("%w", e)
 		}
+
 		return io.NopCloser(bytes.NewReader(data)), nil
-	})
+	}))
 }

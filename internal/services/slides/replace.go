@@ -6,10 +6,12 @@ func slidesShapeTextContentByObjectID(pres *slides.Presentation, objectID string
 	if pres == nil {
 		return nil, false, false
 	}
+
 	for _, page := range pres.Slides {
 		if page == nil {
 			continue
 		}
+
 		for _, el := range page.PageElements {
 			text, found, hasShapeText := slidesShapeTextByPageElement(el, objectID)
 			if found {
@@ -17,6 +19,7 @@ func slidesShapeTextContentByObjectID(pres *slides.Presentation, objectID string
 			}
 		}
 	}
+
 	return nil, false, false
 }
 
@@ -24,12 +27,15 @@ func slidesShapeTextByPageElement(el *slides.PageElement, objectID string) (*sli
 	if el == nil {
 		return nil, false, false
 	}
+
 	if el.ObjectId == objectID {
 		if el.Shape == nil || el.Shape.Text == nil {
 			return nil, true, false
 		}
+
 		return el.Shape.Text, true, true
 	}
+
 	if el.ElementGroup != nil {
 		for _, child := range el.ElementGroup.Children {
 			text, found, hasShapeText := slidesShapeTextByPageElement(child, objectID)
@@ -38,5 +44,6 @@ func slidesShapeTextByPageElement(el *slides.PageElement, objectID string) (*sli
 			}
 		}
 	}
+
 	return nil, false, false
 }

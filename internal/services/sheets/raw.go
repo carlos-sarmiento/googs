@@ -31,48 +31,60 @@ func (s *Service) Raw(ctx context.Context, a core.Access, in RawInput) (map[stri
 	if e := in.Validate(); e != nil {
 		return nil, e
 	}
+
 	c, e := s.Accounts.Client(a.Account, api.SpreadsheetsReadonlyScope)
 	if e != nil {
-		return nil, e
+		return nil, wrapErr(e)
 	}
+
 	base := s.Endpoint
 	if base == "" {
 		base = "https://sheets.googleapis.com/v4/"
 	}
+
 	u, e := url.Parse(strings.TrimRight(base, "/") + "/spreadsheets/" + url.PathEscape(in.SpreadsheetID))
 	if e != nil {
-		return nil, e
+		return nil, wrapErr(e)
 	}
+
 	q := url.Values{"alt": {"json"}, "prettyPrint": {"false"}}
 	if in.Sheet != "" {
 		q.Set("ranges", "'"+strings.ReplaceAll(in.Sheet, "'", "''")+"'")
 	}
+
 	if in.IncludeGridData {
 		q.Set("includeGridData", "true")
 	}
 	u.RawQuery = q.Encode()
+
 	req, e := http.NewRequestWithContext(ctx, http.MethodGet, u.String(), nil)
 	if e != nil {
-		return nil, e
+		return nil, wrapErr(e)
 	}
+
 	response, e := c.Do(req)
 	if e != nil {
-		return nil, e
+		return nil, wrapErr(e)
 	}
 	defer response.Body.Close()
+
 	if e = gapi.CheckResponse(response); e != nil {
-		return nil, e
+		return nil, wrapErr(e)
 	}
+
 	data, e := io.ReadAll(io.LimitReader(response.Body, (16<<20)+1))
 	if e != nil {
-		return nil, e
+		return nil, wrapErr(e)
 	}
+
 	if len(data) > 16<<20 {
 		return nil, core.E("response_too_large", 413, "raw spreadsheet exceeds 16 MiB; select one sheet or omit grid data")
 	}
+
 	var out map[string]json.RawMessage
 	if e = strictjson.Decode(data, &out); e != nil {
 		return nil, core.E("provider_error", 502, "invalid raw spreadsheet JSON")
 	}
+
 	return out, nil
 }

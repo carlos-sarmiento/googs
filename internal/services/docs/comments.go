@@ -28,14 +28,17 @@ func (in CommentListInput) Validate() error {
 	if e := required(in.DocumentID); e != nil {
 		return e
 	}
+
 	if in.Max < 0 || in.Max > 100 {
 		return invalid("max must be 1 through 100")
 	}
+
 	if in.Since != "" {
 		if _, e := time.Parse(time.RFC3339Nano, in.Since); e != nil {
 			return invalid("since must be an RFC3339 timestamp")
 		}
 	}
+
 	return nil
 }
 
@@ -69,12 +72,15 @@ func (in CommentReplyInput) Validate() error {
 	if e := required(in.DocumentID, in.CommentID); e != nil {
 		return e
 	}
+
 	if in.Action != "" && in.Action != "resolve" && in.Action != "reopen" {
 		return invalid("action must be resolve or reopen")
 	}
+
 	if in.Content == "" && in.Action == "" {
 		return invalid("reply content or an action is required")
 	}
+
 	return nil
 }
 
@@ -104,9 +110,11 @@ func (in CommentPollInput) Validate() error {
 	if e := in.CommentListInput.Validate(); e != nil {
 		return e
 	}
+
 	if in.IntervalMS < 0 || in.IntervalMS > 60000 || in.MaxIterations < 0 || in.MaxIterations > 100 {
 		return invalid("polling limits exceeded")
 	}
+
 	return nil
 }
 
@@ -117,46 +125,55 @@ type CommentPage struct {
 
 func (s *Service) Comments(ctx context.Context, a core.Access, in CommentListInput) (CommentPage, error) {
 	out := CommentPage{Page: registry.Page[*drive.Comment]{Items: []*drive.Comment{}}}
+
 	c, e := s.drive(ctx, a.Account, false)
 	if e != nil {
 		return out, e
 	}
-	max := in.Max
-	if max == 0 {
-		max = 100
+
+	pageSize := in.Max
+	if pageSize == 0 {
+		pageSize = 100
 	}
 	token := in.Page
+
 	seen := map[string]bool{}
 	for {
 		if seen[token] {
 			return out, core.E("provider_error", 502, "Google repeated a comment page token")
 		}
 		seen[token] = true
-		q := c.Comments.List(in.DocumentID).Fields("comments,nextPageToken").PageSize(max).PageToken(token).Context(ctx)
+
+		q := c.Comments.List(in.DocumentID).Fields("comments,nextPageToken").PageSize(pageSize).PageToken(token).Context(ctx)
 		if in.Since != "" {
 			q = q.StartModifiedTime(in.Since)
 		}
+
 		page, e := q.Do()
 		if e != nil {
-			return out, e
+			return out, wrapErr(e)
 		}
+
 		for _, comment := range page.Comments {
 			if comment != nil && (in.IncludeResolved || !comment.Resolved) {
 				out.Items = append(out.Items, comment)
 			}
 		}
 		out.NextPageToken = page.NextPageToken
+
 		out.Complete = page.NextPageToken == ""
 		if out.Complete || !in.All {
 			if in.FailEmpty && len(out.Items) == 0 {
 				return out, core.E("not_found", 404, "no matching comments")
 			}
+
 			if in.Locate {
 				out.Locations = map[string]FindResult{}
 				for _, comment := range out.Items {
 					if comment.QuotedFileContent == nil || comment.QuotedFileContent.Value == "" {
 						continue
 					}
+
 					found, e := s.Find(ctx, a, FindInput{GetInput: GetInput{DocumentID: in.DocumentID, Tab: in.Tab, AllTabs: in.Tab == ""}, Text: comment.QuotedFileContent.Value, NormalizeWhitespace: true, All: true})
 					if e != nil {
 						return out, e
@@ -164,8 +181,10 @@ func (s *Service) Comments(ctx context.Context, a core.Access, in CommentListInp
 					out.Locations[comment.Id] = found
 				}
 			}
+
 			return out, nil
 		}
+
 		if len(out.Items) > 100000 {
 			return out, core.E("result_too_large", 413, "use paginated comment reads")
 		}
@@ -178,7 +197,8 @@ func (s *Service) Comment(ctx context.Context, a core.Access, in CommentGetInput
 	if e != nil {
 		return nil, e
 	}
-	return c.Comments.Get(in.DocumentID, in.CommentID).Fields("*").Context(ctx).Do()
+
+	return wrapResult(c.Comments.Get(in.DocumentID, in.CommentID).Fields("*").Context(ctx).Do())
 }
 
 func (s *Service) CommentAdd(ctx context.Context, a core.Access, in CommentCreateInput) (*drive.Comment, error) {
@@ -186,11 +206,13 @@ func (s *Service) CommentAdd(ctx context.Context, a core.Access, in CommentCreat
 	if e != nil {
 		return nil, e
 	}
+
 	comment := &drive.Comment{Content: in.Content, Anchor: in.Anchor}
 	if in.Quoted != "" {
 		comment.QuotedFileContent = &drive.CommentQuotedFileContent{Value: in.Quoted, MimeType: "text/plain"}
 	}
-	return c.Comments.Create(in.DocumentID, comment).Fields("*").Context(ctx).Do()
+
+	return wrapResult(c.Comments.Create(in.DocumentID, comment).Fields("*").Context(ctx).Do())
 }
 
 func (s *Service) CommentReply(ctx context.Context, a core.Access, in CommentReplyInput) (*drive.Reply, error) {
@@ -198,7 +220,8 @@ func (s *Service) CommentReply(ctx context.Context, a core.Access, in CommentRep
 	if e != nil {
 		return nil, e
 	}
-	return c.Replies.Create(in.DocumentID, in.CommentID, &drive.Reply{Content: in.Content, Action: in.Action}).Fields("*").Context(ctx).Do()
+
+	return wrapResult(c.Replies.Create(in.DocumentID, in.CommentID, &drive.Reply{Content: in.Content, Action: in.Action}).Fields("*").Context(ctx).Do())
 }
 
 func (s *Service) CommentDelete(ctx context.Context, a core.Access, in CommentDeleteInput) (map[string]bool, error) {
@@ -207,7 +230,8 @@ func (s *Service) CommentDelete(ctx context.Context, a core.Access, in CommentDe
 		return nil, e
 	}
 	e = c.Comments.Delete(in.DocumentID, in.CommentID).Context(ctx).Do()
-	return map[string]bool{"deleted": e == nil}, e
+
+	return map[string]bool{"deleted": e == nil}, wrapErr(e)
 }
 
 func (s *Service) CommentLocate(ctx context.Context, a core.Access, in CommentLocateInput) (FindResult, error) {
@@ -215,22 +239,30 @@ func (s *Service) CommentLocate(ctx context.Context, a core.Access, in CommentLo
 	if e != nil {
 		return FindResult{}, e
 	}
+
 	if comment.QuotedFileContent == nil || comment.QuotedFileContent.Value == "" {
 		return FindResult{}, core.E("not_found", 404, "comment has no quoted text anchor")
 	}
+
 	return s.Find(ctx, a, FindInput{GetInput: GetInput{AccountInput: in.AccountInput, DocumentID: in.DocumentID, Tab: in.Tab, AllTabs: in.Tab == ""}, Text: comment.QuotedFileContent.Value, MatchCase: in.MatchCase, NormalizeWhitespace: in.NormalizeWhitespace, All: true})
 }
 
 func (s *Service) registerComments(r *registry.Registry) error {
 	d := func(id, effect, description string) registry.Descriptor {
 		v := s.descriptor("docs.comments."+id, "", effect, description)
+
 		scope := drive.DriveReadonlyScope
 		if effect != "read" {
 			scope = drive.DriveScope
 		}
-		v.Preflight = func(ctx context.Context, a core.Access) error { _, e := s.Accounts.Client(a.Account, scope); return e }
+		v.Preflight = func(ctx context.Context, a core.Access) error {
+			_, e := s.Accounts.Client(a.Account, scope)
+			return wrapErr(e)
+		}
+
 		return v
 	}
+
 	adds := []func() error{
 		func() error {
 			return registry.Add(r, d("list", "read", "List document comments with pagination, modified-since and resolved filtering."), s.Comments)
@@ -259,13 +291,15 @@ func (s *Service) registerComments(r *registry.Registry) error {
 			return e
 		}
 	}
+
 	for _, action := range []string{"resolve", "reopen"} {
 		action := action
-		if e := registry.Add(r, d(action, "write", strings.Title(action)+" a comment thread with an optional message."), func(ctx context.Context, a core.Access, in CommentDeleteInput) (*drive.Reply, error) {
+		if e := registry.Add(r, d(action, "write", strings.ToUpper(action[:1])+action[1:]+" a comment thread with an optional message."), func(ctx context.Context, a core.Access, in CommentDeleteInput) (*drive.Reply, error) {
 			return s.CommentReply(ctx, a, CommentReplyInput{MutationInput: in.MutationInput, DocumentID: in.DocumentID, CommentID: in.CommentID, Content: in.Message, Action: action})
 		}); e != nil {
-			return e
+			return wrapErr(e)
 		}
 	}
+
 	return s.registerEditing(r)
 }

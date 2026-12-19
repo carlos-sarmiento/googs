@@ -2,7 +2,6 @@ package mcpserver
 
 import (
 	"bytes"
-	"context"
 	"crypto/sha256"
 	"encoding/hex"
 	"io"
@@ -24,39 +23,48 @@ func TestProviderImageHTTPRouteRequiresExactCapabilityNotNebartva(t *testing.T) 
 	a := core.Access{Principal: core.Principal{AgentID: "test", RuntimeID: "runtime", SessionFingerprint: "session"}, Account: core.Account{Alias: "personal", Subject: "123"}}
 	data := []byte{0x89, 'P', 'N', 'G', 0, 255}
 	sum := sha256.Sum256(data)
-	m, err := app.Transfers.PrepareUpload(a, "slides.insert-image", "slides", "image.png", "image/png", int64(len(data)), hex.EncodeToString(sum[:]))
+
+	m, err := app.Transfers.PrepareUpload(t.Context(), a, "slides.insert-image", "slides", "image.png", "image/png", int64(len(data)), hex.EncodeToString(sum[:]))
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := app.Transfers.Receive(context.Background(), m.ID, nil, bytes.NewReader(data), func([32]byte) (core.Access, error) { return a, nil }); err != nil {
+
+	if _, err = app.Transfers.Receive(t.Context(), m.ID, nil, bytes.NewReader(data), func([32]byte) (core.Access, error) { return a, nil }); err != nil {
 		t.Fatal(err)
 	}
-	target, revoke, err := app.Transfers.ProviderURL(m.ID, a, "slides.insert-image")
+
+	target, revoke, err := app.Transfers.ProviderURL(t.Context(), m.ID, a, "slides.insert-image")
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer revoke()
+
 	u, err := url.Parse(target)
 	if err != nil {
 		t.Fatal(err)
 	}
 	// If this route reaches normal authorization, the request will fail.
 	authority.denied.Store(true)
+
 	for _, method := range []string{http.MethodHead, http.MethodGet, http.MethodGet} {
-		req, _ := http.NewRequest(method, srv.URL+u.Path, nil)
-		resp, err := srv.Client().Do(req)
-		if err != nil {
-			t.Fatal(err)
+		req, _ := http.NewRequestWithContext(t.Context(), method, srv.URL+u.Path, nil)
+
+		resp, doErr := srv.Client().Do(req)
+		if doErr != nil {
+			t.Fatal(doErr)
 		}
-		got, err := io.ReadAll(resp.Body)
+		got, readErr := io.ReadAll(resp.Body)
 		resp.Body.Close()
-		if err != nil || resp.StatusCode != http.StatusOK || resp.Header.Get("Content-Type") != "image/png" || resp.Header.Get("Cache-Control") != "no-store" {
-			t.Fatalf("provider fetch failed: %s %d %v", method, resp.StatusCode, err)
+
+		if readErr != nil || resp.StatusCode != http.StatusOK || resp.Header.Get("Content-Type") != "image/png" || resp.Header.Get("Cache-Control") != "no-store" {
+			t.Fatalf("provider fetch failed: %s %d %v", method, resp.StatusCode, readErr)
 		}
+
 		if method == http.MethodHead && len(got) != 0 || method == http.MethodGet && !bytes.Equal(got, data) {
 			t.Fatalf("provider response bytes changed: %s %x", method, got)
 		}
 	}
+
 	for _, tc := range []struct {
 		method, path string
 		status       int
@@ -66,22 +74,34 @@ func TestProviderImageHTTPRouteRequiresExactCapabilityNotNebartva(t *testing.T) 
 		{http.MethodGet, u.Path + "/content", http.StatusNotFound},
 		{http.MethodPut, u.Path, http.StatusMethodNotAllowed},
 	} {
-		req, _ := http.NewRequest(tc.method, srv.URL+tc.path, nil)
-		resp, err := srv.Client().Do(req)
-		if err != nil {
-			t.Fatal(err)
+		req, _ := http.NewRequestWithContext(t.Context(), tc.method, srv.URL+tc.path, nil)
+
+		resp, doErr := srv.Client().Do(req)
+		if doErr != nil {
+			t.Fatal(doErr)
 		}
+
 		resp.Body.Close()
+
 		if resp.StatusCode != tc.status {
 			t.Fatalf("%s %s = %d, want %d", tc.method, tc.path, resp.StatusCode, tc.status)
 		}
 	}
+
 	revoke()
-	resp, err := srv.Client().Get(srv.URL + u.Path)
+
+	revoked, err := http.NewRequestWithContext(t.Context(), http.MethodGet, srv.URL+u.Path, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
+
+	resp, err := srv.Client().Do(revoked)
+	if err != nil {
+		t.Fatal(err)
+	}
+
 	resp.Body.Close()
+
 	if resp.StatusCode != http.StatusNotFound {
 		t.Fatalf("revoked provider URL remains accessible: %d", resp.StatusCode)
 	}

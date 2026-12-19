@@ -23,6 +23,8 @@ var durationUnits = map[string]time.Duration{
 	"d":  24 * time.Hour,
 }
 
+var errDurationTooLarge = errors.New("duration is too large")
+
 var errDuration = errors.New(`a duration is one non-negative integer and one unit (ms, s, m, h, d), for example "30s"`)
 
 // ParseDuration parses a duration string such as "500ms", "30s",
@@ -33,10 +35,12 @@ func ParseDuration(value string) (time.Duration, error) {
 		return 0, errDuration
 	}
 	n, err := strconv.ParseInt(match[1], 10, 64)
+
 	unit := durationUnits[match[2]]
 	if err != nil || n > math.MaxInt64/int64(unit) {
-		return 0, errors.New("duration is too large")
+		return 0, errDurationTooLarge
 	}
+
 	return time.Duration(n) * unit, nil
 }
 
@@ -52,10 +56,12 @@ func (d *Duration) UnmarshalYAML(node *yaml.Node) error {
 	if node.Kind != yaml.ScalarNode || node.ShortTag() != "!!str" {
 		return errDuration
 	}
+
 	parsed, err := ParseDuration(node.Value)
 	if err != nil {
 		return err
 	}
 	*d = Duration(parsed)
+
 	return nil
 }

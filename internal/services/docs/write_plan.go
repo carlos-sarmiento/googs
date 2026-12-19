@@ -34,9 +34,10 @@ func (in WriteToolInput) input() WriteInput {
 }
 
 func (in WriteToolInput) Validate() error {
-	if in.PlanOnly && (in.Markdown || in.Pageless || in.LayoutOptions.any()) {
+	if in.PlanOnly && (in.Markdown || in.Pageless || in.any()) {
 		return invalid("write plans support plain text without page layout; plan layout separately")
 	}
+
 	return in.input().Validate()
 }
 
@@ -44,77 +45,95 @@ func (s *Service) WriteTool(ctx context.Context, a core.Access, in WriteToolInpu
 	if err := in.Validate(); err != nil {
 		return nil, core.BeforeEffect(err)
 	}
+
 	if !in.PlanOnly {
 		out, err := s.Write(ctx, a, in.input())
 		if err != nil {
 			return nil, err
 		}
+
 		return &PlannedDocBatch{DocumentID: in.DocumentID, Applied: true, Response: out}, nil
 	}
+
 	text := in.Text
 	if in.UploadID != "" {
 		if s.Transfers == nil {
 			return nil, core.BeforeEffect(invalid("text staging unavailable"))
 		}
-		f, _, err := s.Transfers.OpenUpload(in.UploadID, a, "docs.write")
+
+		f, _, err := s.Transfers.OpenUpload(ctx, in.UploadID, a, "docs.write")
 		if err != nil {
 			return nil, core.BeforeEffect(err)
 		}
 		data, err := io.ReadAll(io.LimitReader(f, (16<<20)+1))
-		f.Close()
-		restore := s.Transfers.FinishUpload(in.UploadID, a, false, true)
+		_ = f.Close()
+		restore := s.Transfers.FinishUpload(ctx, in.UploadID, a, false, true)
+
 		if err != nil {
 			return nil, core.BeforeEffect(err)
 		}
+
 		if restore != nil {
 			return nil, core.BeforeEffect(restore)
 		}
+
 		if len(data) > 16<<20 || !utf8.Valid(data) {
 			return nil, core.BeforeEffect(invalid("staged text must be UTF-8 and at most 16 MiB"))
 		}
 		text = string(data)
 	}
+
 	c, err := s.client(ctx, a.Account, false)
 	if err != nil {
 		return nil, err
 	}
+
 	doc, err := c.Documents.Get(in.DocumentID).IncludeTabsContent(true).Context(ctx).Do()
 	if err != nil {
-		return nil, err
+		return nil, wrapErr(err)
 	}
+
 	tab, p, err := selectTab(doc, in.Tab)
 	if err != nil {
 		return nil, err
 	}
+
 	if tab == nil || tab.Body == nil {
 		return nil, invalid("document has no editable body")
 	}
+
 	end := int64(2)
 	for _, e := range tab.Body.Content {
 		if e != nil && e.EndIndex > end {
 			end = e.EndIndex
 		}
 	}
+
 	index := int64(1)
 	if !in.Replace {
 		index = docsedit.AppendIndex(end)
 	}
+
 	requests, err := docsedit.BuildWriteRequests(docsedit.WriteOptions{EndIndex: end, InsertIndex: index, Text: text, TabID: info(p).ID, Append: !in.Replace, Format: in.options()})
 	if err != nil {
-		return nil, err
+		return nil, wrapErr(err)
 	}
+
 	if text == "" {
 		requests = nil
 		if in.Replace && end > 2 {
 			requests = []*api.Request{docsedit.BuildDeleteRequest(docsedit.Range{Start: 1, End: end - 1}, info(p).ID)}
 		}
 	}
+
 	revision := in.RequiredRevisionID
 	if revision == "" {
 		revision = doc.RevisionId
 	}
+
 	if revision == "" {
 		return nil, core.E("provider_error", 502, "revision required for safe write plan")
 	}
+
 	return s.finishRequests(ctx, a, in.DocumentID, in.mutation(), requests, revision, true)
 }

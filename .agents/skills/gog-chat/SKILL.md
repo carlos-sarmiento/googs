@@ -26,12 +26,12 @@ gog --readonly --account user@example.com chat --help
 
 ## Commands
 
-| Command    | Purpose         |
-| ---------- | --------------- |
-| `dm`       | Direct messages |
-| `messages` | Chat messages   |
-| `spaces`   | Chat spaces     |
-| `threads`  | Chat threads    |
+| Command | Purpose |
+| --- | --- |
+| `dm` | Direct messages |
+| `messages` | Chat messages |
+| `spaces` | Chat spaces |
+| `threads` | Chat threads |
 
 Run `gog chat <command> --help` for flags and `gog schema chat <command> --json`
 for the machine-readable contract. Do not guess command syntax.

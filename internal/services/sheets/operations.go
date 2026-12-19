@@ -29,6 +29,7 @@ func (in RequestInput[T]) Validate() error {
 	if e := required(in.SpreadsheetID); e != nil {
 		return e
 	}
+
 	if in.Request == nil && in.Range == "" && in.Sheet == "" && in.NameOrID == "" && !in.All {
 		return invalid("request is required")
 	}
@@ -37,50 +38,61 @@ func (in RequestInput[T]) Validate() error {
 }
 
 func addRequest[T any](r *registry.Registry, s *Service, id, effect, description string, makeRequest func(*T) *api.Request) error {
-	return registry.Add(r, s.descriptor(id, "", effect, description+" Set plan_only to return requests without changing Google; collect planned requests and submit them together using sheets_batch_request for one atomic mutation. Planning results are replayable with their mutation request ID."), func(ctx context.Context, a core.Access, in RequestInput[T]) (*PlannedBatch, error) {
+	return wrapErr(registry.Add(r, s.descriptor(id, "", effect, description+" Set plan_only to return requests without changing Google; collect planned requests and submit them together using sheets_batch_request for one atomic mutation. Planning results are replayable with their mutation request ID."), func(ctx context.Context, a core.Access, in RequestInput[T]) (*PlannedBatch, error) {
 		if e := in.Validate(); e != nil {
 			return nil, core.BeforeEffect(e)
 		}
+
 		if in.Request == nil {
 			in.Request = new(T)
 		}
+
 		if id == "sheets.validation.clear" {
 			if v, ok := any(in.Request).(*api.SetDataValidationRequest); ok && v.Rule != nil {
 				return nil, core.BeforeEffect(invalid("validation.clear does not accept a rule"))
 			}
 		}
+
 		req := makeRequest(in.Request)
 		if strings.HasPrefix(id, "sheets.datasource.") {
 			if e := s.checkDataSource(ctx, a, in.SpreadsheetID, req); e != nil {
 				return nil, core.BeforeEffect(e)
 			}
 		}
+
 		if e := normalizeRequest(id, req); e != nil {
 			return nil, core.BeforeEffect(e)
 		}
+
 		if in.Range != "" {
 			setter, e := rangeSetter(req)
 			if e != nil {
 				return nil, core.BeforeEffect(e)
 			}
+
 			c, e := s.client(ctx, a.Account, true)
 			if e != nil {
 				return nil, core.BeforeEffect(e)
 			}
+
 			_, rng, e := validationSource(ctx, c, in.SpreadsheetID, in.Range)
 			if e != nil {
 				return nil, core.BeforeEffect(e)
 			}
+
 			setter(rng)
 		}
+
 		if id == "sheets.named-ranges.update" && in.Range != "" {
 			fields := strings.Split(req.UpdateNamedRange.Fields, ",")
 			has := false
+
 			for _, f := range fields {
 				if strings.TrimSpace(f) == "range" {
 					has = true
 				}
 			}
+
 			if !has {
 				if req.UpdateNamedRange.Fields != "" {
 					req.UpdateNamedRange.Fields += ","
@@ -88,33 +100,41 @@ func addRequest[T any](r *registry.Registry, s *Service, id, effect, description
 				req.UpdateNamedRange.Fields += "range"
 			}
 		}
+
 		if req.FindReplace != nil && in.Sheet == "" && req.FindReplace.Range == nil && req.FindReplace.SheetId == 0 {
 			explicit := false
+
 			for _, f := range req.FindReplace.ForceSendFields {
 				if f == "SheetId" {
 					explicit = true
 				}
 			}
+
 			if !explicit {
 				req.FindReplace.AllSheets = true
 			}
 		}
+
 		requests, e := s.selectRequests(ctx, a, in.SpreadsheetID, id, selection{Sheet: in.Sheet, NameOrID: in.NameOrID, All: in.All, DiscardData: in.DiscardData, To: in.To}, req)
 		if e != nil {
 			return nil, core.BeforeEffect(e)
 		}
+
 		if in.PlanOnly {
 			return &PlannedBatch{SpreadsheetID: in.SpreadsheetID, Requests: requests, Applied: false}, nil
 		}
+
 		if len(requests) == 0 {
 			return &PlannedBatch{SpreadsheetID: in.SpreadsheetID, Applied: true, Response: &api.BatchUpdateSpreadsheetResponse{SpreadsheetId: in.SpreadsheetID}}, nil
 		}
+
 		response, e := s.Batch(ctx, a, BatchInput{MutationInput: in.MutationInput, SpreadsheetID: in.SpreadsheetID, Requests: requests})
 		if e != nil {
 			return nil, e
 		}
+
 		return &PlannedBatch{SpreadsheetID: in.SpreadsheetID, Response: response, Applied: true}, nil
-	})
+	}))
 }
 
 func (s *Service) registerOperations(r *registry.Registry) error {
@@ -234,6 +254,7 @@ func (s *Service) registerOperations(r *registry.Registry) error {
 			return e
 		}
 	}
+
 	return s.registerInspection(r)
 }
 
@@ -241,14 +262,17 @@ func (s *Service) registerOperations(r *registry.Registry) error {
 // native fields remain available for operations needing several distinct ranges.
 func rangeSetter(r *api.Request) (func(*api.GridRange), error) {
 	var target **api.GridRange
+
 	switch {
 	case r.AddConditionalFormatRule != nil:
 		if r.AddConditionalFormatRule.Rule == nil {
 			r.AddConditionalFormatRule.Rule = &api.ConditionalFormatRule{}
 		}
+
 		if len(r.AddConditionalFormatRule.Rule.Ranges) > 0 {
 			return nil, invalid("range conflicts with request.rule.ranges")
 		}
+
 		return func(g *api.GridRange) { r.AddConditionalFormatRule.Rule.Ranges = []*api.GridRange{g} }, nil
 	case r.MergeCells != nil:
 		target = &r.MergeCells.Range
@@ -286,8 +310,10 @@ func rangeSetter(r *api.Request) (func(*api.GridRange), error) {
 	default:
 		return nil, invalid("range shorthand is not supported by this operation; use the native request fields")
 	}
+
 	if *target != nil {
 		return nil, invalid("range shorthand and native grid range are mutually exclusive")
 	}
+
 	return func(g *api.GridRange) { *target = g }, nil
 }

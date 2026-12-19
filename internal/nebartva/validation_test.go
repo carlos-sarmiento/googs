@@ -1,6 +1,7 @@
 package nebartva
 
 import (
+	"context"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
@@ -18,6 +19,7 @@ const validGrant = `{"agent_id":"relay.laptop","session_fingerprint":"session","
 
 func callbackConfig(t *testing.T) *nebartvaresource.Config {
 	t.Helper()
+
 	config, err := nebartvaresource.LoadConfig(map[string]any{
 		"authority_url": "https://nebartva.example.test", "service_id": "googs",
 		"service_token": "service-token-0123456789abcdefghijkl", "validation_token": validationToken,
@@ -25,21 +27,26 @@ func callbackConfig(t *testing.T) *nebartvaresource.Config {
 	if err != nil {
 		t.Fatal(err)
 	}
+
 	return config
 }
 
 func validationHandler(t *testing.T) http.Handler {
+	t.Helper()
+
 	return nebartvaresource.ValidationHandler(callbackConfig(t), ValidationPolicy("home", map[string]core.Account{"personal": {Subject: "123"}}, map[string]bool{"googs.photos.read": true}))
 }
 
 func validateBody(t *testing.T, h http.Handler, auth, body string) *httptest.ResponseRecorder {
 	t.Helper()
-	r := httptest.NewRequest(http.MethodPost, "/.well-known/nebartva/validate", strings.NewReader(body))
+
+	r := httptest.NewRequestWithContext(context.Background(), http.MethodPost, "/.well-known/nebartva/validate", strings.NewReader(body))
 	if auth != "" {
 		r.Header.Set("Authorization", auth)
 	}
 	w := httptest.NewRecorder()
 	h.ServeHTTP(w, r)
+
 	return w
 }
 
@@ -55,10 +62,12 @@ func TestValidationPolicyAcceptsExactSessionAccountGrants(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			w := validateBody(t, h, "Bearer "+validationToken, tc.body)
+
 			var reply map[string]any
 			if w.Code != 200 || json.Unmarshal(w.Body.Bytes(), &reply) != nil || reply["valid"] != true {
 				t.Fatalf("%d %s", w.Code, w.Body.String())
 			}
+
 			if reply["canonical_type"] != "googs.photos.read" || reply["canonical_payload"].(map[string]any)["account_id"] != "google:123" || reply["display"].(map[string]any)["title"] != "Google product access" {
 				t.Fatalf("answer %s", w.Body.String())
 			}
@@ -66,6 +75,7 @@ func TestValidationPolicyAcceptsExactSessionAccountGrants(t *testing.T) {
 				Requested json.RawMessage `json:"requested"`
 			}
 			json.Unmarshal([]byte(tc.body), &request)
+
 			echoed, _ := json.Marshal(reply["requested_option"])
 			if string(echoed) != string(request.Requested) {
 				t.Fatalf("requested option %s, want %s", echoed, request.Requested)
@@ -112,6 +122,7 @@ func TestValidationPolicyRejectionCodes(t *testing.T) {
 			if w.Code != 200 || w.Header().Get("Content-Type") != "application/json" {
 				t.Fatal(w.Code, w.Header(), w.Body.String())
 			}
+
 			var reply map[string]json.RawMessage
 			if err := json.Unmarshal(w.Body.Bytes(), &reply); err != nil {
 				t.Fatal(err)
@@ -122,9 +133,11 @@ func TestValidationPolicyRejectionCodes(t *testing.T) {
 				MaxTTLSeconds int64  `json:"max_ttl_seconds"`
 			}
 			json.Unmarshal(w.Body.Bytes(), &got)
+
 			if got.Valid || got.RejectionCode != tc.code || got.MaxTTLSeconds != tc.maxTTL {
 				t.Fatalf("reply %s, want code %s max_ttl_seconds %d", w.Body.String(), tc.code, tc.maxTTL)
 			}
+
 			for key := range reply {
 				if key != "valid" && key != "rejection_code" && key != "max_ttl_seconds" {
 					t.Fatalf("unexpected rejection field %q", key)
@@ -143,11 +156,12 @@ func TestCallbacksAuthenticateBeforeReadingBody(t *testing.T) {
 				t.Fatal(name, auth, w.Code, w.Body.String())
 			}
 		}
-		r := httptest.NewRequest(http.MethodPost, "/", strings.NewReader(validGrant))
+		r := httptest.NewRequestWithContext(context.Background(), http.MethodPost, "/", strings.NewReader(validGrant))
 		r.Header.Add("Authorization", "Bearer "+validationToken)
 		r.Header.Add("Authorization", "Bearer "+validationToken)
 		w := httptest.NewRecorder()
 		h.ServeHTTP(w, r)
+
 		if w.Code != 401 {
 			t.Fatal(name, "duplicate credentials accepted")
 		}
@@ -169,10 +183,11 @@ func TestRevocationAcknowledgedWithoutGrantState(t *testing.T) {
 		{"get", http.MethodGet, ``, 405},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			r := httptest.NewRequest(tc.method, "/.well-known/nebartva/revocations", strings.NewReader(tc.body))
+			r := httptest.NewRequestWithContext(context.Background(), tc.method, "/.well-known/nebartva/revocations", strings.NewReader(tc.body))
 			r.Header.Set("Authorization", "Bearer "+validationToken)
 			w := httptest.NewRecorder()
 			h.ServeHTTP(w, r)
+
 			if w.Code != tc.code {
 				t.Fatal(w.Code, w.Body.String())
 			}

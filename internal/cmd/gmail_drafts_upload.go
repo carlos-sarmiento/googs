@@ -341,7 +341,7 @@ func resolveUploadFrom(ctx context.Context, svc *gmail.Service, account string) 
 		// example gmail.settings.basic). Fall back to the authenticated
 		// account itself, matching the compose path; no caller-supplied
 		// alias is ever accepted here.
-		return account, nil
+		return account, nil //nolint:nilerr // intentional fallback to the authenticated account when send-as listing is not permitted.
 	}
 	for _, identity := range sendAs.SendAs {
 		if identity != nil && identity.IsDefault && strings.TrimSpace(identity.SendAsEmail) != "" {

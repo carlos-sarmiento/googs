@@ -13,6 +13,7 @@ var utf8BOM = []byte{0xEF, 0xBB, 0xBF}
 func stripYAMLFrontmatter(b []byte) []byte {
 	orig := b
 	b = bytes.TrimPrefix(b, utf8BOM)
+
 	firstLine, rest, ok := cutMarkdownLine(b)
 	if !ok || !isYAMLFrontmatterDelimiter(firstLine) {
 		return orig
@@ -20,17 +21,21 @@ func stripYAMLFrontmatter(b []byte) []byte {
 
 	for len(rest) > 0 {
 		var line []byte
+
 		line, rest, ok = cutMarkdownLine(rest)
 		if isYAMLFrontmatterDelimiter(line) {
 			if ok {
 				return rest
 			}
+
 			return nil
 		}
+
 		if !ok {
 			break
 		}
 	}
+
 	return orig
 }
 
@@ -39,6 +44,7 @@ func cutMarkdownLine(b []byte) (line []byte, rest []byte, ok bool) {
 	if i < 0 {
 		return bytes.TrimSuffix(b, []byte{'\r'}), nil, false
 	}
+
 	return bytes.TrimSuffix(b[:i], []byte{'\r'}), b[i+1:], true
 }
 

@@ -31,13 +31,16 @@ func (g *pageTokenGuard) check(token string) error {
 	if g.seen == nil {
 		g.seen = map[string]bool{}
 	}
+
 	if g.seen[token] {
 		return core.E("provider_error", 502, "Google repeated a page token")
 	}
+
 	g.seen[token] = true
 	if len(g.seen) > 200 {
 		return core.E("result_too_large", 413, "contact scan exceeds 100000 contacts")
 	}
+
 	return nil
 }
 
@@ -49,39 +52,48 @@ func contactsBatchContactSource(p *people.Person) *people.Source {
 			}
 		}
 	}
+
 	return nil
 }
 
 func validateContactsBatchGet(names []string, p *people.GetPeopleResponse) (map[string]*people.Person, error) {
 	out := map[string]*people.Person{}
+
 	expected := map[string]bool{}
 	for _, name := range names {
 		expected[name] = true
 	}
+
 	if p == nil {
 		return nil, core.E("provider_error", 502, "missing batch response")
 	}
+
 	for _, r := range p.Responses {
 		if r == nil || r.Person == nil || r.Status != nil && r.Status.Code != 0 || r.HttpStatusCode >= 400 {
 			return nil, core.E("provider_error", 502, "contact batch read failed")
 		}
+
 		name := r.RequestedResourceName
 		if name == "" {
 			name = r.Person.ResourceName
 		}
+
 		if !expected[name] || r.Person.ResourceName != name {
 			return nil, core.E("provider_error", 502, "contact batch response identity does not match the requested resource")
 		}
+
 		if _, ok := out[name]; ok {
 			return nil, core.E("provider_error", 502, "duplicate batch response")
 		}
 		out[name] = r.Person
 	}
+
 	for _, name := range names {
 		if out[name] == nil {
 			return nil, core.E("provider_error", 502, "incomplete batch response")
 		}
 	}
+
 	return out, nil
 }
 
@@ -99,28 +111,34 @@ func (in DedupeInput) Validate() error {
 	if in.Max < 0 || in.Max > 100000 {
 		return invalid("max must be 0 through 100000")
 	}
+
 	if len(in.Resources) > 0 {
 		if in.Max != 0 {
 			return invalid("resources cannot be combined with max")
 		}
+
 		if e := namesValid(in.Resources); e != nil {
 			return e
 		}
 	}
+
 	match := in.Match
 	if match == "" {
 		match = "email,phone"
 	}
+
 	_, e := parseContactsDedupeMatch(match)
 	if e != nil {
 		return e
 	}
+
 	if in.Apply {
 		id, e := uuid.Parse(in.RequestID)
 		if e != nil || id.String() != in.RequestID {
 			return invalid("apply requires canonical UUID request_id")
 		}
 	}
+
 	return nil
 }
 
@@ -140,38 +158,46 @@ func (s *Service) Dedupe(ctx context.Context, a core.Access, in DedupeInput) (De
 	if e := in.Validate(); e != nil {
 		return out, core.BeforeEffect(e)
 	}
+
 	scope := people.ContactsReadonlyScope
 	if in.Apply {
 		scope = people.ContactsScope
 	}
+
 	c, e := s.client(ctx, a.Account, scope)
 	if e != nil {
 		return out, core.BeforeEffect(e)
 	}
+
 	matchRaw := in.Match
 	if matchRaw == "" {
 		matchRaw = "email,phone"
 	}
 	match, _ := parseContactsDedupeMatch(matchRaw)
+
 	var contacts []*people.Person
 	if len(in.Resources) > 0 {
 		contacts, e = contactsDedupeGetResources(ctx, c, in.Resources)
 	} else {
 		contacts, e = contactsDedupeList(ctx, c, in.Max)
 	}
+
 	if e != nil {
 		return out, core.BeforeEffect(e)
 	}
 	groups := buildContactsDedupeGroups(contacts, match)
 	out.Scanned = len(contacts)
 	out.Groups = contactsDedupeGroupsJSON(groups)
+
 	out.Complete = in.Max == 0 || int64(len(contacts)) < in.Max
 	if len(groups) == 0 && in.FailEmpty {
 		return out, core.BeforeEffect(core.E("not_found", 404, "no duplicate contacts found"))
 	}
+
 	if !in.Apply || len(groups) == 0 {
 		return out, nil
 	}
+
 	plans, e := prepareContactsDedupeApply(ctx, c, groups, match)
 	if e != nil {
 		return out, core.BeforeEffect(e)
@@ -180,11 +206,13 @@ func (s *Service) Dedupe(ctx context.Context, a core.Access, in DedupeInput) (De
 	out.Applied = true
 	out.GroupsMerged = result.GroupsMerged
 	out.ContactsDeleted = result.ContactsDeleted
+
 	out.UnconfirmedDeletions = result.UnconfirmedDeletions
 	if e != nil {
 		out.Complete = false
 		out.Error = core.E("outcome_unknown", 409, "dedupe stopped; inspect merged groups and deletions before retrying")
 	}
+
 	return out, nil
 }
 
@@ -195,10 +223,12 @@ func (s *Service) registerDedupe(r *registry.Registry) error {
 		if e := strictjson.Decode(raw, &in); e != nil {
 			return "", "", invalid("invalid dedupe input")
 		}
+
 		effect := "read"
 		if in.Apply {
 			effect = "destructive"
 		}
+
 		return "contacts", effect, nil
 	}
 	d.Preflight = func(ctx context.Context, a core.Access) error {
@@ -207,14 +237,17 @@ func (s *Service) registerDedupe(r *registry.Registry) error {
 			scope = people.ContactsScope
 		}
 		_, e := s.Accounts.Client(a.Account, scope)
-		return e
+
+		return wrapErr(e)
 	}
-	return registry.Add(r, d, s.Dedupe)
+
+	return wrapErr(registry.Add(r, d, s.Dedupe))
 }
 
 func contactsPersonFieldToGoField(s string) string {
 	if s == "" {
 		return ""
 	}
+
 	return strings.ToUpper(s[:1]) + s[1:]
 }

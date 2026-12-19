@@ -2,12 +2,7 @@ package docs
 
 import "github.com/carlos-sarmiento/googs/internal/docssed"
 
-const indentNotSet = docssed.IndentNotSet
-
-type (
-	braceExpr = docssed.BraceExpression
-	braceSpan = docssed.BraceSpan
-)
+type braceExpr = docssed.BraceExpression
 
 const (
 	codeBackgroundGrey   = 0.95

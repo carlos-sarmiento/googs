@@ -43,11 +43,13 @@ func buildZoomDescriptionBlock(meeting *zoom.Meeting) string {
 	if meeting == nil {
 		return ""
 	}
+
 	join := strings.TrimSpace(meeting.JoinURL)
 	if join == "" {
 		return ""
 	}
 	id := zoomMeetingID(meeting)
+
 	pwd := strings.TrimSpace(meeting.Password)
 	if u, err := url.Parse(join); err == nil {
 		if pwd == "" {
@@ -59,16 +61,20 @@ func buildZoomDescriptionBlock(meeting *zoom.Meeting) string {
 	fmt.Fprintf(&b, zoomBlockStartFmt, id)
 	b.WriteString("\nJoin Zoom Meeting: ")
 	b.WriteString(join)
+
 	if id != "" {
 		b.WriteString("\nMeeting ID: ")
 		b.WriteString(id)
 	}
+
 	if pwd != "" {
 		b.WriteString("\nPasscode: ")
 		b.WriteString(pwd)
 	}
+
 	b.WriteString("\n")
 	b.WriteString(zoomBlockEnd)
+
 	return b.String()
 }
 
@@ -81,9 +87,11 @@ func applyZoomDescriptionBlock(desc, block string) string {
 	if block == "" {
 		return stripped
 	}
+
 	if strings.TrimSpace(stripped) == "" {
 		return block
 	}
+
 	return strings.TrimRight(stripped, "\n") + "\n\n" + block
 }
 
@@ -97,6 +105,7 @@ func removeZoomDescriptionBlock(desc string) string {
 	out := zoomDescriptionBlockRE.ReplaceAllString(desc, "")
 	// Collapse runs of blank lines that may be left behind.
 	out = zoomDescriptionBlankLinesRE.ReplaceAllString(out, "\n\n")
+
 	return strings.Trim(out, "\n ")
 }
 
@@ -109,12 +118,15 @@ func redactZoomDescription(desc string) string {
 		if e != nil {
 			return raw
 		}
+
 		host := strings.ToLower(u.Hostname())
 		if host == "zoom.us" || strings.HasSuffix(host, ".zoom.us") || host == "zoomgov.com" || strings.HasSuffix(host, ".zoomgov.com") {
 			return zoom.RedactZoomURL(raw)
 		}
+
 		return raw
 	})
+
 	return zoomDescriptionBlockRE.ReplaceAllStringFunc(desc, func(block string) string {
 		out := zoomDescriptionURLRE.ReplaceAllStringFunc(block, zoom.RedactZoomURL)
 		return zoomDescriptionPasscodeRE.ReplaceAllString(out, "${1}REDACTED")
@@ -127,14 +139,17 @@ func extractZoomMeetingIDFromDescription(desc string) (string, bool) {
 	if desc == "" {
 		return "", false
 	}
+
 	m := zoomDescriptionBlockRE.FindStringSubmatch(desc)
 	if len(m) < 2 {
 		return "", false
 	}
+
 	id := strings.TrimSpace(m[1])
 	if id == "" {
 		return "", false
 	}
+
 	return id, true
 }
 
@@ -153,9 +168,11 @@ func descriptionForPatch(existing, patch *calendar.Event) string {
 	if patch != nil && (strings.TrimSpace(patch.Description) != "" || forceSendsField(patch, "Description")) {
 		return patch.Description
 	}
+
 	if existing != nil {
 		return existing.Description
 	}
+
 	return ""
 }
 
@@ -163,10 +180,12 @@ func forceSendsField(event *calendar.Event, field string) bool {
 	if event == nil {
 		return false
 	}
+
 	for _, candidate := range event.ForceSendFields {
 		if candidate == field {
 			return true
 		}
 	}
+
 	return false
 }

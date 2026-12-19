@@ -20,17 +20,21 @@ import (
 // have to sign a second Nebartva attestation for.
 func mcpPost(t *testing.T, srv *httptest.Server, path, host string, origins []string, body string) (int, http.Header, []byte, int) {
 	t.Helper()
-	req, e := http.NewRequest(http.MethodPost, srv.URL+path, strings.NewReader(body))
+
+	req, e := http.NewRequestWithContext(t.Context(), http.MethodPost, srv.URL+path, strings.NewReader(body))
 	if e != nil {
 		t.Fatal(e)
 	}
+
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("Accept", "application/json, text/event-stream")
 	req.Header.Set("MCP-Protocol-Version", "2025-06-18")
 	req.Header.Set("Nebartva-Request", "session")
+
 	if host != "" {
 		req.Host = host
 	}
+
 	for _, o := range origins {
 		req.Header.Add("Origin", o)
 	}
@@ -40,15 +44,18 @@ func mcpPost(t *testing.T, srv *httptest.Server, path, host string, origins []st
 		redirects++
 		return http.ErrUseLastResponse
 	}
+
 	resp, e := client.Do(req)
 	if e != nil {
 		t.Fatal(e)
 	}
 	defer resp.Body.Close()
+
 	data, e := io.ReadAll(resp.Body)
 	if e != nil {
 		t.Fatal(e)
 	}
+
 	return resp.StatusCode, resp.Header, data, redirects
 }
 
@@ -59,6 +66,7 @@ func mcpPost(t *testing.T, srv *httptest.Server, path, host string, origins []st
 // and before the authority is asked anything.
 func TestMCPAliasHostServedDirectlyAndForeignOriginRejected(t *testing.T) {
 	var calls atomic.Int64
+
 	r := registry.New()
 	if e := registry.Add(r, registry.Descriptor{ID: "notes.read", Name: "notes_read", Product: "notes", Effect: "read"}, func(context.Context, core.Access, registry.AccountInput) (map[string]bool, error) {
 		calls.Add(1)
@@ -81,18 +89,22 @@ func TestMCPAliasHostServedDirectlyAndForeignOriginRejected(t *testing.T) {
 		{"read route alias host", "/mcp/read", "googs.internal", "/mcp/read", nil},
 	} {
 		before, checks := calls.Load(), auth.checks.Load()
+
 		status, header, body, redirects := mcpPost(t, srv, tc.path, tc.host, tc.origins, call)
 		if status != 200 || redirects != 0 || header.Get("Location") != "" {
 			t.Errorf("%s: status %d, redirects %d, location %q, want a direct 200: %s", tc.name, status, redirects, header.Get("Location"), body)
 			continue
 		}
+
 		if strings.Contains(string(body), `"isError":true`) {
 			t.Errorf("%s: MCP error: %s", tc.name, body)
 			continue
 		}
+
 		if calls.Load() != before+1 {
 			t.Errorf("%s: tool dispatches %d, want %d", tc.name, calls.Load(), before+1)
 		}
+
 		if auth.checks.Load() != checks+1 {
 			t.Errorf("%s: authority asked %d times, want exactly one fresh check", tc.name, auth.checks.Load()-checks)
 		}
@@ -122,15 +134,19 @@ func TestMCPAliasHostServedDirectlyAndForeignOriginRejected(t *testing.T) {
 		if status != 403 {
 			t.Errorf("%s: status %d, want 403: %s", tc.name, status, body)
 		}
+
 		if redirects != 0 {
 			t.Errorf("%s: answered %d redirects, want none", tc.name, redirects)
 		}
+
 		if calls.Load() != before {
 			t.Errorf("%s: reached tool dispatch", tc.name)
 		}
+
 		if auth.checks.Load() != checks {
 			t.Errorf("%s: reached MCP authentication", tc.name)
 		}
+
 		var payload struct {
 			Error struct {
 				Code string `json:"code"`

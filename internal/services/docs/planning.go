@@ -37,9 +37,11 @@ func (s *Service) plannedDescriptor(id, name, effect, description string) regist
 		if e := json.Unmarshal(raw, &in); e != nil {
 			return "", "", invalid("invalid planning arguments")
 		}
+
 		if in.PlanOnly {
 			return "docs", "read", nil
 		}
+
 		return "docs", effect, nil
 	}
 	d.Preflight = func(ctx context.Context, a core.Access) error {
@@ -48,8 +50,10 @@ func (s *Service) plannedDescriptor(id, name, effect, description string) regist
 			scope = api.DocumentsReadonlyScope
 		}
 		_, e := s.Accounts.Client(a.Account, scope)
-		return e
+
+		return wrapErr(e)
 	}
+
 	return d
 }
 
@@ -57,12 +61,15 @@ func (s *Service) finishRequests(ctx context.Context, a core.Access, id string, 
 	if planOnly {
 		return &PlannedDocBatch{DocumentID: id, Requests: requests, RequiredRevisionID: revision}, nil
 	}
+
 	if len(requests) == 0 {
 		return &PlannedDocBatch{DocumentID: id, Applied: true, Response: &api.BatchUpdateDocumentResponse{DocumentId: id}}, nil
 	}
+
 	out, e := s.Batch(ctx, a, BatchInput{MutationInput: mutation, DocumentID: id, Requests: requests, RequiredRevisionID: revision})
 	if e != nil {
 		return nil, e
 	}
+
 	return &PlannedDocBatch{DocumentID: id, Applied: true, Response: out}, nil
 }

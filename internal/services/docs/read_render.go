@@ -17,32 +17,40 @@ func renderedText(docID string, content []*api.StructuralElement, chips, numbere
 			if el == nil {
 				continue
 			}
-			if el.Paragraph != nil {
+
+			switch {
+			case el.Paragraph != nil:
 				n++
 				if numbered {
 					fmt.Fprintf(&out, "[%d] ", n)
 				}
+
 				for _, v := range el.Paragraph.Elements {
 					if v == nil {
 						continue
 					}
 					text := ""
+
 					switch {
 					case v.TextRun != nil:
 						text = v.TextRun.Content
 						if chips && v.TextRun.TextStyle != nil && v.TextRun.TextStyle.Link != nil {
 							link := v.TextRun.TextStyle.Link
+
 							uri := link.Url
 							if uri == "" {
 								base := "https://docs.google.com/document/d/" + url.PathEscape(docID) + "/edit"
-								if link.BookmarkId != "" {
+
+								switch {
+								case link.BookmarkId != "":
 									uri = base + "#bookmark=" + url.QueryEscape(link.BookmarkId)
-								} else if link.HeadingId != "" {
+								case link.HeadingId != "":
 									uri = base + "#heading=" + url.QueryEscape(link.HeadingId)
-								} else if link.TabId != "" {
+								case link.TabId != "":
 									uri = base + "?tab=" + url.QueryEscape(link.TabId)
 								}
 							}
+
 							if uri != "" {
 								suffix := ""
 								if strings.HasSuffix(text, "\n") {
@@ -54,6 +62,7 @@ func renderedText(docID string, content []*api.StructuralElement, chips, numbere
 						}
 					case chips && v.Person != nil && v.Person.PersonProperties != nil:
 						p := v.Person.PersonProperties
+
 						text = "@" + p.Name
 						if p.Name == "" {
 							text = "@" + p.Email
@@ -62,12 +71,14 @@ func renderedText(docID string, content []*api.StructuralElement, chips, numbere
 						}
 					case chips && v.DateElement != nil && v.DateElement.DateElementProperties != nil:
 						p := v.DateElement.DateElementProperties
+
 						text = p.DisplayText
 						if text == "" {
 							text = p.Timestamp
 						}
 					case chips && v.RichLink != nil && v.RichLink.RichLinkProperties != nil:
 						p := v.RichLink.RichLinkProperties
+
 						text = p.Title
 						if text == "" {
 							text = p.Uri
@@ -75,33 +86,40 @@ func renderedText(docID string, content []*api.StructuralElement, chips, numbere
 							text = "[" + strings.ReplaceAll(text, "]", "\\]") + "](" + p.Uri + ")"
 						}
 					}
+
 					out.WriteString(text)
 				}
-			} else if el.Table != nil {
+			case el.Table != nil:
 				if numbered {
 					n++
 					fmt.Fprintf(&out, "[%d] [table %dx%d] ", n, el.Table.Rows, el.Table.Columns)
 				}
+
 				for _, row := range el.Table.TableRows {
 					if row == nil {
 						continue
 					}
+
 					for i, cell := range row.TableCells {
 						if cell == nil {
 							continue
 						}
+
 						if i > 0 {
 							out.WriteString("\t")
 						}
+
 						out.WriteString(strings.TrimSuffix(renderedText(docID, cell.Content, chips, false), "\n"))
 					}
+
 					out.WriteString("\n")
 				}
-			} else if el.TableOfContents != nil {
+			case el.TableOfContents != nil:
 				walk(el.TableOfContents.Content)
 			}
 		}
 	}
 	walk(content)
+
 	return out.String()
 }

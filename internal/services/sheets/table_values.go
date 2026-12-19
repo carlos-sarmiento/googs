@@ -14,17 +14,21 @@ func findTable(book *api.Spreadsheet, id string) (*api.Table, *api.SheetProperti
 	var table *api.Table
 	var props *api.SheetProperties
 	matches := 0
+
 	for _, sh := range book.Sheets {
 		if sh == nil || sh.Properties == nil {
 			continue
 		}
+
 		for _, t := range sh.Tables {
 			if t == nil {
 				continue
 			}
+
 			if t.TableId == id {
 				return t, sh.Properties, nil
 			}
+
 			if t.Name == id {
 				table = t
 				props = sh.Properties
@@ -32,12 +36,15 @@ func findTable(book *api.Spreadsheet, id string) (*api.Table, *api.SheetProperti
 			}
 		}
 	}
+
 	if matches > 1 {
 		return nil, nil, invalid("ambiguous table name; use the ID")
 	}
+
 	if table == nil {
 		return nil, nil, core.E("not_found", 404, "table not found")
 	}
+
 	return table, props, nil
 }
 
@@ -55,6 +62,7 @@ func (in TableAppendInput) Validate() error {
 	if e := required(in.SpreadsheetID, in.TableID); e != nil {
 		return e
 	}
+
 	return (UpdateInput{SpreadsheetID: in.SpreadsheetID, Range: "validation", Values: in.Values, ValuesJSON: in.ValuesJSON, UploadID: in.UploadID, Input: in.Input}).Validate()
 }
 
@@ -63,53 +71,64 @@ func (s *Service) TableAppend(ctx context.Context, a core.Access, in TableAppend
 		return nil, core.BeforeEffect(e)
 	}
 	started := false
+
 	if in.UploadID != "" {
 		id := in.UploadID
-		text, e := s.readInput(a, id, "sheets.table.append")
+
+		text, e := s.readInput(ctx, a, id, "sheets.table.append")
 		if e != nil {
 			return nil, core.BeforeEffect(e)
 		}
 		defer func() {
-			if e := s.Transfers.FinishUpload(id, a, err == nil, !started); e != nil && err == nil {
+			if e := s.Transfers.FinishUpload(ctx, id, a, err == nil, !started); e != nil && err == nil {
 				err = e
 			}
 		}()
 		in.UploadID = ""
 		in.ValuesJSON = text
 	}
+
 	if e := in.Validate(); e != nil {
 		return nil, core.BeforeEffect(e)
 	}
 	values, _ := (UpdateInput{Values: in.Values, ValuesJSON: in.ValuesJSON}).values()
+
 	c, e := s.client(ctx, a.Account, true)
 	if e != nil {
 		return nil, core.BeforeEffect(e)
 	}
+
 	book, e := c.Spreadsheets.Get(in.SpreadsheetID).Fields("sheets(properties,tables)").Context(ctx).Do()
 	if e != nil {
 		return nil, core.BeforeEffect(e)
 	}
+
 	table, props, e := findTable(book, in.TableID)
 	if e != nil {
 		return nil, core.BeforeEffect(e)
 	}
+
 	if table.Range == nil || table.Range.EndColumnIndex <= table.Range.StartColumnIndex || table.Range.EndRowIndex <= table.Range.StartRowIndex {
 		return nil, core.BeforeEffect(invalid("table lacks a bounded range"))
 	}
+
 	width := table.Range.EndColumnIndex - table.Range.StartColumnIndex
 	for _, row := range values {
 		if int64(len(row)) > width {
 			return nil, core.BeforeEffect(invalid("values exceed the table width"))
 		}
 	}
+
 	mode := in.Input
 	if mode == "" {
 		mode = "USER_ENTERED"
 	}
 	started = true
+
 	out, err = c.Spreadsheets.Values.Append(in.SpreadsheetID, sheetsa1.FormatGridRange(props.Title, table.Range), &api.ValueRange{Values: values}).ValueInputOption(mode).InsertDataOption("INSERT_ROWS").Context(ctx).Do()
 	if err == nil && (out == nil || out.Updates == nil) {
 		return out, core.E("partial_failure", 502, "table append was submitted but Google omitted update metadata; do not repeat the append")
 	}
-	return out, err
+
+	return out, wrapErr(err)
 }

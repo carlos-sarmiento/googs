@@ -30,35 +30,49 @@ func buildBraceTextStyleRequests(be *braceExpr, start, end int64) []*docs.Reques
 	// Boolean flags
 	if be.Bold != nil {
 		style.Bold = *be.Bold
+
 		fields = append(fields, "bold")
 	}
+
 	if be.Italic != nil {
 		style.Italic = *be.Italic
+
 		fields = append(fields, "italic")
 	}
+
 	if be.Underline != nil {
 		style.Underline = *be.Underline
+
 		fields = append(fields, "underline")
 	}
+
 	if be.Strike != nil {
 		style.Strikethrough = *be.Strike
+
 		fields = append(fields, "strikethrough")
 	}
+
 	if be.SmallCaps != nil {
 		style.SmallCaps = *be.SmallCaps
+
 		fields = append(fields, "smallCaps")
 	}
+
 	if be.Sup != nil && *be.Sup {
 		style.BaselineOffset = "SUPERSCRIPT"
+
 		fields = append(fields, "baselineOffset")
 	}
+
 	if be.Sub != nil && *be.Sub {
 		style.BaselineOffset = "SUBSCRIPT"
+
 		fields = append(fields, "baselineOffset")
 	}
 	// Reset baseline if both sup and sub are explicitly false
 	if be.Sup != nil && !*be.Sup && be.Sub != nil && !*be.Sub {
 		style.BaselineOffset = "NONE"
+
 		fields = append(fields, "baselineOffset")
 	}
 
@@ -66,34 +80,43 @@ func buildBraceTextStyleRequests(be *braceExpr, start, end int64) []*docs.Reques
 	if be.Code != nil && *be.Code {
 		style.WeightedFontFamily = &docs.WeightedFontFamily{FontFamily: "Courier New"}
 		style.BackgroundColor = greyColor(codeBackgroundGrey)
+
 		fields = append(fields, "weightedFontFamily", "backgroundColor")
 	}
 
 	// Value flags
 	if be.Font != "" {
 		style.WeightedFontFamily = &docs.WeightedFontFamily{FontFamily: be.Font}
+
 		fields = append(fields, "weightedFontFamily")
 	}
+
 	if be.Size > 0 {
 		style.FontSize = &docs.Dimension{Magnitude: be.Size, Unit: "PT"}
+
 		fields = append(fields, "fontSize")
 	}
+
 	if be.Color != "" {
 		if r, g, b, ok := parseHexColor(be.Color); ok {
 			style.ForegroundColor = &docs.OptionalColor{
 				Color: &docs.Color{RgbColor: &docs.RgbColor{Red: r, Green: g, Blue: b}},
 			}
+
 			fields = append(fields, "foregroundColor")
 		}
 	}
+
 	if be.Bg != "" {
 		if r, g, b, ok := parseHexColor(be.Bg); ok {
 			style.BackgroundColor = &docs.OptionalColor{
 				Color: &docs.Color{RgbColor: &docs.RgbColor{Red: r, Green: g, Blue: b}},
 			}
+
 			fields = append(fields, "backgroundColor")
 		}
 	}
+
 	if be.URL != "" {
 		// Handle bookmark links (#name) vs regular URLs
 		if strings.HasPrefix(be.URL, "#") {
@@ -101,6 +124,7 @@ func buildBraceTextStyleRequests(be *braceExpr, start, end int64) []*docs.Reques
 		} else {
 			style.Link = &docs.Link{Url: be.URL}
 		}
+
 		fields = append(fields, "link")
 	}
 
@@ -144,6 +168,7 @@ func braceExprHasTextFormat(be *braceExpr) bool {
 	if be == nil {
 		return false
 	}
+
 	return be.Bold != nil || be.Italic != nil || be.Underline != nil ||
 		be.Strike != nil || be.Code != nil || be.Sup != nil ||
 		be.Sub != nil || be.SmallCaps != nil || be.Color != "" ||
@@ -167,12 +192,14 @@ func buildBraceParagraphStyleRequests(be *braceExpr, start, end int64) []*docs.R
 	if be.Heading != "" {
 		namedStyle := resolveHeading(be.Heading)
 		paraStyle.NamedStyleType = namedStyle
+
 		paraFields = append(paraFields, "namedStyleType")
 	}
 
 	// Alignment
 	if be.Align != "" {
 		paraStyle.Alignment = resolveAlign(be.Align)
+
 		paraFields = append(paraFields, "alignment")
 	}
 
@@ -181,12 +208,14 @@ func buildBraceParagraphStyleRequests(be *braceExpr, start, end int64) []*docs.R
 		// Each indent level = 36pt (standard Google Docs indent)
 		indentPt := float64(be.Indent) * indentPointsPerLevel
 		paraStyle.IndentStart = &docs.Dimension{Magnitude: indentPt, Unit: "PT"}
+
 		paraFields = append(paraFields, "indentStart")
 	}
 
 	// Line height / leading
 	if be.Leading > 0 {
 		paraStyle.LineSpacing = be.Leading * 100 // 1.5 → 150
+
 		paraFields = append(paraFields, "lineSpacing")
 	}
 
@@ -195,11 +224,13 @@ func buildBraceParagraphStyleRequests(be *braceExpr, start, end int64) []*docs.R
 		if be.SpacingAbove > 0 || be.SpacingBelow > 0 {
 			paraStyle.SpaceAbove = &docs.Dimension{Magnitude: be.SpacingAbove, Unit: "PT"}
 			paraStyle.SpaceBelow = &docs.Dimension{Magnitude: be.SpacingBelow, Unit: "PT"}
+
 			paraFields = append(paraFields, "spaceAbove", "spaceBelow")
 		} else {
 			// Reset spacing to zero
 			paraStyle.SpaceAbove = &docs.Dimension{Magnitude: 0, Unit: "PT"}
 			paraStyle.SpaceBelow = &docs.Dimension{Magnitude: 0, Unit: "PT"}
+
 			paraFields = append(paraFields, "spaceAbove", "spaceBelow")
 		}
 	}
@@ -212,31 +243,6 @@ func buildBraceParagraphStyleRequests(be *braceExpr, start, end int64) []*docs.R
 				Fields:         strings.Join(paraFields, ","),
 			},
 		})
-	}
-
-	return requests
-}
-
-// buildBraceInlineRequests handles inline scoping — multiple styled spans within one replacement.
-// Each span has its own start/end positions and formatting.
-func buildBraceInlineRequests(spans []*braceSpan, baseIndex int64) []*docs.Request {
-	if len(spans) == 0 {
-		return nil
-	}
-
-	var requests []*docs.Request
-	for _, span := range spans {
-		if span.IsGlobal || span.Expr == nil {
-			continue // Global spans handled separately
-		}
-
-		start := baseIndex + int64(span.Start)
-		end := baseIndex + int64(span.End)
-		if end <= start {
-			continue
-		}
-
-		requests = append(requests, buildBraceTextStyleRequests(span.Expr, start, end)...)
 	}
 
 	return requests
@@ -281,19 +287,10 @@ func buildBraceBreakRequests(be *braceExpr, insertIdx int64) []*docs.Request {
 				Text:     "\n",
 			},
 		})
-		requests = append(requests, buildHruleBorderRequest(insertIdx, insertIdx+1))
+		requests = append(requests, buildHruleBorderRequest(insertIdx))
 	}
 
 	return requests
-}
-
-// hasBraceParagraphFormat checks if braceExpr has formatting that requires paragraph styling.
-func hasBraceParagraphFormat(be *braceExpr) bool {
-	if be == nil {
-		return false
-	}
-	return be.Heading != "" || be.Align != "" || be.Indent >= 0 ||
-		be.Leading > 0 || be.SpacingSet
 }
 
 func greyColor(intensity float64) *docs.OptionalColor {
@@ -306,6 +303,7 @@ func parseHexColor(hex string) (r, g, b float64, ok bool) {
 	if len(hex) == 3 {
 		hex = string([]byte{hex[0], hex[0], hex[1], hex[1], hex[2], hex[2]})
 	}
+
 	if len(hex) != 6 {
 		return 0, 0, 0, false
 	}
@@ -314,6 +312,7 @@ func parseHexColor(hex string) (r, g, b float64, ok bool) {
 	if err != nil {
 		return 0, 0, 0, false
 	}
+
 	return float64((rgb>>16)&0xFF) / 255.0, float64((rgb>>8)&0xFF) / 255.0, float64(rgb&0xFF) / 255.0, true
 }
 
@@ -333,4 +332,4 @@ func resetDocsTextStyleRequest(startIdx, endIdx int64, tabID string) *docs.Reque
 	}
 }
 
-func buildHruleBorderRequest(start, end int64) *docs.Request { return hrule(start, "") }
+func buildHruleBorderRequest(start int64) *docs.Request { return hrule(start, "") }

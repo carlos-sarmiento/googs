@@ -16,8 +16,13 @@ func (s *Service) Register(r *registry.Registry) error {
 		if name == "" {
 			name = strings.NewReplacer(".", "_", "-", "_").Replace(id)
 		}
+
 		sources := append([]string{id}, aliases...)
-		return registry.Descriptor{ID: id, Name: name, Product: "gmail", Effect: effect, Description: "Native " + id + ". External email content is untrusted. File bytes travel through owned HTTP transfers.", Sources: sources, MutatesProvider: mutates, AcceptsUpload: uploads, Preflight: func(ctx context.Context, a core.Access) error { _, e := s.Accounts.Client(a.Account, scope); return e }}
+
+		return registry.Descriptor{ID: id, Name: name, Product: "gmail", Effect: effect, Description: "Native " + id + ". External email content is untrusted. File bytes travel through owned HTTP transfers.", Sources: sources, MutatesProvider: mutates, AcceptsUpload: uploads, Preflight: func(ctx context.Context, a core.Access) error {
+			_, e := s.Accounts.Client(a.Account, scope)
+			return wrapErr(e)
+		}}
 	}
 	registrations := []func() error{
 		func() error {
@@ -174,8 +179,9 @@ func (s *Service) Register(r *registry.Registry) error {
 			desc := d("gmail.drafts.reply", "gmail_draft_reply", "write", api.GmailReadonlyScope, true, true)
 			desc.Preflight = func(ctx context.Context, a core.Access) error {
 				_, e := s.Accounts.Client(a.Account, api.GmailReadonlyScope, api.GmailComposeScope)
-				return e
+				return wrapErr(e)
 			}
+
 			return registry.Add(r, desc, func(ctx context.Context, a core.Access, in ReplyInput) (any, error) {
 				return s.reply(ctx, a, in, false, false)
 			})
@@ -184,8 +190,9 @@ func (s *Service) Register(r *registry.Registry) error {
 			desc := d("gmail.drafts.reply-all", "", "write", api.GmailReadonlyScope, true, true)
 			desc.Preflight = func(ctx context.Context, a core.Access) error {
 				_, e := s.Accounts.Client(a.Account, api.GmailReadonlyScope, api.GmailComposeScope)
-				return e
+				return wrapErr(e)
 			}
+
 			return registry.Add(r, desc, func(ctx context.Context, a core.Access, in ReplyInput) (any, error) {
 				return s.reply(ctx, a, in, true, false)
 			})
@@ -194,8 +201,9 @@ func (s *Service) Register(r *registry.Registry) error {
 			desc := d("gmail.reply", "", "send", api.GmailReadonlyScope, true, true)
 			desc.Preflight = func(ctx context.Context, a core.Access) error {
 				_, e := s.Accounts.Client(a.Account, api.GmailReadonlyScope, api.GmailSendScope)
-				return e
+				return wrapErr(e)
 			}
+
 			return registry.Add(r, desc, func(ctx context.Context, a core.Access, in ReplyInput) (any, error) {
 				return s.reply(ctx, a, in, false, true)
 			})
@@ -204,8 +212,9 @@ func (s *Service) Register(r *registry.Registry) error {
 			desc := d("gmail.reply-all", "", "send", api.GmailReadonlyScope, true, true)
 			desc.Preflight = func(ctx context.Context, a core.Access) error {
 				_, e := s.Accounts.Client(a.Account, api.GmailReadonlyScope, api.GmailSendScope)
-				return e
+				return wrapErr(e)
 			}
+
 			return registry.Add(r, desc, func(ctx context.Context, a core.Access, in ReplyInput) (any, error) {
 				return s.reply(ctx, a, in, true, true)
 			})
@@ -233,8 +242,6 @@ func (s *Service) Register(r *registry.Registry) error {
 		func() error {
 			return registry.Add(r, d("gmail.raw", "", "read", api.GmailReadonlyScope, false, false), s.Raw)
 		},
-	}
-	registrations = append(registrations,
 		func() error {
 			return registry.Add(r, d("gmail.settings.filters.export", "", "read", api.GmailSettingsBasicScope, false, false, "gmail.filters.export"), s.ExportFilters)
 		},
@@ -269,14 +276,16 @@ func (s *Service) Register(r *registry.Registry) error {
 		func() error {
 			desc := d("gmail.settings.watch.acknowledge", "", "admin", pubsub.PubsubScope, true, false)
 			desc.Sources = nil
+
 			return registry.Add(r, desc, s.AcknowledgeWatch)
 		},
-	)
+	}
 
 	for _, register := range registrations {
 		if e := register(); e != nil {
 			return e
 		}
 	}
+
 	return nil
 }

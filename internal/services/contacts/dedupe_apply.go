@@ -4,6 +4,7 @@ package contacts
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"reflect"
 	"sort"
@@ -16,6 +17,19 @@ import (
 )
 
 const contactsDedupeContactSource = "READ_SOURCE_TYPE_CONTACT"
+
+var (
+	errDedupeMemberMissingResource = errors.New("member is missing a resource name")
+	errDedupeGroupChanged          = errors.New("contacts changed and no longer form the same duplicate group; rerun without --apply to review")
+	errDedupeNoPrimary             = errors.New("duplicate group has no primary contact")
+	errDedupePrimaryContact        = errors.New("primary contact")
+	errDedupeContactPhoto          = errors.New("contact")
+	errDedupeContactUnmergeable    = errors.New("contact")
+	errDedupeContactMissingEtag    = errors.New("contact")
+	errDedupeNoMergeableFields     = errors.New("duplicate group has no mergeable contact fields")
+	errDedupeConflicting           = errors.New("conflicting")
+	errDedupeContactChanged        = errors.New("contact")
+)
 
 var contactsDedupeMutableFields = []string{
 	"addresses",
@@ -74,12 +88,15 @@ func prepareContactsDedupeApply(
 		if err != nil {
 			return nil, fmt.Errorf("prepare duplicate group %d: %w", i+1, err)
 		}
+
 		plan, err := buildContactsDedupeApplyPlan(fresh)
 		if err != nil {
 			return nil, fmt.Errorf("prepare duplicate group %d: %w", i+1, err)
 		}
+
 		plans = append(plans, plan)
 	}
+
 	return plans, nil
 }
 
@@ -93,8 +110,9 @@ func refreshContactsDedupeGroup(
 	for _, member := range group.Members {
 		resource := contactsDedupeResource(member)
 		if resource == "" {
-			return contactsDedupeGroup{}, fmt.Errorf("member is missing a resource name")
+			return contactsDedupeGroup{}, errDedupeMemberMissingResource
 		}
+
 		fresh, err := svc.People.Get(resource).
 			PersonFields(contactsDedupeApplyReadMask()).
 			Sources(contactsDedupeContactSource).
@@ -103,40 +121,47 @@ func refreshContactsDedupeGroup(
 		if err != nil {
 			return contactsDedupeGroup{}, wrapPeopleAPIError(err)
 		}
+
 		members = append(members, fresh)
 	}
 
 	freshGroups := buildContactsDedupeGroups(members, match)
 	if len(freshGroups) != 1 || len(freshGroups[0].Members) != len(members) {
-		return contactsDedupeGroup{}, fmt.Errorf("contacts changed and no longer form the same duplicate group; rerun without --apply to review")
+		return contactsDedupeGroup{}, errDedupeGroupChanged
 	}
+
 	return freshGroups[0], nil
 }
 
 func buildContactsDedupeApplyPlan(group contactsDedupeGroup) (contactsDedupeApplyPlan, error) {
 	if group.Primary == nil {
-		return contactsDedupeApplyPlan{}, fmt.Errorf("duplicate group has no primary contact")
+		return contactsDedupeApplyPlan{}, errDedupeNoPrimary
 	}
+
 	if contactsBatchContactSource(group.Primary) == nil {
-		return contactsDedupeApplyPlan{}, fmt.Errorf("primary contact %s is missing a contact-source etag", contactsDedupeResource(group.Primary))
+		return contactsDedupeApplyPlan{}, fmt.Errorf("%w %s is missing a contact-source etag", errDedupePrimaryContact, contactsDedupeResource(group.Primary))
 	}
 
 	ordered := orderContactsDedupeMembers(group.Primary, group.Members)
 	for _, member := range ordered[1:] {
 		if hasContactPhoto(member) {
 			return contactsDedupeApplyPlan{}, fmt.Errorf(
-				"contact %s has a photo that the People API cannot merge; remove or move the photo before applying",
+				"%w %s has a photo that the People API cannot merge; remove or move the photo before applying",
+				errDedupeContactPhoto,
 				contactsDedupeResource(member),
 			)
 		}
+
 		if len(member.CoverPhotos) > 0 || len(member.Skills) > 0 {
 			return contactsDedupeApplyPlan{}, fmt.Errorf(
-				"contact %s contains data that the People API cannot update during a merge; merge this group in Google Contacts",
+				"%w %s contains data that the People API cannot update during a merge; merge this group in Google Contacts",
+				errDedupeContactUnmergeable,
 				contactsDedupeResource(member),
 			)
 		}
+
 		if contactsBatchContactSource(member) == nil {
-			return contactsDedupeApplyPlan{}, fmt.Errorf("contact %s is missing a contact-source etag", contactsDedupeResource(member))
+			return contactsDedupeApplyPlan{}, fmt.Errorf("%w %s is missing a contact-source etag", errDedupeContactMissingEtag, contactsDedupeResource(member))
 		}
 	}
 
@@ -144,14 +169,16 @@ func buildContactsDedupeApplyPlan(group contactsDedupeGroup) (contactsDedupeAppl
 	if err != nil {
 		return contactsDedupeApplyPlan{}, err
 	}
+
 	clearNonMutableContactFields(merged)
+
 	if err := mergeContactsDedupeFields(merged, ordered); err != nil {
 		return contactsDedupeApplyPlan{}, err
 	}
 
 	updateFields := populatedContactsDedupeFields(merged)
 	if len(updateFields) == 0 {
-		return contactsDedupeApplyPlan{}, fmt.Errorf("duplicate group has no mergeable contact fields")
+		return contactsDedupeApplyPlan{}, errDedupeNoMergeableFields
 	}
 
 	return contactsDedupeApplyPlan{
@@ -167,81 +194,105 @@ func mergeContactsDedupeFields(dst *people.Person, members []*people.Person) err
 	if dst.Addresses, err = mergeContactsDedupeItems(contactFieldSlices(members, func(p *people.Person) []*people.Address { return p.Addresses })...); err != nil {
 		return err
 	}
+
 	if dst.Biographies, err = mergeContactsDedupeSingleton("biographies", contactFieldSlices(members, func(p *people.Person) []*people.Biography { return p.Biographies })...); err != nil {
 		return err
 	}
+
 	if dst.Birthdays, err = mergeContactsDedupeSingleton("birthdays", contactFieldSlices(members, func(p *people.Person) []*people.Birthday { return p.Birthdays })...); err != nil {
 		return err
 	}
+
 	if dst.CalendarUrls, err = mergeContactsDedupeItems(contactFieldSlices(members, func(p *people.Person) []*people.CalendarUrl { return p.CalendarUrls })...); err != nil {
 		return err
 	}
+
 	if dst.ClientData, err = mergeContactsDedupeItems(contactFieldSlices(members, func(p *people.Person) []*people.ClientData { return p.ClientData })...); err != nil {
 		return err
 	}
+
 	if dst.EmailAddresses, err = mergeContactsDedupeKeyedItems(
 		func(item *people.EmailAddress) string { return normalizeContactEmail(item.Value) },
 		contactFieldSlices(members, func(p *people.Person) []*people.EmailAddress { return p.EmailAddresses })...,
 	); err != nil {
 		return err
 	}
+
 	if dst.Events, err = mergeContactsDedupeItems(contactFieldSlices(members, func(p *people.Person) []*people.Event { return p.Events })...); err != nil {
 		return err
 	}
+
 	if dst.ExternalIds, err = mergeContactsDedupeItems(contactFieldSlices(members, func(p *people.Person) []*people.ExternalId { return p.ExternalIds })...); err != nil {
 		return err
 	}
+
 	if dst.Genders, err = mergeContactsDedupeSingleton("genders", contactFieldSlices(members, func(p *people.Person) []*people.Gender { return p.Genders })...); err != nil {
 		return err
 	}
+
 	if dst.ImClients, err = mergeContactsDedupeItems(contactFieldSlices(members, func(p *people.Person) []*people.ImClient { return p.ImClients })...); err != nil {
 		return err
 	}
+
 	if dst.Interests, err = mergeContactsDedupeItems(contactFieldSlices(members, func(p *people.Person) []*people.Interest { return p.Interests })...); err != nil {
 		return err
 	}
+
 	if dst.Locales, err = mergeContactsDedupeItems(contactFieldSlices(members, func(p *people.Person) []*people.Locale { return p.Locales })...); err != nil {
 		return err
 	}
+
 	if dst.Locations, err = mergeContactsDedupeItems(contactFieldSlices(members, func(p *people.Person) []*people.Location { return p.Locations })...); err != nil {
 		return err
 	}
+
 	if dst.Memberships, err = mergeContactsDedupeItems(contactFieldSlices(members, func(p *people.Person) []*people.Membership { return p.Memberships })...); err != nil {
 		return err
 	}
+
 	if dst.MiscKeywords, err = mergeContactsDedupeItems(contactFieldSlices(members, func(p *people.Person) []*people.MiscKeyword { return p.MiscKeywords })...); err != nil {
 		return err
 	}
+
 	if dst.Names, err = mergeContactsDedupeSingleton("names", contactFieldSlices(members, func(p *people.Person) []*people.Name { return p.Names })...); err != nil {
 		return err
 	}
+
 	if dst.Nicknames, err = mergeContactsDedupeItems(contactFieldSlices(members, func(p *people.Person) []*people.Nickname { return p.Nicknames })...); err != nil {
 		return err
 	}
+
 	if dst.Occupations, err = mergeContactsDedupeItems(contactFieldSlices(members, func(p *people.Person) []*people.Occupation { return p.Occupations })...); err != nil {
 		return err
 	}
+
 	if dst.Organizations, err = mergeContactsDedupeItems(contactFieldSlices(members, func(p *people.Person) []*people.Organization { return p.Organizations })...); err != nil {
 		return err
 	}
+
 	if dst.PhoneNumbers, err = mergeContactsDedupeKeyedItems(
 		func(item *people.PhoneNumber) string { return normalizeContactPhone(item.Value) },
 		contactFieldSlices(members, func(p *people.Person) []*people.PhoneNumber { return p.PhoneNumbers })...,
 	); err != nil {
 		return err
 	}
+
 	if dst.Relations, err = mergeContactsDedupeItems(contactFieldSlices(members, func(p *people.Person) []*people.Relation { return p.Relations })...); err != nil {
 		return err
 	}
+
 	if dst.SipAddresses, err = mergeContactsDedupeItems(contactFieldSlices(members, func(p *people.Person) []*people.SipAddress { return p.SipAddresses })...); err != nil {
 		return err
 	}
+
 	if dst.Urls, err = mergeContactsDedupeItems(contactFieldSlices(members, func(p *people.Person) []*people.Url { return p.Urls })...); err != nil {
 		return err
 	}
+
 	if dst.UserDefined, err = mergeContactsDedupeItems(contactFieldSlices(members, func(p *people.Person) []*people.UserDefined { return p.UserDefined })...); err != nil {
 		return err
 	}
+
 	return nil
 }
 
@@ -250,6 +301,7 @@ func contactFieldSlices[T any](members []*people.Person, field func(*people.Pers
 	for _, member := range members {
 		out = append(out, field(member))
 	}
+
 	return out
 }
 
@@ -258,9 +310,11 @@ func mergeContactsDedupeSingleton[T any](field string, lists ...[]*T) ([]*T, err
 	if err != nil {
 		return nil, err
 	}
+
 	if len(merged) > 1 {
-		return nil, fmt.Errorf("conflicting %s cannot be merged safely; resolve this group in Google Contacts", field)
+		return nil, fmt.Errorf("%w %s cannot be merged safely; resolve this group in Google Contacts", errDedupeConflicting, field)
 	}
+
 	return merged, nil
 }
 
@@ -271,25 +325,31 @@ func mergeContactsDedupeItems[T any](lists ...[]*T) ([]*T, error) {
 func mergeContactsDedupeKeyedItems[T any](keyFn func(*T) string, lists ...[]*T) ([]*T, error) {
 	var out []*T
 	seen := map[string]bool{}
+
 	for _, list := range lists {
 		for _, item := range list {
 			if item == nil {
 				continue
 			}
+
 			clean, key, err := cleanContactsDedupeItem(item)
 			if err != nil {
 				return nil, err
 			}
+
 			if keyFn != nil {
 				key = keyFn(clean)
 			}
+
 			if key == "" || seen[key] {
 				continue
 			}
 			seen[key] = true
+
 			out = append(out, clean)
 		}
 	}
+
 	return out, nil
 }
 
@@ -298,20 +358,25 @@ func cleanContactsDedupeItem[T any](item *T) (*T, string, error) {
 	if err != nil {
 		return nil, "", fmt.Errorf("encode contact field: %w", err)
 	}
+
 	var object map[string]any
 	if decodeErr := json.Unmarshal(data, &object); decodeErr != nil {
 		return nil, "", fmt.Errorf("decode contact field: %w", decodeErr)
 	}
+
 	delete(object, "metadata")
 	delete(object, "formattedType")
+
 	cleanData, err := json.Marshal(object)
 	if err != nil {
 		return nil, "", fmt.Errorf("encode cleaned contact field: %w", err)
 	}
+
 	var clean T
 	if err := registry.DecodeProviderJSON(cleanData, &clean); err != nil {
 		return nil, "", fmt.Errorf("decode cleaned contact field: %w", err)
 	}
+
 	return &clean, string(cleanData), nil
 }
 
@@ -320,10 +385,12 @@ func cloneContactPerson(person *people.Person) (*people.Person, error) {
 	if err != nil {
 		return nil, fmt.Errorf("encode contact %s: %w", contactsDedupeResource(person), err)
 	}
+
 	var clone people.Person
 	if err := registry.DecodeProviderJSON(data, &clone); err != nil {
 		return nil, fmt.Errorf("decode contact %s: %w", contactsDedupeResource(person), err)
 	}
+
 	return &clone, nil
 }
 
@@ -353,6 +420,7 @@ func clearNonMutableContactFields(person *people.Person) {
 				out = append(out, field)
 			}
 		}
+
 		return out
 	}
 	person.ForceSendFields = filter(person.ForceSendFields)
@@ -366,14 +434,18 @@ func populatedContactsDedupeFields(person *people.Person) []string {
 	}
 	value = value.Elem()
 	var fields []string
+
 	for _, field := range contactsDedupeMutableFields {
 		goField := contactsPersonFieldToGoField(field)
+
 		current := value.FieldByName(goField)
 		if current.IsValid() && current.Kind() == reflect.Slice && current.Len() > 0 {
 			fields = append(fields, field)
 		}
 	}
+
 	sort.Strings(fields)
+
 	return fields
 }
 
@@ -381,11 +453,13 @@ func hasContactPhoto(person *people.Person) bool {
 	if person == nil {
 		return false
 	}
+
 	for _, photo := range person.Photos {
 		if photo != nil && !photo.Default {
 			return true
 		}
 	}
+
 	return false
 }
 
@@ -412,21 +486,26 @@ func applyContactsDedupePlans(
 
 		for start := 0; start < len(plan.Delete); start += contactsBatchReadLimit {
 			chunk := plan.Delete[start:min(start+contactsBatchReadLimit, len(plan.Delete))]
+
 			resources, err := recheckContactsDedupeDelete(ctx, svc, chunk)
 			if err != nil {
 				return result, fmt.Errorf("contacts dedupe apply stopped in group %d/%d after %d deletions: %w",
 					index+1, len(plans), result.ContactsDeleted, err)
 			}
+
 			if _, err := svc.People.BatchDeleteContacts(&people.BatchDeleteContactsRequest{ResourceNames: resources}).
 				Context(googleapi.WithoutRetries(ctx)).Do(); err != nil {
 				result.UnconfirmedDeletions = resources
+
 				return result, contactsBatchMutationError(fmt.Errorf("contacts dedupe apply stopped in group %d/%d after %d confirmed deletions: delete batch: %w",
 					index+1, len(plans), result.ContactsDeleted, wrapPeopleAPIError(err)))
 			}
 			result.ContactsDeleted += len(resources)
 		}
+
 		result.GroupsMerged++
 	}
+
 	return result, nil
 }
 
@@ -435,56 +514,26 @@ func recheckContactsDedupeDelete(ctx context.Context, svc *people.Service, conta
 	for _, contact := range contacts {
 		resources = append(resources, contactsDedupeResource(contact))
 	}
+
 	response, err := svc.People.GetBatchGet().ResourceNames(resources...).PersonFields("metadata").
 		Sources(contactsDedupeContactSource).Context(ctx).Do()
 	if err != nil {
 		return nil, fmt.Errorf("recheck redundant contacts: %w", wrapPeopleAPIError(err))
 	}
+
 	latest, err := validateContactsBatchGet(resources, response)
 	if err != nil {
 		return nil, fmt.Errorf("recheck redundant contacts: %w", err)
 	}
+
 	for _, contact := range contacts {
 		name := contactsDedupeResource(contact)
+
 		before, after := contactsBatchContactSource(contact), contactsBatchContactSource(latest[name])
 		if before == nil || after == nil || before.Etag != after.Etag {
-			return nil, fmt.Errorf("contact %s changed after preview and was not deleted; no contacts in this batch were deleted; rerun the command", name)
+			return nil, fmt.Errorf("%w %s changed after preview and was not deleted; no contacts in this batch were deleted; rerun the command", errDedupeContactChanged, name)
 		}
 	}
+
 	return resources, nil
-}
-
-func contactsDedupeDeleteCount(plans []contactsDedupeApplyPlan) int {
-	total := 0
-	for _, plan := range plans {
-		total += len(plan.Delete)
-	}
-	return total
-}
-
-func contactsDedupeApplyAction(groups, contacts int) string {
-	return fmt.Sprintf("merge %d duplicate contact group(s) and delete %d redundant contact(s)", groups, contacts)
-}
-
-func contactsDedupeApplyPayload(scanned int, plans []contactsDedupeApplyPlan) map[string]any {
-	groups := make([]map[string]any, 0, len(plans))
-	for _, plan := range plans {
-		deleted := make([]contactsDedupeSummary, 0, len(plan.Delete))
-		for _, member := range plan.Delete {
-			deleted = append(deleted, summarizeContactsDedupeContact(member))
-		}
-		groups = append(groups, map[string]any{
-			"primary":       summarizeContactsDedupeContact(plan.Group.Primary),
-			"merged":        summarizeContactsDedupeContact(plan.Merged),
-			"matched_on":    plan.Group.MatchedOn,
-			"update_fields": plan.UpdateFields,
-			"delete":        deleted,
-		})
-	}
-	return map[string]any{
-		"scanned":          scanned,
-		"groups":           groups,
-		"groups_merged":    len(plans),
-		"contacts_deleted": contactsDedupeDeleteCount(plans),
-	}
 }

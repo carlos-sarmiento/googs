@@ -7,7 +7,7 @@ import (
 	"encoding/json"
 	"image"
 	"image/jpeg"
-	_ "image/png"
+	_ "image/png" // Registers the PNG decoder used to re-encode thumbnails.
 	"io"
 	"net/http"
 	"net/url"
@@ -34,15 +34,18 @@ func (s *Service) client(ctx context.Context, a core.Account, write bool) (*api.
 	if write {
 		scope = api.PresentationsScope
 	}
+
 	h, e := s.Accounts.Client(a, scope)
 	if e != nil {
-		return nil, e
+		return nil, wrapErr(e)
 	}
+
 	opts := []option.ClientOption{option.WithHTTPClient(h)}
 	if s.Endpoint != "" {
 		opts = append(opts, option.WithEndpoint(s.Endpoint))
 	}
-	return api.NewService(ctx, opts...)
+
+	return wrapResult(api.NewService(ctx, opts...))
 }
 
 func (s *Service) drive(ctx context.Context, a core.Account, write bool) (*drive.Service, error) {
@@ -50,15 +53,18 @@ func (s *Service) drive(ctx context.Context, a core.Account, write bool) (*drive
 	if write {
 		scope = drive.DriveScope
 	}
+
 	h, e := s.Accounts.Client(a, scope)
 	if e != nil {
-		return nil, e
+		return nil, wrapErr(e)
 	}
+
 	opts := []option.ClientOption{option.WithHTTPClient(h)}
 	if s.DriveEndpoint != "" {
 		opts = append(opts, option.WithEndpoint(s.DriveEndpoint))
 	}
-	return drive.NewService(ctx, opts...)
+
+	return wrapResult(drive.NewService(ctx, opts...))
 }
 func invalid(message string) error { return core.E("invalid_argument", 400, message) }
 func required(values ...string) error {
@@ -67,6 +73,7 @@ func required(values ...string) error {
 			return invalid("required value is empty")
 		}
 	}
+
 	return nil
 }
 
@@ -123,22 +130,27 @@ func (in BatchInput) Validate() error {
 	if e := required(in.PresentationID); e != nil {
 		return e
 	}
+
 	if len(in.Requests) < 1 || len(in.Requests) > 1000 {
 		return invalid("requests must contain 1 through 1000 entries")
 	}
+
 	for _, r := range in.Requests {
 		if r == nil {
 			return invalid("null batch request")
 		}
+
 		b, e := json.Marshal(r)
 		if e != nil {
-			return e
+			return wrapErr(e)
 		}
+
 		var fields map[string]any
 		if json.Unmarshal(b, &fields) != nil || len(fields) != 1 {
 			return invalid("each batch entry must contain exactly one operation")
 		}
 	}
+
 	return nil
 }
 
@@ -177,9 +189,11 @@ func (in MoveInput) Validate() error {
 	if e := in.DeleteInput.Validate(); e != nil {
 		return e
 	}
+
 	if in.ToIndex < 0 {
 		return invalid("to_index must be nonnegative")
 	}
+
 	return nil
 }
 
@@ -205,15 +219,19 @@ func (in TextInput) Validate() error {
 	if e := in.validatePlan(); e != nil {
 		return e
 	}
+
 	if e := required(in.PresentationID, in.ObjectID); e != nil {
 		return e
 	}
+
 	if in.InsertionIndex < 0 || in.Row != nil && *in.Row < 0 || in.Col != nil && *in.Col < 0 || (in.Row == nil) != (in.Col == nil) {
 		return invalid("invalid text or table cell index")
 	}
+
 	if in.Replace && in.InsertionIndex != 0 {
 		return invalid("replacement insertion_index must be zero")
 	}
+
 	return nil
 }
 
@@ -234,28 +252,36 @@ func (in ReplaceInput) Validate() error {
 	if e := required(in.PresentationID); e != nil {
 		return e
 	}
+
 	if in.Find == "" {
 		return invalid("find is required")
 	}
+
 	if in.Page != "" && len(in.Pages) > 0 {
 		return invalid("page and pages are aliases; provide only one")
 	}
+
 	scopes := 0
 	if in.Page != "" || len(in.Pages) > 0 {
 		scopes++
+
 		if e := required(in.Pages...); e != nil {
 			return e
 		}
 	}
+
 	if in.ObjectID != "" {
 		scopes++
 	}
+
 	if in.All {
 		scopes++
 	}
+
 	if scopes != 1 {
 		return invalid("choose exactly one explicit object_id, page/pages, or all scope")
 	}
+
 	return nil
 }
 
@@ -270,9 +296,11 @@ func (in ExportInput) Validate() error {
 	if e := in.GetInput.Validate(); e != nil {
 		return e
 	}
+
 	if in.Format != "" && exportTypes[in.Format] == "" {
 		return invalid("unsupported presentation export format")
 	}
+
 	return nil
 }
 
@@ -286,19 +314,23 @@ func (in ThumbnailInput) Validate() error {
 	if e := in.PageInput.Validate(); e != nil {
 		return e
 	}
+
 	if in.Format != "" && !strings.EqualFold(in.Format, "png") && !strings.EqualFold(in.Format, "jpeg") {
 		return invalid("thumbnail format must be png or jpeg")
 	}
+
 	switch strings.ToUpper(in.Size) {
 	case "", "SMALL", "MEDIUM", "LARGE":
 	default:
 		return invalid("thumbnail size must be SMALL, MEDIUM, or LARGE")
 	}
+
 	return nil
 }
 
 func textElements(elements []*api.TextElement) string {
 	var b strings.Builder
+
 	for _, el := range elements {
 		if el != nil && el.TextRun != nil {
 			b.WriteString(el.TextRun.Content)
@@ -306,35 +338,43 @@ func textElements(elements []*api.TextElement) string {
 			b.WriteString(el.AutoText.Content)
 		}
 	}
+
 	return b.String()
 }
 
 func pageText(elements []*api.PageElement) string {
 	var b strings.Builder
+
 	for _, el := range elements {
 		if el == nil {
 			continue
 		}
+
 		if el.Shape != nil && el.Shape.Text != nil {
 			b.WriteString(textElements(el.Shape.Text.TextElements))
 		}
+
 		if el.Table != nil {
 			for _, row := range el.Table.TableRows {
 				for i, cell := range row.TableCells {
 					if i > 0 {
 						b.WriteByte('\t')
 					}
+
 					if cell.Text != nil {
 						b.WriteString(textElements(cell.Text.TextElements))
 					}
 				}
+
 				b.WriteByte('\n')
 			}
 		}
+
 		if el.ElementGroup != nil {
 			b.WriteString(pageText(el.ElementGroup.Children))
 		}
 	}
+
 	return b.String()
 }
 
@@ -346,6 +386,7 @@ func summarize(p *api.Page, index int) SlideSummary {
 			r.Notes = pageText(p.SlideProperties.NotesPage.PageElements)
 		}
 	}
+
 	return r
 }
 
@@ -354,21 +395,25 @@ func (s *Service) Get(ctx context.Context, a core.Access, in GetInput) (*api.Pre
 	if e != nil {
 		return nil, e
 	}
-	return c.Presentations.Get(in.PresentationID).Context(ctx).Do()
+
+	return wrapResult(c.Presentations.Get(in.PresentationID).Context(ctx).Do())
 }
 
 func (s *Service) List(ctx context.Context, a core.Access, in GetInput) (SlideList, error) {
 	out := SlideList{PresentationID: in.PresentationID, Slides: []SlideSummary{}}
+
 	p, e := s.Get(ctx, a, in)
 	if e != nil {
 		return out, e
 	}
+
 	out.Title = p.Title
 	for i, slide := range p.Slides {
 		if slide != nil {
 			out.Slides = append(out.Slides, summarize(slide, i))
 		}
 	}
+
 	return out, nil
 }
 
@@ -377,16 +422,20 @@ func (s *Service) Read(ctx context.Context, a core.Access, in PageInput) (ReadRe
 	if e != nil {
 		return ReadResult{}, e
 	}
+
 	for i, slide := range p.Slides {
 		if slide != nil && slide.ObjectId == in.SlideID {
 			out := ReadResult{SlideSummary: summarize(slide, i), Images: []ImageInfo{}, Tables: []TableInfo{}}
 			readElements(slide.PageElements, &out)
+
 			if in.Detail {
 				out.Page = slide
 			}
+
 			return out, nil
 		}
 	}
+
 	return ReadResult{}, core.E("not_found", 404, "slide not found in presentation")
 }
 
@@ -394,25 +443,30 @@ func (s *Service) Batch(ctx context.Context, a core.Access, in BatchInput) (*api
 	if e := in.Validate(); e != nil {
 		return nil, e
 	}
+
 	c, e := s.client(ctx, a.Account, true)
 	if e != nil {
 		return nil, e
 	}
+
 	body := &api.BatchUpdatePresentationRequest{Requests: in.Requests}
 	if in.RequiredRevisionID != "" {
 		body.WriteControl = &api.WriteControl{RequiredRevisionId: in.RequiredRevisionID}
 	}
-	return c.Presentations.BatchUpdate(in.PresentationID, body).Context(ctx).Do()
+
+	return wrapResult(c.Presentations.BatchUpdate(in.PresentationID, body).Context(ctx).Do())
 }
 
 func (s *Service) Create(ctx context.Context, a core.Access, in CreateInput) (*api.Presentation, error) {
 	if e := in.Validate(); e != nil {
 		return nil, core.BeforeEffect(e)
 	}
+
 	c, e := s.client(ctx, a.Account, true)
 	if e != nil {
 		return nil, core.BeforeEffect(e)
 	}
+
 	var d *drive.Service
 	if in.Parent != "" || in.Template != "" {
 		d, e = s.drive(ctx, a.Account, true)
@@ -420,33 +474,41 @@ func (s *Service) Create(ctx context.Context, a core.Access, in CreateInput) (*a
 			return nil, core.BeforeEffect(e)
 		}
 	}
+
 	if in.Template != "" {
-		meta, e := d.Files.Get(in.Template).SupportsAllDrives(true).Fields("mimeType").Context(ctx).Do()
-		if e != nil {
-			return nil, core.BeforeEffect(e)
+		meta, templateErr := d.Files.Get(in.Template).SupportsAllDrives(true).Fields("mimeType").Context(ctx).Do()
+		if templateErr != nil {
+			return nil, core.BeforeEffect(templateErr)
 		}
+
 		if meta.MimeType != "application/vnd.google-apps.presentation" {
 			return nil, core.BeforeEffect(invalid("template is not a Google presentation"))
 		}
+
 		f := &drive.File{Name: in.Title}
 		if in.Parent != "" {
 			f.Parents = []string{in.Parent}
 		}
-		copied, e := d.Files.Copy(in.Template, f).SupportsAllDrives(true).Fields("id").Context(ctx).Do()
-		if e != nil {
-			return nil, e
+
+		copied, templateErr := d.Files.Copy(in.Template, f).SupportsAllDrives(true).Fields("id").Context(ctx).Do()
+		if templateErr != nil {
+			return nil, wrapErr(templateErr)
 		}
-		return c.Presentations.Get(copied.Id).Context(ctx).Do()
+
+		return wrapResult(c.Presentations.Get(copied.Id).Context(ctx).Do())
 	}
+
 	created, e := c.Presentations.Create(&api.Presentation{Title: in.Title}).Context(ctx).Do()
 	if e != nil {
-		return nil, e
+		return nil, wrapErr(e)
 	}
+
 	if d != nil {
 		if _, e = d.Files.Update(created.PresentationId, &drive.File{}).AddParents(in.Parent).SupportsAllDrives(true).Context(ctx).Do(); e != nil {
-			return nil, e
+			return nil, wrapErr(e)
 		}
 	}
+
 	return created, nil
 }
 
@@ -455,11 +517,13 @@ func (s *Service) Copy(ctx context.Context, a core.Access, in CopyInput) (*drive
 	if e != nil {
 		return nil, e
 	}
+
 	f := &drive.File{Name: in.Title}
 	if in.Parent != "" {
 		f.Parents = []string{in.Parent}
 	}
-	return c.Files.Copy(in.PresentationID, f).SupportsAllDrives(true).Fields("id,name,mimeType,webViewLink").Context(ctx).Do()
+
+	return wrapResult(c.Files.Copy(in.PresentationID, f).SupportsAllDrives(true).Fields("id,name,mimeType,webViewLink").Context(ctx).Do())
 }
 
 func (s *Service) Delete(ctx context.Context, a core.Access, in DeleteInput) (*api.BatchUpdatePresentationResponse, error) {
@@ -487,57 +551,72 @@ func (s *Service) Text(ctx context.Context, a core.Access, in TextInput) (any, e
 	if in.Row != nil {
 		cell = &api.TableCellLocation{RowIndex: *in.Row, ColumnIndex: *in.Col}
 	}
+
 	if e := in.Validate(); e != nil {
 		return nil, core.BeforeEffect(e)
 	}
 	var reqs []*api.Request
+
 	if in.Replace {
 		p, e := s.Get(ctx, a, GetInput{PresentationID: in.PresentationID})
 		if e != nil {
 			return nil, core.BeforeEffect(e)
 		}
+
 		found, existing := presentationText(p, in.ObjectID, in.Row, in.Col)
 		if !found {
 			return nil, core.BeforeEffect(core.E("not_found", 404, "text object or cell not found"))
 		}
+
 		if in.RequiredRevisionID == "" {
 			in.RequiredRevisionID = p.RevisionId
 		}
+
 		if in.RequiredRevisionID == "" {
 			return nil, core.BeforeEffect(core.E("provider_error", 502, "presentation revision unavailable"))
 		}
+
 		text := strings.Map(func(r rune) rune {
 			if r <= 0x08 || (r >= 0x0c && r <= 0x1f) || (r >= 0xe000 && r <= 0xf8ff) {
 				return -1
 			}
+
 			return r
 		}, in.Text)
 		if text != "" {
 			reqs = append(reqs, &api.Request{InsertText: &api.InsertTextRequest{ObjectId: in.ObjectID, CellLocation: cell, Text: text}})
 		}
+
 		if existing != "" {
 			rng := &api.Range{Type: "ALL"}
+
 			if text != "" {
 				start := utf16CodeUnits(text)
 				rng = &api.Range{Type: "FROM_START_INDEX", StartIndex: &start}
 			}
+
 			reqs = append(reqs, &api.Request{DeleteText: &api.DeleteTextRequest{ObjectId: in.ObjectID, CellLocation: cell, TextRange: rng}})
 		}
+
 		if len(reqs) == 0 {
 			if in.PlanOnly {
 				return PreparedBatch{PresentationID: in.PresentationID, Requests: reqs, RequiredRevisionID: in.RequiredRevisionID}, nil
 			}
+
 			return &api.BatchUpdatePresentationResponse{PresentationId: in.PresentationID}, nil
 		}
 	} else if in.Text != "" {
 		reqs = append(reqs, &api.Request{InsertText: &api.InsertTextRequest{ObjectId: in.ObjectID, Text: in.Text, InsertionIndex: in.InsertionIndex, CellLocation: cell}})
 	}
+
 	if len(reqs) == 0 {
 		return nil, invalid("text is empty and replace is false")
 	}
+
 	if in.PlanOnly {
 		return PreparedBatch{PresentationID: in.PresentationID, Requests: reqs, RequiredRevisionID: in.RequiredRevisionID}, nil
 	}
+
 	return s.Batch(ctx, a, BatchInput{MutationInput: in.mutation(), PresentationID: in.PresentationID, Requests: reqs, RequiredRevisionID: in.RequiredRevisionID})
 }
 
@@ -545,9 +624,11 @@ func (in NotesInput) Validate() error {
 	if e := in.DeleteInput.Validate(); e != nil {
 		return e
 	}
+
 	if (in.NotesUploadID != "") == (in.Notes != nil) {
 		return invalid("provide exactly one notes value (empty clears) or notes_upload_id")
 	}
+
 	return nil
 }
 
@@ -555,15 +636,18 @@ func (s *Service) Notes(ctx context.Context, a core.Access, in NotesInput) (*api
 	if e := in.Validate(); e != nil {
 		return nil, core.BeforeEffect(e)
 	}
+
 	if in.NotesUploadID != "" {
-		text, finish, e := s.stagedText(a, "slides.update-notes", in.NotesUploadID, 1<<20)
+		text, finish, e := s.stagedText(ctx, a, "slides.update-notes", in.NotesUploadID, 1<<20)
 		if e != nil {
 			return nil, e
 		}
 		in.Notes, in.NotesUploadID = &text, ""
 		result, err := s.notes(ctx, a, in)
+
 		return result, finish(err)
 	}
+
 	return s.notes(ctx, a, in)
 }
 
@@ -572,46 +656,58 @@ func (s *Service) notes(ctx context.Context, a core.Access, in NotesInput) (*api
 	if e != nil {
 		return nil, e
 	}
+
 	p, e := c.Presentations.Get(in.PresentationID).Context(ctx).Do()
 	if e != nil {
-		return nil, e
+		return nil, wrapErr(e)
 	}
+
 	for _, page := range p.Slides {
 		if page == nil || page.ObjectId != in.SlideID {
 			continue
 		}
+
 		if page.SlideProperties == nil || page.SlideProperties.NotesPage == nil || page.SlideProperties.NotesPage.NotesProperties == nil {
 			return nil, core.E("provider_error", 502, "speaker notes object is unavailable")
 		}
+
 		objectID := page.SlideProperties.NotesPage.NotesProperties.SpeakerNotesObjectId
 		if objectID == "" {
 			return nil, core.E("provider_error", 502, "speaker notes object is unavailable")
 		}
+
 		revision := in.RequiredRevisionID
 		if revision == "" {
 			revision = p.RevisionId
 		}
+
 		if revision == "" {
 			return nil, core.E("provider_error", 502, "presentation revision is unavailable")
 		}
 		hasText := false
+
 		for _, element := range page.SlideProperties.NotesPage.PageElements {
 			if element != nil && element.ObjectId == objectID && element.Shape != nil && element.Shape.Text != nil {
 				hasText = textElements(element.Shape.Text.TextElements) != ""
 			}
 		}
+
 		if !hasText && *in.Notes == "" {
 			return &api.BatchUpdatePresentationResponse{PresentationId: in.PresentationID}, nil
 		}
+
 		reqs := []*api.Request{}
 		if hasText {
 			reqs = append(reqs, &api.Request{DeleteText: &api.DeleteTextRequest{ObjectId: objectID, TextRange: &api.Range{Type: "ALL"}}})
 		}
+
 		if *in.Notes != "" {
 			reqs = append(reqs, &api.Request{InsertText: &api.InsertTextRequest{ObjectId: objectID, Text: *in.Notes}})
 		}
+
 		return s.Batch(ctx, a, BatchInput{MutationInput: in.MutationInput, PresentationID: in.PresentationID, Requests: reqs, RequiredRevisionID: revision})
 	}
+
 	return nil, core.E("not_found", 404, "slide not found")
 }
 
@@ -620,33 +716,41 @@ func (s *Service) Replace(ctx context.Context, a core.Access, in ReplaceInput) (
 		return nil, core.BeforeEffect(e)
 	}
 	reqs := []*api.Request{}
+
 	if in.ObjectID != "" {
 		p, e := s.Get(ctx, a, GetInput{PresentationID: in.PresentationID})
 		if e != nil {
 			return nil, core.BeforeEffect(e)
 		}
+
 		text, found, shape := slidesShapeTextContentByObjectID(p, in.ObjectID)
 		if !found || !shape {
 			return nil, core.BeforeEffect(invalid("object scope requires an existing shape text object"))
 		}
+
 		matches := locateSlidesText(text, in.Find, in.MatchCase)
 		if len(matches) == 0 {
 			return nil, core.BeforeEffect(invalid("no matching text found in object"))
 		}
+
 		if len(matches) > 500 {
 			return nil, core.BeforeEffect(invalid("object replacement exceeds 1000 native requests"))
 		}
+
 		for i := len(matches) - 1; i >= 0; i-- {
 			m := matches[i]
 			start, end := m.StartIndex, m.EndIndex
+
 			reqs = append(reqs, &api.Request{DeleteText: &api.DeleteTextRequest{ObjectId: in.ObjectID, TextRange: &api.Range{Type: "FIXED_RANGE", StartIndex: &start, EndIndex: &end}}})
 			if in.Replacement != "" {
 				reqs = append(reqs, &api.Request{InsertText: &api.InsertTextRequest{ObjectId: in.ObjectID, InsertionIndex: start, Text: in.Replacement}})
 			}
 		}
+
 		if in.RequiredRevisionID == "" {
 			in.RequiredRevisionID = p.RevisionId
 		}
+
 		if in.RequiredRevisionID == "" {
 			return nil, core.BeforeEffect(core.E("provider_error", 502, "presentation revision unavailable"))
 		}
@@ -655,8 +759,10 @@ func (s *Service) Replace(ctx context.Context, a core.Access, in ReplaceInput) (
 		if in.Page != "" {
 			req.PageObjectIds = []string{in.Page}
 		}
+
 		reqs = append(reqs, &api.Request{ReplaceAllText: req})
 	}
+
 	return s.Batch(ctx, a, BatchInput{MutationInput: in.MutationInput, PresentationID: in.PresentationID, RequiredRevisionID: in.RequiredRevisionID, Requests: reqs})
 }
 
@@ -664,106 +770,135 @@ func (s *Service) Export(ctx context.Context, a core.Access, in ExportInput) (tr
 	if e := in.Validate(); e != nil {
 		return transfers.Metadata{}, e
 	}
+
 	format := in.Format
 	if format == "" {
 		format = "pdf"
 	}
+
 	c, e := s.drive(ctx, a.Account, false)
 	if e != nil {
 		return transfers.Metadata{}, e
 	}
-	return s.Transfers.PrepareDownloadBounded(a, "slides.export", "slides", "presentation."+format, exportTypes[format], transfers.ExportMaxBytes, func(job context.Context) (io.ReadCloser, error) {
+
+	return wrapResult(s.Transfers.PrepareDownloadBounded(ctx, a, "slides.export", "slides", "presentation."+format, exportTypes[format], transfers.ExportMaxBytes, func(job context.Context) (io.ReadCloser, error) {
 		resp, e := c.Files.Export(in.PresentationID, exportTypes[format]).Context(job).Download()
 		if e != nil {
-			return nil, e
+			return nil, wrapErr(e)
 		}
+
 		return resp.Body, nil
-	})
+	}))
 }
 
 func (s *Service) Thumbnail(ctx context.Context, a core.Access, in ThumbnailInput) (transfers.Metadata, error) {
 	if e := in.Validate(); e != nil {
 		return transfers.Metadata{}, e
 	}
+
 	c, e := s.client(ctx, a.Account, false)
 	if e != nil {
 		return transfers.Metadata{}, e
 	}
+
 	h, e := s.Accounts.Client(a.Account, api.PresentationsReadonlyScope)
 	if e != nil {
-		return transfers.Metadata{}, e
+		return transfers.Metadata{}, wrapErr(e)
 	}
+
 	filename, mimeType := "thumbnail.png", "image/png"
 	if strings.EqualFold(in.Format, "jpeg") {
 		filename, mimeType = "thumbnail.jpeg", "image/jpeg"
 	}
-	return s.Transfers.PrepareDownloadBounded(a, "slides.thumbnail", "slides", filename, mimeType, transfers.SmallDocumentMaxBytes, func(job context.Context) (io.ReadCloser, error) {
+
+	return wrapResult(s.Transfers.PrepareDownloadBounded(ctx, a, "slides.thumbnail", "slides", filename, mimeType, transfers.SmallDocumentMaxBytes, func(job context.Context) (io.ReadCloser, error) {
 		q := c.Presentations.Pages.GetThumbnail(in.PresentationID, in.SlideID).ThumbnailPropertiesMimeType("PNG").Context(job)
 		if in.Size != "" {
 			q = q.ThumbnailPropertiesThumbnailSize(strings.ToUpper(in.Size))
 		}
+
 		thumbnail, e := q.Do()
 		if e != nil {
-			return nil, e
+			return nil, wrapErr(e)
 		}
+
 		req, e := http.NewRequestWithContext(job, "GET", thumbnail.ContentUrl, nil)
 		if e != nil {
-			return nil, e
+			return nil, wrapErr(e)
 		}
+
 		resp, e := h.Do(req)
 		if e != nil {
-			return nil, e
+			return nil, wrapErr(e)
 		}
+
 		if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-			resp.Body.Close()
+			_ = resp.Body.Close()
+
 			return nil, core.E("provider_error", 502, "thumbnail download failed")
 		}
+
 		if strings.EqualFold(in.Format, "jpeg") {
 			defer resp.Body.Close()
+
 			data, e := io.ReadAll(io.LimitReader(resp.Body, 16<<20))
 			if e != nil {
-				return nil, e
+				return nil, wrapErr(e)
 			}
+
 			config, _, e := image.DecodeConfig(bytes.NewReader(data))
 			if e != nil {
-				return nil, e
+				return nil, wrapErr(e)
 			}
+
 			if config.Width < 1 || config.Height < 1 || int64(config.Width)*int64(config.Height) > 40000000 {
 				return nil, invalid("thumbnail dimensions exceed limit")
 			}
+
 			decoded, _, e := image.Decode(bytes.NewReader(data))
 			if e != nil {
-				return nil, e
+				return nil, wrapErr(e)
 			}
+
 			var out bytes.Buffer
 			if e = jpeg.Encode(&out, decoded, &jpeg.Options{Quality: 90}); e != nil {
-				return nil, e
+				return nil, wrapErr(e)
 			}
+
 			return io.NopCloser(bytes.NewReader(out.Bytes())), nil
 		}
+
 		return resp.Body, nil
-	})
+	}))
 }
 
 func (s *Service) descriptor(id, name, effect, description string) registry.Descriptor {
 	if name == "" {
 		name = strings.NewReplacer(".", "_", "-", "_").Replace(id)
 	}
+
 	scope := api.PresentationsReadonlyScope
 	if effect != "read" {
 		scope = api.PresentationsScope
 	}
+
 	if id == "slides.export" {
 		scope = drive.DriveReadonlyScope
 	}
+
 	if id == "slides.copy" {
 		scope = drive.DriveScope
 	}
+
 	sources := []string{id}
 	if id == "slides.batch-update" {
 		sources = nil
 	}
-	return registry.Descriptor{ID: id, Name: name, Product: "slides", Effect: effect, Description: description, Sources: sources, MutatesProvider: effect != "read", AcceptsUpload: id == "slides.update-notes", Preflight: func(ctx context.Context, a core.Access) error { _, e := s.Accounts.Client(a.Account, scope); return e }}
+
+	return registry.Descriptor{ID: id, Name: name, Product: "slides", Effect: effect, Description: description, Sources: sources, MutatesProvider: effect != "read", AcceptsUpload: id == "slides.update-notes", Preflight: func(ctx context.Context, a core.Access) error {
+		_, e := s.Accounts.Client(a.Account, scope)
+		return wrapErr(e)
+	}}
 }
 
 func (s *Service) Register(r *registry.Registry) error {
@@ -822,6 +957,7 @@ func (s *Service) Register(r *registry.Registry) error {
 			return e
 		}
 	}
+
 	return s.registerOperations(r)
 }
 
@@ -830,24 +966,31 @@ func readElements(elements []*api.PageElement, out *ReadResult) {
 		if el == nil {
 			continue
 		}
+
 		if el.Image != nil {
 			out.Images = append(out.Images, ImageInfo{ObjectID: el.ObjectId, SourceURL: el.Image.SourceUrl, Description: el.Description})
 		}
+
 		if el.Table != nil {
 			table := TableInfo{ObjectID: el.ObjectId, Rows: [][]string{}}
 			for _, row := range el.Table.TableRows {
-				cells := []string{}
+				cells := make([]string, 0, len(row.TableCells))
+
 				for _, cell := range row.TableCells {
 					value := ""
 					if cell.Text != nil {
 						value = textElements(cell.Text.TextElements)
 					}
+
 					cells = append(cells, value)
 				}
+
 				table.Rows = append(table.Rows, cells)
 			}
+
 			out.Tables = append(out.Tables, table)
 		}
+
 		if el.ElementGroup != nil {
 			readElements(el.ElementGroup.Children, out)
 		}
@@ -856,51 +999,63 @@ func readElements(elements []*api.PageElement, out *ReadResult) {
 
 func presentationText(p *api.Presentation, id string, row, col *int64) (bool, string) {
 	var find func([]*api.PageElement) (bool, string)
+
 	find = func(elements []*api.PageElement) (bool, string) {
 		for _, el := range elements {
 			if el == nil {
 				continue
 			}
+
 			if el.ObjectId == id {
 				if row != nil {
 					if el.Table == nil || *row >= int64(len(el.Table.TableRows)) {
 						return false, ""
 					}
+
 					cells := el.Table.TableRows[*row].TableCells
 					if *col >= int64(len(cells)) {
 						return false, ""
 					}
+
 					if cells[*col].Text == nil {
 						return true, ""
 					}
+
 					return true, textElements(cells[*col].Text.TextElements)
 				}
+
 				if el.Shape == nil {
 					return false, ""
 				}
+
 				if el.Shape.Text == nil {
 					return true, ""
 				}
+
 				return true, textElements(el.Shape.Text.TextElements)
 			}
+
 			if el.ElementGroup != nil {
 				if ok, text := find(el.ElementGroup.Children); ok {
 					return ok, text
 				}
 			}
 		}
+
 		return false, ""
 	}
 	for _, page := range p.Slides {
 		if ok, text := find(page.PageElements); ok {
 			return ok, text
 		}
+
 		if page.SlideProperties != nil && page.SlideProperties.NotesPage != nil {
 			if ok, text := find(page.SlideProperties.NotesPage.PageElements); ok {
 				return ok, text
 			}
 		}
 	}
+
 	return false, ""
 }
 
@@ -908,37 +1063,46 @@ func (s *Service) Raw(ctx context.Context, a core.Access, in GetInput) (map[stri
 	if e := in.Validate(); e != nil {
 		return nil, e
 	}
+
 	client, e := s.Accounts.Client(a.Account, api.PresentationsReadonlyScope)
 	if e != nil {
-		return nil, e
+		return nil, wrapErr(e)
 	}
+
 	base := s.Endpoint
 	if base == "" {
 		base = "https://slides.googleapis.com/"
 	}
 	target := strings.TrimRight(base, "/") + "/v1/presentations/" + url.PathEscape(in.PresentationID)
+
 	req, e := http.NewRequestWithContext(ctx, http.MethodGet, target, nil)
 	if e != nil {
-		return nil, e
+		return nil, wrapErr(e)
 	}
+
 	resp, e := client.Do(req)
 	if e != nil {
-		return nil, e
+		return nil, wrapErr(e)
 	}
 	defer resp.Body.Close()
+
 	if resp.StatusCode != http.StatusOK {
 		return nil, core.E("provider_error", 502, "Google presentation read failed")
 	}
+
 	data, e := io.ReadAll(io.LimitReader(resp.Body, (32<<20)+1))
 	if e != nil {
-		return nil, e
+		return nil, wrapErr(e)
 	}
+
 	if len(data) > 32<<20 {
 		return nil, core.E("result_too_large", 413, "presentation metadata exceeds 32 MiB")
 	}
+
 	var out map[string]json.RawMessage
 	if e = json.Unmarshal(data, &out); e != nil {
-		return nil, e
+		return nil, wrapErr(e)
 	}
+
 	return out, nil
 }

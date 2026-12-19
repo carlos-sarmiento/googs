@@ -2,6 +2,7 @@
 package services
 
 import (
+	"fmt"
 	"path/filepath"
 
 	"github.com/carlos-sarmiento/googs/internal/accounts"
@@ -33,46 +34,61 @@ func Register(r *registry.Registry, a accounts.Provider, t *transfers.Store, opt
 	if len(options) > 0 {
 		config = options[0]
 	}
+
 	gmailService := gmail.Service{Accounts: a, Transfers: t, StateDirectory: filepath.Join(config.StateDirectory, "gmail"), Tracking: config.GmailTracking}
 	if err := gmailService.Register(r); err != nil {
-		return err
+		return fmt.Errorf("%w", err)
 	}
+
 	zoomClients, err := calendar.NewZoomClients(config.CalendarZoom)
 	if err != nil {
-		return err
+		return fmt.Errorf("%w", err)
 	}
+
 	calendarService := calendar.Service{Accounts: a, StateDirectory: filepath.Join(config.StateDirectory, "calendar"), PlacesAPIKey: config.ProviderKeys["maps"], Zoom: zoomClients}
 	if err := calendarService.Register(r); err != nil {
-		return err
+		return fmt.Errorf("%w", err)
 	}
+
 	contactsService := contacts.Service{Accounts: a, Transfers: t}
 	if err := contactsService.Register(r); err != nil {
-		return err
+		return fmt.Errorf("%w", err)
 	}
+
 	docsService := docs.Service{Accounts: a, Transfers: t}
 	if err := docsService.Register(r); err != nil {
-		return err
+		return fmt.Errorf("%w", err)
 	}
+
 	sheetsService := sheets.Service{Accounts: a, Transfers: t}
 	if err := sheetsService.Register(r); err != nil {
-		return err
+		return fmt.Errorf("%w", err)
 	}
+
 	slideService := slides.Service{Accounts: a, Transfers: t}
 	if err := slideService.Register(r); err != nil {
-		return err
+		return fmt.Errorf("%w", err)
 	}
+
 	y := youtube.Service{Accounts: a, Key: config.ProviderKeys["youtube"]}
 	if err := y.Register(r); err != nil {
-		return err
+		return fmt.Errorf("%w", err)
 	}
+
 	m := maps.Service{Key: config.ProviderKeys["maps"]}
 	if err := m.Register(r); err != nil {
-		return err
+		return fmt.Errorf("%w", err)
 	}
+
 	p := photos.Service{Accounts: a, Transfers: t}
 	if err := p.Register(r); err != nil {
-		return err
+		return fmt.Errorf("%w", err)
 	}
+
 	d := drive.Service{Accounts: a, Transfers: t}
-	return d.Register(r)
+	if err := d.Register(r); err != nil {
+		return fmt.Errorf("%w", err)
+	}
+
+	return nil
 }

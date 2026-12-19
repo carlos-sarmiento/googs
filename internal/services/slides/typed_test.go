@@ -45,67 +45,84 @@ func TestTypedOperationPlansAndProviderRequests(t *testing.T) {
 				Requests     []map[string]json.RawMessage `json:"requests"`
 				WriteControl map[string]string            `json:"writeControl"`
 			}
+
 			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 				calls++
+
 				if r.Method != "POST" || r.URL.Path != "/v1/presentations/deck:batchUpdate" {
 					t.Errorf("unexpected route %s %s", r.Method, r.URL.Path)
 				}
+
 				if e := json.NewDecoder(r.Body).Decode(&body); e != nil {
 					t.Error(e)
 				}
+
 				w.Header().Set("Content-Type", "application/json")
 				io.WriteString(w, `{"presentationId":"deck"}`)
 			}))
 			defer srv.Close()
 			s := Service{Accounts: provider{srv.Client()}, Endpoint: srv.URL + "/"}
+
 			r := registry.New()
 			if e := s.Register(r); e != nil {
 				t.Fatal(e)
 			}
+
 			d, ok := r.Operation(tc.id)
 			if !ok {
 				t.Fatal("unregistered")
 			}
 			args := map[string]any{"account": "p", "presentation_id": "deck", "plan_only": true, "request": json.RawMessage(tc.request), "required_revision_id": "rev"}
+
 			raw, _ := json.Marshal(args)
 			if e := d.Validate(raw); e != nil {
 				t.Fatal(e)
 			}
+
 			_, effect, e := d.Resolve(raw)
 			if e != nil || effect != "read" {
 				t.Fatal("plan must resolve read")
 			}
+
 			result, e := d.Invoke(context.Background(), core.Access{}, raw)
 			if e != nil {
 				t.Fatal(e)
 			}
+
 			plan := result.(PreparedBatch)
 			if plan.Applied || calls != 0 || len(plan.Requests) != 1 {
 				t.Fatal("plan wrote provider")
 			}
 			args["plan_only"] = false
 			args["request_id"] = "a65b60dd-7b21-4b6a-8727-a1b74925bb0b"
+
 			raw, _ = json.Marshal(args)
-			if e := d.Validate(raw); e != nil {
-				t.Fatal(e)
+			if validateErr := d.Validate(raw); validateErr != nil {
+				t.Fatal(validateErr)
 			}
+
 			_, effect, e = d.Resolve(raw)
 			if e != nil || effect != d.Effect || effect == "read" {
 				t.Fatal("apply must require effect policy")
 			}
+
 			if _, e = d.Invoke(context.Background(), core.Access{}, raw); e != nil {
 				t.Fatal(e)
 			}
+
 			if calls != 1 || len(body.Requests) != 1 || body.WriteControl["requiredRevisionId"] != "rev" {
 				t.Fatal("request not one guarded batch")
 			}
+
 			var want, got any
 			if e = json.Unmarshal([]byte(tc.request), &want); e != nil {
 				t.Fatal(e)
 			}
+
 			if e = json.Unmarshal(body.Requests[0][tc.operation], &got); e != nil {
 				t.Fatal(e)
 			}
+
 			if !reflect.DeepEqual(want, got) {
 				t.Fatalf("provider request lost fields: want %s got %s", tc.request, body.Requests[0][tc.operation])
 			}

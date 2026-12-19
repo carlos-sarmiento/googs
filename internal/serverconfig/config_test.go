@@ -49,10 +49,12 @@ func TestStrictConfiguration(t *testing.T) {
 			if err := os.WriteFile(path, []byte(tc.data), 0o600); err != nil {
 				t.Fatal(err)
 			}
+
 			c, err := Load(path)
 			if (err == nil) != tc.valid {
 				t.Fatalf("valid=%v err=%v", tc.valid, err)
 			}
+
 			if tc.valid && c.Transfers.MaxFileBytes != 2<<30 {
 				t.Fatal("defaults lost")
 			}
@@ -75,14 +77,17 @@ func TestServiceAudienceConfiguration(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			data := strings.Replace(validConfig, "nebartva:\n", "nebartva:\n  "+tc.field+"\n", 1)
+
 			path := filepath.Join(t.TempDir(), "config.yaml")
 			if err := os.WriteFile(path, []byte(data), 0o600); err != nil {
 				t.Fatal(err)
 			}
+
 			c, err := Load(path)
 			if (err == nil) != tc.valid {
 				t.Fatalf("valid=%v err=%v", tc.valid, err)
 			}
+
 			if tc.valid && c.Nebartva.ServiceID != tc.want {
 				t.Fatalf("audience=%q want %q", c.Nebartva.ServiceID, tc.want)
 			}
@@ -100,6 +105,7 @@ func TestParseDuration(t *testing.T) {
 			t.Fatalf("ParseDuration(%q) = %v, %v; want %v", value, got, err, want)
 		}
 	}
+
 	for _, value := range []string{"", "5", "05s", "1.5s", "1h30m", "5S", "5 s", " 5s", "5s ", "5s\n", "-5s", "+5s", "5w", "5sec", "ms", "1e3ms", "٥s", "1d1h", "99999999999999999999d", "106752d"} {
 		if _, err := ParseDuration(value); err == nil {
 			t.Fatalf("ParseDuration(%q) accepted", value)
@@ -113,30 +119,38 @@ func TestDurationKeys(t *testing.T) {
 		if err := os.WriteFile(path, []byte(validConfig+extra), 0o600); err != nil {
 			t.Fatal(err)
 		}
+
 		return Load(path)
 	}
+
 	c, err := load("")
 	if err != nil {
 		t.Fatal(err)
 	}
+
 	if c.Nebartva.Timeout != 5*time.Second || c.Operations.Timeout.D() != 5*time.Minute || c.Ledger.Retention.D() != 7*24*time.Hour || c.TransferLimits().TTL <= 0 || c.TransferLimits().Timeout <= 0 {
 		t.Fatalf("unexpected defaults: %+v", c)
 	}
+
 	c, err = load("operations:\n  timeout: 10m\ntransfers:\n  ttl: 2h\n  timeout: 20m\nledger:\n  retention: 30d\n")
 	if err != nil {
 		t.Fatal(err)
 	}
+
 	if c.Operations.Timeout.D() != 10*time.Minute || c.TransferLimits().TTL != 2*time.Hour || c.TransferLimits().Timeout != 20*time.Minute || c.Ledger.Retention.D() != 30*24*time.Hour {
 		t.Fatalf("durations not parsed: %+v", c)
 	}
 	nested := strings.Replace(validConfig, "  validation_token:", "  timeout: 10s\n  validation_token:", 1)
+
 	path := filepath.Join(t.TempDir(), "config.yaml")
-	if err := os.WriteFile(path, []byte(nested), 0o600); err != nil {
-		t.Fatal(err)
+	if writeErr := os.WriteFile(path, []byte(nested), 0o600); writeErr != nil {
+		t.Fatal(writeErr)
 	}
+
 	if c, err = Load(path); err != nil || c.Nebartva.Timeout != 10*time.Second {
 		t.Fatalf("nebartva.timeout: %v %v", c.Nebartva.Timeout, err)
 	}
+
 	for _, extra := range []string{
 		"operations:\n  timeout: 300\n",
 		"operations:\n  timeout: \"300\"\n",
@@ -154,14 +168,17 @@ func TestDurationKeys(t *testing.T) {
 			t.Fatalf("accepted %q", extra)
 		}
 	}
+
 	for _, timeout := range []string{"0s", "31s", "5", "timeout_seconds"} {
 		data := strings.Replace(validConfig, "  validation_token:", "  timeout: "+timeout+"\n  validation_token:", 1)
 		if timeout == "timeout_seconds" {
 			data = strings.Replace(validConfig, "  validation_token:", "  timeout_seconds: 5\n  validation_token:", 1)
 		}
+
 		if err := os.WriteFile(path, []byte(data), 0o600); err != nil {
 			t.Fatal(err)
 		}
+
 		if _, err := Load(path); err == nil {
 			t.Fatalf("accepted nebartva timeout %q", timeout)
 		}
