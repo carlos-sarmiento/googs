@@ -70,8 +70,7 @@ func (s *Service) ExportFilters(ctx context.Context, a core.Access, in ExportFil
 			for _, l := range labels.Labels {
 				names[l.Id] = l.Name
 			}
-			// The XML marshal error has always been ignored here; keep that behaviour.
-			data, _ = marshalGmailFiltersXML(a.Account.Selector, p.Filter, names)
+			data, e = marshalGmailFiltersXML(a.Account.Selector, p.Filter, names)
 		}
 
 		if e != nil {
