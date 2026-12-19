@@ -1,0 +1,26 @@
+title = "googs gitleaks configuration"
+
+[extend]
+useDefault = true
+
+# Reviewed synthetic test fixtures and placeholders. Nothing else is allowed.
+# - internal/nebartva/testdata/relayed-attestation.jws: synthetic signed attestation for the Nebartva verifier tests
+# - examples/googs-config.yaml: example config with replace-with-... placeholders
+# - internal/tracking/worker/src/crypto.test.ts: fake keys for the tracking worker crypto tests
+# - internal/tracking/worker/src/index.test.ts: fake keys for the tracking worker tests
+# - internal/backup/read_repo_test.go: credentialed example.com URLs that the redaction tests must hide
+# - internal/cmd/docs_insert_image_test.go: credentialed example.com URL that must be rejected
+# - internal/cmd/slides_insert_image_test.go: credentialed example.com URL that must be rejected
+# - internal/cmd/slides_image_dimensions_test.go: credentialed example.com URL that must be rejected
+[allowlist]
+description = "Reviewed synthetic test fixtures"
+paths = [
+  '''(^|/)internal/nebartva/testdata/relayed-attestation\.jws$''',
+  '''(^|/)examples/googs-config\.yaml$''',
+  '''(^|/)internal/tracking/worker/src/crypto\.test\.ts$''',
+  '''(^|/)internal/tracking/worker/src/index\.test\.ts$''',
+  '''(^|/)internal/backup/read_repo_test\.go$''',
+  '''(^|/)internal/cmd/docs_insert_image_test\.go$''',
+  '''(^|/)internal/cmd/slides_insert_image_test\.go$''',
+  '''(^|/)internal/cmd/slides_image_dimensions_test\.go$''',
+]
